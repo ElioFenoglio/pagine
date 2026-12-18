@@ -202,8 +202,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -243,7 +243,7 @@ body.admin #adm-in{display:none}
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
   <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section>
-  <h2>Chi sei?</h2>
+  <h2>Le tue info</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
   <form id="f" novalidate>
@@ -446,6 +446,13 @@ body.admin #adm-in{display:none}
 
 <div id="attesa" hidden role="status" aria-live="polite"><div class="at-in"><span class="at-giro" aria-hidden="true"></span><span>Un momento, carico i dati…</span></div></div>
 
+<dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
+  <h2 id="isc-ok-t">Congratulazioni! 🎉</h2>
+  <p>Ti sei appena iscritto/a al seminario.</p>
+  <p>Ricorda che puoi modificare i tuoi dati in qualunque momento: apri la pagina <a id="isc-ok-url" href="https://eliofenoglio.github.io/pagine/ritiri/">eliofenoglio.github.io/pagine/ritiri</a> e vai nella scheda <strong>Iscrizione e informazioni</strong>.</p>
+  <p class="hint">Da questo telefono trovi i tuoi dati già scritti. Da un altro telefono, rifai l'iscrizione con lo stesso cellulare o email: verrà aggiornata, non doppia.</p>
+  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="isc-ok-b">OK</button></div>
+</div></dialog>
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
   <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Organizzazione ritiro.</p>
@@ -770,6 +777,7 @@ $("f").addEventListener("submit",async e=>{
     if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
     m.textContent=r.aggiornata?"Fatto, i tuoi dati sono aggiornati. Grazie!":"Grazie, sei iscritto! Se cambia qualcosa torna qui da questo telefono e modifica.";
     m.className="msg ok";$("invia").textContent="Aggiorna";
+    if(!r.aggiornata){const dl=$("isc-ok");if(dl.showModal)dl.showModal();else dl.setAttribute("open","");$("isc-ok-b").focus()}
     const go=document.createElement("button");go.type="button";go.className="btn ghost small";go.style.marginTop="10px";go.style.display="block";go.textContent="Guarda la cambusa →";go.onclick=()=>{tab("c");scrollTo(0,0)};m.appendChild(go);
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova tra poco.";m.className="msg ko"}
   finally{$("invia").disabled=false}
@@ -1238,6 +1246,7 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();if(pwInCorso)re
 function rientra(){const dl=$("pw-ok");if(dl.close)dl.close();else dl.removeAttribute("open");
   setOrg("");mem.set("cambusa-parola","");$("g-p").value="";lock(true);
   $("g-msg").textContent="Entra con la password nuova.";$("g-msg").className="msg ok";window.scrollTo(0,0);$("g-p").focus()}
+$("isc-ok-b").onclick=()=>{const dl=$("isc-ok");if(dl.close)dl.close();else dl.removeAttribute("open")};
 $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventDefault();rientra()});
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
