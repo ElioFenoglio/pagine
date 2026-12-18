@@ -397,7 +397,7 @@ body.admin #adm-in{display:none}
     <fieldset><label class="lab" for="ra-indirizzo">Indirizzo e come arrivare</label><textarea id="ra-indirizzo" placeholder="Indirizzo, ultimi chilometri, parcheggio, stazione più vicina"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. regole della casa, animali, orari di silenzio"></textarea></fieldset>
-    <fieldset><label class="lab" for="ra-cosaportare">Cosa portare</label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-cosaportare">Materiale per il seminario <span class="hint">(cosa portare)</span></label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
     <h3 class="grp">Pasti e iscrizioni</h3>
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
@@ -1269,8 +1269,8 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   $("i-info-t").textContent="ℹ️ "+(R.titolo?"Informazioni · "+R.titolo:"Informazioni sul ritiro");
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cambusa-codice-org");
-  const porta=cp?`<div class="porta-box"><h4>🎒 Cosa portare</h4><p>${esc(cp)}</p></div>`
-    :org?`<div class="porta-box vuota"><h4>🎒 Cosa portare</h4><p>Ancora vuoto: scrivilo nella scheda <b>Organizzazione ritiro</b>, campo “Cosa portare”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
+  const porta=cp?`<div class="porta-box"><h4>🎒 Materiale per il seminario</h4><p>${esc(cp)}</p></div>`
+    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il seminario</h4><p>Ancora vuoto: scrivilo nella scheda <b>Organizzazione ritiro</b>, campo “Materiale per il seminario”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
   $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib"><h4>${esc(k)}</h4><p>${v}</p></div>`).join("")
     ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
