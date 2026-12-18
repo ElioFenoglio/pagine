@@ -141,7 +141,8 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 #ra-ris button:last-child{border-bottom:0}#ra-ris button b{display:block}#ra-ris .vuoto{margin:0;border:0}
 #ra-mappa-v{display:inline-block;margin-top:6px}
 .sub a,.infor a{color:inherit;font-weight:700}
-#sub-info{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.info-link{display:block;background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:var(--board);font-weight:800;font-size:17px;text-decoration:none}
+.info-link span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 #info-r{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #info-r::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
@@ -178,6 +179,7 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
+  <a href="#info" class="info-link" id="i-info">ℹ️ Informazioni sul raduno <span>date, ritrovo, come arrivare, accessibilità</span></a>
   <h2>Come mangi?</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <form id="f" novalidate>
@@ -308,7 +310,7 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <h2>Il raduno</h2>
-  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano data e posto in alto e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
+  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul raduno" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
     <fieldset><label class="lab" for="ra-titolo">Titolo del raduno <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il cortile del raduno")</span></label><input type="text" id="ra-titolo"></fieldset>
@@ -672,7 +674,7 @@ const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Numbe
 function drawCambusa(){
   const R=D.raduno;drawRaduno();
   $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del raduno";
-  $("sub").innerHTML=[R.quando?`<a href="#info" id="sub-info">${esc(R.quando)} ⓘ</a>`:`<a href="#info" id="sub-info">Info sul raduno ⓘ</a>`,R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
+  $("sub").innerHTML=[esc(R.quando),R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
@@ -1065,7 +1067,7 @@ function apriInfo(){const R=D.raduno||{};
     +(R.accessibilita||R.note?"":`<p class="priv" style="margin-top:6px">Le altre informazioni le aggiunge chi organizza.</p>`);
   const dl=$("info-r");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
 const chiudiInfo=()=>{const dl=$("info-r");if(dl.close)dl.close();else dl.removeAttribute("open")};
-$("sub").addEventListener("click",e=>{if(e.target.closest("#sub-info")){e.preventDefault();if(D)apriInfo()}});
+$("i-info").addEventListener("click",e=>{e.preventDefault();if(D)apriInfo()});
 $("info-x").onclick=$("info-ok").onclick=chiudiInfo;
 $("info-r").addEventListener("click",e=>{if(e.target===$("info-r"))chiudiInfo()});
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
