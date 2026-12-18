@@ -85,6 +85,7 @@ function prepara() {
   if (!chiavi.includes('Password organizzatore')) rad.appendRow(['Password organizzatore', PASSWORD_ORG_INIZIALE]);
   ['Schede disattivate', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa']
     .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
+  if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
   if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
   if (!chiavi.includes('Chiudi iscrizioni il')) rad.appendRow(['Chiudi iscrizioni il', '']);
   if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", 'castagna']);
@@ -237,6 +238,7 @@ function leggiRaduno() {
     pasti: (r['Pasti'] || '').split(',').map(s => s.trim()).filter(Boolean),
     quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
     aperte: !/^no/i.test(r['Iscrizioni aperte'] || 'sì'),
+    whatsapp: !/^no/i.test(r['WhatsApp'] || 'sì'),
     spente: leggiSpente(r['Schede disattivate'])
   };
 }
@@ -400,7 +402,7 @@ function passwordOrgGiusta(p) {
 const CAMPI_RADUNO = [['titolo', 'Titolo'], ['dal', 'Dal'], ['al', 'Al'], ['ritrovo', 'Ritrovo'], ['posto', 'Posto'], ['mappa', 'Link mappa'],
   ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'],
   ['pasti', 'Pasti'], ['quota', 'Spesa a testa'], ['aperte', 'Iscrizioni aperte'], ['chiude', 'Chiudi iscrizioni il'],
-  ['parola', "Parola d'accesso"], ['email', 'Email di chi organizza']];
+  ['parola', "Parola d'accesso"], ['email', 'Email di chi organizza'], ['whatsapp', 'WhatsApp']];
 const CAMPI_DATA = ['dal', 'al', 'chiude'];
 
 function datiRaduno(codice) {
@@ -411,6 +413,7 @@ function datiRaduno(codice) {
     d[k] = CAMPI_DATA.includes(k) ? dataIso(x) : String(x == null ? '' : x).trim();
   });
   d.aperte = /^no/i.test(d.aperte) ? 'no' : 'sì';
+  d.whatsapp = /^no/i.test(d.whatsapp) ? 'no' : 'sì';
   d.spente = schedeSpente();
   if (!valoriRaduno().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
   return { ok: true, dati: d };
@@ -434,7 +437,7 @@ function salvaRaduno(d) {
   if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
   const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO);
   CAMPI_RADUNO.forEach(([k, riga]) => {
-    let val = k === 'aperte' ? (/^no/i.test(String(x.aperte || '')) ? 'no' : 'sì')
+    let val = (k === 'aperte' || k === 'whatsapp') ? (/^no/i.test(String(x[k] || '')) ? 'no' : 'sì')
       : k === 'parola' ? parola : t(x[k], /indirizzo|accessibilita|note|mappa/.test(k) ? 1000 : 200);
     if (k === 'pasti') val = val.split(',').map(s => s.trim()).filter(Boolean).join(', ');
     scriviVoce(rad, riga, val);
@@ -447,7 +450,7 @@ function salvaRaduno(d) {
 }
 
 /** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
-const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Raduno']];
+const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Raduno']];
 function leggiSpente(testo) {
   const t = String(testo || '').toLowerCase();
   return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);

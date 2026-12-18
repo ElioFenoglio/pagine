@@ -150,6 +150,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .da-pin{font-size:13px;font-weight:700;color:var(--board);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px}
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
 .btn.rosso{background:#b3261e;color:#fff}.btn.rosso:hover{background:#8f1d17}
+body.no-wa #r-copy{display:none}
 .adm-iscr{border:2px solid #b3261e;background:#fbeceb;color:#5a1410;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;line-height:1.45}
 .adm-iscr .btn{display:block;margin-top:10px;border-color:#b3261e;color:#b3261e}
 #adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
@@ -183,7 +184,7 @@ body.admin #adm-in{display:none}
   <div class="sub" id="sub">Caricamento…</div>
   <nav role="tablist">
     <button role="tab" id="tab-i" aria-selected="true" aria-controls="v-i">Iscrizione e informazioni</button>
-    <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi</button>
+    <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi auto</button>
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
     <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Raduno</button>
@@ -192,7 +193,7 @@ body.admin #adm-in{display:none}
 <main class="wrap">
 <section id="gate" hidden>
   <h2>Benvenuto</h2>
-  <p class="lead">Questa pagina è riservata a chi partecipa al raduno. Scrivi la password del raduno che trovi nel gruppo WhatsApp. Chi organizza scrive la sua password da organizzatore.</p>
+  <p class="lead">Questa pagina è riservata a chi partecipa al raduno. Scrivi la password del raduno che ti ha dato chi organizza. Chi organizza scrive la sua password da organizzatore.</p>
   <form id="g-f" class="list" style="padding:16px" novalidate>
     <label class="lab" for="g-p">Password</label>
     <input type="text" id="g-p" autocomplete="off" autocapitalize="none">
@@ -295,7 +296,7 @@ body.admin #adm-in{display:none}
   </div>
 </section>
 <section id="v-p" role="tabpanel" aria-labelledby="tab-p" hidden>
-  <h2>Passaggi</h2>
+  <h2>Passaggi auto</h2>
   <p class="lead" id="r-lead">Per arrivare al raduno e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
   <div id="r-view">
     <div class="msg" id="r-msg" role="status" style="margin:0 0 14px"></div>
@@ -380,10 +381,12 @@ body.admin #adm-in{display:none}
       <fieldset><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
     <h3 class="grp">Parola d'accesso del raduno</h3>
-    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti nel gruppo WhatsApp; puoi cambiarla a ogni raduno)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
+    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni raduno)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
     <h3 class="grp">Schede per i partecipanti</h3>
     <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. Tu, da amministratore, la vedi sempre (barrata).</p>
     <div class="opts schede-on" id="ra-schede"></div>
+    <h3 class="grp">WhatsApp</h3>
+    <label class="opt"><input type="checkbox" id="ra-wa" checked><span>Mostra i collegamenti a WhatsApp<small>pulsante "WhatsApp" accanto a chi offre o cerca un passaggio, "Copia i passaggi per WhatsApp". Senza spunta spariscono: restano "Chiama" e l'email.</small></span></label>
     <p class="priv" style="margin-top:0">Se cambi i pasti a raduno già avviato, lo schema del menu si rifà con "Nuovo raduno" dal foglio.</p>
     <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il raduno</button></div>
     <div class="msg" id="ra-msg" role="status"></div>
@@ -775,7 +778,7 @@ function waText(){
   if(dsp.length){L.push("","*GIÀ IN DISPENSA* (non serve comprarlo)");dsp.forEach(v=>L.push(`• ${v.cosa}${v.quantita?" – "+v.quantita:""}`))}
   return L.join("\n");
 }
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(waText());$("copy").textContent="Copiato ✓"}catch(e){$("copy").textContent="Copia non riuscita"}setTimeout(()=>$("copy").textContent="Copia il riepilogo per WhatsApp",2500)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(waText());$("copy").textContent="Copiato ✓"}catch(e){$("copy").textContent="Copia non riuscita"}setTimeout(()=>$("copy").textContent=copiaLabel(),2500)};
 
 /* ---------- dispensa ---------- */
 const oggi=new Date().toISOString().slice(0,10);
@@ -958,6 +961,10 @@ const vicini=(a,b)=>{const B=luoghi(b);return luoghi(a).some(w=>B.includes(w))};
 const tratteOk=(a,b)=>a==="andata e ritorno"||b==="andata e ritorno"||a===b;
 const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const rTratta={"andata e ritorno":"andata e ritorno","andata":"solo andata","ritorno":"solo ritorno"};
+/* WhatsApp si può spegnere dalla scheda Raduno (riga "WhatsApp" del foglio) */
+const waOn=()=>!(D&&D.raduno&&D.raduno.whatsapp===false);
+const copiaLabel=()=>waOn()?"Copia il riepilogo per WhatsApp":"Copia il riepilogo";
+function applicaWa(){document.body.classList.toggle("no-wa",!waOn());if(!/✓|riuscita/.test($("copy").textContent))$("copy").textContent=copiaLabel()}
 /** link per contattare: WhatsApp e chiamata se è un cellulare, email altrimenti */
 function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
   const testo=`Ciao ${p.nome}, ho visto nel Cortile del raduno ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il raduno"}.`;
@@ -965,6 +972,7 @@ function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
   const cifre=n.replace(/\D/g,"");if(cifre.length<8)return `<span class="count">${esc(s)}</span>`;
+  if(!waOn())return `<a class="porto" href="tel:${esc(n)}">Chiama ${esc(s)}</a>`;
   return `<a class="porto" href="https://wa.me/${cifre}?text=${encodeURIComponent(testo)}" target="_blank" rel="noopener">WhatsApp</a><a class="porto" href="tel:${esc(n)}">Chiama ${esc(s)}</a>`}
 function rideHtml(p){
   const off=p.tipo==="offro",io=mioNome().toLowerCase(),mio=mioPass(p);
@@ -1125,16 +1133,17 @@ async function apriRaduno(){const m=$("ra-msg");m.className="msg";
     if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
-    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));vediMappa();disegnaSchedeOn(r.dati.spente||[]);
+    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
   }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del raduno. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
+  dati.whatsapp=$("ra-wa").checked?"sì":"no";
   dati.spente=[...document.querySelectorAll("#ra-schede input[data-sk]")].filter(c=>!c.checked).map(c=>c.dataset.sk);
   if(!dati.parola){m.textContent="Scrivi la parola d'accesso del raduno: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
@@ -1169,11 +1178,11 @@ $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventD
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi",c:"La cambusa",d:"Dispensa",r:"Raduno"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Raduno"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
-function applicaSchede(){if(!D||!D.raduno)return;const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
+function applicaSchede(){if(!D||!D.raduno)return;applicaWa();const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":""});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
@@ -1272,9 +1281,9 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
   if(copia){entra(copia);   // si apre subito con i dati di prima, intanto arrivano quelli nuovi
     silenzio=true;const q=apiGet("a=info");silenzio=false;
     q.then(r=>{if(r.ok){D=r;salvaCopia(w,r);drawCambusa();drawDispensa();drawPassaggi();applicaSchede();stamp()}
-      else if(r.accesso===false){setOrg("");mem.set("cambusa-parola","");lock(true);gateKo("La password non vale più. Chiedi quella nuova nel gruppo WhatsApp.")}}).catch(()=>{});
+      else if(r.accesso===false){setOrg("");mem.set("cambusa-parola","");lock(true);gateKo("La password non vale più. Chiedi quella nuova a chi organizza.")}}).catch(()=>{});
     return}
-  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla nel gruppo WhatsApp.")}
+  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla quella che ti ha dato chi organizza.")}
   catch(err){gateKo("Connessione non riuscita. Riprova.")}});
 (async()=>{
   try{
