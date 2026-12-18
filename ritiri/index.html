@@ -137,6 +137,10 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
 #v-r fieldset{margin-bottom:14px}
+.ride{position:relative}.ride .rx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--warn);font-size:26px;cursor:pointer}
+body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{text-decoration:line-through}
+.adm-bar{background:#fbe6df;border:1.5px solid #b3261e;border-radius:14px;padding:12px 16px;margin:0 0 14px}.adm-bar p{margin:0}
+.adm-btn{color:#b3261e;border-color:#b3261e}
 .da-btn{all:unset;cursor:pointer;font:inherit;color:inherit}.da-btn:focus-visible{outline:2px solid var(--board);border-radius:6px}
 .da-pin{font-size:13px;font-weight:700;color:var(--board);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px}
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
@@ -266,7 +270,10 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
   <p class="lead" id="r-lead">Per arrivare al raduno e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
   <div id="r-view">
     <div class="msg" id="r-msg" role="status" style="margin:0 0 14px"></div>
-    <div class="tools"><button class="btn" id="r-offro">Offro un passaggio</button><button class="btn" id="r-cerco">Cerco un passaggio</button><button class="btn ghost" id="r-copy">Copia i passaggi per WhatsApp</button></div>
+    <div class="tools"><button class="btn" id="r-offro">Offro un passaggio</button><button class="btn" id="r-cerco">Cerco un passaggio</button><button class="btn ghost" id="r-copy">Copia i passaggi per WhatsApp</button><button class="btn ghost adm-btn" id="r-adm" hidden>Modifica i passaggi (amministratore)</button></div>
+    <div class="adm-bar" id="r-adm-bar" hidden><p>Modifica dei passaggi: tocca la <b>×</b> rossa per togliere un passaggio, <b>Modifica</b> per cambiarlo. Poi <b>Salva</b>.</p>
+      <div class="tools" style="margin:8px 0 0"><button class="btn" type="button" id="r-adm-save">Salva</button><button class="btn ghost" type="button" id="r-adm-cancel">Annulla</button></div>
+      <div class="msg" id="r-adm-msg" role="status"></div></div>
     <h3 class="sec">Chi offre un passaggio</h3>
     <div id="r-offerte"></div>
     <h3 class="sec">Chi cerca un passaggio</h3>
@@ -907,9 +914,11 @@ function rideHtml(p){
   if(off&&!mio){if(aBordo)acts.push(`<button type="button" class="porto si" data-scendi="${esc(p.id)}">✓ Sei a bordo · scendi</button>`);
     else if(L.andata>0||L.ritorno>0)acts.push(`<button type="button" class="porto" data-sali="${esc(p.id)}">Salgo anch'io</button>`)}
   if(!mio)acts.push(contattiHtml(p));
-  if(puoiCambiare(p))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">${mio?"Modifica o togli":"Modifica o togli (amministratore)"}</button>`);
+  if(rAdm){if(!rVia.has(p.id))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica</button>`)}
+  else if(mio)acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica o togli</button>`);
   const sc=off&&p.tratta==="andata e ritorno"?`<div class="scegli" id="sc-${esc(p.id)}" hidden>Per quale viaggio? ${[["andata e ritorno",L.andata>0&&L.ritorno>0],["andata",L.andata>0],["ritorno",L.ritorno>0]].filter(x=>x[1]).map(([t])=>`<button type="button" class="porto" data-sali2="${esc(p.id)}" data-t="${t}">${t==="andata e ritorno"?"Andata e ritorno":"Solo "+t}</button>`).join("")}</div>`:"";
-  return `<div class="meal ride"><div class="mh"><h3><button type="button" class="da-btn" data-mappa-id="${esc(p.id)}" aria-expanded="false">Da ${esc(p.da)} <span class="da-pin">📍 mappa ▾</span></button></h3><span class="count">${esc(p.nome)}</span></div>
+  const via=rAdm&&rVia.has(p.id);
+  return `<div class="meal ride${via?" via":""}">${rAdm?(via?`<button type="button" class="porto" data-rnon="${esc(p.id)}" style="float:right">Rimetti</button>`:`<button type="button" class="rx" data-rx="${esc(p.id)}" aria-label="Togli il passaggio di ${esc(p.nome)}">×</button>`):""}<div class="mh"><h3><button type="button" class="da-btn" data-mappa-id="${esc(p.id)}" aria-expanded="false">Da ${esc(p.da)} <span class="da-pin">📍 mappa ▾</span></button></h3><span class="count">${esc(p.nome)}</span></div>
     <div class="mapbox" id="mb-${esc(p.id)}" hidden></div>
     <div class="quando">${quando}</div><div class="chips">${chips}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:""}${bordo}${match}
     <div class="acts">${acts.join("")}</div>${sc}</div>`;
@@ -948,7 +957,26 @@ $("v-p").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.sali){const sc=$("sc-"+b.dataset.sali);if(sc){sc.hidden=!sc.hidden;return}b.disabled=true;sali(b.dataset.sali,"",false);return}
   if(b.dataset.sali2){b.disabled=true;sali(b.dataset.sali2,b.dataset.t,false);return}
   if(b.dataset.scendi){b.disabled=true;sali(b.dataset.scendi,"",true);return}
+  if(b.dataset.rx){rVia.add(b.dataset.rx);drawPassaggi();return}
+  if(b.dataset.rnon){rVia.delete(b.dataset.rnon);drawPassaggi();return}
   if(b.dataset.rmod){const p=(D.passaggi||[]).find(x=>x.id===b.dataset.rmod);if(p)rOpen(p.tipo,p)}});
+/* amministratore: "Modifica i passaggi", con la × rossa come nel menu */
+let rAdm=false;const rVia=new Set();
+function admPass(on){rAdm=on;rVia.clear();document.body.classList.toggle("radm",on);$("r-adm-bar").hidden=!on;$("r-adm-msg").className="msg";
+  ["r-offro","r-cerco","r-copy","r-adm"].forEach(k=>$(k).hidden=on||(k==="r-adm"&&!mem.get("cambusa-codice-org")));drawPassaggi()}
+$("r-adm").onclick=()=>admPass(true);
+$("r-adm-cancel").onclick=()=>admPass(false);
+$("r-adm-save").onclick=async()=>{const m=$("r-adm-msg"),ids=[...rVia];m.className="msg";
+  if(!ids.length){admPass(false);return}
+  $("r-adm-save").disabled=true;
+  try{for(const id of ids){let r;
+      if(!API_URL){await new Promise(z=>setTimeout(z,150));D.passaggi=D.passaggi.filter(x=>x.id!==id);r={ok:true}}
+      else r=await apiPost({a:"togliPassaggio",id,codiceOrg:mem.get("cambusa-codice-org")||""});
+      if(!r.ok)throw new Error(r.errore||"Non è stato possibile togliere un passaggio.");
+      if(r.info)D=r.info}
+    admPass(false);rMsg(ids.length===1?"Fatto, ho tolto il passaggio.":`Fatto, ho tolto ${ids.length} passaggi.`,true)}
+  catch(err){m.textContent=errTxt(err);m.className="msg ko"}
+  finally{$("r-adm-save").disabled=false}};
 /* modulo offro / cerco */
 let rEdit=null,rTipo="offro",rPosti=1,rDelOk=false;
 const rMode=m=>{$("r-view").hidden=m!=="view";$("r-form").hidden=m!=="form"};
@@ -1019,7 +1047,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
 const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1125,7 +1153,7 @@ const stamp=()=>{const d=new Date();$("upd").textContent=`Aggiornata alle ${Stri
 async function refresh(){
   if(!API_URL||!parola()||!D||document.hidden)return;
   if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden||!$("v-r").hidden)return;
-  if(document.querySelector(".scegli:not([hidden]),.mapbox:not([hidden])"))return;
+  if(rAdm||document.querySelector(".scegli:not([hidden]),.mapbox:not([hidden])"))return;
   if($("addp-cosa")&&$("addp-cosa").value.trim())return;
   try{const r=await apiGet("a=info");if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){}
 }
