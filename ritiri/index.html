@@ -134,7 +134,7 @@ textarea{min-height:80px}
 .sec{font-size:20px;margin:22px 0 10px}
 .vuoto{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .btn.del{color:var(--warn);border-color:var(--warn)}
-@media(max-width:440px){nav{gap:3px}nav button{font-size:13px;padding:0 2px;white-space:normal;line-height:1.1;overflow-wrap:normal}#tab-i{flex:1.5}}
+@media(max-width:440px){nav{gap:3px}nav button{font-size:13px;padding:0 2px;white-space:normal;line-height:1.1;overflow-wrap:normal;min-width:0}#tab-i{flex:1.5}#tab-r{flex:1.6;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}}
 @media(max-width:380px){nav{gap:2px}nav button{font-size:12px;padding:0 1px;letter-spacing:-.2px}}
 [hidden]{display:none!important}
 nav button.spenta{text-decoration:line-through;opacity:.6}
@@ -201,7 +201,7 @@ body.admin #adm-in{display:none}
     <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi auto</button>
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
-    <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Raduno</button>
+    <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Organizzazione raduno</button>
   </nav>
 </div></header>
 <main class="wrap">
@@ -365,7 +365,7 @@ body.admin #adm-in{display:none}
   </div>
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
-  <h2>Il raduno</h2>
+  <h2>Organizzazione raduno</h2>
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul raduno" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
@@ -430,7 +430,7 @@ body.admin #adm-in{display:none}
 
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
-  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Raduno.</p>
+  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Organizzazione raduno.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="pw-ok-b">OK</button></div>
 </div></dialog>
 
@@ -1215,7 +1215,7 @@ $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventD
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Raduno"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Organizzazione raduno"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
@@ -1223,7 +1223,7 @@ function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();co
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":"";
     // per l'amministratore la scheda spenta resta visibile ma tutta grigia; riaccesa torna com'era (è solo una classe)
     const v=$("v-"+k);if(!v.querySelector(":scope>.spenta-avviso")){const a=document.createElement("div");a.className="spenta-avviso";
-      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Raduno → Schede per i partecipanti.";v.prepend(a)}
+      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Organizzazione raduno → Schede per i partecipanti.";v.prepend(a)}
     v.classList.toggle("spenta-adm",sp&&org)});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
