@@ -151,6 +151,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
 .btn.rosso{background:#b3261e;color:#fff}.btn.rosso:hover{background:#8f1d17}
 body.no-wa #r-copy{display:none}
+.vecchio{border:2px solid #b3261e;background:#fbeceb;color:#5a1410;border-radius:12px;padding:12px 14px;margin:16px 0;font-size:15px;line-height:1.45}.vecchio a{color:#b3261e}
 /* sezioni del modulo nascoste dall'amministratore */
 [data-sez]{position:relative}
 .sez-flag{display:none;float:right;margin:-3px 0 0 10px;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:2px solid #b3261e;background:#fff;color:#b3261e;font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.4}
@@ -213,6 +214,7 @@ body.admin #adm-in{display:none}
   <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore.</p>
 </section>
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
+<div class="vecchio" id="vecchio" hidden role="alert"><strong>Il codice del foglio Google non è aggiornato.</strong> Alcune funzioni da amministratore (sezioni del modulo, WhatsApp, iscrizioni multiple) non vengono salvate. Apri il foglio → Estensioni → Apps Script, incolla il nuovo codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
@@ -651,7 +653,8 @@ document.querySelectorAll("input[name=tutto]").forEach(i=>i.addEventListener("ch
 const nascoste=()=>(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab").append(b)});
-function applicaSezioni(){const n=nascoste();
+const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&!("nascoste" in D.raduno));
+function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cambusa-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
     const b=f.querySelector("[data-flag]");b.setAttribute("aria-pressed",String(!off));b.innerHTML=off?'<span class="q"></span>Nascosta':'<span class="q">✓</span>Mostra'});
   document.body.classList.toggle("nasc-intol",n.includes("intol"));document.body.classList.toggle("nasc-tutto",n.includes("tutto"))}
@@ -659,7 +662,10 @@ $("f").addEventListener("click",async e=>{const b=e.target.closest("[data-flag]"
   const prima=nascoste().slice(),k=b.dataset.flag,dopo=prima.includes(k)?prima.filter(x=>x!==k):prima.concat(k);
   D.raduno.nascoste=dopo;applicaSezioni();if(!API_URL)return;
   try{const r=await apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:dopo});if(!r.ok)throw new Error(r.errore)}
-  catch(err){D.raduno.nascoste=prima;applicaSezioni();const m=$("msg");m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");m.className="msg ko"}},true);
+  catch(err){const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
+    if(vecchio)delete D.raduno.nascoste;else D.raduno.nascoste=prima;applicaSezioni();
+    if(vecchio){$("vecchio").hidden=false;$("vecchio").scrollIntoView({block:"center",behavior:"smooth"})}
+    else{const m=document.createElement("div");m.className="msg ko";m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");b.closest("[data-sez]").prepend(m);setTimeout(()=>m.remove(),5000)}}},true);
 function drawPasti(sel){
   const p=D.raduno.pasti;
   $("pasti").innerHTML=p.map(x=>opt("pasti","checkbox",[x,x])).join("");
