@@ -364,7 +364,10 @@ const GRAV=[["lieve","Mi dà fastidio, ma niente di grave"],["tracce","Devo star
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PRE=API_URL?"":"prova-";
-const mem={get(k){try{return localStorage.getItem(PRE+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PRE+k,v)}catch(e){}}};
+/* password del raduno e dell'amministratore: solo in memoria, così a ogni apertura della pagina vengono richieste */
+const SOLO_ORA=["cambusa-parola","cambusa-codice-org"],ora={};
+try{SOLO_ORA.forEach(k=>{localStorage.removeItem(k);localStorage.removeItem("prova-"+k)})}catch(e){}
+const mem={get(k){if(SOLO_ORA.includes(k))return ora[k]||null;try{return localStorage.getItem(PRE+k)}catch(e){return null}},set(k,v){if(SOLO_ORA.includes(k)){ora[k]=v;return}try{localStorage.setItem(PRE+k,v)}catch(e){}}};
 let D=null,persone=1;
 const parola=()=>mem.get("cambusa-parola")||"";
 const apiGet=async q=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json();
