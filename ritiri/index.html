@@ -137,6 +137,7 @@ textarea{min-height:80px}
 @media(max-width:440px){nav{gap:3px}nav button{font-size:13px;padding:0 2px;white-space:normal;line-height:1.1;overflow-wrap:normal}#tab-i{flex:1.5}}
 @media(max-width:380px){nav{gap:2px}nav button{font-size:12px;padding:0 1px;letter-spacing:-.2px}}
 [hidden]{display:none!important}
+nav button.spenta{text-decoration:line-through;opacity:.6}
 input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
@@ -189,6 +190,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
   <p class="priv">Prima volta? <a href="https://eliofenoglio.github.io/pagine/ritiri/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
   <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore.</p>
 </section>
+<div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
@@ -357,6 +359,9 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
     </div>
     <h3 class="grp">Parola d'accesso del raduno</h3>
     <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti nel gruppo WhatsApp; puoi cambiarla a ogni raduno)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
+    <h3 class="grp">Schede per i partecipanti</h3>
+    <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. Tu, da amministratore, la vedi sempre (barrata).</p>
+    <div class="opts schede-on" id="ra-schede"></div>
     <p class="priv" style="margin-top:0">Se cambi i pasti a raduno già avviato, lo schema del menu si rifà con "Nuovo raduno" dal foglio.</p>
     <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il raduno</button></div>
     <div class="msg" id="ra-msg" role="status"></div>
@@ -688,7 +693,7 @@ function cover(p){
 }
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
-  const R=D.raduno;drawRaduno();
+  const R=D.raduno;drawRaduno();applicaSchede();
   $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del raduno";
   $("sub").innerHTML=[esc(R.quando),R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
@@ -1057,23 +1062,24 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;applicaSchede();$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
 const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
   try{let r;
-    if(!API_URL){const R=D.raduno;raDemo=raDemo||{titolo:R.titolo,dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
+    if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
-    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));vediMappa();
+    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));vediMappa();disegnaSchedeOn(r.dati.spente||[]);
   }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del raduno. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
+  dati.spente=[...document.querySelectorAll("#ra-schede input[data-sk]")].filter(c=>!c.checked).map(c=>c.dataset.sk);
   if(!dati.parola){m.textContent="Scrivi la parola d'accesso del raduno: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
@@ -1099,6 +1105,17 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-m
   }catch(err){ko("Connessione non riuscita. Riprova.")}});
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
+/* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi",c:"La cambusa",d:"Dispensa"};
+function disegnaSchedeOn(spente){
+  $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
+    +`<label class="opt"><input type="checkbox" checked disabled><span>Raduno<small>sempre attiva: è la tua scheda da amministratore</small></span></label>`}
+function applicaSchede(){if(!D||!D.raduno)return;const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
+  Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=sp&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":""});
+  const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
+  $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
+  if(!$("gate").hidden)return;
+  if(!att||!vis.includes(att))tab(vis[0])}
 /* "19–21 giugno 2027, Casa al Giogo" da date e posto (come fa il foglio) */
 function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
   b=b||a;posto=(posto||"").trim();if(!a&&!posto)return "";let q="";
