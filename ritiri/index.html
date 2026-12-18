@@ -20,6 +20,10 @@ h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:0}
 nav{display:flex;gap:4px}
 nav button{flex:1;min-height:48px;font-size:15px;padding:0 6px;border:0;border-radius:12px 12px 0 0;background:#273930;color:#b8d4b0;font:inherit;font-weight:800;cursor:pointer}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+/* schede solo per l'amministratore: rosse */
+nav button.adm{background:#7a2318;color:#ffd6cc}
+nav button.adm[aria-selected=true]{background:#b3261e;color:#fff}
+#v-r{border-top:5px solid #b3261e;padding-top:14px}#v-r h2{color:#b3261e}
 .demo{background:#fff3d6;color:#6b4a00;border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:14px}
 section{padding:22px 0 40px}
 h2{font-family:Caveat,cursive;font-size:32px;line-height:1.05;margin:0 0 6px;color:var(--chestnut)}
@@ -144,7 +148,7 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
     <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi</button>
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
-    <button role="tab" id="tab-r" aria-selected="false" aria-controls="v-r" hidden>Raduno</button>
+    <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Raduno</button>
   </nav>
 </div></header>
 <main class="wrap">
