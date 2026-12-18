@@ -166,7 +166,7 @@ legend:has(.sez-flag){width:100%}
 .sez-flag.salvo{opacity:.6}
 body.admin .sez-off>*:not(.sez-flag){opacity:.38;filter:grayscale(1)}
 body.admin .sez-off .sez-flag{background:#eee;border-color:#888;color:#555}
-body:not(.admin) .sez-off,body:not(.admin).nasc-intol #w-grav,body:not(.admin).nasc-tutto #w-pasti{display:none!important}
+body.senza-pasti #w-tutto,body.senza-pasti #w-pasti,body:not(.admin) .sez-off,body:not(.admin).nasc-intol #w-grav,body:not(.admin).nasc-tutto #w-pasti{display:none!important}
 .adm-iscr{border:2px solid #b3261e;background:#fbeceb;color:#5a1410;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;line-height:1.45}
 .adm-iscr .btn{display:block;margin-top:10px;border-color:#b3261e;color:#b3261e}
 #adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
@@ -746,7 +746,7 @@ function vals(){
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
-  const bad={"w-nome":!v.nome,"w-contatto":!v.contatto&&!v.nuova,"w-pasti":!v.pasti.length,"w-cons":!v.consenso};
+  const bad={"w-nome":!v.nome,"w-contatto":!v.contatto&&!v.nuova,"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
   const m=$("msg");m.className="msg";$("invia").disabled=true;
@@ -799,7 +799,7 @@ const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Numbe
 function drawCambusa(){
   const R=D.raduno;drawRaduno();applicaSchede();
   $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del ritiro";
-  $("sub").innerHTML=[esc(R.quando),R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
+  $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
@@ -1257,6 +1257,7 @@ function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","
 const dataLunga=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";
   const g=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return g.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
 function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
+  document.body.classList.toggle("senza-pasti",!(R.pasti||[]).some(x=>String(x).trim()));   // senza pasti non ha senso chiedere a quali si partecipa
   const quando=R.dal?(R.al&&R.al!==R.dal?`Da ${dataLunga(R.dal)} a ${dataLunga(R.al)}`:dataLunga(R.dal)):R.quando||"";
   // accanto al nome della struttura il link a Google Maps (quello salvato, o una ricerca del posto)
   const mappa=R.mappa||(R.posto||R.indirizzo?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([R.posto,R.indirizzo].filter(Boolean).join(", ")):"");
@@ -1264,7 +1265,7 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   const doveHtml=(R.posto?`<strong>${esc(R.posto.trim())}</strong>${link}`:link.trim())+(R.indirizzo?`<br>${esc(R.indirizzo.trim())}`:"");
   const blocchi=[["Quando",quando&&esc(quando)],["Ritrovo",R.ritrovo&&esc(R.ritrovo.trim())],["Dove",doveHtml],
     ["Accessibilità",R.accessibilita&&esc(R.accessibilita.trim())],["Altro da sapere",R.note&&esc(R.note.trim())],
-    ["Spesa a testa",R.quota&&esc(R.quota)],["Pasti",esc((R.pasti||[]).join(", "))]].filter(x=>x[1]);
+    ["Spesa a testa",esc(String(R.quota||"").trim())],["Pasti",esc((R.pasti||[]).map(x=>String(x).trim()).filter(Boolean).join(", "))]].filter(x=>x[1]);   // vuoti: non compaiono
   $("i-info-t").textContent="ℹ️ "+(R.titolo?"Informazioni · "+R.titolo:"Informazioni sul ritiro");
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cambusa-codice-org");
