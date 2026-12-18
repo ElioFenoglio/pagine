@@ -27,6 +27,8 @@ body.admin nav button[aria-selected=true],nav button.adm[aria-selected=true]{bac
 .demo{background:#fff3d6;color:#6b4a00;border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:14px}
 section{padding:22px 0 40px}
 h2{font-family:Caveat,cursive;font-size:32px;line-height:1.05;margin:0 0 6px;color:var(--chestnut)}
+#f .h-mangi .sez-flag{font-family:"Nunito Sans",system-ui,sans-serif;margin-top:6px}
+#f .h-mangi{margin:8px 0 16px;padding-top:18px;border-top:1px solid var(--line)}body.admin #f .h-mangi{color:#b3261e}
 .lead{color:var(--mute);margin:0 0 18px}
 form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
 fieldset{border:0;padding:0;margin:0 0 22px}
@@ -231,7 +233,7 @@ body.admin #adm-in{display:none}
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
   <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul raduno</h3><div id="i-info-c"></div></section>
-  <h2>Come mangi?</h2>
+  <h2>Chi sei?</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
   <form id="f" novalidate>
@@ -241,10 +243,11 @@ body.admin #adm-in{display:none}
       <fieldset id="w-contatto"><label class="lab" for="contatto">Cellulare o email <span class="hint">(solo per riconoscerti)</span></label>
         <input type="text" id="contatto" autocomplete="tel"><div class="err">Serve un cellulare o un'email</div></fieldset>
     </div>
+    <div id="w-titmangi" data-sez="titmangi"><h2 class="h-mangi">Come mangi?</h2></div>
     <fieldset id="w-persone" data-sez="persone"><legend>Ai pasti siete in <span class="hint">(1 se vieni da solo)</span></legend>
       <div class="step"><button type="button" id="meno" aria-label="Meno">−</button><output id="persone">1</output><button type="button" id="piu" aria-label="Più">+</button></div>
     </fieldset>
-    <fieldset id="w-alim" data-sez="alim"><legend>Come mangi</legend><div class="opts" id="alim"></div></fieldset>
+    <fieldset id="w-alim" data-sez="alim"><legend>Che alimentazione segui</legend><div class="opts" id="alim"></div></fieldset>
     <fieldset id="w-intol" data-sez="intol"><legend>Intolleranze o allergie</legend><div class="opts" id="intol"></div></fieldset>
     <fieldset id="w-grav" hidden><legend>Quanto è delicato?</legend><div class="opts" id="grav"></div></fieldset>
     <fieldset id="w-note" data-sez="note"><label class="lab" for="note">Altro da sapere <span class="hint">(facoltativo)</span></label>
@@ -663,7 +666,7 @@ document.querySelectorAll("input[name=tutto]").forEach(i=>i.addEventListener("ch
 let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
-  b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab").append(b)});
+  b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&!("nascoste" in D.raduno));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cambusa-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
