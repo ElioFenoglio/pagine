@@ -83,7 +83,7 @@ function prepara() {
   // la password organizzatore (fissa) prende il posto del vecchio "Codice organizzatori", che resta valido finché c'è
   if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
   if (!chiavi.includes('Password organizzatore')) rad.appendRow(['Password organizzatore', PASSWORD_ORG_INIZIALE]);
-  ['Schede disattivate', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa']
+  ['Schede disattivate', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa', 'Cosa portare']
     .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
   if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
@@ -242,7 +242,7 @@ function leggiRaduno() {
     quando: quandoEDove(r) || r['Quando e dove'] || '',
     dal: dataIso(r['Dal']), al: dataIso(r['Al']),
     ritrovo: r['Ritrovo'] || '', posto: r['Posto'] || '', mappa: /^https:\/\//.test(r['Link mappa'] || '') ? r['Link mappa'] : '', indirizzo: r['Indirizzo e come arrivare'] || '',
-    accessibilita: r['Accessibilità'] || '', note: r['Note per chi partecipa'] || '',
+    accessibilita: r['Accessibilità'] || '', note: r['Note per chi partecipa'] || '', cosaPortare: r['Cosa portare'] || '',
     pasti: (r['Pasti'] || '').split(',').map(s => s.trim()).filter(Boolean),
     quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
     aperte: !/^no/i.test(r['Iscrizioni aperte'] || 'sì'),
@@ -409,7 +409,7 @@ function passwordOrgGiusta(p) {
 
 /** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
 const CAMPI_RADUNO = [['titolo', 'Titolo'], ['dal', 'Dal'], ['al', 'Al'], ['ritrovo', 'Ritrovo'], ['posto', 'Posto'], ['mappa', 'Link mappa'],
-  ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'],
+  ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'], ['cosaportare', 'Cosa portare'],
   ['pasti', 'Pasti'], ['quota', 'Spesa a testa'], ['aperte', 'Iscrizioni aperte'], ['chiude', 'Chiudi iscrizioni il'],
   ['parola', "Parola d'accesso"], ['email', 'Email di chi organizza'], ['whatsapp', 'WhatsApp']];
 const CAMPI_DATA = ['dal', 'al', 'chiude'];
@@ -447,7 +447,7 @@ function salvaRaduno(d) {
   const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO);
   CAMPI_RADUNO.forEach(([k, riga]) => {
     let val = (k === 'aperte' || k === 'whatsapp') ? (/^no/i.test(String(x[k] || '')) ? 'no' : 'sì')
-      : k === 'parola' ? parola : t(x[k], /indirizzo|accessibilita|note|mappa/.test(k) ? 1000 : 200);
+      : k === 'parola' ? parola : t(x[k], /indirizzo|accessibilita|note|mappa|cosaportare/.test(k) ? 1000 : 200);
     if (k === 'pasti') val = val.split(',').map(s => s.trim()).filter(Boolean).join(', ');
     scriviVoce(rad, riga, val);
   });

@@ -175,6 +175,14 @@ body.admin #adm-in{display:none}
 .sugg button:last-child{border-bottom:0}.sugg button b{display:block}.sugg .vuoto{margin:0;border:0}.sugg .sugg-x{color:var(--mute);font-size:14px}
 #ra-mappa-v{display:inline-block;margin-top:6px}
 .sub a,.infor a{color:inherit;font-weight:700}
+.infobox{background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:14px 16px 6px;margin:0 0 20px}
+.infobox>h3{margin:0 0 10px;font-size:18px;color:var(--board)}
+.infobox .ib{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.infobox .ib h4{margin:0;font-size:15px;color:var(--mute);font-weight:800}.infobox .ib p{margin:0;white-space:pre-line}
+.infobox .ib.porta{background:#e8f2e4;border:1.5px solid #b8d4b0;border-radius:10px;padding:10px 12px;margin:8px 0}
+.infobox a{color:var(--board);font-weight:800}
+.infobox a.maps{display:inline-block;margin-left:6px;padding:1px 8px;border:1.5px solid var(--board);border-radius:999px;font-size:13px;text-decoration:none;white-space:nowrap}
+@media(max-width:440px){.infobox .ib{grid-template-columns:1fr;gap:2px}}
 .info-link{display:block;background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:var(--board);font-weight:800;font-size:17px;text-decoration:none}
 .info-link span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 #attesa{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(246,244,239,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:at-fade .2s ease}
@@ -222,7 +230,7 @@ body.admin #adm-in{display:none}
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
-  <a href="#info" class="info-link" id="i-info">ℹ️ Informazioni sul raduno <span>date, ritrovo, come arrivare, accessibilità</span></a>
+  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul raduno</h3><div id="i-info-c"></div></section>
   <h2>Come mangi?</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
@@ -384,7 +392,8 @@ body.admin #adm-in{display:none}
       <input type="text" id="ra-mappa" placeholder="https://maps.google.com/…" autocapitalize="none"><a id="ra-mappa-v" class="porto" target="_blank" rel="noopener" hidden>Apri in Google Maps ↗</a></fieldset>
     <fieldset><label class="lab" for="ra-indirizzo">Indirizzo e come arrivare</label><textarea id="ra-indirizzo" placeholder="Indirizzo, ultimi chilometri, parcheggio, stazione più vicina"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
-    <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. portare lenzuola e asciugamani, scarpe comode"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. regole della casa, animali, orari di silenzio"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-cosaportare">Cosa portare</label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
     <h3 class="grp">Pasti e iscrizioni</h3>
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
@@ -420,11 +429,7 @@ body.admin #adm-in{display:none}
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore su questo telefono</button></div>
 </section>
 </main>
-<dialog id="info-r" aria-labelledby="info-t"><div class="ir-in">
-  <button type="button" class="ir-x" id="info-x" aria-label="Chiudi">×</button>
-  <h2 id="info-t">Il raduno</h2><div id="info-c"></div>
-  <div class="tools" style="margin:18px 0 0"><button class="btn" type="button" id="info-ok">Chiudi</button></div>
-</div></dialog>
+
 
 <div id="attesa" hidden role="status" aria-live="polite"><div class="at-in"><span class="at-giro" aria-hidden="true"></span><span>Un momento, carico i dati…</span></div></div>
 
@@ -461,7 +466,7 @@ async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return
 const apiGet=q=>conAttesa(async()=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json());
 const apiPost=d=>conAttesa(async()=>(await fetch(API_URL,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json());
 
-const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"Portare lenzuola e asciugamani.",quota:"20–25 €",aperte:true,dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
+const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",aperte:true,dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
  menu:[{pasto:"Venerdì sera",portata:"Primo",piatto:"Risotto alla zucca",chi:"Silvia + Hilary",ingredienti:"riso, zucca, cipolla, parmigiano, burro",adatto:["V","GF"],stato:"approvato"},{pasto:"Venerdì sera",portata:"Secondo",piatto:"Pollo con pisellini",chi:"Tiziana",ingredienti:"pollo, piselli, cipolla, olio",adatto:["GF","SL","C"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Piatto unico",piatto:"Riso con curry di tofu e verdure",chi:"Jonah + Martina",ingredienti:"riso, tofu, verdure, curry, latte di cocco",adatto:["VG","V","GF","SL"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Dolce",piatto:"Crostata di more",chi:"Elena",ingredienti:"farina, burro, uova, zucchero, marmellata di more",adatto:["V"],stato:"da approvare"},{pasto:"Sabato sera",portata:"Primo",piatto:"Lenticchie con seitan e verza",chi:"Sonia",ingredienti:"lenticchie, seitan, verza, olio",adatto:["VG","V","SL"],stato:"approvato"},{pasto:"Sabato sera",portata:"Secondo",piatto:"Flan di verdure con fonduta",chi:"Franca",ingredienti:"verdure, uova, fonduta",adatto:["V","GF"],stato:"da approvare"},{pasto:"Domenica pranzo",portata:"Resti",piatto:"Si finisce quello che avanza",chi:"Tutti",ingredienti:"",adatto:[],stato:"approvato"}],
  dispensa:[{cosa:"Caffè",quantita:"1 pacco",scade:"",note:""},{cosa:"Cous cous integrale",quantita:"300 g",scade:"2027-03-31",note:""},{cosa:"Parmigiano",quantita:"200 g",scade:"2026-11-20",note:"in frigo"},{cosa:"Biscotti integrali",quantita:"2 pacchi",scade:"",note:""}],
@@ -1172,11 +1177,11 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
 function showOrgTab(){aggiornaAdmIscr();const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
-const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
+const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
   try{let r;
-    if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
+    if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,cosaportare:R.cosaPortare||"",pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
     RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
@@ -1189,7 +1194,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
@@ -1244,26 +1249,21 @@ function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","
   if(a){const [y1,m1,g1]=a.split("-").map(Number),[y2,m2,g2]=b.split("-").map(Number);
     q=a===b?`${g1} ${M[m1-1]} ${y1}`:y1===y2&&m1===m2?`${g1}–${g2} ${M[m1-1]} ${y1}`:y1===y2?`${g1} ${M[m1-1]} – ${g2} ${M[m2-1]} ${y1}`:`${g1} ${M[m1-1]} ${y1} – ${g2} ${M[m2-1]} ${y2}`}
   return [q,posto].filter(Boolean).join(", ")}
-function drawRaduno(){}
-/* "paginetta" con le informazioni del raduno: si apre toccando data e posto in alto */
+/* riquadro "Informazioni sul raduno" sempre aperto in cima alla scheda Iscrizione e informazioni */
 const dataLunga=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";
   const g=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return g.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
-function apriInfo(){const R=D.raduno||{};
+function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   const quando=R.dal?(R.al&&R.al!==R.dal?`Da ${dataLunga(R.dal)} a ${dataLunga(R.al)}`:dataLunga(R.dal)):R.quando||"";
   // accanto al nome della struttura il link a Google Maps (quello salvato, o una ricerca del posto)
   const mappa=R.mappa||(R.posto||R.indirizzo?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([R.posto,R.indirizzo].filter(Boolean).join(", ")):"");
   const link=mappa?` <a class="maps" href="${esc(mappa)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:"";
   const doveHtml=(R.posto?`<strong>${esc(R.posto.trim())}</strong>${link}`:link.trim())+(R.indirizzo?`<br>${esc(R.indirizzo.trim())}`:"");
-  const blocchi=[["Quando",quando],["Ritrovo",R.ritrovo],["Dove",doveHtml?" ":""],["Accessibilità",R.accessibilita],["Altro da sapere",R.note],
-    ["Spesa a testa",R.quota],["Pasti",(R.pasti||[]).join(", ")]].filter(x=>x[1]);
-  $("info-t").textContent=R.titolo||"Il raduno";
-  $("info-c").innerHTML=blocchi.map(([k,v])=>`<section><h3>${esc(k)}</h3><p>${k==="Dove"?doveHtml:esc(v.trim())}</p></section>`).join("")
-    +(R.accessibilita||R.note?"":`<p class="priv" style="margin-top:6px">Le altre informazioni le aggiunge chi organizza.</p>`);
-  const dl=$("info-r");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
-const chiudiInfo=()=>{const dl=$("info-r");if(dl.close)dl.close();else dl.removeAttribute("open")};
-$("i-info").addEventListener("click",e=>{e.preventDefault();if(D)apriInfo()});
-$("info-x").onclick=$("info-ok").onclick=chiudiInfo;
-$("info-r").addEventListener("click",e=>{if(e.target===$("info-r"))chiudiInfo()});
+  const blocchi=[["Quando",quando&&esc(quando)],["Ritrovo",R.ritrovo&&esc(R.ritrovo.trim())],["Dove",doveHtml],["Cosa portare",R.cosaPortare&&esc(R.cosaPortare.trim())],
+    ["Accessibilità",R.accessibilita&&esc(R.accessibilita.trim())],["Altro da sapere",R.note&&esc(R.note.trim())],
+    ["Spesa a testa",R.quota&&esc(R.quota)],["Pasti",esc((R.pasti||[]).join(", "))]].filter(x=>x[1]);
+  $("i-info-t").textContent="ℹ️ "+(R.titolo?"Informazioni · "+R.titolo:"Informazioni sul raduno");
+  $("i-info-c").innerHTML=blocchi.map(([k,v])=>`<div class="ib${k==="Cosa portare"?" porta":""}"><h4>${k==="Cosa portare"?"🎒 ":""}${esc(k)}</h4><p>${v}</p></div>`).join("")
+    ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
 const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
 function vediMappa(){const u=$("ra-mappa").value.trim(),ok=/^https:\/\//.test(u);$("ra-mappa-v").hidden=!ok;if(ok)$("ra-mappa-v").href=u}
