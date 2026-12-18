@@ -188,7 +188,7 @@ body.admin #adm-in{display:none}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-#info-c h3{margin:0 0 4px;font-size:16px}#info-c p{margin:0;white-space:pre-line}#info-c a{color:var(--board);font-weight:800}#v-r .grp{font-size:18px;margin:24px 0 10px}
+#info-c h3{margin:0 0 4px;font-size:16px}#info-c p{margin:0;white-space:pre-line}#info-c a{color:var(--board);font-weight:800}#info-c a.maps{display:inline-block;margin-left:6px;padding:1px 8px;border:1.5px solid var(--board);border-radius:999px;font-size:13px;vertical-align:1px;text-decoration:none;white-space:nowrap}#v-r .grp{font-size:18px;margin:24px 0 10px}
 @media(max-width:600px){.dish{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1241,11 +1241,14 @@ const dataLunga=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return
   const g=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return g.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
 function apriInfo(){const R=D.raduno||{};
   const quando=R.dal?(R.al&&R.al!==R.dal?`Da ${dataLunga(R.dal)} a ${dataLunga(R.al)}`:dataLunga(R.dal)):R.quando||"";
-  const dove=[R.posto,R.indirizzo].filter(Boolean).join("\n");
-  const blocchi=[["Quando",quando],["Ritrovo",R.ritrovo],["Dove",dove||(R.mappa?" ":"")],["Accessibilità",R.accessibilita],["Altro da sapere",R.note],
+  // accanto al nome della struttura il link a Google Maps (quello salvato, o una ricerca del posto)
+  const mappa=R.mappa||(R.posto||R.indirizzo?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([R.posto,R.indirizzo].filter(Boolean).join(", ")):"");
+  const link=mappa?` <a class="maps" href="${esc(mappa)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:"";
+  const doveHtml=(R.posto?`<strong>${esc(R.posto.trim())}</strong>${link}`:link.trim())+(R.indirizzo?`<br>${esc(R.indirizzo.trim())}`:"");
+  const blocchi=[["Quando",quando],["Ritrovo",R.ritrovo],["Dove",doveHtml?" ":""],["Accessibilità",R.accessibilita],["Altro da sapere",R.note],
     ["Spesa a testa",R.quota],["Pasti",(R.pasti||[]).join(", ")]].filter(x=>x[1]);
   $("info-t").textContent=R.titolo||"Il raduno";
-  $("info-c").innerHTML=blocchi.map(([k,v])=>`<section><h3>${esc(k)}</h3><p>${esc(v.trim())}${k==="Dove"&&R.mappa?`${v.trim()?"<br>":""}<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Apri in Google Maps ↗</a>`:""}</p></section>`).join("")
+  $("info-c").innerHTML=blocchi.map(([k,v])=>`<section><h3>${esc(k)}</h3><p>${k==="Dove"?doveHtml:esc(v.trim())}</p></section>`).join("")
     +(R.accessibilita||R.note?"":`<p class="priv" style="margin-top:6px">Le altre informazioni le aggiunge chi organizza.</p>`);
   const dl=$("info-r");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
 const chiudiInfo=()=>{const dl=$("info-r");if(dl.close)dl.close();else dl.removeAttribute("open")};
