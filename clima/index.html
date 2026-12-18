@@ -72,8 +72,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 .sub{align-self:stretch;margin:0 0 4px 28px;padding-left:12px;border-left:2px solid var(--acc)}
 .opt:has(input:checked){border-color:var(--acc)}
 .hide{display:none!important}
-.calc{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px}
-.calc b{font-size:20px;font-weight:600}
+.calc{background:transparent;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:15px;color:var(--mute);user-select:none;cursor:default}
+.calc b{font-size:20px;font-weight:600;color:var(--mute)}
+.calc small{display:block;font-size:13px;margin-top:2px}
+input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;border-style:dashed!important}
 </style>
 <main>
 <form id="frm" novalidate>
@@ -141,7 +143,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 <div class="g">
 <div class="f s3"><label for="sup">Superficie dell'unità (m²) <b>*</b></label><input type="number" id="sup" inputmode="decimal" min="5" step="any"><span class="msg"></span></div>
 <div class="f s3"><label for="alt">Altezza dei locali (m) <b>*</b></label><input type="number" id="alt" inputmode="decimal" min="2" max="10" step="0.05" value="2.70"><span class="small">Se non la conosce lasci 2,70.</span><span class="msg"></span></div>
-<div class="f"><div class="calc">Volume indicativo: <b id="vol">—</b> m³</div></div>
+<div class="f"><div class="calc" aria-live="polite">Volume indicativo: <b id="vol">—</b> m³<small>Calcolato in automatico da superficie × altezza</small></div></div>
 <div class="f"><label>Il climatizzatore serve <b>*</b></label><div class="opts">
 <label class="opt"><input type="radio" name="zona" id="zona_t" value="Tutta l'unità" checked> Tutta l'unità</label>
 <label class="opt"><input type="radio" name="zona" id="zona_p" value="Solo alcuni locali"> Solo alcuni locali</label></div></div>
