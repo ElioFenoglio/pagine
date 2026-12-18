@@ -128,6 +128,10 @@ textarea{min-height:80px}
 .btn.del{color:var(--warn);border-color:var(--warn)}
 @media(max-width:440px){nav{gap:3px}nav button{font-size:13px;padding:0 2px;white-space:nowrap}}
 [hidden]{display:none!important}
+input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
+#v-r fieldset{margin-bottom:14px}#v-r .grp{font-size:18px;margin:24px 0 10px}
 @media(max-width:600px){.dish{grid-template-columns:1fr}}
 </style>
 </head>
@@ -140,6 +144,7 @@ textarea{min-height:80px}
     <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi</button>
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
+    <button role="tab" id="tab-r" aria-selected="false" aria-controls="v-r" hidden>Raduno</button>
   </nav>
 </div></header>
 <main class="wrap">
@@ -152,11 +157,13 @@ textarea{min-height:80px}
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Entra</button></div>
     <div class="msg" id="g-msg" role="status"></div>
   </form>
+  <p class="priv">Chi organizza entra con la sua password: così vede anche la scheda Raduno.</p>
 </section>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
   <h2>Come mangi?</h2>
+  <div class="infor" id="i-raduno" hidden></div>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <form id="f" novalidate>
     <div class="two">
@@ -217,7 +224,7 @@ textarea{min-height:80px}
     <div class="msg" id="pf-msg" role="status"></div>
   </form></div>
   <div id="m-code" hidden><form id="m-cf" class="list" style="padding:16px" novalidate>
-    <label class="lab" for="m-codice">Codice organizzatori <span class="hint">(ce l'ha chi organizza)</span></label>
+    <label class="lab" for="m-codice">Password organizzatore <span class="hint">(ce l'ha chi organizza)</span></label>
     <input type="text" id="m-codice" autocomplete="off" autocapitalize="none">
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="m-cancel1">Annulla</button></div>
     <div class="msg" id="m-cmsg" role="status"></div></form></div>
@@ -272,7 +279,7 @@ textarea{min-height:80px}
     <div class="tools" style="margin-top:16px"><button class="btn ghost" id="d-edit">Aggiorna la dispensa</button></div>
     <p class="priv">Si aggiorna alla fine di ogni raduno, prima di partire: chi organizza la cambusa guarda in dispensa e in frigo e scrive cosa avanza.</p></div>
   <div id="d-code" hidden><form id="d-cf" class="list" style="padding:16px" novalidate>
-    <label class="lab" for="d-codice">Codice organizzatori <span class="hint">(ce l'ha chi organizza)</span></label>
+    <label class="lab" for="d-codice">Password organizzatore <span class="hint">(ce l'ha chi organizza)</span></label>
     <input type="text" id="d-codice" autocomplete="off" autocapitalize="none">
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="d-cancel1">Annulla</button></div>
     <div class="msg" id="d-cmsg" role="status"></div></form></div>
@@ -283,6 +290,50 @@ textarea{min-height:80px}
     <div class="tools"><button class="btn" type="button" id="d-save">Salva la dispensa</button><button class="btn ghost" type="button" id="d-cancel2">Annulla</button></div>
     <div class="msg" id="d-msg" role="status"></div>
   </div>
+</section>
+<section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
+  <h2>Il raduno</h2>
+  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno" e i partecipanti vedono date, posto, ritrovo e accessibilità nella scheda Iscrizione.</p>
+  <form id="ra-f" novalidate>
+    <h3 class="grp">Quando e dove</h3>
+    <fieldset><label class="lab" for="ra-titolo">Titolo del raduno</label><input type="text" id="ra-titolo"></fieldset>
+    <div class="two">
+      <fieldset><label class="lab" for="ra-dal">Dal</label><input type="date" id="ra-dal"></fieldset>
+      <fieldset><label class="lab" for="ra-al">Al</label><input type="date" id="ra-al"></fieldset>
+    </div>
+    <fieldset><label class="lab" for="ra-ritrovo">Ritrovo <span class="hint">(giorno, ora e punto d'incontro)</span></label><input type="text" id="ra-ritrovo" placeholder="Es. venerdì 6 alle 17, al cancello"></fieldset>
+    <fieldset><label class="lab" for="ra-posto">Posto</label><input type="text" id="ra-posto" placeholder="Es. Pian della Castagna"></fieldset>
+    <fieldset><label class="lab" for="ra-indirizzo">Indirizzo e come arrivare</label><textarea id="ra-indirizzo" placeholder="Indirizzo, ultimi chilometri, parcheggio, stazione più vicina"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. portare lenzuola e asciugamani, scarpe comode"></textarea></fieldset>
+    <h3 class="grp">Pasti e iscrizioni</h3>
+    <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
+    <div class="two">
+      <fieldset><label class="lab" for="ra-quota">Spesa a testa</label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
+      <fieldset><label class="lab" for="ra-aperte">Iscrizioni aperte</label><select id="ra-aperte"><option>sì</option><option>no</option></select></fieldset>
+    </div>
+    <div class="two">
+      <fieldset><label class="lab" for="ra-chiude">Chiudi le iscrizioni il <span class="hint">(facoltativo)</span></label><input type="date" id="ra-chiude"></fieldset>
+      <fieldset><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
+    </div>
+    <h3 class="grp">Parola d'accesso del raduno</h3>
+    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti nel gruppo WhatsApp; puoi cambiarla a ogni raduno)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
+    <p class="priv" style="margin-top:0">Se cambi i pasti a raduno già avviato, lo schema del menu si rifà con "Nuovo raduno" dal foglio.</p>
+    <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il raduno</button></div>
+    <div class="msg" id="ra-msg" role="status"></div>
+  </form>
+  <h3 class="grp" style="font-size:18px;margin-top:30px">La tua password da organizzatore</h3>
+  <p class="lead">Vale sempre, per tutti i raduni. Per cambiarla serve quella attuale.</p>
+  <form id="pw-f" class="list" style="padding:16px" novalidate>
+    <fieldset><label class="lab" for="pw-old">Password attuale</label><input type="password" id="pw-old" autocomplete="current-password"></fieldset>
+    <div class="two">
+      <fieldset><label class="lab" for="pw-new">Nuova password <span class="hint">(almeno 5 caratteri)</span></label><input type="password" id="pw-new" autocomplete="new-password"></fieldset>
+      <fieldset><label class="lab" for="pw-new2">Riscrivi la nuova</label><input type="password" id="pw-new2" autocomplete="new-password"></fieldset>
+    </div>
+    <div class="tools" style="margin:0"><button class="btn" type="submit">Cambia la password</button></div>
+    <div class="msg" id="pw-msg" role="status"></div>
+  </form>
+  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore su questo telefono</button></div>
 </section>
 </main>
 
@@ -589,7 +640,7 @@ function cover(p){
 }
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
-  const R=D.raduno;
+  const R=D.raduno;drawRaduno();
   $("t").textContent="Il cortile · "+R.titolo;
   $("sub").textContent=[R.quando,R.quota&&R.quota+" a testa"].filter(Boolean).join(" · ");
   const T=D.totali||{};
@@ -648,14 +699,14 @@ $("d-edit").onclick=()=>{if(mem.get("cambusa-codice-org")||!API_URL)startEdit();
 $("d-cancel1").onclick=$("d-cancel2").onclick=()=>dMode("view");
 $("d-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("d-codice").value.trim(),m=$("d-cmsg");if(!c)return;
   try{const r=await apiPost({a:"codice",codice:c});
-    if(r.ok){mem.set("cambusa-codice-org",c);startEdit()}else{m.textContent="Codice sbagliato.";m.className="msg ko"}}
+    if(r.ok){setOrg(c);startEdit()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").disabled=true;
   const voci=dRows.filter(v=>v.cosa.trim());
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.dispensa=voci;D.raduno.dispensaAggiornata=oggi;r={ok:true}}
     else{r=await apiPost({a:"dispensa",codice:mem.get("cambusa-codice-org"),voci});
-      if(!r.ok&&/codice/i.test(r.errore||"")){mem.set("cambusa-codice-org","")}}
+      if(!r.ok&&/codice|password/i.test(r.errore||"")){setOrg("")}}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(r.info)D=r.info;drawDispensa();dMode("view");
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
@@ -724,13 +775,13 @@ function startMenu(){loadNomi();nIng={};mRows=D.menu.map(m=>{const r={...m,adatt
 $("m-edit").onclick=()=>{$("c-msg").className="msg";if(isOrg())startMenu();else{cMode("code");$("m-codice").focus()}};
 $("m-cancel1").onclick=$("m-cancel2").onclick=()=>cMode("view");
 $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-codice").value.trim(),m=$("m-cmsg");if(!c)return;
-  try{const r=await apiPost({a:"codice",codice:c});if(r.ok){mem.set("cambusa-codice-org",c);startMenu()}else{m.textContent="Codice sbagliato.";m.className="msg ko"}}
+  try{const r=await apiPost({a:"codice",codice:c});if(r.ok){setOrg(c);startMenu()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").disabled=true;
   const menu=mRows.filter(r=>r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,...r})=>r),portare=pRows.filter(r=>r.cosa.trim()),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
-    else{r=await apiPost({a:"menu",codice:mem.get("cambusa-codice-org"),menu,portare,nuovi});if(!r.ok&&/codice/i.test(r.errore||""))mem.set("cambusa-codice-org","")}
+    else{r=await apiPost({a:"menu",codice:mem.get("cambusa-codice-org"),menu,portare,nuovi});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     nIng={};if(r.info)D=r.info;drawCambusa();cMode("view");scrollTo(0,0);
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
@@ -920,11 +971,61 @@ function waPassaggi(){
   return L.join("\n")}
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 
+/* ---------- scheda Raduno (solo chi organizza) ---------- */
+function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
+function showOrgTab(){const on=isOrg();$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+const RA=["titolo","dal","al","ritrovo","posto","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
+let raDemo=null;
+async function apriRaduno(){const m=$("ra-msg");m.className="msg";
+  try{let r;
+    if(!API_URL){const R=D.raduno;raDemo=raDemo||{titolo:R.titolo,dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"",pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
+    else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
+    if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
+    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));
+  }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del raduno. Riprova.";m.className="msg ko"}}
+$("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
+  const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
+  if(!dati.parola){m.textContent="Scrivi la parola d'accesso del raduno: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
+  if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
+  $("ra-save").disabled=true;
+  try{let r;
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
+      if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
+      // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
+      if(r.ok&&vecchia!==mem.get("cambusa-codice-org"))mem.set("cambusa-parola",dati.parola)}
+    if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
+    if(r.info)D=r.info;drawCambusa();drawRaduno();
+    m.textContent="Salvato nel foglio ✓";m.className="msg ok";
+  }catch(err){m.textContent=err.message||"Connessione non riuscita. Riprova.";m.className="msg ko"}
+  $("ra-save").disabled=false});
+$("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-msg");m.className="msg";
+  const vecchia=$("pw-old").value.trim(),nuova=$("pw-new").value.trim();
+  const ko=t=>{m.textContent=t;m.className="msg ko"};
+  if(!vecchia)return ko("Scrivi la password attuale.");
+  if(nuova.length<5)return ko("La nuova password deve avere almeno 5 caratteri.");
+  if(nuova!==$("pw-new2").value.trim())return ko("Le due nuove password non sono uguali.");
+  try{let r;
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));r=vecchia===(mem.get("cambusa-pw-demo")||"admin")?(mem.set("cambusa-pw-demo",nuova),{ok:true}):{ok:false,errore:"La password attuale non è giusta."}}
+    else r=await apiPost({a:"passwordOrg",vecchia,nuova});
+    if(!r.ok)return ko(r.errore||"Non è stato possibile cambiarla.");
+    if(API_URL){if(parola()===vecchia)mem.set("cambusa-parola",nuova);setOrg(nuova)}
+    $("pw-old").value=$("pw-new").value=$("pw-new2").value="";
+    m.textContent="Password cambiata ✓ Da ora entri con quella nuova.";m.className="msg ok";
+  }catch(err){ko("Connessione non riuscita. Riprova.")}});
+$("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
+  if(API_URL&&parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
+/* riquadro con i dati del raduno, per i partecipanti (scheda Iscrizione) */
+function drawRaduno(){const R=D.raduno||{},box=$("i-raduno");
+  const righe=[["Ritrovo",R.ritrovo],["Dove",[R.posto,R.indirizzo].filter(Boolean).join("\n")],["Accessibilità",R.accessibilita],["Da sapere",R.note]].filter(x=>x[1]);
+  box.hidden=!righe.length;
+  box.innerHTML=`<h3>Il raduno</h3>`+righe.map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")}
+
 /* ---------- aggiornamento automatico ---------- */
 const stamp=()=>{const d=new Date();$("upd").textContent=`Aggiornata alle ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}, si aggiorna da sola.`};
 async function refresh(){
   if(!API_URL||!parola()||!D||document.hidden)return;
-  if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden)return;
+  if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden||!$("v-r").hidden)return;
   if(document.querySelector(".scegli:not([hidden])"))return;
   if($("addp-cosa")&&$("addp-cosa").value.trim())return;
   try{const r=await apiGet("a=info");if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){}
@@ -933,18 +1034,18 @@ setInterval(refresh,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 
 /* ---------- schede ---------- */
-const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa"};
+const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"raduno"};
 function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
-Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k!=="i")refresh()});
+Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k!=="i")refresh()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
-{const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash);if(h)tab(h)}
+{const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"||isOrg()));if(h)tab(h)}
 
 /* ---------- avvio ---------- */
-const panels=["v-i","v-c","v-p","v-d"];
+const panels=["v-i","v-c","v-p","v-d","v-r"];
 function lock(on){$("gate").hidden=!on;document.querySelector("nav").hidden=on;if(on)panels.forEach(id=>$(id).hidden=true)}
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cambusa-parola",w);$("g-msg").className="msg";
-  try{const r=await apiGet("a=info");if(r.ok){D=r;lock(false);tab("i");start2()}else{$("g-msg").textContent="Parola sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
+  try{const r=await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else tab("i");start2()}else{$("g-msg").textContent="Parola sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
   catch(err){$("g-msg").textContent="Connessione non riuscita. Riprova.";$("g-msg").className="msg ko"}});
 (async()=>{
   try{
@@ -958,7 +1059,7 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
   start2();
 })();
 async function start2(){
-  drawCambusa();drawDispensa();drawPassaggi();stamp();
+  showOrgTab();drawCambusa();if(!$("v-r").hidden)apriRaduno();drawDispensa();drawPassaggi();stamp();
   const cod=mem.get("cambusa-codice");let mine=null;
   if(cod&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(cod));if(r.ok)mine=r.iscrizione}catch(e){}}
   else if(cod){try{mine=JSON.parse(mem.get("cambusa-dati"))}catch(e){}}
