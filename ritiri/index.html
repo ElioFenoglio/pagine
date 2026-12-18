@@ -156,8 +156,8 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .sub a,.infor a{color:inherit;font-weight:700}
 .info-link{display:block;background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:var(--board);font-weight:800;font-size:17px;text-decoration:none}
 .info-link span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
-#info-r{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -374,7 +374,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
       <fieldset><label class="lab" for="pw-new">Nuova password <span class="hint">(almeno 5 caratteri)</span></label><input type="password" id="pw-new" autocomplete="new-password"></fieldset>
       <fieldset><label class="lab" for="pw-new2">Riscrivi la nuova</label><input type="password" id="pw-new2" autocomplete="new-password"></fieldset>
     </div>
-    <div class="tools" style="margin:0"><button class="btn" type="submit">Cambia la password</button></div>
+    <div class="tools" style="margin:0"><button class="btn" type="submit" id="pw-btn">Cambia la password</button></div>
     <div class="msg" id="pw-msg" role="status"></div>
   </form>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore su questo telefono</button></div>
@@ -384,6 +384,12 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
   <button type="button" class="ir-x" id="info-x" aria-label="Chiudi">×</button>
   <h2 id="info-t">Il raduno</h2><div id="info-c"></div>
   <div class="tools" style="margin:18px 0 0"><button class="btn" type="button" id="info-ok">Chiudi</button></div>
+</div></dialog>
+
+<dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
+  <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
+  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Raduno.</p>
+  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="pw-ok-b">OK</button></div>
 </div></dialog>
 
 <script>
@@ -1089,20 +1095,28 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
     m.textContent=API_URL?"Salvato nel foglio ✓":"Salvato ✓ (pagina di prova: il foglio non cambia)";m.className="msg ok";
   }catch(err){m.textContent=err.message||"Connessione non riuscita. Riprova.";m.className="msg ko"}
   $("ra-save").disabled=false});
-$("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-msg");m.className="msg";
+let pwInCorso=false;
+$("pw-f").addEventListener("submit",async e=>{e.preventDefault();if(pwInCorso)return;const m=$("pw-msg");m.className="msg";
   const vecchia=$("pw-old").value.trim(),nuova=$("pw-new").value.trim();
   const ko=t=>{m.textContent=t;m.className="msg ko"};
   if(!vecchia)return ko("Scrivi la password attuale.");
   if(nuova.length<5)return ko("La nuova password deve avere almeno 5 caratteri.");
   if(nuova!==$("pw-new2").value.trim())return ko("Le due nuove password non sono uguali.");
+  if(nuova===vecchia)return ko("La nuova password è uguale a quella attuale.");
+  pwInCorso=true;$("pw-btn").disabled=true;$("pw-btn").textContent="Sto cambiando la password…";m.textContent="Un momento…";m.className="msg";
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));r=vecchia===(mem.get("cambusa-pw-demo")||"admin")?(mem.set("cambusa-pw-demo",nuova),{ok:true}):{ok:false,errore:"La password attuale non è giusta."}}
     else r=await apiPost({a:"passwordOrg",vecchia,nuova});
     if(!r.ok)return ko(r.errore||"Non è stato possibile cambiarla.");
-    if(API_URL){if(parola()===vecchia)mem.set("cambusa-parola",nuova);setOrg(nuova)}
-    $("pw-old").value=$("pw-new").value=$("pw-new2").value="";
-    m.textContent="Password cambiata ✓ Da ora entri con quella nuova.";m.className="msg ok";
-  }catch(err){ko("Connessione non riuscita. Riprova.")}});
+    $("pw-old").value=$("pw-new").value=$("pw-new2").value="";m.textContent="";
+    const dl=$("pw-ok");if(dl.showModal)dl.showModal();else dl.setAttribute("open","");$("pw-ok-b").focus();
+  }catch(err){ko("Connessione non riuscita. Riprova.")}
+  finally{pwInCorso=false;$("pw-btn").disabled=false;$("pw-btn").textContent="Cambia la password"}});
+/* dopo il cambio: si esce e si rientra con la password nuova (poi si torna alla scheda Raduno) */
+function rientra(){const dl=$("pw-ok");if(dl.close)dl.close();else dl.removeAttribute("open");
+  setOrg("");mem.set("cambusa-parola","");$("g-p").value="";lock(true);
+  $("g-msg").textContent="Entra con la password nuova.";$("g-msg").className="msg ok";window.scrollTo(0,0);$("g-p").focus()}
+$("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventDefault();rientra()});
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
