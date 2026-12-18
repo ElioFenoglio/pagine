@@ -21,9 +21,9 @@ nav{display:flex;gap:4px}
 nav button{flex:1;min-height:48px;font-size:15px;padding:0 6px;border:0;border-radius:12px 12px 0 0;background:#273930;color:#b8d4b0;font:inherit;font-weight:800;cursor:pointer}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 /* schede solo per l'amministratore: rosse */
-nav button.adm{background:#7a2318;color:#ffd6cc}
-nav button.adm[aria-selected=true]{background:#b3261e;color:#fff}
-#v-r{border-top:5px solid #b3261e;padding-top:14px}#v-r h2{color:#b3261e}
+body.admin #tab-c,body.admin #tab-d,nav button.adm{background:#7a2318;color:#ffd6cc}
+body.admin #tab-c[aria-selected=true],body.admin #tab-d[aria-selected=true],nav button.adm[aria-selected=true]{background:#b3261e;color:#fff}
+#v-r,body.admin #v-c,body.admin #v-d{border-top:5px solid #b3261e;padding-top:14px}#v-r h2,body.admin #v-c>h2,body.admin #v-d>h2{color:#b3261e}
 .demo{background:#fff3d6;color:#6b4a00;border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:14px}
 section{padding:22px 0 40px}
 h2{font-family:Caveat,cursive;font-size:32px;line-height:1.05;margin:0 0 6px;color:var(--chestnut)}
@@ -978,7 +978,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=!!mem.get("cambusa-codice-org");$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
 const RA=["titolo","dal","al","ritrovo","posto","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1050,7 +1050,7 @@ const panels=["v-i","v-c","v-p","v-d","v-r"];
 function lock(on){$("gate").hidden=!on;document.querySelector("nav").hidden=on;if(on)panels.forEach(id=>$(id).hidden=true)}
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cambusa-parola",w);$("g-msg").className="msg";
-  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else tab("i");start2()}else{$("g-msg").textContent="Password sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
+  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()}else{$("g-msg").textContent="Password sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
   catch(err){$("g-msg").textContent="Connessione non riuscita. Riprova.";$("g-msg").className="msg ko"}});
 (async()=>{
   try{
