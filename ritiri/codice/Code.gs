@@ -4,7 +4,8 @@
  * Poi: menu "Tam tam" > "Prepara il foglio", e Pubblica come App web.
  *
  * Automatico (una volta al giorno, verso le 7):
- *  - chiude le iscrizioni alla data "Chiudi iscrizioni il" e manda il riepilogo per email a chi organizza;
+ *  - (le iscrizioni sono sempre aperte: chi riceve la password è già stato accettato da chi guida il ritiro;
+ *     il riepilogo per email si manda dal menu Tam tam → Manda ora il riepilogo per email);
  *  - cancella i fogli "Archivio …" (dati sulla salute) più vecchi di 30 giorni.
  * La pagina chiede la "Parola d'accesso" del foglio Raduno: senza, non mostra né salva nulla.
  * Chi organizza entra con la "Password organizzatore" (all'inizio: admin), valida sempre, anche
@@ -71,8 +72,6 @@ function prepara() {
     ['Note per chi partecipa', ''],
     ['Pasti', 'Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo'],
     ['Spesa a testa', SPESA_INIZIALE],
-    ['Iscrizioni aperte', 'sì'],
-    ['Chiudi iscrizioni il', ''],
     ["Parola d'accesso", 'castagna'],
     ['Email di chi organizza', Session.getActiveUser().getEmail() || ''],
     ['Password organizzatore', PASSWORD_ORG_INIZIALE],
@@ -88,7 +87,6 @@ function prepara() {
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
   if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
   if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
-  if (!chiavi.includes('Chiudi iscrizioni il')) rad.appendRow(['Chiudi iscrizioni il', '']);
   if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", 'castagna']);
   if (!chiavi.includes('Email di chi organizza')) rad.appendRow(['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
   installaTimer();
@@ -237,7 +235,6 @@ function leggiRaduno() {
     ? Utilities.formatDate(x[1], 'Europe/Rome', 'yyyy-MM-dd') : String(x[1]).trim());
   return {
     dispensaAggiornata: r['Dispensa aggiornata il'] || '',
-    chiude: dataIso(r['Chiudi iscrizioni il']),
     titolo: r['Titolo'] || '', argomento: r['Argomento del seminario'] || '',
     quando: quandoEDove(r) || r['Quando e dove'] || '',
     dal: dataIso(r['Dal']), al: dataIso(r['Al']),
@@ -245,7 +242,6 @@ function leggiRaduno() {
     accessibilita: r['Accessibilità'] || '', note: r['Note per chi partecipa'] || '', cosaPortare: r['Cosa portare'] || '',
     pasti: (r['Pasti'] || '').split(',').map(s => s.trim()).filter(Boolean),
     quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
-    aperte: !/^no/i.test(r['Iscrizioni aperte'] || 'sì'),
     whatsapp: !/^no/i.test(r['WhatsApp'] || 'sì'),
     nascoste: leggiSezioni(r['Sezioni nascoste']),
     spente: leggiSpente(r['Schede disattivate'])
@@ -308,9 +304,9 @@ function laMia(codice) {
 function iscrivi(d) {
   const R = leggiRaduno();
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
-  // l'amministratore iscrive quante persone vuole: sempre una riga nuova, contatto facoltativo, anche a iscrizioni chiuse
+  // iscrizioni sempre aperte (voluto da Elio): chi ha la password ha già il permesso di chi guida il ritiro.
+  // l'amministratore iscrive quante persone vuole: sempre una riga nuova, contatto facoltativo
   const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
-  if (!admin && (!R.aperte || (R.chiude && oggi >= R.chiude))) return { ok: false, errore: 'Le iscrizioni per questo ritiro sono chiuse.' };
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const nome = t(d.nome, 80), contatto = t(d.contatto, 80);
   if (!nome || (!contatto && !admin)) return { ok: false, errore: 'Servono nome e contatto.' };
@@ -410,9 +406,9 @@ function passwordOrgGiusta(p) {
 /** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
 const CAMPI_RADUNO = [['titolo', 'Titolo'], ['argomento', 'Argomento del seminario'], ['dal', 'Dal'], ['al', 'Al'], ['ritrovo', 'Ritrovo'], ['posto', 'Posto'], ['mappa', 'Link mappa'],
   ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'], ['cosaportare', 'Cosa portare'],
-  ['pasti', 'Pasti'], ['quota', 'Spesa a testa'], ['aperte', 'Iscrizioni aperte'], ['chiude', 'Chiudi iscrizioni il'],
+  ['pasti', 'Pasti'], ['quota', 'Spesa a testa'],
   ['parola', "Parola d'accesso"], ['email', 'Email di chi organizza'], ['whatsapp', 'WhatsApp']];
-const CAMPI_DATA = ['dal', 'al', 'chiude'];
+const CAMPI_DATA = ['dal', 'al'];
 
 function datiRaduno(codice) {
   if (!codiceGiusto(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
@@ -421,7 +417,6 @@ function datiRaduno(codice) {
     const x = voceRaduno(riga);
     d[k] = CAMPI_DATA.includes(k) ? dataIso(x) : String(x == null ? '' : x).trim();
   });
-  d.aperte = /^no/i.test(d.aperte) ? 'no' : 'sì';
   d.whatsapp = /^no/i.test(d.whatsapp) ? 'no' : 'sì';
   d.spente = schedeSpente();
   if (!valoriRaduno().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
@@ -522,16 +517,7 @@ function installaTimer() {
 /** Gira da solo ogni mattina. */
 function controlloGiornaliero() {
   const ss = SpreadsheetApp.getActive(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
-  // 1. chiusura iscrizioni + riepilogo a chi organizza
-  const R = leggiRaduno();
-  if (R.aperte && R.chiude && oggi >= R.chiude) {
-    const rad = ss.getSheetByName(F_RADUNO), v = rad.getDataRange().getValues();
-    const i = v.findIndex(x => String(x[0]).trim() === 'Iscrizioni aperte');
-    if (i >= 0) rad.getRange(i + 1, 2).setValue('no');
-    svuotaCache();
-    mandaRiepilogo();
-  }
-  // 2. archivi con dati sulla salute: via dopo 30 giorni
+  // archivi con dati sulla salute: via dopo 30 giorni
   const limite = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
   ss.getSheets().forEach(sh => {
     const m = /^Archivio (\d{4}-\d{2}-\d{2})/.exec(sh.getName());
@@ -551,7 +537,7 @@ function mandaRiepilogo() {
   const parziali = righe.filter(x => String(x[9]).split('|').filter(Boolean).length < R.pasti.length)
     .map(x => '- ' + x[2] + ': solo ' + String(x[9]).split('|').join(', '));
   const testo = [
-    'Iscrizioni chiuse per ' + (R.titolo ? '"' + R.titolo + '"' : 'il ritiro') + ' (' + R.quando + ').', '',
+    'Riepilogo delle iscrizioni per ' + (R.titolo ? '"' + R.titolo + '"' : 'il ritiro') + ' (' + R.quando + ').', '',
     'Iscrizioni: ' + I.iscritti + ' · Persone: ' + T.persone,
     'Vegani ' + T.vegani + ' · Vegetariani ' + (T.vegetariani - T.vegani) + ' · Senza glutine ' + T.senzaGlutine +
       ' (celiaci ' + T.celiaci + ') · Senza lattosio ' + T.senzaLattosio + ' · Frutta a guscio ' + T.fruttaGuscio +
@@ -560,7 +546,7 @@ function mandaRiepilogo() {
     'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
     'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
-  MailApp.sendEmail(a, 'Il tam tam del ritiro – iscrizioni chiuse' + (R.titolo ? ': ' + R.titolo : ''), testo);
+  MailApp.sendEmail(a, 'Il tam tam del ritiro – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
 }
 
 /* ------------------------- menu dalla pagina ------------------------- */

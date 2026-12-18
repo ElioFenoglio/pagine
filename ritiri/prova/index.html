@@ -407,14 +407,10 @@ body.admin #adm-in{display:none}
     <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. regole della casa, animali, orari di silenzio"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-cosaportare">Materiale per il seminario <span class="hint">(cosa portare)</span></label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
-    <h3 class="grp">Pasti e iscrizioni</h3>
+    <h3 class="grp">Pasti e spesa</h3>
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola; se lasci vuoto non compaiono nelle informazioni del seminario)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del seminario)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
-      <fieldset><label class="lab" for="ra-aperte">Iscrizioni aperte</label><select id="ra-aperte"><option>sì</option><option>no</option></select></fieldset>
-    </div>
-    <div class="two">
-      <fieldset><label class="lab" for="ra-chiude">Chiudi le iscrizioni il <span class="hint">(facoltativo)</span></label><input type="date" id="ra-chiude"></fieldset>
       <fieldset><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
     <h3 class="grp">Parola d'accesso del ritiro</h3>
@@ -486,7 +482,7 @@ async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return
 const apiGet=q=>conAttesa(async()=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json());
 const apiPost=d=>conAttesa(async()=>(await fetch(API_URL,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json());
 
-const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",argomento:"Tre giorni per riscoprire il legame con la natura e con gli altri, tra cerchi, meditazione e lavoro nel bosco.",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",aperte:true,dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
+const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",argomento:"Tre giorni per riscoprire il legame con la natura e con gli altri, tra cerchi, meditazione e lavoro nel bosco.",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
  menu:[{pasto:"Venerdì sera",portata:"Primo",piatto:"Risotto alla zucca",chi:"Silvia + Hilary",ingredienti:"riso, zucca, cipolla, parmigiano, burro",adatto:["V","GF"],stato:"approvato"},{pasto:"Venerdì sera",portata:"Secondo",piatto:"Pollo con pisellini",chi:"Tiziana",ingredienti:"pollo, piselli, cipolla, olio",adatto:["GF","SL","C"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Piatto unico",piatto:"Riso con curry di tofu e verdure",chi:"Jonah + Martina",ingredienti:"riso, tofu, verdure, curry, latte di cocco",adatto:["VG","V","GF","SL"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Dolce",piatto:"Crostata di more",chi:"Elena",ingredienti:"farina, burro, uova, zucchero, marmellata di more",adatto:["V"],stato:"da approvare"},{pasto:"Sabato sera",portata:"Primo",piatto:"Lenticchie con seitan e verza",chi:"Sonia",ingredienti:"lenticchie, seitan, verza, olio",adatto:["VG","V","SL"],stato:"approvato"},{pasto:"Sabato sera",portata:"Secondo",piatto:"Flan di verdure con fonduta",chi:"Franca",ingredienti:"verdure, uova, fonduta",adatto:["V","GF"],stato:"da approvare"},{pasto:"Domenica pranzo",portata:"Resti",piatto:"Si finisce quello che avanza",chi:"Tutti",ingredienti:"",adatto:[],stato:"approvato"}],
  dispensa:[{cosa:"Caffè",quantita:"1 pacco",scade:"",note:""},{cosa:"Cous cous integrale",quantita:"300 g",scade:"2027-03-31",note:""},{cosa:"Parmigiano",quantita:"200 g",scade:"2026-11-20",note:"in frigo"},{cosa:"Biscotti integrali",quantita:"2 pacchi",scade:"",note:""}],
@@ -748,7 +744,7 @@ function moduloAdmin(){fill({});$("consenso").checked=false;$("w-grav").hidden=t
   ["w-nome","w-contatto","w-pasti","w-cons"].forEach(k=>$(k).classList.remove("bad"));
   $("lead").textContent="Stai iscrivendo un'altra persona come amministratore.";$("invia").textContent="Aggiungi l'iscrizione"}
 let eraAdmIscr=false;
-function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;if(D&&D.raduno){const R=D.raduno,chiuse=!R.aperte||(R.chiude&&new Date().toISOString().slice(0,10)>=R.chiude);$("invia").disabled=chiuse&&!on}if(on&&!eraAdmIscr&&D&&D.raduno)moduloAdmin();eraAdmIscr=on}
+function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;if(on&&!eraAdmIscr&&D&&D.raduno)moduloAdmin();eraAdmIscr=on}
 $("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
 function vals(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
@@ -833,12 +829,9 @@ function drawCambusa(){
   $("portare").innerHTML=(D.portare.map((x,i)=>{const mio=!!io&&chiParti(x.chi).some(n=>n.toLowerCase()===io);
     return `<div class="li"><span>${esc(x.cosa)}</span><span class="rt"><span class="who ${x.chi.trim()?"":"free"}">${x.chi.trim()?esc(x.chi):"chi lo porta?"}</span><button type="button" class="porto ${mio?"si":""}" data-porto="${i}">${mio?"✓ Lo porto io · togli":"Lo porto io"}</button></span></div>`}).join("")||`<div class="li">Niente in elenco</div>`)+
     `<form class="addp" id="addp"><input id="addp-cosa" aria-label="Cosa porti" placeholder="Porto anche… (es. miele, tisane)"><button class="porto" type="submit">Aggiungi</button></form>`;
-  const chiuse=!R.aperte||(R.chiude&&new Date().toISOString().slice(0,10)>=R.chiude);
-  // l'amministratore può iscrivere anche a iscrizioni chiuse
-  $("invia").disabled=chiuse&&!admIscr();
-  if(admIscr()){$("lead").textContent="Stai iscrivendo un'altra persona come amministratore."+(chiuse?" Per i partecipanti le iscrizioni sono chiuse.":"")}
-  else if(chiuse){$("lead").textContent="Le iscrizioni per questo ritiro sono chiuse."}
-  else if(R.chiude&&!mem.get("cambusa-codice")){$("lead").textContent=`Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto: compila entro il ${dIt2(R.chiude)}.`}
+  // iscrizioni sempre aperte (voluto da Elio): chi ha la password ha già il permesso di chi guida il ritiro
+  $("invia").disabled=false;
+  if(admIscr())$("lead").textContent="Stai iscrivendo un'altra persona come amministratore.";
 }
 function waText(){
   const R=D.raduno,T=D.totali||{},L=[`🍽 *CAMBUSA${R.titolo?" – "+R.titolo:""}*`,R.quando,`${T.persone||0} persone`,""];
@@ -1198,14 +1191,14 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 /* ---------- scheda Ritiro (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
 function showOrgTab(){aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
-const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","aperte","chiude","email","parola"];
+const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
   try{let r;
-    if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,argomento:R.argomento||"",dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,cosaportare:R.cosaPortare||"",pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
+    if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,argomento:R.argomento||"",dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,cosaportare:R.cosaPortare||"",pasti:R.pasti.join(", "),quota:R.quota,email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
-    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
+    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||"");$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
   }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del ritiro. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
@@ -1215,7 +1208,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,argomento:dati.argomento,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,argomento:dati.argomento,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del ritiro continua a entrare con la nuova
