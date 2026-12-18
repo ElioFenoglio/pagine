@@ -277,9 +277,9 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
   <p class="lead" id="d-lead">Quello che è rimasto in casa dall'ultimo raduno.</p>
   <div id="d-view"><div class="list" id="d-list"></div>
     <div class="tools" style="margin-top:16px"><button class="btn ghost" id="d-edit">Aggiorna la dispensa</button></div>
-    <p class="priv">Si aggiorna alla fine di ogni raduno, prima di partire: chi organizza la cambusa guarda in dispensa e in frigo e scrive cosa avanza.</p></div>
+    <p class="priv">Si aggiorna alla fine di ogni raduno, prima di partire: chi organizza guarda in dispensa e in frigo e scrive cosa avanza. Può aggiornarla solo chi ha la password di amministratore.</p></div>
   <div id="d-code" hidden><form id="d-cf" class="list" style="padding:16px" novalidate>
-    <label class="lab" for="d-codice">Password organizzatore <span class="hint">(ce l'ha chi organizza)</span></label>
+    <label class="lab" for="d-codice">Password di amministratore <span class="hint">(solo chi organizza può aggiornare la dispensa)</span></label>
     <input type="text" id="d-codice" autocomplete="off" autocapitalize="none">
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="d-cancel1">Annulla</button></div>
     <div class="msg" id="d-cmsg" role="status"></div></form></div>
@@ -696,10 +696,10 @@ $("d-rows").addEventListener("input",e=>{const t=e.target;if(t.dataset.k)dRows[t
 $("d-rows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){dRows.splice(Number(b.dataset.del),1);drawRows()}});
 $("d-add").onclick=()=>{dRows.push({cosa:"",quantita:"",scade:"",note:""});drawRows();const ins=$("d-rows").querySelectorAll('input[data-k="cosa"]');ins[ins.length-1].focus()};
 function startEdit(){dRows=(D.dispensa||[]).map(v=>({...v}));drawRows();dMode("edit");$("d-msg").className="msg"}
-$("d-edit").onclick=()=>{if(mem.get("cambusa-codice-org")||!API_URL)startEdit();else{dMode("code");$("d-codice").focus()}};
+$("d-edit").onclick=()=>{if(mem.get("cambusa-codice-org"))startEdit();else{$("d-codice").value="";$("d-cmsg").className="msg";dMode("code");$("d-codice").focus()}};
 $("d-cancel1").onclick=$("d-cancel2").onclick=()=>dMode("view");
 $("d-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("d-codice").value.trim(),m=$("d-cmsg");if(!c)return;
-  try{const r=await apiPost({a:"codice",codice:c});
+  try{const r=!API_URL?{ok:c===(mem.get("cambusa-pw-demo")||"admin")}:await apiPost({a:"codice",codice:c,soloAdmin:true});
     if(r.ok){setOrg(c);startEdit()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").disabled=true;
