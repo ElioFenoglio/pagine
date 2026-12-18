@@ -150,6 +150,8 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .da-pin{font-size:13px;font-weight:700;color:var(--board);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px}
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
 .btn.rosso{background:#b3261e;color:#fff}.btn.rosso:hover{background:#8f1d17}
+.adm-iscr{border:2px solid #b3261e;background:#fbeceb;color:#5a1410;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;line-height:1.45}
+.adm-iscr .btn{display:block;margin-top:10px;border-color:#b3261e;color:#b3261e}
 #adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
 .adm-nota{margin:0;flex:1;min-width:180px;font-size:14px;color:var(--mute)}
 body.admin #adm-in{display:none}
@@ -207,6 +209,7 @@ body.admin #adm-in{display:none}
   <a href="#info" class="info-link" id="i-info">ℹ️ Informazioni sul raduno <span>date, ritrovo, come arrivare, accessibilità</span></a>
   <h2>Come mangi?</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
+  <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
   <form id="f" novalidate>
     <div class="two">
       <fieldset id="w-nome"><label class="lab" for="nome">Nome e cognome</label>
@@ -669,15 +672,26 @@ function fill(r){
   $("lead").textContent="Sei già iscritto: qui sotto trovi quello che avevi scritto. Puoi cambiarlo e inviare di nuovo.";
   $("invia").textContent="Aggiorna";
 }
+/* l'amministratore iscrive quante persone vuole: niente legame con questo telefono */
+const admIscr=()=>!!mem.get("cambusa-codice-org");
+function moduloAdmin(){fill({});$("consenso").checked=false;$("w-grav").hidden=true;
+  ["w-nome","w-contatto","w-pasti","w-cons"].forEach(k=>$(k).classList.remove("bad"));
+  $("lead").textContent="Stai iscrivendo un'altra persona come amministratore.";$("invia").textContent="Aggiungi l'iscrizione"}
+let eraAdmIscr=false;
+function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;if(on&&!eraAdmIscr&&D&&D.raduno)moduloAdmin();eraAdmIscr=on}
+$("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
 function vals(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+  if(admIscr())return {a:"iscrivi",codice:"",nuova:true,codiceOrg:mem.get("cambusa-codice-org"),nome:$("nome").value.trim(),contatto:$("contatto").value.trim(),persone,
+    alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
+    note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked};
   return {a:"iscrivi",codice:mem.get("cambusa-codice")||"",nome:$("nome").value.trim(),contatto:$("contatto").value.trim(),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
     note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked};
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
-  const bad={"w-nome":!v.nome,"w-contatto":!v.contatto,"w-pasti":!v.pasti.length,"w-cons":!v.consenso};
+  const bad={"w-nome":!v.nome,"w-contatto":!v.contatto&&!v.nuova,"w-pasti":!v.pasti.length,"w-cons":!v.consenso};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
   const m=$("msg");m.className="msg";$("invia").disabled=true;
@@ -686,6 +700,8 @@ $("f").addEventListener("submit",async e=>{
     if(!API_URL){await new Promise(z=>setTimeout(z,500));r={ok:true,codice:"prova",aggiornata:!!mem.get("cambusa-codice")}}
     else{r=await apiPost(v)}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
+    if(v.nuova){if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
+      moduloAdmin();m.textContent=`Iscrizione di ${v.nome} aggiunta ✓ Il modulo è pronto per la persona successiva.`;m.className="msg ok";scrollTo(0,0);return}
     mem.set("cambusa-codice",r.codice);mem.set("cambusa-dati",JSON.stringify(v));
     if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
     m.textContent=r.aggiornata?"Fatto, i tuoi dati sono aggiornati. Grazie!":"Grazie, sei iscritto! Se cambia qualcosa torna qui da questo telefono e modifica.";
@@ -1101,7 +1117,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
+function showOrgTab(){aggiornaAdmIscr();const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
 const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1278,7 +1294,7 @@ async function start2(){
   const cod=mem.get("cambusa-codice");let mine=null;
   if(cod&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(cod));if(r.ok)mine=r.iscrizione}catch(e){}}
   else if(cod){try{mine=JSON.parse(mem.get("cambusa-dati"))}catch(e){}}
-  if(mine)fill(mine);else drawPasti();
+  if(admIscr()){eraAdmIscr=false;aggiornaAdmIscr()}else if(mine)fill(mine);else drawPasti();
 }
 }
 </script>

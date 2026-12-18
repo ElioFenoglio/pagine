@@ -297,10 +297,12 @@ function laMia(codice) {
 function iscrivi(d) {
   const R = leggiRaduno();
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
-  if (!R.aperte || (R.chiude && oggi >= R.chiude)) return { ok: false, errore: 'Le iscrizioni per questo raduno sono chiuse.' };
+  // l'amministratore iscrive quante persone vuole: sempre una riga nuova, contatto facoltativo, anche a iscrizioni chiuse
+  const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
+  if (!admin && (!R.aperte || (R.chiude && oggi >= R.chiude))) return { ok: false, errore: 'Le iscrizioni per questo raduno sono chiuse.' };
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const nome = t(d.nome, 80), contatto = t(d.contatto, 80);
-  if (!nome || !contatto) return { ok: false, errore: 'Servono nome e contatto.' };
+  if (!nome || (!contatto && !admin)) return { ok: false, errore: 'Servono nome e contatto.' };
   if (!d.consenso) return { ok: false, errore: 'Serve il consenso per usare questi dati.' };
   const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'];
   const INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
@@ -318,8 +320,9 @@ function iscrivi(d) {
   const v = sh.getDataRange().getValues();
   const norm = s => String(s).toLowerCase().replace(/[\s.+-]/g, '');
   let idx = -1;
-  if (d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice));
-  if (idx < 0) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
+  if (admin) idx = -1;
+  else if (d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice));
+  if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
   if (idx > 0) {
     riga[1] = v[idx][1];
     sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
