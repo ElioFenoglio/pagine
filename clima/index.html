@@ -175,12 +175,14 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 <style>
 #out{background:var(--card);border-radius:12px;padding:20px 16px;border-top:3px solid var(--acc)}
 #out h2{font-size:28px;margin-bottom:8px}
+#out .back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
 #txt{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px;max-height:320px;overflow:auto;margin:12px 0}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .btns .pri{background:#25d366;border-color:#25d366;color:#08311a}
 </style>
 <section id="out" class="hide" aria-live="polite">
+<button type="button" id="ed2" class="back">← Rivedi i dati</button>
 <h2>Quasi fatto</h2>
 <p style="margin:0">Invii il riepilogo con uno dei pulsanti. <strong>Alleghi al messaggio la foto della bolletta della luce</strong> (e del gas, se c'è).</p>
 <div id="txt"></div>
@@ -188,7 +190,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 <a id="wa" class="pri" href="#" target="_blank" rel="noopener">Invia con WhatsApp</a>
 <a id="ml" href="#" target="_blank" rel="noopener">Invia per email</a>
 <button type="button" id="cp">Copia il testo</button>
-<button type="button" id="ed">Modifica i dati</button>
+<button type="button" id="ed">← Rivedi i dati</button>
 </div>
 <p class="small" id="cpmsg" style="margin-top:10px">Se i pulsanti non si aprono, copi il testo e lo invii a <strong>dani.rovasio@gmail.com</strong>.</p>
 </section>
@@ -220,11 +222,14 @@ function sync(){
     has('sup','alt'),
     has('pod')&&!!cit&&(!$('cit_si').checked||has('cit_cod'))&&$('privacy').checked];
   document.querySelectorAll('#bar button').forEach((b,i)=>b.classList.toggle('done',done[i]));
+  $('go').style.background=done.every(Boolean)?'#22c55e':'';
 }
 const secs=[...document.querySelectorAll('fieldset')],bars=[...document.querySelectorAll('#bar button')];
 let cur=-1;
 function setCur(i){if(i===cur)return;cur=i;bars.forEach((b,j)=>b.classList.toggle('on',j===i))}
+let lock=0;
 function onScroll(){
+  if(Date.now()<lock)return;
   if($('frm').classList.contains('hide')){setCur(-1);return}
   const top=$('stick').getBoundingClientRect().bottom,lim=top+(innerHeight-top)*0.35;let k=0;
   secs.forEach((f,i)=>{if(f.getBoundingClientRect().top<lim)k=i});
@@ -235,7 +240,13 @@ function onScroll(){
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 document.addEventListener('focusin',e=>{const i=secs.indexOf(e.target.closest('fieldset'));if(i>=0)setCur(i)});
-bars.forEach((b,i)=>b.addEventListener('click',()=>secs[i].scrollIntoView({block:'start',behavior:'smooth'})));
+bars.forEach((b,i)=>b.addEventListener('click',e=>{
+  e.preventDefault();
+  const ae=document.activeElement;if(ae&&ae!==b&&ae.blur)ae.blur();
+  setCur(i);lock=Date.now()+900;
+  const go=()=>{const y=secs[i].getBoundingClientRect().top+scrollY-$('stick').offsetHeight-8;scrollTo(0,Math.max(0,y))};
+  go();setTimeout(go,250);setTimeout(go,600);
+}));
 
 function cfOk(v){
   v=v.toUpperCase();
@@ -328,7 +339,8 @@ $('frm').addEventListener('submit',e=>{
   $('ml').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Dati impianto clima – '+nm)+'&body='+encodeURIComponent(t);
   $('frm').classList.add('hide');$('out').classList.remove('hide');$('out').scrollIntoView({block:'start'});
 });
-$('ed').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide');onScroll()});
+$('ed').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide');scrollTo(0,0);lock=0;onScroll()});
+$('ed2').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide');scrollTo(0,0);lock=0;onScroll()});
 $('cp').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('txt').textContent);$('cpmsg').textContent='Testo copiato. Lo incolli in un messaggio a dani.rovasio@gmail.com o su WhatsApp.'}
   catch{const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpmsg').textContent='Testo selezionato: tenga premuto e scelga Copia.'}
