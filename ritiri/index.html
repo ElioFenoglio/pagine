@@ -156,6 +156,12 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .sub a,.infor a{color:inherit;font-weight:700}
 .info-link{display:block;background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:var(--board);font-weight:800;font-size:17px;text-decoration:none}
 .info-link span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+#attesa{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(246,244,239,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:at-fade .2s ease}
+#attesa[hidden]{display:none}
+#attesa .at-in{display:flex;align-items:center;gap:14px;background:var(--board);color:var(--chalk);padding:16px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-weight:700;font-size:16px}
+#attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
+@keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
 #info-r,#pw-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #info-r::backdrop,#pw-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
@@ -386,6 +392,8 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
   <div class="tools" style="margin:18px 0 0"><button class="btn" type="button" id="info-ok">Chiudi</button></div>
 </div></dialog>
 
+<div id="attesa" hidden role="status" aria-live="polite"><div class="at-in"><span class="at-giro" aria-hidden="true"></span><span>Un momento, carico i dati…</span></div></div>
+
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
   <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Raduno.</p>
@@ -410,8 +418,14 @@ try{SOLO_ORA.forEach(k=>{localStorage.removeItem(k);localStorage.removeItem("pro
 const mem={get(k){if(SOLO_ORA.includes(k))return ora[k]||null;try{return localStorage.getItem(PRE+k)}catch(e){return null}},set(k,v){if(SOLO_ORA.includes(k)){ora[k]=v;return}try{localStorage.setItem(PRE+k,v)}catch(e){}}};
 let D=null,persone=1;
 const parola=()=>mem.get("cambusa-parola")||"";
-const apiGet=async q=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json();
-const apiPost=async d=>(await fetch(API_URL,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json();
+/* attesa: mentre il foglio Google risponde compare "Un momento…" (non per l'aggiornamento automatico) */
+let attese=0,attesaT=null,silenzio=false;
+function attesa(on){attese=Math.max(0,attese+(on?1:-1));const el=$("attesa");if(!el)return;
+  if(attese&&!attesaT&&el.hidden)attesaT=setTimeout(()=>{attesaT=null;if(attese)el.hidden=false},150);
+  if(!attese){clearTimeout(attesaT);attesaT=null;el.hidden=true}}
+async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return await f()}finally{if(vedi)attesa(false)}}
+const apiGet=q=>conAttesa(async()=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json());
+const apiPost=d=>conAttesa(async()=>(await fetch(API_URL,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json());
 
 const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"Portare lenzuola e asciugamani.",quota:"20–25 €",aperte:true,dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
@@ -1196,7 +1210,7 @@ async function refresh(){
   if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden||!$("v-r").hidden)return;
   if(rAdm||document.querySelector(".scegli:not([hidden]),.mapbox:not([hidden])"))return;
   if($("addp-cosa")&&$("addp-cosa").value.trim())return;
-  try{const r=await apiGet("a=info");if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){}
+  try{silenzio=true;const q=apiGet("a=info");silenzio=false;const r=await q;if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){silenzio=false}
 }
 setInterval(refresh,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
