@@ -63,13 +63,16 @@ textarea{min-height:80px}
 .mrow .sig{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px}
 .sig button{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .sig button[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.mrow.via,.prow.via{opacity:.55}.mrow.via input,.prow.via input{text-decoration:line-through;pointer-events:none}.mrow.via .sig,.mrow.via .prop,.mrow.via .dd,.prow.via .dd{display:none}
+.rimetti{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer;min-height:40px}
+.mrow .rimetti{grid-row:1/3;grid-column:4}
 .mrow .x{width:42px;height:42px;border:0;border-radius:9px;background:transparent;color:var(--warn);font-size:22px;cursor:pointer;grid-row:1/3;grid-column:4}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,14em) auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
 .prow input{width:100%;font:inherit;font-size:16px;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:42px}
 .prow .x{width:42px;height:42px;border:0;background:transparent;color:var(--warn);font-size:22px;cursor:pointer}
 .small{min-height:40px;padding:0 14px;font-size:15px}
 .upd{font-size:13px;color:var(--mute);margin:-8px 0 14px}
-@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.mrow .r1{grid-column:1/3}.mrow .sig{grid-column:1/3}.mrow .x{grid-row:1/4;grid-column:3}}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.mrow .r1{grid-column:1/3}.mrow .sig{grid-column:1/3}.mrow .x,.mrow .rimetti{grid-row:1/4;grid-column:3}}
 .msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none}
 .msg.ok{display:block;background:#e5f3ea;color:#1f5a38}.msg.ko{display:block;background:#fbe6df;color:#8a2c14}
 .err{color:var(--warn);font-size:14px;margin-top:4px;display:none}
@@ -254,7 +257,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="m-cancel1">Annulla</button></div>
     <div class="msg" id="m-cmsg" role="status"></div></form></div>
   <div id="m-editor" hidden>
-    <p class="lead">Scrivi i piatti e i loro ingredienti: le sigle si propongono da sole. Controllale, correggile se serve, e tocca <b>Approva</b> sui piatti proposti dai partecipanti.</p>
+    <p class="lead">Scrivi i piatti e i loro ingredienti: le sigle si propongono da sole. Controllale, correggile se serve, e tocca <b>Approva</b> sui piatti proposti dai partecipanti. La <b>×</b> rossa barra un piatto (puoi <b>Rimetterlo</b>): viene tolto solo quando tocchi <b>Salva</b>.</p>
     <div class="legend" style="margin:0 0 12px">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce</div>
     <div id="m-groups"></div>
     <div class="mg" id="i-new" hidden></div>
@@ -761,17 +764,17 @@ let mRows=[],pRows=[];
 const cMode=m=>{$("c-view").hidden=m!=="view";$("m-pf").hidden=m!=="prop";$("m-code").hidden=m!=="code";$("m-editor").hidden=m!=="edit"};
 function drawEditor(){
   const pasti=[...D.raduno.pasti];mRows.forEach(r=>{if(r.pasto&&!pasti.includes(r.pasto))pasti.push(r.pasto)});
-  $("m-groups").innerHTML=pasti.map(p=>`<div class="mg"><h3>${esc(p)}</h3>${mRows.map((r,i)=>r.pasto!==p?"":`<div class="mrow">
+  $("m-groups").innerHTML=pasti.map(p=>`<div class="mg"><h3>${esc(p)}</h3>${mRows.map((r,i)=>r.pasto!==p?"":`<div class="mrow${r.via?" via":""}">
     <input class="r1" aria-label="Portata" placeholder="Portata" data-i="${i}" data-k="portata" value="${esc(r.portata)}">
     <input aria-label="Piatto" placeholder="Piatto" data-i="${i}" data-k="piatto" value="${esc(r.piatto)}">
     <div><input aria-label="Chi" placeholder="Chi" data-i="${i}" data-k="chi" value="${esc(r.chi)}">${ddChi("m",i,r.chi,"Scegli tra gli iscritti")}</div>
-    <button type="button" class="x" data-mdel="${i}" aria-label="Togli">×</button>
+    ${r.via?`<button type="button" class="rimetti" data-mnon="${i}">Rimetti</button>`:`<button type="button" class="x" data-mdel="${i}" aria-label="Togli">×</button>`}
     <input class="full" aria-label="Ingredienti" placeholder="Ingredienti, separati da virgola" data-i="${i}" data-k="ingredienti" value="${esc(r.ingredienti||"")}">
     <div class="prop full" id="mp-${i}">${rowProp(r)}</div>
     <div class="sig">${SIG.map(x=>`<button type="button" data-i="${i}" data-s="${x}" aria-pressed="${r.adatto.includes(x)}">${x}</button>`).join("")}${r.stato==="da approvare"?`<button type="button" class="appr" data-ap="${i}">Approva</button>`:""}</div></div>`).join("")}
     <button type="button" class="btn ghost small" data-madd="${esc(p)}" style="margin-top:6px">+ Aggiungi un piatto</button></div>`).join("");
   drawNuovi();
-  $("p-rows").innerHTML=pRows.map((r,i)=>`<div class="prow"><input aria-label="Cosa" placeholder="Cosa" data-j="${i}" data-k="cosa" value="${esc(r.cosa)}"><div><input aria-label="Chi" placeholder="Chi lo porta" data-j="${i}" data-k="chi" value="${esc(r.chi)}">${ddChi("p",i,r.chi,"Scegli chi lo porta")}</div><button type="button" class="x" data-pdel="${i}" aria-label="Togli">×</button></div>`).join("")||"<p>Elenco vuoto.</p>";
+  $("p-rows").innerHTML=pRows.map((r,i)=>`<div class="prow${r.via?" via":""}"><input aria-label="Cosa" placeholder="Cosa" data-j="${i}" data-k="cosa" value="${esc(r.cosa)}"><div><input aria-label="Chi" placeholder="Chi lo porta" data-j="${i}" data-k="chi" value="${esc(r.chi)}">${ddChi("p",i,r.chi,"Scegli chi lo porta")}</div>${r.via?`<button type="button" class="rimetti" data-pnon="${i}">Rimetti</button>`:`<button type="button" class="x" data-pdel="${i}" aria-label="Togli">×</button>`}</div>`).join("")||"<p>Elenco vuoto.</p>";
 }
 function rowProp(r){const c=cls(r),w=avvisi(r);
   return (r.ingredienti||"").trim()?propHtml(c)+(w.length?`<br><span class="ko">⚠ ${esc(w.join("; "))}</span>`:"")+(r.man&&c&&!sameSet(r.adatto,c.sig)?"<br>Sigle segnate a mano.":""):(r.piatto.trim()?"Senza ingredienti: le sigle restano quelle segnate a mano.":"")}
@@ -781,7 +784,7 @@ function rowRefresh(i){const r=mRows[i];autoRow(r);$("mp-"+i).innerHTML=rowProp(
 /** ingredienti che la tabella non conosce: chi organizza li classifica e finiscono nella tabella */
 function drawNuovi(){
   const base=D.ingredienti||[],vis={};
-  mRows.forEach(r=>{const c=classifica(r.ingredienti||"",base);if(c)c.ignoti.forEach(p=>{const k=ingTok(p).join(" ");if(k&&!vis[k])vis[k]=p})});
+  mRows.forEach(r=>{if(r.via)return;const c=classifica(r.ingredienti||"",base);if(c)c.ignoti.forEach(p=>{const k=ingTok(p).join(" ");if(k&&!vis[k])vis[k]=p})});
   Object.keys(nIng).forEach(k=>{if(!vis[k])delete nIng[k]});
   const ks=Object.keys(vis);$("i-new").hidden=!ks.length;
   const sel=(k,f,opts)=>`<select data-n="${esc(k)}" data-f="${f}" aria-label="${f}"><option value="">${f==="tipo"?"tipo?":f+"?"}</option>${opts.map(o=>`<option value="${o[0]}" ${(nIng[k]||{})[f]===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
@@ -802,9 +805,12 @@ $("p-rows").addEventListener("input",e=>{const t=e.target;if(t.dataset.k)pRows[t
 $("m-groups").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.s){const r=mRows[b.dataset.i];r.adatto=toggleSig(r.adatto,b.dataset.s);r.man=true;drawEditor();return}
   if(b.dataset.ap){mRows[b.dataset.ap].stato="approvato";drawEditor();return}
-  if(b.dataset.mdel){mRows.splice(Number(b.dataset.mdel),1);drawEditor();return}
+  if(b.dataset.mdel){const r=mRows[Number(b.dataset.mdel)];if(!r.portata.trim()&&!r.piatto.trim()&&!(r.ingredienti||"").trim())mRows.splice(Number(b.dataset.mdel),1);else r.via=true;drawEditor();return}
+  if(b.dataset.mnon){mRows[Number(b.dataset.mnon)].via=false;drawEditor();return}
   if(b.dataset.madd){const p=b.dataset.madd;let at=-1;mRows.forEach((r,i)=>{if(r.pasto===p)at=i});mRows.splice(at+1,0,{pasto:p,portata:"",piatto:"",chi:"",adatto:[],ingredienti:"",stato:"approvato",man:false});drawEditor()}});
-$("p-rows").addEventListener("click",e=>{const b=e.target.closest("[data-pdel]");if(b){pRows.splice(Number(b.dataset.pdel),1);drawEditor()}});
+$("p-rows").addEventListener("click",e=>{const b=e.target.closest("[data-pdel],[data-pnon]");if(!b)return;
+  if(b.dataset.pnon){pRows[Number(b.dataset.pnon)].via=false;drawEditor();return}
+  const r=pRows[Number(b.dataset.pdel)];if(!r.cosa.trim()&&!r.chi.trim())pRows.splice(Number(b.dataset.pdel),1);else r.via=true;drawEditor()});
 $("p-add").onclick=()=>{pRows.push({cosa:"",chi:""});drawEditor()};
 let apNomi=[];
 const isOrg=()=>!API_URL||!!mem.get("cambusa-codice-org");
@@ -821,7 +827,7 @@ $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-co
   try{const r=await apiPost({a:"codice",codice:c});if(r.ok){setOrg(c);startMenu()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").disabled=true;
-  const menu=mRows.filter(r=>r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,...r})=>r),portare=pRows.filter(r=>r.cosa.trim()),nuovi=nPronti();
+  const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
     else{r=await apiPost({a:"menu",codice:mem.get("cambusa-codice-org"),menu,portare,nuovi});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
