@@ -103,7 +103,8 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f s3 pv"><label for="cognome">Cognome <b>*</b></label><input type="text" id="cognome" autocomplete="family-name"><span class="msg"></span></div>
 <div class="f az hide"><label for="rs">Ragione sociale <b>*</b></label><input type="text" id="rs" autocomplete="organization"><span class="msg"></span></div>
 <div class="f s3 az hide"><label for="piva">Partita IVA <b>*</b></label><input type="text" id="piva" inputmode="numeric" maxlength="16"><span class="msg"></span></div>
-<div class="f s3 az hide"><label for="refe">Referente (nome e cognome)</label><input type="text" id="refe"><span class="msg"></span></div>
+<div class="f s3 az hide"><label for="lr_nome">Legale rappresentante (nome e cognome) <b>*</b></label><input type="text" id="lr_nome"><span class="msg"></span></div>
+<div class="f s3 az hide"><label for="lr_cf">Codice fiscale del legale rappresentante <b>*</b></label><input type="text" id="lr_cf" maxlength="22" autocapitalize="characters" style="text-transform:uppercase"><span class="msg"></span></div>
 <div class="f s3"><label for="cf">Codice fiscale <b>*</b></label><input type="text" id="cf" maxlength="22" autocapitalize="characters" style="text-transform:uppercase"><span class="msg"></span></div>
 <div class="f s3"><label for="tel">Telefono <b>*</b></label><input type="tel" id="tel" autocomplete="tel"><span class="msg"></span></div>
 <div class="f"><label for="email">Email <b>*</b></label><input type="email" id="email" autocomplete="email"><span class="small">Obbligatoria per la comunicazione FGAS: lì le arriveranno anche i documenti.</span><span class="msg"></span></div>
@@ -134,7 +135,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f s2"><label for="piano">Piano</label><input type="text" id="piano"></div>
 <div class="f s2"><label for="interno">Interno</label><input type="text" id="interno"></div>
 <div class="f"><label for="uso">L'immobile è <b>*</b></label>
-<select id="uso"><option value="">Scegliere…</option><option>Abitazione</option><option>Ufficio o studio professionale</option><option>Negozio o attività commerciale</option><option>Laboratorio o capannone</option><option>Bar, ristorante, struttura ricettiva</option><option>Altro</option></select><span class="msg"></span></div>
+<select id="uso"><option value="">Scegliere…</option><option>Abitazione</option><option>Ufficio o studio professionale</option><option>Negozio o attività commerciale</option><option>Laboratorio o capannone</option><option>Bar o ristorante</option><option>Albergo o struttura ricettiva</option><option>Altro</option></select><span class="msg"></span></div>
 <div class="f uso2 hide"><label for="uso_alt">Specificare</label><input type="text" id="uso_alt"></div>
 <div class="f"><label for="titolo">Lei rispetto all'immobile è <b>*</b></label>
 <select id="titolo"><option value="">Scegliere…</option><option>Proprietario</option><option>Inquilino / affittuario</option><option>Comodatario</option><option>Amministratore di condominio</option><option>Legale rappresentante della società</option></select><span class="msg"></span></div>
@@ -152,6 +153,9 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <fieldset>
 <legend>4 · Locali e impianto</legend>
 <div class="g">
+<div class="f"><label>Questo climatizzatore <b>*</b></label><div class="opts">
+<label class="opt"><input type="radio" name="interv" id="int_n" value="Nuova installazione (prima non c'era un climatizzatore)" checked> È una nuova installazione</label>
+<label class="opt"><input type="radio" name="interv" id="int_s" value="Sostituzione di un climatizzatore esistente"> Sostituisce uno esistente</label></div></div>
 <div class="f"><label>Il climatizzatore serve <b>*</b></label><div class="opts">
 <label class="opt"><input type="radio" name="zona" id="zona_t" value="Tutta l'unità" checked> Tutta l'unità</label>
 <label class="opt"><input type="radio" name="zona" id="zona_p" value="Solo alcuni locali"> Solo alcuni locali</label></div></div>
@@ -237,7 +241,7 @@ function sync(){
   $('vol').textContent=V('sup');$('vol_r').textContent=V('sup_r');$('vol_f').textContent=V('sup_f');
   const has=(...ids)=>ids.every(i=>val(i)),cit=document.querySelector('input[name=cit]:checked');
   const done=[
-    (az()?has('rs','piva'):has('nome','cognome'))&&has('cf','tel','email'),
+    (az()?has('rs','piva','lr_nome','lr_cf'):has('nome','cognome'))&&has('cf','tel','email'),
     has('r_via','r_civ','r_cap','r_com','r_prov'),
     has('uso','titolo')&&($('stesso').checked||has('i_via','i_civ','i_cap','i_com','i_prov')),
     (zp?has('sup_r','sup_f'):has('sup'))&&has('alt'),
@@ -286,7 +290,7 @@ function check(only){
   if(only)clearF($(only).closest('.f'));else document.querySelectorAll('.f').forEach(clearF);
   const bad=(id,msg)=>{if(only&&id!==only)return;const f=$(id).closest('.f');f.classList.add('bad');const m=f.querySelector(':scope > .msg');if(m)m.textContent=msg;errs.push(id)};
   const req=(id,msg='Campo obbligatorio')=>{if(!val(id))bad(id,msg)};
-  if(az()){req('rs');if(!/^\d{11}$/.test(val('piva')))bad('piva','La partita IVA ha 11 cifre');}
+  if(az()){req('rs');if(!/^\d{11}$/.test(val('piva')))bad('piva','La partita IVA ha 11 cifre');req('lr_nome');if(!/^[A-Z0-9]{16}$/i.test(val('lr_cf'))||!cfOk(val('lr_cf')))bad('lr_cf','Codice fiscale del legale rappresentante non valido (16 caratteri)');}
   else{req('nome');req('cognome');}
   if(!cfOk(val('cf')))bad('cf','Codice fiscale non valido: controlli le lettere e i numeri');
   if(val('tel').replace(/\D/g,'').length<9)bad('tel','Numero di telefono incompleto');
@@ -317,7 +321,7 @@ function check(only){
 
 function text(){
   const S=$('stesso').checked,up=s=>s.toUpperCase();
-  const intest=az()?`${val('rs')} (P.IVA ${val('piva')})${val('refe')?' – ref. '+val('refe'):''}`:`${val('nome')} ${val('cognome')}`;
+  const intest=az()?`${val('rs')} (P.IVA ${val('piva')})`:`${val('nome')} ${val('cognome')}`;
   const res=`${val('r_via')} ${val('r_civ')}, ${val('r_cap')} ${val('r_com')} (${up(val('r_prov'))})`;
   const ins=S?res:`${val('i_via')} ${val('i_civ')}, ${val('i_cap')} ${val('i_com')} (${up(val('i_prov'))})`;
   const pos=[val('scala')&&'scala '+val('scala'),val('piano')&&'piano '+val('piano'),val('interno')&&'int. '+val('interno')].filter(Boolean).join(', ');
@@ -328,6 +332,7 @@ function text(){
   'Data di compilazione: '+stamp,
   '--- INTESTATARIO ---',
   'Tipo: '+(az()?'Azienda / ente':'Privato'),
+  ...(az()?['Legale rappresentante: '+val('lr_nome')+' – CF '+val('lr_cf').toUpperCase()]:[]),
   'Intestatario: '+intest,
   'Codice fiscale: '+up(val('cf')),
   'Telefono: '+val('tel'),
@@ -338,6 +343,7 @@ function text(){
   'Dati catastali: '+(cat||'non indicati'),
   'Uso immobile: '+val('uso')+(val('uso')==='Altro'&&val('uso_alt')?' – '+val('uso_alt'):''),
   'Titolo del cliente: '+val('titolo'),
+  'Tipo di intervento: '+document.querySelector('input[name=interv]:checked').value,
   ];
   if(/Inquilino|Comodatario/.test(val('titolo')))L.push('Proprietario: '+(val('p_nome')||'non indicato')+(val('p_cf')?' – CF '+up(val('p_cf')):''));
   L.push(
@@ -362,7 +368,7 @@ document.addEventListener('input',sync);
 // controllo immediato: quando si esce da un campo compilato, e mentre si corregge un campo segnato in rosso
 const fieldId=e=>{const t=e.target;if(!t||!t.id||!t.closest('#frm'))return null;return t.name==='cit'?'cit_si':t.id};
 document.addEventListener('focusout',e=>{const id=fieldId(e);if(!id)return;const t=e.target;
-  if(t.id==='pod'||t.id==='pdr'||t.id==='cit_cod'||t.id==='cf'||t.id==='p_cf'||t.id==='piva'||t.id==='r_cap'||t.id==='i_cap'){const n=t.value.replace(/\s+/g,'');const v=/cf|pod/.test(t.id)?n.toUpperCase():n;if(v!==t.value){t.value=v;sync()}}
+  if(t.id==='pod'||t.id==='pdr'||t.id==='cit_cod'||t.id==='cf'||t.id==='p_cf'||t.id==='lr_cf'||t.id==='piva'||t.id==='r_cap'||t.id==='i_cap'){const n=t.value.replace(/\s+/g,'');const v=/cf|pod/.test(t.id)?n.toUpperCase():n;if(v!==t.value){t.value=v;sync()}}
   if(t.id==='r_prov'||t.id==='i_prov'){t.value=t.value.trim().toUpperCase()}
   if(t.type==='radio'||t.type==='checkbox')return;
   if(val(t.id))check(id);else clearF(t.closest('.f'))});
