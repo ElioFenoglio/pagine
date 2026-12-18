@@ -39,7 +39,7 @@ const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentaz
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Cortile')
     .addItem('Prepara il foglio', 'prepara')
-    .addItem('Nuovo raduno (archivia le iscrizioni)', 'nuovoRaduno')
+    .addItem('Nuovo ritiro (archivia le iscrizioni)', 'nuovoRaduno')
     .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
     .addItem('Ricalcola le classificazioni dei piatti', 'ricalcolaMenu')
     .addToUi();
@@ -116,13 +116,13 @@ function prepara() {
   const s1 = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   svuotaCache();
-  SpreadsheetApp.getUi().alert('Fatto. Ora compila "Raduno": la "Parola d\'accesso" va data ai partecipanti, la "Password organizzatore" (all\'inizio: admin) solo a chi organizza: cambiala dalla scheda Raduno della pagina. Poi pubblica come App web.');
+  SpreadsheetApp.getUi().alert('Fatto. Ora compila "Raduno": la "Parola d\'accesso" va data ai partecipanti, la "Password organizzatore" (all\'inizio: admin) solo a chi organizza: cambiala dalla scheda Organizzazione ritiro della pagina. Poi pubblica come App web.');
 }
 
 /** Sposta le iscrizioni in un foglio di archivio e svuota menu e "da portare". */
 function nuovoRaduno() {
   const ui = SpreadsheetApp.getUi();
-  if (ui.alert('Nuovo raduno', 'Archivio le iscrizioni, svuoto "Da portare" e "Passaggi" e rifaccio lo schema del menu dai pasti del foglio Raduno. La Dispensa resta com\'è. Procedo?',
+  if (ui.alert('Nuovo ritiro', 'Archivio le iscrizioni, svuoto "Da portare" e "Passaggi" e rifaccio lo schema del menu dai pasti del foglio Raduno. La Dispensa resta com\'è. Procedo?',
     ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   const ss = SpreadsheetApp.getActive();
   const sh = ss.getSheetByName(F_ISCR);
@@ -310,7 +310,7 @@ function iscrivi(d) {
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   // l'amministratore iscrive quante persone vuole: sempre una riga nuova, contatto facoltativo, anche a iscrizioni chiuse
   const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
-  if (!admin && (!R.aperte || (R.chiude && oggi >= R.chiude))) return { ok: false, errore: 'Le iscrizioni per questo raduno sono chiuse.' };
+  if (!admin && (!R.aperte || (R.chiude && oggi >= R.chiude))) return { ok: false, errore: 'Le iscrizioni per questo ritiro sono chiuse.' };
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const nome = t(d.nome, 80), contatto = t(d.contatto, 80);
   if (!nome || (!contatto && !admin)) return { ok: false, errore: 'Servono nome e contatto.' };
@@ -439,8 +439,8 @@ function salvaRaduno(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const x = d.dati || {}, t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
   const parola = t(x.parola, 60);
-  if (!parola) return { ok: false, errore: "Serve una parola d'accesso per il raduno: senza, la pagina sarebbe aperta a tutti." };
-  if (parola === passwordOrg()) return { ok: false, errore: "La parola d'accesso del raduno deve essere diversa dalla password organizzatore." };
+  if (!parola) return { ok: false, errore: "Serve una parola d'accesso per il ritiro: senza, la pagina sarebbe aperta a tutti." };
+  if (parola === passwordOrg()) return { ok: false, errore: "La parola d'accesso del ritiro deve essere diversa dalla password organizzatore." };
   for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
   if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
   if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
@@ -459,9 +459,9 @@ function salvaRaduno(d) {
 }
 
 /** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
-const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Organizzazione raduno']];
+const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Organizzazione ritiro']];
 function leggiSpente(testo) {
-  const t = String(testo || '').toLowerCase();
+  const t = String(testo || '').toLowerCase().replace(/raduno/g, 'ritiro');   // vecchi nomi: Raduno, Organizzazione raduno
   return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);
 }
 /** Sezioni del modulo d'iscrizione che l'amministratore può nascondere. Nel foglio: "Come mangi, Altro da sapere". */
@@ -484,7 +484,7 @@ function cambiaPasswordOrg(d) {
   const nuova = String(d.nuova || '').trim();
   if (nuova.length < 5) return { ok: false, errore: 'La nuova password deve avere almeno 5 caratteri.' };
   if (nuova.toLowerCase() === String(voceRaduno("Parola d'accesso")).trim().toLowerCase())
-    return { ok: false, errore: "La password organizzatore deve essere diversa dalla parola d'accesso del raduno." };
+    return { ok: false, errore: "La password organizzatore deve essere diversa dalla parola d'accesso del ritiro." };
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password organizzatore', nuova);
   return { ok: true };
 }
@@ -551,7 +551,7 @@ function mandaRiepilogo() {
   const parziali = righe.filter(x => String(x[9]).split('|').filter(Boolean).length < R.pasti.length)
     .map(x => '- ' + x[2] + ': solo ' + String(x[9]).split('|').join(', '));
   const testo = [
-    'Iscrizioni chiuse per ' + (R.titolo ? '"' + R.titolo + '"' : 'il raduno') + ' (' + R.quando + ').', '',
+    'Iscrizioni chiuse per ' + (R.titolo ? '"' + R.titolo + '"' : 'il ritiro') + ' (' + R.quando + ').', '',
     'Iscrizioni: ' + I.iscritti + ' · Persone: ' + T.persone,
     'Vegani ' + T.vegani + ' · Vegetariani ' + (T.vegetariani - T.vegani) + ' · Senza glutine ' + T.senzaGlutine +
       ' (celiaci ' + T.celiaci + ') · Senza lattosio ' + T.senzaLattosio + ' · Frutta a guscio ' + T.fruttaGuscio +
@@ -560,7 +560,7 @@ function mandaRiepilogo() {
     'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
     'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
-  MailApp.sendEmail(a, 'Il cortile del raduno – iscrizioni chiuse' + (R.titolo ? ': ' + R.titolo : ''), testo);
+  MailApp.sendEmail(a, 'Il cortile del ritiro – iscrizioni chiuse' + (R.titolo ? ': ' + R.titolo : ''), testo);
 }
 
 /* ------------------------- menu dalla pagina ------------------------- */
@@ -648,7 +648,7 @@ function proponi(d) {
     MailApp.sendEmail(a, 'Cambusa – piatto da approvare: ' + riga[2],
       riga[3] + ' propone "' + riga[2] + '" per ' + riga[0] + '.\nIngredienti: ' + (riga[5] || '-') +
       '\nSigle indicate: ' + (riga[4] || '-') + '\nProposta automatica: ' + (riga[6] || '-') +
-      '\n\nPer approvarlo: Il cortile del raduno → La cambusa → Modifica e approva il menu.');
+      '\n\nPer approvarlo: Il cortile del ritiro → La cambusa → Modifica e approva il menu.');
   } catch (e) {}
   return { ok: true, info: info() };
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Il cortile del raduno</title>
+<title>Il cortile del ritiro</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
 /* Il cortile del raduno: iscrizione con esigenze alimentari, quadro dei pasti (cambusa), passaggi, dispensa.
@@ -181,7 +181,9 @@ body.admin #adm-in{display:none}
 .infobox>h3{margin:0 0 10px;font-size:18px;color:var(--board)}
 .infobox .ib{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
 .infobox .ib h4{margin:0;font-size:15px;color:var(--mute);font-weight:800}.infobox .ib p{margin:0;white-space:pre-line}
-.infobox .ib.porta{background:#e8f2e4;border:1.5px solid #b8d4b0;border-radius:10px;padding:10px 12px;margin:8px 0}
+.porta-box{background:#1a2d23;color:#f3f1e8;border-radius:12px;padding:14px 16px;margin:12px 0 10px;box-shadow:0 4px 14px rgba(26,45,35,.18)}
+.porta-box h4{margin:0 0 6px;font-size:20px;color:#b8d4b0}.porta-box p{margin:0;font-size:17px;line-height:1.55;white-space:pre-line}
+.porta-box.vuota{background:#fbeceb;color:#5a1410;border:2px dashed #b3261e;box-shadow:none}.porta-box.vuota h4{color:#b3261e}
 .infobox a{color:var(--board);font-weight:800}
 .infobox a.maps{display:inline-block;margin-left:6px;padding:1px 8px;border:1.5px solid var(--board);border-radius:999px;font-size:13px;text-decoration:none;white-space:nowrap}
 @media(max-width:440px){.infobox .ib{grid-template-columns:1fr;gap:2px}}
@@ -204,20 +206,20 @@ body.admin #adm-in{display:none}
 </head>
 <body>
 <header><div class="wrap">
-  <h1 class="chalk" id="t">Il cortile del raduno</h1>
+  <h1 class="chalk" id="t">Il cortile del ritiro</h1>
   <div class="sub" id="sub">Caricamento…</div>
   <nav role="tablist">
     <button role="tab" id="tab-i" aria-selected="true" aria-controls="v-i">Iscrizione e informazioni</button>
     <button role="tab" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi auto</button>
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
-    <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Organizzazione raduno</button>
+    <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Organizzazione ritiro</button>
   </nav>
 </div></header>
 <main class="wrap">
 <section id="gate" hidden>
   <h2>Benvenuto</h2>
-  <p class="lead">Questa pagina è riservata a chi partecipa al raduno. Scrivi la password del raduno che ti ha dato chi organizza. Chi organizza scrive la sua password da organizzatore.</p>
+  <p class="lead">Questa pagina è riservata a chi partecipa al ritiro. Scrivi la password del ritiro che ti ha dato chi organizza. Chi organizza scrive la sua password da organizzatore.</p>
   <form id="g-f" class="list" style="padding:16px" novalidate>
     <label class="lab" for="g-p">Password</label>
     <input type="text" id="g-p" autocomplete="off" autocapitalize="none">
@@ -232,7 +234,7 @@ body.admin #adm-in{display:none}
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
-  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul raduno</h3><div id="i-info-c"></div></section>
+  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><div id="i-info-c"></div></section>
   <h2>Chi sei?</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
@@ -255,7 +257,7 @@ body.admin #adm-in{display:none}
       <label class="opt"><input type="radio" name="tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
       <label class="opt"><input type="radio" name="tutto" value="no"><span>No, salto qualche pasto<small>arrivo tardi o riparto prima</small></span></label></div></fieldset>
     <fieldset id="w-pasti" hidden><legend>A quali pasti ci sei</legend><div class="opts" id="pasti"></div><div class="err">Scegli almeno un pasto</div></fieldset>
-    <fieldset id="w-cons"><label class="opt"><input type="checkbox" id="consenso"><span>Acconsento che questi dati, anche quelli sulla salute, siano usati solo per organizzare i pasti di questo raduno, visti solo da chi cucina e cancellati dopo.</span></label>
+    <fieldset id="w-cons"><label class="opt"><input type="checkbox" id="consenso"><span>Acconsento che questi dati, anche quelli sulla salute, siano usati solo per organizzare i pasti di questo ritiro, visti solo da chi cucina e cancellati dopo.</span></label>
       <div class="err">Senza consenso non possiamo salvare i dati</div></fieldset>
     <button class="btn" id="invia" type="submit">Invia</button>
     <div class="msg" id="msg" role="status"></div>
@@ -322,7 +324,7 @@ body.admin #adm-in{display:none}
 </section>
 <section id="v-p" role="tabpanel" aria-labelledby="tab-p" hidden>
   <h2>Passaggi auto</h2>
-  <p class="lead" id="r-lead">Per arrivare al raduno e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
+  <p class="lead" id="r-lead">Per arrivare al ritiro e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
   <div id="r-view">
     <div class="msg" id="r-msg" role="status" style="margin:0 0 14px"></div>
     <div class="tools"><button class="btn" id="r-offro">Offro un passaggio</button><button class="btn" id="r-cerco">Cerco un passaggio</button><button class="btn ghost" id="r-copy">Copia i passaggi per WhatsApp</button><button class="btn ghost adm-btn" id="r-adm" hidden>Modifica i passaggi (amministratore)</button></div>
@@ -333,7 +335,7 @@ body.admin #adm-in{display:none}
     <div id="r-offerte"></div>
     <h3 class="sec">Chi cerca un passaggio</h3>
     <div id="r-cerche"></div>
-    <p class="priv">Nomi e contatti li vede solo chi entra con la parola d'accesso del raduno. Quando inizia il raduno successivo, l'elenco si svuota.</p>
+    <p class="priv">Nomi e contatti li vede solo chi entra con la parola d'accesso del ritiro. Quando inizia il ritiro successivo, l'elenco si svuota.</p>
   </div>
   <div id="r-form" hidden><form id="rf" novalidate>
     <h3 id="rf-t" style="margin:0 0 14px;font-size:20px">Offro un passaggio</h3>
@@ -351,16 +353,16 @@ body.admin #adm-in{display:none}
       <div class="step"><button type="button" id="r-meno" aria-label="Meno">−</button><output id="r-posti">1</output><button type="button" id="r-piu" aria-label="Più">+</button></div></fieldset>
     <fieldset><label class="lab" for="r-note">Note <span class="hint">(facoltativo)</span></label><textarea id="r-note"></textarea></fieldset>
     <div class="tools"><button class="btn" type="submit" id="r-send">Pubblica</button><button class="btn ghost" type="button" id="r-cancel">Annulla</button><button class="btn ghost del" type="button" id="r-del" hidden>Togli</button></div>
-    <p class="priv" style="margin-top:4px">Nome, cellulare e note li vede solo chi entra con la parola d'accesso del raduno.</p>
+    <p class="priv" style="margin-top:4px">Nome, cellulare e note li vede solo chi entra con la parola d'accesso del ritiro.</p>
     <div class="msg" id="r-fmsg" role="status"></div>
   </form></div>
 </section>
 <section id="v-d" role="tabpanel" aria-labelledby="tab-d" hidden>
   <h2>Dispensa</h2>
-  <p class="lead" id="d-lead">Quello che è rimasto in casa dall'ultimo raduno.</p>
+  <p class="lead" id="d-lead">Quello che è rimasto in casa dall'ultimo ritiro.</p>
   <div id="d-view"><div class="list" id="d-list"></div>
     <div class="tools" style="margin-top:16px"><button class="btn ghost" id="d-edit">Aggiorna la dispensa</button></div>
-    <p class="priv">Si aggiorna alla fine di ogni raduno, prima di partire: chi organizza guarda in dispensa e in frigo e scrive cosa avanza. Può aggiornarla solo chi ha la password di amministratore.</p></div>
+    <p class="priv">Si aggiorna alla fine di ogni ritiro, prima di partire: chi organizza guarda in dispensa e in frigo e scrive cosa avanza. Può aggiornarla solo chi ha la password di amministratore.</p></div>
   <div id="d-code" hidden><form id="d-cf" class="list" style="padding:16px" novalidate>
     <label class="lab" for="d-codice">Password di amministratore <span class="hint">(solo chi organizza può aggiornare la dispensa)</span></label>
     <input type="text" id="d-codice" autocomplete="off" autocapitalize="none">
@@ -375,11 +377,11 @@ body.admin #adm-in{display:none}
   </div>
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
-  <h2>Organizzazione raduno</h2>
-  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul raduno" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
+  <h2>Organizzazione ritiro</h2>
+  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul ritiro" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
-    <fieldset><label class="lab" for="ra-titolo">Titolo del raduno <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il cortile del raduno")</span></label><input type="text" id="ra-titolo"></fieldset>
+    <fieldset><label class="lab" for="ra-titolo">Titolo del ritiro <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il cortile del ritiro")</span></label><input type="text" id="ra-titolo"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-dal">Dal</label><input type="date" id="ra-dal"></fieldset>
       <fieldset><label class="lab" for="ra-al">Al</label><input type="date" id="ra-al"></fieldset>
@@ -406,19 +408,19 @@ body.admin #adm-in{display:none}
       <fieldset><label class="lab" for="ra-chiude">Chiudi le iscrizioni il <span class="hint">(facoltativo)</span></label><input type="date" id="ra-chiude"></fieldset>
       <fieldset><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
-    <h3 class="grp">Parola d'accesso del raduno</h3>
-    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni raduno)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
+    <h3 class="grp">Parola d'accesso del ritiro</h3>
+    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni ritiro)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
     <h3 class="grp">Schede per i partecipanti</h3>
     <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. Tu, da amministratore, la vedi sempre (barrata).</p>
     <div class="opts schede-on" id="ra-schede"></div>
     <h3 class="grp">WhatsApp</h3>
     <label class="opt"><input type="checkbox" id="ra-wa" checked><span>Mostra i collegamenti a WhatsApp<small>pulsante "WhatsApp" accanto a chi offre o cerca un passaggio, "Copia i passaggi per WhatsApp". Senza spunta spariscono: restano "Chiama" e l'email.</small></span></label>
-    <p class="priv" style="margin-top:0">Se cambi i pasti a raduno già avviato, lo schema del menu si rifà con "Nuovo raduno" dal foglio.</p>
-    <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il raduno</button></div>
+    <p class="priv" style="margin-top:0">Se cambi i pasti a ritiro già avviato, lo schema del menu si rifà con "Nuovo ritiro" dal foglio.</p>
+    <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il ritiro</button></div>
     <div class="msg" id="ra-msg" role="status"></div>
   </form>
   <h3 class="grp" style="font-size:18px;margin-top:30px">La tua password da organizzatore</h3>
-  <p class="lead">Vale sempre, per tutti i raduni. Per cambiarla serve quella attuale.</p>
+  <p class="lead">Vale sempre, per tutti i ritiri. Per cambiarla serve quella attuale.</p>
   <form id="pw-f" class="list" style="padding:16px" novalidate>
     <fieldset><label class="lab" for="pw-old">Password attuale</label><input type="password" id="pw-old" autocomplete="current-password"></fieldset>
     <div class="two">
@@ -437,7 +439,7 @@ body.admin #adm-in{display:none}
 
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
-  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Organizzazione raduno.</p>
+  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Organizzazione ritiro.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="pw-ok-b">OK</button></div>
 </div></dialog>
 
@@ -453,7 +455,7 @@ const GRAV=[["lieve","Mi dà fastidio, ma niente di grave"],["tracce","Devo star
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PRE=API_URL?"":"prova-";
-/* password del raduno e dell'amministratore: solo in memoria, così a ogni apertura della pagina vengono richieste */
+/* password del ritiro e dell'amministratore: solo in memoria, così a ogni apertura della pagina vengono richieste */
 const SOLO_ORA=["cambusa-parola","cambusa-codice-org"],ora={};
 try{SOLO_ORA.forEach(k=>{localStorage.removeItem(k);localStorage.removeItem("prova-"+k)})}catch(e){}
 const mem={get(k){if(SOLO_ORA.includes(k))return ora[k]||null;try{return localStorage.getItem(PRE+k)}catch(e){return null}},set(k,v){if(SOLO_ORA.includes(k)){ora[k]=v;return}try{localStorage.setItem(PRE+k,v)}catch(e){}}};
@@ -796,7 +798,7 @@ function cover(p){
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
   const R=D.raduno;drawRaduno();applicaSchede();
-  $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del raduno";
+  $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del ritiro";
   $("sub").innerHTML=[esc(R.quando),R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
@@ -818,7 +820,7 @@ function drawCambusa(){
   // l'amministratore può iscrivere anche a iscrizioni chiuse
   $("invia").disabled=chiuse&&!admIscr();
   if(admIscr()){$("lead").textContent="Stai iscrivendo un'altra persona come amministratore."+(chiuse?" Per i partecipanti le iscrizioni sono chiuse.":"")}
-  else if(chiuse){$("lead").textContent="Le iscrizioni per questo raduno sono chiuse."}
+  else if(chiuse){$("lead").textContent="Le iscrizioni per questo ritiro sono chiuse."}
   else if(R.chiude&&!mem.get("cambusa-codice")){$("lead").textContent=`Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto: compila entro il ${dIt2(R.chiude)}.`}
 }
 function waText(){
@@ -838,7 +840,7 @@ const oggi=new Date().toISOString().slice(0,10);
 const dIt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}/${m[1]}`:""};
 function drawDispensa(){
   const L=D.dispensa||[],agg=D.raduno.dispensaAggiornata;
-  $("d-lead").textContent=agg?`Quello che è rimasto in casa. Aggiornata il ${dIt(agg)}.`:"Quello che è rimasto in casa dall'ultimo raduno.";
+  $("d-lead").textContent=agg?`Quello che è rimasto in casa. Aggiornata il ${dIt(agg)}.`:"Quello che è rimasto in casa dall'ultimo ritiro.";
   $("d-list").innerHTML=L.length?L.map(v=>{const old=v.scade&&v.scade<oggi;
     return `<div class="dsp"><span><b>${esc(v.cosa)}</b></span><span class="q">${esc(v.quantita)}</span>${v.scade||v.note?`<span class="s ${old?"old":""}">${[v.scade?(old?"Scaduto il ":"Scade il ")+dIt(v.scade):"",esc(v.note)].filter(Boolean).join(" · ")}</span>`:""}</div>`}).join(""):`<div class="dsp"><span>Niente in dispensa, oppure non è ancora stata aggiornata.</span></div>`;
 }
@@ -1000,7 +1002,7 @@ $("pf").addEventListener("submit",async e=>{e.preventDefault();
   finally{$("pf-send").disabled=false}});
 
 /* ---------- passaggi in macchina ---------- */
-const TRATTE=[["andata e ritorno","Andata e ritorno"],["andata","Solo andata","verso il raduno"],["ritorno","Solo ritorno","dal raduno a casa"]];
+const TRATTE=[["andata e ritorno","Andata e ritorno"],["andata","Solo andata","verso il ritiro"],["ritorno","Solo ritorno","dal ritiro a casa"]];
 const vaA=t=>t!=="ritorno",vaR=t=>t!=="andata";
 const occ=l=>({andata:l.filter(p=>vaA(p.tratta)).length,ritorno:l.filter(p=>vaR(p.tratta)).length});
 const liberi=p=>{const o=occ(p.passeggeri);return {andata:vaA(p.tratta)?p.posti-o.andata:0,ritorno:vaR(p.tratta)?p.posti-o.ritorno:0}};
@@ -1014,14 +1016,14 @@ const vicini=(a,b)=>{const B=luoghi(b);return luoghi(a).some(w=>B.includes(w))};
 const tratteOk=(a,b)=>a==="andata e ritorno"||b==="andata e ritorno"||a===b;
 const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const rTratta={"andata e ritorno":"andata e ritorno","andata":"solo andata","ritorno":"solo ritorno"};
-/* WhatsApp si può spegnere dalla scheda Raduno (riga "WhatsApp" del foglio) */
+/* WhatsApp si può spegnere dalla scheda Ritiro (riga "WhatsApp" del foglio) */
 const waOn=()=>!(D&&D.raduno&&D.raduno.whatsapp===false);
 const copiaLabel=()=>waOn()?"Copia il riepilogo per WhatsApp":"Copia il riepilogo";
 function applicaWa(){document.body.classList.toggle("no-wa",!waOn());if(!/✓|riuscita/.test($("copy").textContent))$("copy").textContent=copiaLabel()}
 /** link per contattare: WhatsApp e chiamata se è un cellulare, email altrimenti */
 function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
-  const testo=`Ciao ${p.nome}, ho visto nel Cortile del raduno ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il raduno"}.`;
-  if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il raduno"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
+  const testo=`Ciao ${p.nome}, ho visto nel Cortile del ritiro ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
+  if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
   const cifre=n.replace(/\D/g,"");if(cifre.length<8)return `<span class="count">${esc(s)}</span>`;
@@ -1056,7 +1058,7 @@ function rideHtml(p){
 }
 function drawPassaggi(){
   const P=D.passaggi||[],o=P.filter(p=>p.tipo==="offro"),c=P.filter(p=>p.tipo==="cerco");
-  $("r-lead").textContent=`Per arrivare a ${D.raduno.quando||"raduno"} e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.`;
+  $("r-lead").textContent=`Per arrivare a ${D.raduno.quando||"ritiro"} e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.`;
   $("r-offerte").innerHTML=o.map(rideHtml).join("")||`<div class="vuoto">Nessuno ha ancora offerto un passaggio. Se vieni in macchina e hai posto, tocca <b>Offro un passaggio</b>.</div>`;
   $("r-cerche").innerHTML=c.map(rideHtml).join("")||`<div class="vuoto">Nessuno cerca un passaggio, per ora.</div>`;
 }
@@ -1172,13 +1174,13 @@ function waPassaggi(){
     return `• ${p.nome} da ${p.da} (${rTratta[p.tratta]})${q?" – "+q:""} – ${p.tipo==="offro"?(Math.max(L2.andata,L2.ritorno)>0?pl(Math.max(L2.andata,L2.ritorno),"posto libero","posti liberi"):"pieno"):pl(p.posti,"persona","persone")}`};
   L.push("*OFFRONO UN PASSAGGIO*");P.filter(p=>p.tipo==="offro").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="offro"))L.push("• nessuno, per ora");
   L.push("","*CERCANO UN PASSAGGIO*");P.filter(p=>p.tipo==="cerco").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="cerco"))L.push("• nessuno, per ora");
-  L.push("","Per offrire, cercare o salire: Il cortile del raduno → Passaggi");
+  L.push("","Per offrire, cercare o salire: Il cortile del ritiro → Passaggi");
   return L.join("\n")}
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 
-/* ---------- scheda Raduno (solo chi organizza) ---------- */
+/* ---------- scheda Ritiro (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){aggiornaAdmIscr();const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
+function showOrgTab(){aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
 const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1187,19 +1189,19 @@ async function apriRaduno(){const m=$("ra-msg");m.className="msg";
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
     RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
-  }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del raduno. Riprova.";m.className="msg ko"}}
+  }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del ritiro. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
   dati.whatsapp=$("ra-wa").checked?"sì":"no";
   dati.spente=[...document.querySelectorAll("#ra-schede input[data-sk]")].filter(c=>!c.checked).map(c=>c.dataset.sk);
-  if(!dati.parola){m.textContent="Scrivi la parola d'accesso del raduno: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
+  if(!dati.parola){m.textContent="Scrivi la parola d'accesso del ritiro: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
-      // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
+      // chi era entrato con la vecchia parola del ritiro continua a entrare con la nuova
       if(r.ok&&vecchia!==mem.get("cambusa-codice-org"))mem.set("cambusa-parola",dati.parola)}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(r.info)D=r.info;drawCambusa();drawRaduno();
@@ -1223,7 +1225,7 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();if(pwInCorso)re
     const dl=$("pw-ok");if(dl.showModal)dl.showModal();else dl.setAttribute("open","");$("pw-ok-b").focus();
   }catch(err){ko("Connessione non riuscita. Riprova.")}
   finally{pwInCorso=false;$("pw-btn").disabled=false;$("pw-btn").textContent="Cambia la password"}});
-/* dopo il cambio: si esce e si rientra con la password nuova (poi si torna alla scheda Raduno) */
+/* dopo il cambio: si esce e si rientra con la password nuova (poi si torna alla scheda Ritiro) */
 function rientra(){const dl=$("pw-ok");if(dl.close)dl.close();else dl.removeAttribute("open");
   setOrg("");mem.set("cambusa-parola","");$("g-p").value="";lock(true);
   $("g-msg").textContent="Entra con la password nuova.";$("g-msg").className="msg ok";window.scrollTo(0,0);$("g-p").focus()}
@@ -1231,7 +1233,7 @@ $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventD
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Organizzazione raduno"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Organizzazione ritiro"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
@@ -1239,7 +1241,7 @@ function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();co
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":"";
     // per l'amministratore la scheda spenta resta visibile ma tutta grigia; riaccesa torna com'era (è solo una classe)
     const v=$("v-"+k);if(!v.querySelector(":scope>.spenta-avviso")){const a=document.createElement("div");a.className="spenta-avviso";
-      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Organizzazione raduno → Schede per i partecipanti.";v.prepend(a)}
+      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Organizzazione ritiro → Schede per i partecipanti.";v.prepend(a)}
     v.classList.toggle("spenta-adm",sp&&org)});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
@@ -1251,7 +1253,7 @@ function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","
   if(a){const [y1,m1,g1]=a.split("-").map(Number),[y2,m2,g2]=b.split("-").map(Number);
     q=a===b?`${g1} ${M[m1-1]} ${y1}`:y1===y2&&m1===m2?`${g1}–${g2} ${M[m1-1]} ${y1}`:y1===y2?`${g1} ${M[m1-1]} – ${g2} ${M[m2-1]} ${y1}`:`${g1} ${M[m1-1]} ${y1} – ${g2} ${M[m2-1]} ${y2}`}
   return [q,posto].filter(Boolean).join(", ")}
-/* riquadro "Informazioni sul raduno" sempre aperto in cima alla scheda Iscrizione e informazioni */
+/* riquadro "Informazioni sul ritiro" sempre aperto in cima alla scheda Iscrizione e informazioni */
 const dataLunga=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";
   const g=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return g.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
 function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
@@ -1260,18 +1262,22 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   const mappa=R.mappa||(R.posto||R.indirizzo?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([R.posto,R.indirizzo].filter(Boolean).join(", ")):"");
   const link=mappa?` <a class="maps" href="${esc(mappa)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:"";
   const doveHtml=(R.posto?`<strong>${esc(R.posto.trim())}</strong>${link}`:link.trim())+(R.indirizzo?`<br>${esc(R.indirizzo.trim())}`:"");
-  const blocchi=[["Quando",quando&&esc(quando)],["Ritrovo",R.ritrovo&&esc(R.ritrovo.trim())],["Dove",doveHtml],["Cosa portare",R.cosaPortare&&esc(R.cosaPortare.trim())],
+  const blocchi=[["Quando",quando&&esc(quando)],["Ritrovo",R.ritrovo&&esc(R.ritrovo.trim())],["Dove",doveHtml],
     ["Accessibilità",R.accessibilita&&esc(R.accessibilita.trim())],["Altro da sapere",R.note&&esc(R.note.trim())],
     ["Spesa a testa",R.quota&&esc(R.quota)],["Pasti",esc((R.pasti||[]).join(", "))]].filter(x=>x[1]);
-  $("i-info-t").textContent="ℹ️ "+(R.titolo?"Informazioni · "+R.titolo:"Informazioni sul raduno");
-  $("i-info-c").innerHTML=blocchi.map(([k,v])=>`<div class="ib${k==="Cosa portare"?" porta":""}"><h4>${k==="Cosa portare"?"🎒 ":""}${esc(k)}</h4><p>${v}</p></div>`).join("")
-    ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`}
+  $("i-info-t").textContent="ℹ️ "+(R.titolo?"Informazioni · "+R.titolo:"Informazioni sul ritiro");
+  // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
+  const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cambusa-codice-org");
+  const porta=cp?`<div class="porta-box"><h4>🎒 Cosa portare</h4><p>${esc(cp)}</p></div>`
+    :org?`<div class="porta-box vuota"><h4>🎒 Cosa portare</h4><p>Ancora vuoto: scrivilo nella scheda <b>Organizzazione ritiro</b>, campo “Cosa portare”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
+  $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib"><h4>${esc(k)}</h4><p>${v}</p></div>`).join("")
+    ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
 const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
 function vediMappa(){const u=$("ra-mappa").value.trim(),ok=/^https:\/\//.test(u);$("ra-mappa-v").hidden=!ok;if(ok)$("ra-mappa-v").href=u}
 $("ra-mappa").addEventListener("input",vediMappa);
 /* Suggerimenti di posti mentre si scrive: Photon (komoot, dati OpenStreetMap), gratis e senza chiavi.
-   Lo usano il posto del raduno (scheda Raduno) e "Da dove parti" (scheda Passaggi). */
+   Lo usano il posto del ritiro (scheda Ritiro) e "Da dove parti" (scheda Passaggi). */
 const nomeP=p=>p.name||[p.street,p.housenumber].filter(Boolean).join(" ")||p.city||"";
 const indP=p=>[p.street&&[p.street,p.housenumber].filter(Boolean).join(" "),p.postcode,p.city||p.town||p.village,p.county,p.state,p.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i&&x!==p.name).join(", ");
 function suggerisci(inp,box,scegli,vuoto){let lista=[],t=0,n=0;
