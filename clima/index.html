@@ -155,8 +155,8 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f pl zp hide"><label for="sup_r"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e53935" d="M12 2c.6 3.2-1.3 5-2.9 6.8C7.6 10.5 6 12.3 6 15a6 6 0 0 0 12 0c0-2.6-1.3-4.6-2.6-6.1-.2 1.5-.9 2.8-2.1 3.4.4-3.6-.6-7.3-1.3-10.3Zm0 18a3 3 0 0 1-3-3c0-1.6 1.2-2.7 2.2-3.8.2 1.2 1 2 1.9 2.4.9.4 1.9 1 1.9 2.4A3 3 0 0 1 12 20Z"/></svg>Superficie riscaldata (m²) <b>*</b></label><input type="number" id="sup_r" inputmode="decimal" min="0" step="any"><span class="msg"></span></div>
 <div class="f pr zp hide"><label for="sup_f"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#29b6f6" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2.5L15 4M9 20l3-2.5 3 2.5M3.6 10.4l3.6-.6-1.3-3.4M20.4 13.6l-3.6.6 1.3 3.4M3.6 13.6l3.6.6-1.3 3.4M20.4 10.4l-3.6-.6 1.3-3.4"/></g></svg>Superficie raffrescata (m²) <b>*</b></label><input type="number" id="sup_f" inputmode="decimal" min="0" step="any"><span class="msg"></span></div>
 <div class="f zt"><div class="calc" aria-live="polite">Volume indicativo: <b id="vol">—</b> m³<small>Riscaldato e raffrescato · calcolato in automatico da superficie × altezza</small></div></div>
-<div class="f pl zp hide"><div class="calc" aria-live="polite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e53935" d="M12 2c.6 3.2-1.3 5-2.9 6.8C7.6 10.5 6 12.3 6 15a6 6 0 0 0 12 0c0-2.6-1.3-4.6-2.6-6.1-.2 1.5-.9 2.8-2.1 3.4.4-3.6-.6-7.3-1.3-10.3Zm0 18a3 3 0 0 1-3-3c0-1.6 1.2-2.7 2.2-3.8.2 1.2 1 2 1.9 2.4.9.4 1.9 1 1.9 2.4A3 3 0 0 1 12 20Z"/></svg>Volume riscaldato: <b id="vol_r">—</b> m³<small>Indicativo · superficie riscaldata × altezza</small></div></div>
-<div class="f pr zp hide"><div class="calc" aria-live="polite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#29b6f6" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2.5L15 4M9 20l3-2.5 3 2.5M3.6 10.4l3.6-.6-1.3-3.4M20.4 13.6l-3.6.6 1.3 3.4M3.6 13.6l3.6.6-1.3 3.4M20.4 10.4l-3.6-.6 1.3-3.4"/></g></svg>Volume raffrescato: <b id="vol_f">—</b> m³<small>Indicativo · superficie raffrescata × altezza</small></div></div>
+<div class="f pl zp hide"><div class="calc" aria-live="polite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e53935" d="M12 2c.6 3.2-1.3 5-2.9 6.8C7.6 10.5 6 12.3 6 15a6 6 0 0 0 12 0c0-2.6-1.3-4.6-2.6-6.1-.2 1.5-.9 2.8-2.1 3.4.4-3.6-.6-7.3-1.3-10.3Zm0 18a3 3 0 0 1-3-3c0-1.6 1.2-2.7 2.2-3.8.2 1.2 1 2 1.9 2.4.9.4 1.9 1 1.9 2.4A3 3 0 0 1 12 20Z"/></svg>Volume riscaldato<br><b id="vol_r">—</b> m³<small>Indicativo · superficie riscaldata × altezza</small></div></div>
+<div class="f pr zp hide"><div class="calc" aria-live="polite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#29b6f6" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2.5L15 4M9 20l3-2.5 3 2.5M3.6 10.4l3.6-.6-1.3-3.4M20.4 13.6l-3.6.6 1.3 3.4M3.6 13.6l3.6.6-1.3 3.4M20.4 10.4l-3.6-.6 1.3-3.4"/></g></svg>Volume raffrescato<br><b id="vol_f">—</b> m³<small>Indicativo · superficie raffrescata × altezza</small></div></div>
 </div>
 <p class="hint" style="margin:14px 0 0">Bastano valori indicativi: non servono misure precise.</p>
 </fieldset>
@@ -188,6 +188,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 #out{background:var(--card);border-radius:12px;padding:20px 16px;border-top:3px solid var(--acc)}
 #out h2{font-size:28px;margin-bottom:8px}
 #out .back{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;padding:0 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+#out .dcomp{margin:14px 0 0;font-size:15px}
 #txt{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px;max-height:320px;overflow:auto;margin:12px 0}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -196,6 +197,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <section id="out" class="hide" aria-live="polite">
 <h2>Quasi fatto</h2>
 <p style="margin:0">Invii il riepilogo con uno dei pulsanti. <strong>Alleghi al messaggio la foto della bolletta della luce</strong> (e del gas, se c'è).</p>
+<p class="dcomp">Data di compilazione: <strong id="dcomp"></strong></p>
 <div id="txt"></div>
 <button type="button" id="ed" class="back">← Rivedi i dati</button>
 <div class="btns">
@@ -260,6 +262,7 @@ bars.forEach((b,i)=>b.addEventListener('click',e=>{
   go();setTimeout(go,250);setTimeout(go,600);
 }));
 
+let stamp='';
 function cfOk(v){
   v=v.toUpperCase();
   if(/^\d{11}$/.test(v))return true;
@@ -315,6 +318,7 @@ function text(){
   const alt=num('alt'),vol=id=>Math.round(num(id)*alt);
   const L=[
   'MODULO DATI IMPIANTO CLIMA – v1',
+  'Data di compilazione: '+stamp,
   '--- INTESTATARIO ---',
   'Tipo: '+(az()?'Azienda / ente':'Privato'),
   'Intestatario: '+intest,
@@ -360,6 +364,9 @@ $('frm').addEventListener('submit',e=>{
   const errs=check();
   if(errs.length){$('errbox').textContent=`Ci sono ${errs.length} campi da sistemare, evidenziati in rosso.`;$(errs[0]).focus();return}
   $('errbox').textContent='';
+  const d=new Date(),p2=n=>String(n).padStart(2,'0');
+  stamp=`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ore ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  $('dcomp').textContent=stamp;
   const t=text(),nm=az()?val('rs'):val('cognome')+' '+val('nome');
   $('txt').textContent=t;
   $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
