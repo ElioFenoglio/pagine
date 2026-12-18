@@ -158,6 +158,7 @@ body.no-wa #r-copy{display:none}
 .sez-flag .q{display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-radius:4px;text-align:center;line-height:11px;font-size:12px}
 body.admin .sez-flag{display:inline-flex}
 legend:has(.sez-flag){width:100%}
+.sez-flag.salvo{opacity:.6}
 body.admin .sez-off>*:not(.sez-flag){opacity:.38;filter:grayscale(1)}
 body.admin .sez-off .sez-flag{background:#eee;border-color:#888;color:#555}
 body:not(.admin) .sez-off,body:not(.admin).nasc-intol #w-grav,body:not(.admin).nasc-tutto #w-pasti{display:none!important}
@@ -661,8 +662,9 @@ function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio
 $("f").addEventListener("click",async e=>{const b=e.target.closest("[data-flag]");if(!b)return;e.preventDefault();e.stopPropagation();
   const prima=nascoste().slice(),k=b.dataset.flag,dopo=prima.includes(k)?prima.filter(x=>x!==k):prima.concat(k);
   D.raduno.nascoste=dopo;applicaSezioni();if(!API_URL)return;
-  try{const r=await apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:dopo});if(!r.ok)throw new Error(r.errore)}
-  catch(err){const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
+  b.classList.add("salvo");
+  try{silenzio=true;const q=apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:dopo});silenzio=false;const r=await q;b.classList.remove("salvo");if(!r.ok)throw new Error(r.errore)}
+  catch(err){silenzio=false;b.classList.remove("salvo");const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
     if(vecchio)delete D.raduno.nascoste;else D.raduno.nascoste=prima;applicaSezioni();
     if(vecchio){$("vecchio").hidden=false;$("vecchio").scrollIntoView({block:"center",behavior:"smooth"})}
     else{const m=document.createElement("div");m.className="msg ko";m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");b.closest("[data-sez]").prepend(m);setTimeout(()=>m.remove(),5000)}}},true);
@@ -709,7 +711,7 @@ function moduloAdmin(){fill({});$("consenso").checked=false;$("w-grav").hidden=t
   ["w-nome","w-contatto","w-pasti","w-cons"].forEach(k=>$(k).classList.remove("bad"));
   $("lead").textContent="Stai iscrivendo un'altra persona come amministratore.";$("invia").textContent="Aggiungi l'iscrizione"}
 let eraAdmIscr=false;
-function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;if(on&&!eraAdmIscr&&D&&D.raduno)moduloAdmin();eraAdmIscr=on}
+function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;if(D&&D.raduno){const R=D.raduno,chiuse=!R.aperte||(R.chiude&&new Date().toISOString().slice(0,10)>=R.chiude);$("invia").disabled=chiuse&&!on}if(on&&!eraAdmIscr&&D&&D.raduno)moduloAdmin();eraAdmIscr=on}
 $("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
 function vals(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
@@ -794,7 +796,10 @@ function drawCambusa(){
     return `<div class="li"><span>${esc(x.cosa)}</span><span class="rt"><span class="who ${x.chi.trim()?"":"free"}">${x.chi.trim()?esc(x.chi):"chi lo porta?"}</span><button type="button" class="porto ${mio?"si":""}" data-porto="${i}">${mio?"✓ Lo porto io · togli":"Lo porto io"}</button></span></div>`}).join("")||`<div class="li">Niente in elenco</div>`)+
     `<form class="addp" id="addp"><input id="addp-cosa" aria-label="Cosa porti" placeholder="Porto anche… (es. miele, tisane)"><button class="porto" type="submit">Aggiungi</button></form>`;
   const chiuse=!R.aperte||(R.chiude&&new Date().toISOString().slice(0,10)>=R.chiude);
-  if(chiuse){$("lead").textContent="Le iscrizioni per questo raduno sono chiuse.";$("invia").disabled=true}
+  // l'amministratore può iscrivere anche a iscrizioni chiuse
+  $("invia").disabled=chiuse&&!admIscr();
+  if(admIscr()){$("lead").textContent="Stai iscrivendo un'altra persona come amministratore."+(chiuse?" Per i partecipanti le iscrizioni sono chiuse.":"")}
+  else if(chiuse){$("lead").textContent="Le iscrizioni per questo raduno sono chiuse."}
   else if(R.chiude&&!mem.get("cambusa-codice")){$("lead").textContent=`Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto: compila entro il ${dIt2(R.chiude)}.`}
 }
 function waText(){
