@@ -465,7 +465,7 @@ function leggiSpente(testo) {
   return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);
 }
 /** Sezioni del modulo d'iscrizione che l'amministratore può nascondere. Nel foglio: "Come mangi, Altro da sapere". */
-const SEZIONI = [['persone', 'Ai pasti siete in'], ['alim', 'Come mangi'], ['intol', 'Intolleranze o allergie'], ['note', 'Altro da sapere'], ['tutto', 'Ci sei per tutto il seminario'], ['titmangi', 'Titolo Come mangi']];
+const SEZIONI = [['persone', 'Ai pasti siete in'], ['alim', 'Come mangi'], ['intol', 'Intolleranze o allergie'], ['note', 'Altro da sapere'], ['tutto', 'Ci sei per tutto il seminario']];
 function leggiSezioni(testo) {
   const t = String(testo || '').toLowerCase().split(',').map(x => x.trim()).filter(x => x.length >= 4);
   return SEZIONI.filter(([k, nome]) => t.includes(nome.toLowerCase())).map(x => x[0]);   // nomi esatti: "Come mangi" non deve prendere anche il titolo
