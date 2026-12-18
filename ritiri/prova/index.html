@@ -137,9 +137,10 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
 #v-r fieldset{margin-bottom:14px}
+.pin{text-decoration:none;font-size:.9em}
 .cerca{display:flex;gap:8px}.cerca input{flex:1}.cerca .btn{min-height:46px}
-#ra-ris{margin-top:8px}#ra-ris button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-#ra-ris button:last-child{border-bottom:0}#ra-ris button b{display:block}#ra-ris .vuoto{margin:0;border:0}
+.sugg{margin-top:8px}.sugg button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.sugg button:last-child{border-bottom:0}.sugg button b{display:block}.sugg .vuoto{margin:0;border:0}.sugg .sugg-x{color:var(--mute);font-size:14px}
 #ra-mappa-v{display:inline-block;margin-top:6px}
 .sub a,.infor a{color:inherit;font-weight:700}
 .info-link{display:block;background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:12px 16px;margin:0 0 18px;color:var(--board);font-weight:800;font-size:17px;text-decoration:none}
@@ -276,7 +277,7 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
       <fieldset id="w-r-nome"><label class="lab" for="r-nome">Il tuo nome</label><input type="text" id="r-nome" autocomplete="name"><div class="err">Scrivi il tuo nome</div></fieldset>
       <fieldset id="w-r-contatto"><label class="lab" for="r-contatto">Cellulare <span class="hint">(o email, per farti scrivere)</span></label><input type="text" id="r-contatto" autocomplete="tel"><div class="err">Serve un modo per contattarti</div></fieldset>
     </div>
-    <fieldset id="w-r-da"><label class="lab" for="r-da">Da dove parti</label><input type="text" id="r-da" placeholder="Es. Torino, Porta Susa"><div class="err">Scrivi da dove parti</div></fieldset>
+    <fieldset id="w-r-da"><label class="lab" for="r-da">Da dove parti</label><input type="search" id="r-da" autocomplete="off" placeholder="Es. Torino, Porta Susa"><div class="list sugg" id="r-da-ris" hidden></div><div class="hint" style="margin-top:6px">Mentre scrivi compaiono i posti: scegline uno, così gli altri ti trovano anche sulla mappa.</div><div class="err">Scrivi da dove parti</div></fieldset>
     <fieldset><legend>Quale viaggio</legend><div class="opts" id="r-tratta"></div></fieldset>
     <div class="two">
       <fieldset id="w-r-andata"><label class="lab" for="r-andata" id="r-andata-l">Andata: quando parti</label><input type="text" id="r-andata" placeholder="Es. venerdì verso le 17"></fieldset>
@@ -322,7 +323,7 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
     <fieldset><label class="lab" for="ra-ritrovo">Ritrovo <span class="hint">(giorno, ora e punto d'incontro)</span></label><input type="text" id="ra-ritrovo" placeholder="Es. venerdì 6 alle 17, al cancello"></fieldset>
     <fieldset><label class="lab" for="ra-cerca">Cerca il posto sulla mappa <span class="hint">(scrivi nome o indirizzo: mentre scrivi compaiono i posti, tocca quello giusto)</span></label>
       <div class="cerca"><input type="search" id="ra-cerca" autocomplete="off" placeholder="Es. Pian della Castagna, Bosio"><button class="btn small" type="button" id="ra-cerca-b">Cerca</button></div>
-      <div class="list" id="ra-ris" hidden></div>
+      <div class="list sugg" id="ra-ris" hidden></div>
       <div class="hint" style="margin-top:6px">Ricerca con OpenStreetMap (gratis, senza chiavi); il link che si crea apre il posto in Google Maps.</div></fieldset>
     <fieldset><label class="lab" for="ra-posto">Posto</label><input type="text" id="ra-posto" placeholder="Es. Pian della Castagna"></fieldset>
     <fieldset><label class="lab" for="ra-mappa">Link Google Maps <span class="hint">(si riempie scegliendo il posto, oppure incollalo da Google Maps)</span></label>
@@ -871,7 +872,7 @@ const liberi=p=>{const o=occ(p.passeggeri);return {andata:vaA(p.tratta)?p.posti-
 const mieChiavi=()=>{try{return JSON.parse(mem.get("cambusa-passaggi"))||{}}catch(e){return {}}};
 const setChiave=(id,k)=>{const m=mieChiavi();if(k)m[id]=k;else delete m[id];mem.set("cambusa-passaggi",JSON.stringify(m))};
 const mioPass=p=>!!mieChiavi()[p.id];
-const puoiCambiare=p=>mioPass(p)||(!!API_URL&&!!mem.get("cambusa-codice-org"));
+const puoiCambiare=p=>mioPass(p)||!!mem.get("cambusa-codice-org");
 const RSTOP=["via","viale","corso","piazza","piazzale","zona","stazione","centro","porta","del","della","dei","delle","per","con","fs","nord","sud","est","ovest","vicino","circa","casa","provincia"];
 const luoghi=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>2&&!RSTOP.includes(w));
 const vicini=(a,b)=>{const B=luoghi(b);return luoghi(a).some(w=>B.includes(w))};
@@ -904,9 +905,9 @@ function rideHtml(p){
   if(off&&!mio){if(aBordo)acts.push(`<button type="button" class="porto si" data-scendi="${esc(p.id)}">✓ Sei a bordo · scendi</button>`);
     else if(L.andata>0||L.ritorno>0)acts.push(`<button type="button" class="porto" data-sali="${esc(p.id)}">Salgo anch'io</button>`)}
   if(!mio)acts.push(contattiHtml(p));
-  if(puoiCambiare(p))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">${mio?"Modifica o togli":"Modifica (chi organizza)"}</button>`);
+  if(puoiCambiare(p))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">${mio?"Modifica o togli":"Modifica o togli (amministratore)"}</button>`);
   const sc=off&&p.tratta==="andata e ritorno"?`<div class="scegli" id="sc-${esc(p.id)}" hidden>Per quale viaggio? ${[["andata e ritorno",L.andata>0&&L.ritorno>0],["andata",L.andata>0],["ritorno",L.ritorno>0]].filter(x=>x[1]).map(([t])=>`<button type="button" class="porto" data-sali2="${esc(p.id)}" data-t="${t}">${t==="andata e ritorno"?"Andata e ritorno":"Solo "+t}</button>`).join("")}</div>`:"";
-  return `<div class="meal ride"><div class="mh"><h3>Da ${esc(p.da)}</h3><span class="count">${esc(p.nome)}</span></div>
+  return `<div class="meal ride"><div class="mh"><h3>Da ${esc(p.da)}${p.mappa?` <a class="pin" href="${esc(p.mappa)}" target="_blank" rel="noopener" aria-label="Apri sulla mappa">📍</a>`:""}</h3><span class="count">${esc(p.nome)}</span></div>
     <div class="quando">${quando}</div><div class="chips">${chips}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:""}${bordo}${match}
     <div class="acts">${acts.join("")}</div>${sc}</div>`;
 }
@@ -951,7 +952,7 @@ function rOpen(tipo,p){
   let me={};try{me=JSON.parse(mem.get("cambusa-dati"))||{}}catch(e){}
   $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Offro un passaggio":"Cerco un passaggio");
   $("r-nome").value=p?p.nome:(mioNome()||me.nome||"");$("r-contatto").value=p?p.contatto:(me.contatto||mem.get("cambusa-tel")||"");
-  $("r-da").value=p?p.da:"";$("r-andata").value=p?p.andata:"";$("r-ritorno").value=p?p.ritorno:"";$("r-note").value=p?p.note:"";
+  $("r-da").value=p?p.da:"";$("r-da").dataset.mappa=p&&p.mappa||"";$("r-da").dataset.scelto=p?p.da:"";$("r-da-ris").hidden=true;$("r-andata").value=p?p.andata:"";$("r-ritorno").value=p?p.ritorno:"";$("r-note").value=p?p.note:"";
   document.querySelectorAll("input[name=r-tratta]").forEach(i=>i.checked=i.value===(p?p.tratta:"andata e ritorno"));rTratteShow();
   rPosti=p?p.posti:(off?3:1);rShowP();
   $("r-andata-l").textContent=off?"Andata: quando parti":"Andata: quando vorresti partire";
@@ -966,7 +967,7 @@ $("r-offro").onclick=()=>rOpen("offro");$("r-cerco").onclick=()=>rOpen("cerco");
 $("r-cancel").onclick=()=>{rMode("view");drawPassaggi()};
 $("rf").addEventListener("submit",async e=>{e.preventDefault();
   const v={a:"passaggio",id:rEdit?rEdit.id:"",chiave:rEdit?mieChiavi()[rEdit.id]||"":"",codiceOrg:mem.get("cambusa-codice-org")||"",tipo:rTipo,
-    nome:$("r-nome").value.trim(),contatto:$("r-contatto").value.trim(),da:$("r-da").value.trim(),tratta:rTr(),
+    nome:$("r-nome").value.trim(),contatto:$("r-contatto").value.trim(),da:$("r-da").value.trim(),mappa:$("r-da").dataset.mappa||"",tratta:rTr(),
     andata:$("r-andata").value.trim(),ritorno:$("r-ritorno").value.trim(),posti:rPosti,note:$("r-note").value.trim()};
   const bad={"w-r-nome":!v.nome,"w-r-contatto":!v.contatto,"w-r-da":!v.da};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
@@ -974,7 +975,7 @@ $("rf").addEventListener("submit",async e=>{e.preventDefault();
   const m=$("r-fmsg");m.className="msg";$("r-send").disabled=true;
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));
-      const riga={id:rEdit?rEdit.id:"p"+Date.now(),tipo:v.tipo,nome:v.nome,contatto:v.contatto,da:v.da,tratta:v.tratta,andata:vaA(v.tratta)?v.andata:"",ritorno:vaR(v.tratta)?v.ritorno:"",posti:v.posti,note:v.note,passeggeri:rEdit?rEdit.passeggeri:[]};
+      const riga={id:rEdit?rEdit.id:"p"+Date.now(),tipo:v.tipo,nome:v.nome,contatto:v.contatto,da:v.da,mappa:v.mappa,tratta:v.tratta,andata:vaA(v.tratta)?v.andata:"",ritorno:vaR(v.tratta)?v.ritorno:"",posti:v.posti,note:v.note,passeggeri:rEdit?rEdit.passeggeri:[]};
       if(rEdit)D.passaggi=D.passaggi.map(x=>x.id===rEdit.id?riga:x);else D.passaggi.push(riga);r={ok:true,id:riga.id,chiave:"prova",nuovo:!rEdit}}
     else r=await apiPost(v);
     if(r.info)D=r.info;
@@ -1075,27 +1076,37 @@ $("info-r").addEventListener("click",e=>{if(e.target===$("info-r"))chiudiInfo()}
 const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
 function vediMappa(){const u=$("ra-mappa").value.trim(),ok=/^https:\/\//.test(u);$("ra-mappa-v").hidden=!ok;if(ok)$("ra-mappa-v").href=u}
 $("ra-mappa").addEventListener("input",vediMappa);
-let trovati=[],tCerca=0,nCerca=0;
-/* Photon (komoot, dati OpenStreetMap): fatto apposta per suggerire mentre si scrive, senza chiavi */
+/* Suggerimenti di posti mentre si scrive: Photon (komoot, dati OpenStreetMap), gratis e senza chiavi.
+   Lo usano il posto del raduno (scheda Raduno) e "Da dove parti" (scheda Passaggi). */
 const nomeP=p=>p.name||[p.street,p.housenumber].filter(Boolean).join(" ")||p.city||"";
 const indP=p=>[p.street&&[p.street,p.housenumber].filter(Boolean).join(" "),p.postcode,p.city||p.town||p.village,p.county,p.state,p.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i&&x!==p.name).join(", ");
-async function cercaPosto(){const q=$("ra-cerca").value.trim(),box=$("ra-ris"),n=++nCerca;
-  if(q.length<3){box.hidden=true;return}
-  box.hidden=false;if(!trovati.length)box.innerHTML=`<div class="vuoto">Cerco…</div>`;
-  try{const r=await fetch("https://photon.komoot.io/api/?limit=6&lat=42.5&lon=12.5&q="+encodeURIComponent(q));
-    const j=await r.json();if(n!==nCerca)return;
-    trovati=(j.features||[]).map(f=>({name:nomeP(f.properties),ind:indP(f.properties),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
-    box.innerHTML=trovati.length?trovati.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.name)}</b>${esc(x.ind)}</button>`).join("")
-      :`<div class="vuoto">Non ho trovato niente. Prova con il paese o la via, oppure incolla il link da Google Maps qui sotto.</div>`}
-  catch(e){if(n===nCerca)box.innerHTML=`<div class="vuoto">Ricerca non riuscita. Riprova, oppure incolla il link da Google Maps qui sotto.</div>`}}
-$("ra-cerca").addEventListener("input",()=>{clearTimeout(tCerca);tCerca=setTimeout(cercaPosto,350)});
-$("ra-cerca-b").onclick=cercaPosto;
-$("ra-cerca").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();cercaPosto()}});
-$("ra-ris").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=trovati[Number(b.dataset.i)];
+function suggerisci(inp,box,scegli,vuoto){let lista=[],t=0,n=0;
+  async function cerca(){const q=inp.value.trim(),k=++n;
+    if(q.length<3){box.hidden=true;return}
+    box.hidden=false;if(!lista.length)box.innerHTML=`<div class="vuoto">Cerco…</div>`;
+    try{const r=await fetch("https://photon.komoot.io/api/?limit=6&lat=42.5&lon=12.5&q="+encodeURIComponent(q));
+      const j=await r.json();if(k!==n)return;
+      lista=(j.features||[]).map(f=>{const p=f.properties;return {name:nomeP(p),ind:indP(p),citta:p.city||p.town||p.village||"",lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}});
+      box.innerHTML=lista.length?lista.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.name)}</b>${esc(x.ind)}</button>`).join("")+`<button type="button" data-chiudi="1" class="sugg-x">Nessuno di questi: tengo quello che ho scritto</button>`
+        :`<div class="vuoto">${vuoto}</div>`}
+    catch(e){if(k===n)box.innerHTML=`<div class="vuoto">Ricerca non riuscita. ${vuoto}</div>`}}
+  inp.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(cerca,350)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!box.hidden){e.preventDefault();cerca()}if(e.key==="Escape")box.hidden=true});
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-i],[data-chiudi]");if(!b)return;box.hidden=true;n++;if(b.dataset.i!=null)scegli(lista[Number(b.dataset.i)])});
+  return cerca}
+const cercaRaduno=suggerisci($("ra-cerca"),$("ra-ris"),x=>{
   $("ra-posto").value=x.name;
   if(!$("ra-indirizzo").value.trim())$("ra-indirizzo").value=x.ind;
   $("ra-mappa").value=linkMappa(x.lat,x.lon);vediMappa();
-  $("ra-ris").hidden=true;$("ra-cerca").value="";$("ra-msg").textContent="Posto scelto: ricordati di salvare.";$("ra-msg").className="msg ok"});
+  $("ra-cerca").value="";$("ra-msg").textContent="Posto scelto: ricordati di salvare.";$("ra-msg").className="msg ok"},
+  "Non ho trovato niente. Prova con il paese o la via, oppure incolla il link da Google Maps qui sotto.");
+$("ra-cerca-b").onclick=cercaRaduno;
+/* Passaggi: "Da dove parti" con la stessa ricerca; il posto scelto ha anche il link alla mappa */
+const cercaDa=suggerisci($("r-da"),$("r-da-ris"),x=>{
+  $("r-da").value=[x.name,x.citta&&x.citta!==x.name?x.citta:""].filter(Boolean).join(", ");
+  $("r-da").dataset.mappa=linkMappa(x.lat,x.lon);$("r-da").dataset.scelto=$("r-da").value},
+  "Non ho trovato niente: va bene anche scritto così, è solo per farti trovare.");
+$("r-da").addEventListener("input",()=>{if($("r-da").value!==$("r-da").dataset.scelto)$("r-da").dataset.mappa=""});
 
 /* ---------- aggiornamento automatico ---------- */
 const stamp=()=>{const d=new Date();$("upd").textContent=`Aggiornata alle ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}, si aggiorna da sola.`};
