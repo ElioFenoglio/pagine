@@ -149,6 +149,10 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .da-btn{all:unset;cursor:pointer;font:inherit;color:inherit}.da-btn:focus-visible{outline:2px solid var(--board);border-radius:6px}
 .da-pin{font-size:13px;font-weight:700;color:var(--board);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px}
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
+.btn.rosso{background:#b3261e;color:#fff}.btn.rosso:hover{background:#8f1d17}
+#adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
+.adm-nota{margin:0;flex:1;min-width:180px;font-size:14px;color:var(--mute)}
+body.admin #adm-in{display:none}
 .cerca{display:flex;gap:8px}.cerca input{flex:1}.cerca .btn{min-height:46px}
 .sugg{margin-top:8px}.sugg button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .sugg button:last-child{border-bottom:0}.sugg button b{display:block}.sugg .vuoto{margin:0;border:0}.sugg .sugg-x{color:var(--mute);font-size:14px}
@@ -227,6 +231,15 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
     <button class="btn" id="invia" type="submit">Invia</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
+  <div id="adm-in">
+    <div class="adm-riga"><button class="btn rosso" type="button" id="adm-btn">Accesso admin</button>
+      <p class="adm-nota">L'accesso amministrativo è protetto da password. Fai attenzione a quello che inserisci e modifichi.</p></div>
+    <form id="adm-f" class="list" style="padding:16px;margin-top:12px" novalidate hidden>
+      <label class="lab" for="adm-pw">Password di amministratore</label>
+      <div class="cerca"><input type="password" id="adm-pw" autocomplete="current-password" autocapitalize="none"><button class="btn rosso" type="submit">Entra</button></div>
+      <div class="msg" id="adm-msg" role="status"></div>
+    </form>
+  </div>
   <p class="priv">I tuoi dati li vede solo chi organizza la cambusa. Nella scheda "La cambusa" compaiono soltanto i totali, mai i nomi.</p>
 </section>
 
@@ -771,6 +784,12 @@ $("d-rows").addEventListener("click",e=>{const b=e.target.closest("[data-del],[d
 $("d-add").onclick=()=>{dRows.push({cosa:"",quantita:"",scade:"",note:""});drawRows();const ins=$("d-rows").querySelectorAll('input[data-k="cosa"]');ins[ins.length-1].focus()};
 function startEdit(){dRows=(D.dispensa||[]).map(v=>({...v}));drawRows();dMode("edit");$("d-msg").className="msg"}
 $("d-edit").onclick=()=>{if(mem.get("cambusa-codice-org"))startEdit();else{$("d-codice").value="";$("d-cmsg").className="msg";dMode("code");$("d-codice").focus()}};
+$("adm-btn").onclick=()=>{const f=$("adm-f");f.hidden=!f.hidden;$("adm-msg").className="msg";$("adm-pw").value="";if(!f.hidden)$("adm-pw").focus()};
+$("adm-f").addEventListener("submit",async e=>{e.preventDefault();const c=$("adm-pw").value.trim(),m=$("adm-msg");m.className="msg";if(!c)return;
+  try{const r=!API_URL?{ok:c===(mem.get("cambusa-pw-demo")||"admin")}:await apiPost({a:"codice",codice:c,soloAdmin:true});
+    if(r.ok){$("adm-pw").value="";$("adm-f").hidden=true;setOrg(c);tab("r");apriRaduno();window.scrollTo(0,0)}
+    else{m.textContent="Password sbagliata.";m.className="msg ko"}}
+  catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("d-cancel1").onclick=$("d-cancel2").onclick=()=>dMode("view");
 $("d-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("d-codice").value.trim(),m=$("d-cmsg");if(!c)return;
   try{const r=!API_URL?{ok:c===(mem.get("cambusa-pw-demo")||"admin")}:await apiPost({a:"codice",codice:c,soloAdmin:true});
