@@ -20,24 +20,31 @@ input,select,textarea,button{font:inherit;font-size:16px}
 <body>
 
 <style>
-header{background:#111;color:#f2f2f2;padding:28px 16px 24px}
+header{background:#111;color:#f2f2f2;padding:28px 16px 8px}
+#stick{position:sticky;top:0;z-index:5;background:#111;padding:8px 16px 12px;box-shadow:0 6px 12px -8px rgba(0,0,0,.5)}
+#stick .in{max-width:720px;margin:auto}
+html{scroll-padding-top:150px}
 header .in{max-width:720px;margin:auto}
 header h1{font-size:clamp(30px,7vw,44px)}
 header .brand{text-align:right;font-size:15px;font-weight:600;color:#fff;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #3a3d42}
 header p{color:#c9cbcf;margin:10px 0 0;max-width:60ch}
-header .req{color:#fff;background:#2a2c30;border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px;margin-top:14px;font-weight:500}
-header .req b{color:var(--acc);font-size:18px}
-.steps{display:flex;gap:6px;margin-top:18px}
-.steps span{flex:1;height:4px;background:#3a3d42;border-radius:2px}
-.steps span.on{background:var(--acc)}
+#stick .req{color:#fff;background:#2a2c30;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:0;font-weight:500;font-size:15px;line-height:1.4}
+#stick .req b{color:var(--acc);font-size:18px}
+.steps{display:flex;gap:6px;margin-top:12px}
+.steps button{flex:1;height:18px;padding:7px 0;border:0;background:none;cursor:pointer}
+.steps button::after{content:'';display:block;height:4px;border-radius:2px;background:#3a3d42;transition:background .2s,height .2s}
+.steps button.done::after{background:#8a4a2c}
+.steps button.on::after{background:var(--acc);height:6px;margin-top:-1px}
 </style>
 <header><div class="in">
 <div class="brand">Daniele Rovasio</div>
 <h1>Dati per il suo nuovo climatizzatore</h1>
 <p>Compili questo modulo una volta sola: servono per la dichiarazione di conformità, il libretto d'impianto e la comunicazione obbligatoria alla Banca Dati FGAS. Ci vogliono circa 5 minuti. Ai dati delle macchine ci pensiamo noi!</p>
-<p class="req">Sono obbligatori solo i campi con l'asterisco <b>*</b>. Gli altri li compili solo se ha il dato.</p>
-<div class="steps" id="bar"><span></span><span></span><span></span><span></span><span></span></div>
 </div></header>
+<div id="stick"><div class="in">
+<p class="req">Sono obbligatori solo i campi con l'asterisco <b>*</b>. Gli altri li compili solo se ha il dato.</p>
+<div class="steps" id="bar"><button type="button" aria-label="Sezione 1"></button><button type="button" aria-label="Sezione 2"></button><button type="button" aria-label="Sezione 3"></button><button type="button" aria-label="Sezione 4"></button><button type="button" aria-label="Sezione 5"></button></div>
+</div></div>
 
 <style>
 main{max-width:720px;margin:auto;padding:16px 16px 120px}
@@ -204,9 +211,28 @@ function sync(){
   show('.citc',$('cit_si').checked);
   const s=parseFloat(val('sup').replace(',','.')),h=parseFloat(val('alt').replace(',','.'));
   $('vol').textContent=s>0&&h>0?Math.round(s*h):'—';
-  const filled=[...document.querySelectorAll('fieldset')].map(f=>[...f.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=number],select')].some(e=>e.value.trim()));
-  document.querySelectorAll('#bar span').forEach((s,i)=>s.classList.toggle('on',filled[i]));
+  const has=(...ids)=>ids.every(i=>val(i)),cit=document.querySelector('input[name=cit]:checked');
+  const done=[
+    (az()?has('rs','piva'):has('nome','cognome'))&&has('cf','tel','email'),
+    has('r_via','r_civ','r_cap','r_com','r_prov'),
+    has('uso','titolo')&&($('stesso').checked||has('i_via','i_civ','i_cap','i_com','i_prov')),
+    has('sup','alt'),
+    has('pod')&&!!cit&&(!$('cit_si').checked||has('cit_cod'))&&$('privacy').checked];
+  document.querySelectorAll('#bar button').forEach((b,i)=>b.classList.toggle('done',done[i]));
 }
+const secs=[...document.querySelectorAll('fieldset')],bars=[...document.querySelectorAll('#bar button')];
+let cur=-1;
+function setCur(i){if(i===cur)return;cur=i;bars.forEach((b,j)=>b.classList.toggle('on',j===i))}
+function onScroll(){
+  if($('frm').classList.contains('hide')){setCur(-1);return}
+  const lim=$('stick').getBoundingClientRect().bottom+60;let k=0;
+  secs.forEach((f,i)=>{if(f.getBoundingClientRect().top<lim)k=i});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;
+  setCur(k);
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+document.addEventListener('focusin',e=>{const i=secs.indexOf(e.target.closest('fieldset'));if(i>=0)setCur(i)});
+bars.forEach((b,i)=>b.addEventListener('click',()=>secs[i].scrollIntoView({block:'start',behavior:'smooth'})));
 
 function cfOk(v){
   v=v.toUpperCase();
@@ -299,12 +325,12 @@ $('frm').addEventListener('submit',e=>{
   $('ml').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Dati impianto clima – '+nm)+'&body='+encodeURIComponent(t);
   $('frm').classList.add('hide');$('out').classList.remove('hide');$('out').scrollIntoView({block:'start'});
 });
-$('ed').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide')});
+$('ed').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide');onScroll()});
 $('cp').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('txt').textContent);$('cpmsg').textContent='Testo copiato. Lo incolli in un messaggio a dani.rovasio@gmail.com o su WhatsApp.'}
   catch{const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpmsg').textContent='Testo selezionato: tenga premuto e scelga Copia.'}
 });
-sync();
+sync();onScroll();
 }
 </script>
 </body>
