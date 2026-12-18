@@ -32,7 +32,7 @@ form{background:var(--card);border:1px solid var(--line);border-radius:16px;padd
 fieldset{border:0;padding:0;margin:0 0 22px}
 legend,.lab{font-weight:800;margin-bottom:8px;display:block;padding:0}
 .hint{font-weight:400;color:var(--mute);font-size:14px}
-input[type=text],input[type=email],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+input[type=text],input[type=email],input[type=search],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
 textarea{min-height:80px}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-height:46px}
@@ -311,10 +311,10 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
       <fieldset><label class="lab" for="ra-al">Al</label><input type="date" id="ra-al"></fieldset>
     </div>
     <fieldset><label class="lab" for="ra-ritrovo">Ritrovo <span class="hint">(giorno, ora e punto d'incontro)</span></label><input type="text" id="ra-ritrovo" placeholder="Es. venerdì 6 alle 17, al cancello"></fieldset>
-    <fieldset><label class="lab" for="ra-cerca">Cerca il posto sulla mappa <span class="hint">(scrivi nome o indirizzo, poi tocca Cerca e scegli)</span></label>
-      <div class="cerca"><input type="text" id="ra-cerca" placeholder="Es. Pian della Castagna, Bosio"><button class="btn small" type="button" id="ra-cerca-b">Cerca</button></div>
+    <fieldset><label class="lab" for="ra-cerca">Cerca il posto sulla mappa <span class="hint">(scrivi nome o indirizzo: mentre scrivi compaiono i posti, tocca quello giusto)</span></label>
+      <div class="cerca"><input type="search" id="ra-cerca" autocomplete="off" placeholder="Es. Pian della Castagna, Bosio"><button class="btn small" type="button" id="ra-cerca-b">Cerca</button></div>
       <div class="list" id="ra-ris" hidden></div>
-      <div class="hint" style="margin-top:6px">Ricerca con OpenStreetMap; il link che si crea apre il posto in Google Maps.</div></fieldset>
+      <div class="hint" style="margin-top:6px">Ricerca con OpenStreetMap (gratis, senza chiavi); il link che si crea apre il posto in Google Maps.</div></fieldset>
     <fieldset><label class="lab" for="ra-posto">Posto</label><input type="text" id="ra-posto" placeholder="Es. Pian della Castagna"></fieldset>
     <fieldset><label class="lab" for="ra-mappa">Link Google Maps <span class="hint">(si riempie scegliendo il posto, oppure incollalo da Google Maps)</span></label>
       <input type="text" id="ra-mappa" placeholder="https://maps.google.com/…" autocapitalize="none"><a id="ra-mappa-v" class="porto" target="_blank" rel="noopener" hidden>Apri in Google Maps ↗</a></fieldset>
@@ -1047,20 +1047,25 @@ function drawRaduno(){const R=D.raduno||{},box=$("i-raduno");
 const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
 function vediMappa(){const u=$("ra-mappa").value.trim(),ok=/^https:\/\//.test(u);$("ra-mappa-v").hidden=!ok;if(ok)$("ra-mappa-v").href=u}
 $("ra-mappa").addEventListener("input",vediMappa);
-let trovati=[];
-async function cercaPosto(){const q=$("ra-cerca").value.trim(),box=$("ra-ris");if(q.length<3)return;
-  box.hidden=false;box.innerHTML=`<div class="vuoto">Cerco…</div>`;
-  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=it&q="+encodeURIComponent(q));
-    trovati=await r.json();
-    box.innerHTML=trovati.length?trovati.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.name||x.display_name.split(",")[0])}</b>${esc(x.display_name)}</button>`).join("")
+let trovati=[],tCerca=0,nCerca=0;
+/* Photon (komoot, dati OpenStreetMap): fatto apposta per suggerire mentre si scrive, senza chiavi */
+const nomeP=p=>p.name||[p.street,p.housenumber].filter(Boolean).join(" ")||p.city||"";
+const indP=p=>[p.street&&[p.street,p.housenumber].filter(Boolean).join(" "),p.postcode,p.city||p.town||p.village,p.county,p.state,p.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i&&x!==p.name).join(", ");
+async function cercaPosto(){const q=$("ra-cerca").value.trim(),box=$("ra-ris"),n=++nCerca;
+  if(q.length<3){box.hidden=true;return}
+  box.hidden=false;if(!trovati.length)box.innerHTML=`<div class="vuoto">Cerco…</div>`;
+  try{const r=await fetch("https://photon.komoot.io/api/?limit=6&lat=42.5&lon=12.5&q="+encodeURIComponent(q));
+    const j=await r.json();if(n!==nCerca)return;
+    trovati=(j.features||[]).map(f=>({name:nomeP(f.properties),ind:indP(f.properties),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
+    box.innerHTML=trovati.length?trovati.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.name)}</b>${esc(x.ind)}</button>`).join("")
       :`<div class="vuoto">Non ho trovato niente. Prova con il paese o la via, oppure incolla il link da Google Maps qui sotto.</div>`}
-  catch(e){box.innerHTML=`<div class="vuoto">Ricerca non riuscita. Riprova, oppure incolla il link da Google Maps qui sotto.</div>`}}
+  catch(e){if(n===nCerca)box.innerHTML=`<div class="vuoto">Ricerca non riuscita. Riprova, oppure incolla il link da Google Maps qui sotto.</div>`}}
+$("ra-cerca").addEventListener("input",()=>{clearTimeout(tCerca);tCerca=setTimeout(cercaPosto,350)});
 $("ra-cerca-b").onclick=cercaPosto;
 $("ra-cerca").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();cercaPosto()}});
 $("ra-ris").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=trovati[Number(b.dataset.i)];
-  $("ra-posto").value=x.name||x.display_name.split(",")[0];
-  const nome=$("ra-posto").value,ind=x.display_name.startsWith(nome+", ")?x.display_name.slice(nome.length+2):x.display_name;
-  if(!$("ra-indirizzo").value.trim())$("ra-indirizzo").value=ind;
+  $("ra-posto").value=x.name;
+  if(!$("ra-indirizzo").value.trim())$("ra-indirizzo").value=x.ind;
   $("ra-mappa").value=linkMappa(x.lat,x.lon);vediMappa();
   $("ra-ris").hidden=true;$("ra-cerca").value="";$("ra-msg").textContent="Posto scelto: ricordati di salvare.";$("ra-msg").className="msg ok"});
 
