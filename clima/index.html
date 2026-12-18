@@ -30,11 +30,12 @@ header .brand{text-align:right;font-size:15px;font-weight:600;color:#fff;margin-
 header p{color:#c9cbcf;margin:10px 0 0;max-width:60ch}
 #stick .req{color:#fff;background:#2a2c30;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:0;font-weight:500;font-size:15px;line-height:1.4}
 #stick .req b{color:var(--acc);font-size:18px}
-.steps{display:flex;gap:6px;margin-top:12px}
-.steps button{flex:1;height:18px;padding:7px 0;border:0;background:none;cursor:pointer}
-.steps button::after{content:'';display:block;height:4px;border-radius:2px;background:#3a3d42;transition:background .2s,height .2s}
-.steps button.done::after{background:#8a4a2c}
-.steps button.on::after{background:var(--acc);height:6px;margin-top:-1px}
+.steps{display:flex;gap:8px;margin-top:8px}
+.steps button{flex:1;height:36px;padding:12px 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.steps button::after{content:'';display:block;height:12px;border-radius:6px;background:#3a3d42;transition:background .2s,box-shadow .2s}
+.steps button.on::after{background:var(--acc);box-shadow:0 0 0 2px #fff}
+.steps button.done::after{background:#22c55e}
+.steps button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <header><div class="in">
 <div class="brand">Daniele Rovasio</div>
