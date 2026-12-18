@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Il cortile del ritiro</title>
+<title>Il tam tam del ritiro</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
-/* Il cortile del raduno: iscrizione con esigenze alimentari, quadro dei pasti (cambusa), passaggi, dispensa.
+/* Il tam tam del ritiro: iscrizione con esigenze alimentari, quadro dei pasti (cambusa), passaggi, dispensa.
    Verde lavagna, gesso, accento castagna. Una colonna su telefono. */
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1b2422;--mute:#5d6966;--line:#e2ded4;--board:#1a2d23;--chalk:#f3f1e8;--chestnut:#8a4b2a;--ok:#2f7a4f;--warn:#b3401f}
 *{box-sizing:border-box;min-width:0}
@@ -208,7 +208,7 @@ body.admin #adm-in{display:none}
 </head>
 <body>
 <header><div class="wrap">
-  <h1 class="chalk" id="t">Il cortile del ritiro</h1>
+  <h1 class="chalk" id="t">Il tam tam del ritiro</h1>
   <div class="sub" id="sub">Caricamento…</div>
   <nav role="tablist">
     <button role="tab" id="tab-i" aria-selected="true" aria-controls="v-i">Iscrizione e informazioni</button>
@@ -383,7 +383,7 @@ body.admin #adm-in{display:none}
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul ritiro" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
-    <fieldset><label class="lab" for="ra-titolo">Titolo del ritiro <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il cortile del ritiro")</span></label><input type="text" id="ra-titolo"></fieldset>
+    <fieldset><label class="lab" for="ra-titolo">Titolo del ritiro <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il tam tam del ritiro")</span></label><input type="text" id="ra-titolo"></fieldset>
     <fieldset><label class="lab" for="ra-argomento">Argomento del seminario <span class="hint">(facoltativo: compare centrato sotto il titolo, in cima alle informazioni)</span></label><textarea id="ra-argomento" rows="2" placeholder="Es. Tre giorni di cerchi, meditazione e lavoro con la natura per…"></textarea></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-dal">Dal</label><input type="date" id="ra-dal"></fieldset>
@@ -801,7 +801,7 @@ function cover(p){
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
   const R=D.raduno;drawRaduno();applicaSchede();
-  $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del ritiro";
+  $("t").textContent=R.titolo?"Il tam tam · "+R.titolo:"Il tam tam del ritiro";
   $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
@@ -1025,7 +1025,7 @@ const copiaLabel=()=>waOn()?"Copia il riepilogo per WhatsApp":"Copia il riepilog
 function applicaWa(){document.body.classList.toggle("no-wa",!waOn());if(!/✓|riuscita/.test($("copy").textContent))$("copy").textContent=copiaLabel()}
 /** link per contattare: WhatsApp e chiamata se è un cellulare, email altrimenti */
 function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
-  const testo=`Ciao ${p.nome}, ho visto nel Cortile del ritiro ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
+  const testo=`Ciao ${p.nome}, ho visto nel Tam tam del ritiro ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
   if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
@@ -1177,7 +1177,7 @@ function waPassaggi(){
     return `• ${p.nome} da ${p.da} (${rTratta[p.tratta]})${q?" – "+q:""} – ${p.tipo==="offro"?(Math.max(L2.andata,L2.ritorno)>0?pl(Math.max(L2.andata,L2.ritorno),"posto libero","posti liberi"):"pieno"):pl(p.posti,"persona","persone")}`};
   L.push("*OFFRONO UN PASSAGGIO*");P.filter(p=>p.tipo==="offro").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="offro"))L.push("• nessuno, per ora");
   L.push("","*CERCANO UN PASSAGGIO*");P.filter(p=>p.tipo==="cerco").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="cerco"))L.push("• nessuno, per ora");
-  L.push("","Per offrire, cercare o salire: Il cortile del ritiro → Passaggi");
+  L.push("","Per offrire, cercare o salire: Il tam tam del ritiro → Passaggi");
   return L.join("\n")}
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 

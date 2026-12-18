@@ -1,7 +1,7 @@
 /**
- * IL CORTILE DEL RADUNO – archivio di iscrizioni, menu (cambusa), passaggi e dispensa su Google Fogli.
+ * IL TAM TAM DEL RITIRO – archivio di iscrizioni, menu (cambusa), passaggi e dispensa su Google Fogli.
  * Si incolla in: Foglio Google > Estensioni > Apps Script.
- * Poi: menu "Cortile" > "Prepara il foglio", e Pubblica come App web.
+ * Poi: menu "Tam tam" > "Prepara il foglio", e Pubblica come App web.
  *
  * Automatico (una volta al giorno, verso le 7):
  *  - chiude le iscrizioni alla data "Chiudi iscrizioni il" e manda il riepilogo per email a chi organizza;
@@ -37,7 +37,7 @@ const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentaz
   'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso'];
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Cortile')
+  SpreadsheetApp.getUi().createMenu('Tam tam')
     .addItem('Prepara il foglio', 'prepara')
     .addItem('Nuovo ritiro (archivia le iscrizioni)', 'nuovoRaduno')
     .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
@@ -560,7 +560,7 @@ function mandaRiepilogo() {
     'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
     'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
-  MailApp.sendEmail(a, 'Il cortile del ritiro – iscrizioni chiuse' + (R.titolo ? ': ' + R.titolo : ''), testo);
+  MailApp.sendEmail(a, 'Il tam tam del ritiro – iscrizioni chiuse' + (R.titolo ? ': ' + R.titolo : ''), testo);
 }
 
 /* ------------------------- menu dalla pagina ------------------------- */
@@ -648,7 +648,7 @@ function proponi(d) {
     MailApp.sendEmail(a, 'Cambusa – piatto da approvare: ' + riga[2],
       riga[3] + ' propone "' + riga[2] + '" per ' + riga[0] + '.\nIngredienti: ' + (riga[5] || '-') +
       '\nSigle indicate: ' + (riga[4] || '-') + '\nProposta automatica: ' + (riga[6] || '-') +
-      '\n\nPer approvarlo: Il cortile del ritiro → La cambusa → Modifica e approva il menu.');
+      '\n\nPer approvarlo: Il tam tam del ritiro → La cambusa → Modifica e approva il menu.');
   } catch (e) {}
   return { ok: true, info: info() };
 }
