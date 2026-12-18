@@ -1229,7 +1229,7 @@ async function refresh(){
   if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden||!$("v-r").hidden)return;
   if(rAdm||document.querySelector(".scegli:not([hidden]),.mapbox:not([hidden])"))return;
   if($("addp-cosa")&&$("addp-cosa").value.trim())return;
-  try{silenzio=true;const q=apiGet("a=info");silenzio=false;const r=await q;if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){silenzio=false}
+  try{silenzio=true;const q=apiGet("a=info");silenzio=false;const r=await q;if(r.ok){D=r;salvaCopia(parola(),r);drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){silenzio=false}
 }
 setInterval(refresh,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
@@ -1244,10 +1244,22 @@ $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
 /* ---------- avvio ---------- */
 const panels=["v-i","v-c","v-p","v-d","v-r"];
 function lock(on){$("gate").hidden=!on;document.querySelector("nav").hidden=on;if(on)panels.forEach(id=>$(id).hidden=true)}
+/* copia sul telefono degli ultimi dati, legata alla password (ne tiene solo l'impronta): alla volta dopo la pagina si apre subito */
+async function impronta(w){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cortile|"+w.trim().toLowerCase()));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return null}}
+async function salvaCopia(w,r){if(!API_URL||!w||!r||!r.ok)return;const h=await impronta(w);if(h)mem.set("cambusa-copia",JSON.stringify({h,d:r}))}
+async function leggiCopia(w){if(!API_URL)return null;try{const c=JSON.parse(mem.get("cambusa-copia")||"null"),h=await impronta(w);return c&&h&&c.h===h&&c.d&&c.d.ok?c.d:null}catch(e){return null}}
+const gateKo=t=>{$("g-msg").textContent=t;$("g-msg").className="msg ko"};
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cambusa-parola",w);$("g-msg").className="msg";
-  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()}else{$("g-msg").textContent="Password sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
-  catch(err){$("g-msg").textContent="Connessione non riuscita. Riprova.";$("g-msg").className="msg ko"}});
+  const entra=r=>{D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()};
+  const copia=await leggiCopia(w);
+  if(copia){entra(copia);   // si apre subito con i dati di prima, intanto arrivano quelli nuovi
+    silenzio=true;const q=apiGet("a=info");silenzio=false;
+    q.then(r=>{if(r.ok){D=r;salvaCopia(w,r);drawCambusa();drawDispensa();drawPassaggi();applicaSchede();stamp()}
+      else if(r.accesso===false){setOrg("");mem.set("cambusa-parola","");lock(true);gateKo("La password non vale più. Chiedi quella nuova nel gruppo WhatsApp.")}}).catch(()=>{});
+    return}
+  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla nel gruppo WhatsApp.")}
+  catch(err){gateKo("Connessione non riuscita. Riprova.")}});
 (async()=>{
   try{
     if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false;const w=parola();

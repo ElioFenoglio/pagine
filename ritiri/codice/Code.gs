@@ -113,6 +113,7 @@ function prepara() {
   ]);
   const s1 = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
+  svuotaCache();
   SpreadsheetApp.getUi().alert('Fatto. Ora compila "Raduno": la "Parola d\'accesso" va data ai partecipanti, la "Password organizzatore" (all\'inizio: admin) solo a chi organizza: cambiala dalla scheda Raduno della pagina. Poi pubblica come App web.');
 }
 
@@ -135,6 +136,7 @@ function nuovoRaduno() {
   if (p.getLastRow() > 1) p.getRange(2, 2, p.getLastRow() - 1, 1).clearContent();
   const pa = ss.getSheetByName(F_PASS);
   if (pa && pa.getLastRow() > 1) pa.deleteRows(2, pa.getLastRow() - 1);
+  svuotaCache();
   ui.alert('Fatto. Le vecchie iscrizioni sono in "' + nome + '": cancellalo quando non serve più (contiene dati sulla salute).');
 }
 
@@ -146,7 +148,7 @@ function doGet(e) {
   if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
   if (a === 'mia') return out(laMia(e.parameter.codice));
   if (a === 'iscritti') return out(elencoIscritti(e.parameter.codice));
-  const i = info();
+  const i = infoVeloce();
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;   // è entrato con la password organizzatore
   return out(i);
 }
@@ -161,6 +163,7 @@ function doPost(e) {
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
     if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
       return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
+    if (d.a !== 'codice') svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
     if (d.a === 'dispensa') return out(salvaDispensa(d));
     if (d.a === 'menu') return out(salvaMenu(d));
@@ -176,16 +179,50 @@ function doPost(e) {
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
   } finally {
+    if (d0a(e) !== 'codice') svuotaCache();
     lock.releaseLock();
   }
 }
+
+/* ---------- velocità: il foglio Raduno si legge una volta sola per richiesta,
+   e i dati della pagina restano pronti in CacheService finché qualcuno non cambia qualcosa ---------- */
+let _rad = null;
+function valoriRaduno() {
+  if (!_rad) _rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
+  return _rad;
+}
+/** Da chiamare dopo ogni modifica: la prossima lettura riprende i dati dal foglio. */
+function svuotaCache() {
+  _rad = null;
+  try { CacheService.getScriptCache().removeAll(['info', 'accesso']); } catch (err) { }
+}
+/** Parola del raduno e password organizzatore, tenute pronte per 5 minuti. */
+function accesso() {
+  const c = CacheService.getScriptCache(), s = c.get('accesso');
+  if (s) return JSON.parse(s);
+  const v = valoriRaduno(), voce = k => { const r = v.find(x => String(x[0]).trim() === k); return r ? String(r[1]).trim() : null; };
+  const org = voce('Password organizzatore');
+  const a = { parola: String(voce("Parola d'accesso") || '').toLowerCase(), org: org === null ? PASSWORD_ORG_INIZIALE : org };
+  c.put('accesso', JSON.stringify(a), 300);
+  return a;
+}
+/** I dati della pagina (info), tenuti pronti per 2 minuti o finché qualcuno non scrive. */
+function infoVeloce() {
+  const c = CacheService.getScriptCache(), s = c.get('info');
+  if (s) return JSON.parse(s);
+  const i = info();
+  try { c.put('info', JSON.stringify(i), 120); } catch (err) { }   // oltre 100 KB non si tiene: pazienza
+  return i;
+}
+
+function d0a(e) { try { return JSON.parse(e.postData.contents || '{}').a; } catch (err) { return ''; } }
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function leggiRaduno() {
-  const v = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues().filter(x => !/^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso)$/.test(String(x[0]).trim()));
+  const v = valoriRaduno().filter(x => !/^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso)$/.test(String(x[0]).trim()));
   const r = {};
   v.slice(1).forEach(x => r[String(x[0]).trim()] = x[1] instanceof Date
     ? Utilities.formatDate(x[1], 'Europe/Rome', 'yyyy-MM-dd') : String(x[1]).trim());
@@ -306,7 +343,7 @@ function leggiDispensa() {
 function codiceGiusto(c) {
   if (passwordOrgGiusta(c)) return true;
   // il vecchio "Codice organizzatori", se è ancora nel foglio, vale ancora
-  const v = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
+  const v = valoriRaduno();
   const riga = v.find(r => /^Codice (organizzatori|cambusa)$/.test(String(r[0]).trim()));
   const vero = riga ? String(riga[1]).trim() : '';
   return !!vero && String(c || '').trim() === vero;
@@ -326,19 +363,20 @@ function salvaDispensa(d) {
   const i = v.findIndex(r => String(r[0]).trim() === 'Dispensa aggiornata il');
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   if (i >= 0) rad.getRange(i + 1, 2).setValue(oggi); else rad.appendRow(['Dispensa aggiornata il', oggi]);
+  _rad = null;
   return { ok: true, info: info() };
 }
 
 /* ------------------------- accesso e automatismi ------------------------- */
 
 function voceRaduno(chiave) {
-  const v = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
+  const v = valoriRaduno();
   const r = v.find(x => String(x[0]).trim() === chiave);
   return r ? r[1] : '';
 }
 
 function parolaGiusta(p) {
-  const vera = String(voceRaduno("Parola d'accesso")).trim().toLowerCase();
+  const vera = accesso().parola;
   return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p);
 }
 
@@ -346,12 +384,12 @@ function parolaGiusta(p) {
 
 /** La password organizzatore: quella del foglio Raduno; se la riga non c'è ancora, "admin". */
 function passwordOrg() {
-  const v = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
+  const v = valoriRaduno();
   const r = v.find(x => String(x[0]).trim() === 'Password organizzatore');
   return r ? String(r[1]).trim() : PASSWORD_ORG_INIZIALE;
 }
 function passwordOrgGiusta(p) {
-  const vera = passwordOrg();
+  const vera = accesso().org;
   return !!vera && String(p || '').trim() === vera;
 }
 
@@ -371,11 +409,12 @@ function datiRaduno(codice) {
   });
   d.aperte = /^no/i.test(d.aperte) ? 'no' : 'sì';
   d.spente = schedeSpente();
-  if (!SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
+  if (!valoriRaduno().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
   return { ok: true, dati: d };
 }
 
 function scriviVoce(rad, chiave, valore) {
+  _rad = null;
   const v = rad.getDataRange().getValues();
   const i = v.findIndex(r => String(r[0]).trim() === chiave);
   if (i >= 0) rad.getRange(i + 1, 2).setValue(valore); else rad.appendRow([chiave, valore]);
@@ -462,6 +501,7 @@ function controlloGiornaliero() {
     const rad = ss.getSheetByName(F_RADUNO), v = rad.getDataRange().getValues();
     const i = v.findIndex(x => String(x[0]).trim() === 'Iscrizioni aperte');
     if (i >= 0) rad.getRange(i + 1, 2).setValue('no');
+    svuotaCache();
     mandaRiepilogo();
   }
   // 2. archivi con dati sulla salute: via dopo 30 giorni
@@ -774,6 +814,7 @@ function ricalcolaMenu() {
 }
 
 function onEdit(e) {
+  svuotaCache();   // modifica a mano nel foglio: la pagina deve vederla subito
   const n = e && e.range && e.range.getSheet().getName();
   if (n === F_ING || (n === F_MENU && e.range.getColumn() <= 6 && e.range.getLastColumn() >= 6)) ricalcolaMenu();
 }
