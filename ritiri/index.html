@@ -654,7 +654,9 @@ document.querySelectorAll("input[name=tutto]").forEach(i=>i.addEventListener("ch
   if(!part)document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
 }));
 /* l'amministratore può nascondere sezioni del modulo (riga "Sezioni nascoste" del foglio) */
-const nascoste=()=>(D&&D.raduno&&D.raduno.nascoste)||[];
+/* le scelte fatte qui valgono finché il foglio non le ha salvate tutte: un aggiornamento automatico arrivato a metà non le rimette com'erano */
+let sezLocali=null,sezInVolo=false,sezAncora=false;
+const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab").append(b)});
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&!("nascoste" in D.raduno));
@@ -662,15 +664,22 @@ function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
     const b=f.querySelector("[data-flag]");b.setAttribute("aria-pressed",String(!off));b.innerHTML=off?'<span class="q"></span>Nascosta':'<span class="q">✓</span>Mostra'});
   document.body.classList.toggle("nasc-intol",n.includes("intol"));document.body.classList.toggle("nasc-tutto",n.includes("tutto"))}
-$("f").addEventListener("click",async e=>{const b=e.target.closest("[data-flag]");if(!b)return;e.preventDefault();e.stopPropagation();
-  const prima=nascoste().slice(),k=b.dataset.flag,dopo=prima.includes(k)?prima.filter(x=>x!==k):prima.concat(k);
-  D.raduno.nascoste=dopo;applicaSezioni();if(!API_URL)return;
-  b.classList.add("salvo");
-  try{silenzio=true;const q=apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:dopo});silenzio=false;const r=await q;b.classList.remove("salvo");if(!r.ok)throw new Error(r.errore)}
-  catch(err){silenzio=false;b.classList.remove("salvo");const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
-    if(vecchio)delete D.raduno.nascoste;else D.raduno.nascoste=prima;applicaSezioni();
+$("f").addEventListener("click",e=>{const b=e.target.closest("[data-flag]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const prima=nascoste().slice(),k=b.dataset.flag;sezLocali=prima.includes(k)?prima.filter(x=>x!==k):prima.concat(k);
+  applicaSezioni();salvaSezioni(b)},true);
+async function salvaSezioni(b){
+  if(!API_URL){D.raduno.nascoste=sezLocali;sezLocali=null;return}
+  if(sezInVolo){sezAncora=true;return}   // un salvataggio alla volta: alla fine manda l'ultima versione
+  sezInVolo=true;document.querySelectorAll("[data-flag]").forEach(x=>x.classList.add("salvo"));
+  try{do{sezAncora=false;const lista=sezLocali.slice();
+      silenzio=true;const q=apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:lista});silenzio=false;
+      const r=await q;if(!r.ok)throw new Error(r.errore);D.raduno.nascoste=lista}while(sezAncora);
+    sezLocali=null}
+  catch(err){silenzio=false;sezLocali=null;const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
+    if(vecchio)delete D.raduno.nascoste;applicaSezioni();
     if(vecchio){$("vecchio").hidden=false;$("vecchio").scrollIntoView({block:"center",behavior:"smooth"})}
-    else{const m=document.createElement("div");m.className="msg ko";m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");b.closest("[data-sez]").prepend(m);setTimeout(()=>m.remove(),5000)}}},true);
+    else{const m=document.createElement("div");m.className="msg ko";m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");(b.closest("[data-sez]")||$("f")).prepend(m);setTimeout(()=>m.remove(),5000)}}
+  finally{sezInVolo=false;document.querySelectorAll("[data-flag]").forEach(x=>x.classList.remove("salvo"));applicaSezioni()}}
 function drawPasti(sel){
   const p=D.raduno.pasti;
   $("pasti").innerHTML=p.map(x=>opt("pasti","checkbox",[x,x])).join("");

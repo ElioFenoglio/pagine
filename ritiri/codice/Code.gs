@@ -197,24 +197,30 @@ function valoriRaduno() {
 /** Da chiamare dopo ogni modifica: la prossima lettura riprende i dati dal foglio. */
 function svuotaCache() {
   _rad = null;
-  try { CacheService.getScriptCache().removeAll(['info', 'accesso']); } catch (err) { }
+  try {
+    const c = CacheService.getScriptCache();
+    c.removeAll(['info', 'accesso']);
+    c.put('versione', String(Date.now()) + Math.random(), 21600);   // chi stava leggendo i dati vecchi non li mette in cache
+  } catch (err) { }
 }
 /** Parola del raduno e password organizzatore, tenute pronte per 5 minuti. */
 function accesso() {
   const c = CacheService.getScriptCache(), s = c.get('accesso');
   if (s) return JSON.parse(s);
+  const v0 = c.get('versione');
   const v = valoriRaduno(), voce = k => { const r = v.find(x => String(x[0]).trim() === k); return r ? String(r[1]).trim() : null; };
   const org = voce('Password organizzatore');
   const a = { parola: String(voce("Parola d'accesso") || '').toLowerCase(), org: org === null ? PASSWORD_ORG_INIZIALE : org };
-  c.put('accesso', JSON.stringify(a), 300);
+  if (c.get('versione') === v0) c.put('accesso', JSON.stringify(a), 300);
   return a;
 }
 /** I dati della pagina (info), tenuti pronti per 2 minuti o finché qualcuno non scrive. */
 function infoVeloce() {
   const c = CacheService.getScriptCache(), s = c.get('info');
   if (s) return JSON.parse(s);
+  const v0 = c.get('versione');
   const i = info();
-  try { c.put('info', JSON.stringify(i), 120); } catch (err) { }   // oltre 100 KB non si tiene: pazienza
+  try { if (c.get('versione') === v0) c.put('info', JSON.stringify(i), 120); } catch (err) { }   // oltre 100 KB non si tiene: pazienza
   return i;
 }
 
