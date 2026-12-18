@@ -200,7 +200,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 #out h2{font-size:28px;margin-bottom:8px}
 #out .back{display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;padding:0 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
 #out .dcomp{margin:14px 0 0;font-size:15px}
-#txt{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px;max-height:320px;overflow:auto;margin:12px 0}
+#txt{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px;margin:12px 0}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .btns .pri{background:#25d366;border-color:#25d366;color:#08311a}
@@ -332,8 +332,8 @@ function text(){
   'Data di compilazione: '+stamp,
   '--- INTESTATARIO ---',
   'Tipo: '+(az()?'Azienda / ente':'Privato'),
-  ...(az()?['Legale rappresentante: '+val('lr_nome')+' – CF '+val('lr_cf').toUpperCase()]:[]),
   'Intestatario: '+intest,
+  ...(az()?['Legale rappresentante: '+val('lr_nome')+' – CF '+val('lr_cf').toUpperCase()]:[]),
   'Codice fiscale: '+up(val('cf')),
   'Telefono: '+val('tel'),
   'Email: '+val('email'),
