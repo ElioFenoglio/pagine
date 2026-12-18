@@ -20,8 +20,7 @@ header{background:var(--board);color:var(--chalk);padding:28px 0 0;background-im
 h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:0}
 header h1,header .sub{text-align:center}
 .marchio{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 6px}
-.marchio img{width:44px;height:44px;flex:none}.marchio span{font-size:clamp(26px,4.6vw,34px);line-height:1;color:#b8d4b0}
-header h1[hidden]+.marchio img{width:56px;height:56px}header h1[hidden]+.marchio span{font-size:clamp(34px,6vw,48px);color:var(--chalk)}
+.marchio img{width:60px;height:60px;flex:none}.marchio span{font-size:clamp(34px,6vw,48px);line-height:1.05;color:var(--chalk)}
 .sub{color:#b8d4b0;margin:6px 0 18px}
 nav{display:flex;gap:4px}
 nav button{flex:1;min-height:48px;font-size:15px;padding:0 6px;border:0;border-radius:12px 12px 0 0;background:#273930;color:#b8d4b0;font:inherit;font-weight:800;cursor:pointer}
@@ -808,7 +807,7 @@ function cover(p){
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
   const R=D.raduno;drawRaduno();applicaSchede();
-  const tit=String(R.titolo||"").trim();$("t").textContent=tit;$("t").hidden=!tit;   // in alto il titolo del ritiro, sotto il marchio del Tam tam
+  $("t").hidden=true;   // voluto da Elio: in alto solo il marchio del Tam tam (il titolo del ritiro sta nel riquadro Informazioni)
   $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
