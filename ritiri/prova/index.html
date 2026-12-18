@@ -63,7 +63,8 @@ textarea{min-height:80px}
 .mrow .sig{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px}
 .sig button{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .sig button[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
-.mrow.via,.prow.via{opacity:.55}.mrow.via input,.prow.via input{text-decoration:line-through;pointer-events:none}.mrow.via .sig,.mrow.via .prop,.mrow.via .dd,.prow.via .dd{display:none}
+.erow .rimetti{grid-row:1/3;grid-column:3}
+.mrow.via,.prow.via,.erow.via{opacity:.55}.mrow.via input,.prow.via input,.erow.via input{text-decoration:line-through;pointer-events:none}.mrow.via .sig,.mrow.via .prop,.mrow.via .dd,.prow.via .dd{display:none}
 .rimetti{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer;min-height:40px}
 .mrow .rimetti{grid-row:1/3;grid-column:4}
 .mrow .x{width:42px;height:42px;border:0;border-radius:9px;background:transparent;color:var(--warn);font-size:22px;cursor:pointer;grid-row:1/3;grid-column:4}
@@ -315,7 +316,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="d-cancel1">Annulla</button></div>
     <div class="msg" id="d-cmsg" role="status"></div></form></div>
   <div id="d-editor" hidden>
-    <p class="lead">Scrivi tutto quello che resta. Le cose finite o da buttare toglile con ×.</p>
+    <p class="lead">Scrivi tutto quello che resta. Le cose finite o da buttare toglile con la × rossa: vengono barrate (puoi rimetterle) e spariscono quando tocchi Salva.</p>
     <div class="list" id="d-rows"></div>
     <div class="tools" style="margin-top:12px"><button class="btn ghost" type="button" id="d-add">+ Aggiungi una voce</button></div>
     <div class="tools"><button class="btn" type="button" id="d-save">Salva la dispensa</button><button class="btn ghost" type="button" id="d-cancel2">Annulla</button></div>
@@ -733,12 +734,14 @@ function drawDispensa(){
 let dRows=[];
 const dMode=m=>{$("d-view").hidden=m!=="view";$("d-code").hidden=m!=="code";$("d-editor").hidden=m!=="edit"};
 function drawRows(){
-  $("d-rows").innerHTML=dRows.map((v,i)=>`<div class="erow"><input aria-label="Cosa" placeholder="Cosa" data-i="${i}" data-k="cosa" value="${esc(v.cosa)}"><input aria-label="Quantità" placeholder="Quanto" data-i="${i}" data-k="quantita" value="${esc(v.quantita)}">
-   <button type="button" class="x" data-del="${i}" aria-label="Togli ${esc(v.cosa)}">×</button>
+  $("d-rows").innerHTML=dRows.map((v,i)=>`<div class="erow${v.via?" via":""}"><input aria-label="Cosa" placeholder="Cosa" data-i="${i}" data-k="cosa" value="${esc(v.cosa)}"><input aria-label="Quantità" placeholder="Quanto" data-i="${i}" data-k="quantita" value="${esc(v.quantita)}">
+   ${v.via?`<button type="button" class="rimetti" data-non="${i}">Rimetti</button>`:`<button type="button" class="x" data-del="${i}" aria-label="Togli ${esc(v.cosa)}">×</button>`}
    <label class="sc">Scade il <input type="date" data-i="${i}" data-k="scade" value="${esc(v.scade)}"></label></div>`).join("")||`<div class="erow"><span>Elenco vuoto.</span></div>`;
 }
 $("d-rows").addEventListener("input",e=>{const t=e.target;if(t.dataset.k)dRows[t.dataset.i][t.dataset.k]=t.value});
-$("d-rows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){dRows.splice(Number(b.dataset.del),1);drawRows()}});
+$("d-rows").addEventListener("click",e=>{const b=e.target.closest("[data-del],[data-non]");if(!b)return;
+  if(b.dataset.non){dRows[Number(b.dataset.non)].via=false;drawRows();return}
+  const v=dRows[Number(b.dataset.del)];if(!v.cosa.trim()&&!v.quantita.trim())dRows.splice(Number(b.dataset.del),1);else v.via=true;drawRows()});
 $("d-add").onclick=()=>{dRows.push({cosa:"",quantita:"",scade:"",note:""});drawRows();const ins=$("d-rows").querySelectorAll('input[data-k="cosa"]');ins[ins.length-1].focus()};
 function startEdit(){dRows=(D.dispensa||[]).map(v=>({...v}));drawRows();dMode("edit");$("d-msg").className="msg"}
 $("d-edit").onclick=()=>{if(mem.get("cambusa-codice-org"))startEdit();else{$("d-codice").value="";$("d-cmsg").className="msg";dMode("code");$("d-codice").focus()}};
@@ -748,7 +751,7 @@ $("d-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("d-co
     if(r.ok){setOrg(c);startEdit()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").disabled=true;
-  const voci=dRows.filter(v=>v.cosa.trim());
+  const voci=dRows.filter(v=>!v.via&&v.cosa.trim()).map(({via,...v})=>v);
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.dispensa=voci;D.raduno.dispensaAggiornata=oggi;r={ok:true}}
     else{r=await apiPost({a:"dispensa",codice:mem.get("cambusa-codice-org"),voci});
