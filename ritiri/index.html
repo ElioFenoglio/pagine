@@ -151,6 +151,15 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
 .btn.rosso{background:#b3261e;color:#fff}.btn.rosso:hover{background:#8f1d17}
 body.no-wa #r-copy{display:none}
+/* sezioni del modulo nascoste dall'amministratore */
+[data-sez]{position:relative}
+.sez-flag{display:none;float:right;margin:-3px 0 0 10px;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:2px solid #b3261e;background:#fff;color:#b3261e;font:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.4}
+.sez-flag .q{display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-radius:4px;text-align:center;line-height:11px;font-size:12px}
+body.admin .sez-flag{display:inline-flex}
+legend:has(.sez-flag){width:100%}
+body.admin .sez-off>*:not(.sez-flag){opacity:.38;filter:grayscale(1)}
+body.admin .sez-off .sez-flag{background:#eee;border-color:#888;color:#555}
+body:not(.admin) .sez-off,body:not(.admin).nasc-intol #w-grav,body:not(.admin).nasc-tutto #w-pasti{display:none!important}
 .adm-iscr{border:2px solid #b3261e;background:#fbeceb;color:#5a1410;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;line-height:1.45}
 .adm-iscr .btn{display:block;margin-top:10px;border-color:#b3261e;color:#b3261e}
 #adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
@@ -218,15 +227,15 @@ body.admin #adm-in{display:none}
       <fieldset id="w-contatto"><label class="lab" for="contatto">Cellulare o email <span class="hint">(solo per riconoscerti)</span></label>
         <input type="text" id="contatto" autocomplete="tel"><div class="err">Serve un cellulare o un'email</div></fieldset>
     </div>
-    <fieldset><legend>Ai pasti siete in <span class="hint">(1 se vieni da solo)</span></legend>
+    <fieldset id="w-persone" data-sez="persone"><legend>Ai pasti siete in <span class="hint">(1 se vieni da solo)</span></legend>
       <div class="step"><button type="button" id="meno" aria-label="Meno">−</button><output id="persone">1</output><button type="button" id="piu" aria-label="Più">+</button></div>
     </fieldset>
-    <fieldset><legend>Come mangi</legend><div class="opts" id="alim"></div></fieldset>
-    <fieldset><legend>Intolleranze o allergie</legend><div class="opts" id="intol"></div></fieldset>
+    <fieldset id="w-alim" data-sez="alim"><legend>Come mangi</legend><div class="opts" id="alim"></div></fieldset>
+    <fieldset id="w-intol" data-sez="intol"><legend>Intolleranze o allergie</legend><div class="opts" id="intol"></div></fieldset>
     <fieldset id="w-grav" hidden><legend>Quanto è delicato?</legend><div class="opts" id="grav"></div></fieldset>
-    <fieldset><label class="lab" for="note">Altro da sapere <span class="hint">(facoltativo)</span></label>
+    <fieldset id="w-note" data-sez="note"><label class="lab" for="note">Altro da sapere <span class="hint">(facoltativo)</span></label>
       <textarea id="note" placeholder="Es. niente cipolla cruda, porto io il mio pane"></textarea></fieldset>
-    <fieldset id="w-tutto"><legend>Ci sei per tutto il seminario?</legend><div class="opts">
+    <fieldset id="w-tutto" data-sez="tutto"><legend>Ci sei per tutto il seminario?</legend><div class="opts">
       <label class="opt"><input type="radio" name="tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
       <label class="opt"><input type="radio" name="tutto" value="no"><span>No, salto qualche pasto<small>arrivo tardi o riparto prima</small></span></label></div></fieldset>
     <fieldset id="w-pasti" hidden><legend>A quali pasti ci sei</legend><div class="opts" id="pasti"></div><div class="err">Scegli almeno un pasto</div></fieldset>
@@ -638,6 +647,19 @@ document.querySelectorAll("input[name=tutto]").forEach(i=>i.addEventListener("ch
   $("w-pasti").hidden=!part;
   if(!part)document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
 }));
+/* l'amministratore può nascondere sezioni del modulo (riga "Sezioni nascoste" del foglio) */
+const nascoste=()=>(D&&D.raduno&&D.raduno.nascoste)||[];
+document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
+  b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab").append(b)});
+function applicaSezioni(){const n=nascoste();
+  document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
+    const b=f.querySelector("[data-flag]");b.setAttribute("aria-pressed",String(!off));b.innerHTML=off?'<span class="q"></span>Nascosta':'<span class="q">✓</span>Mostra'});
+  document.body.classList.toggle("nasc-intol",n.includes("intol"));document.body.classList.toggle("nasc-tutto",n.includes("tutto"))}
+$("f").addEventListener("click",async e=>{const b=e.target.closest("[data-flag]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const prima=nascoste().slice(),k=b.dataset.flag,dopo=prima.includes(k)?prima.filter(x=>x!==k):prima.concat(k);
+  D.raduno.nascoste=dopo;applicaSezioni();if(!API_URL)return;
+  try{const r=await apiPost({a:"sezioni",codice:mem.get("cambusa-codice-org"),nascoste:dopo});if(!r.ok)throw new Error(r.errore)}
+  catch(err){D.raduno.nascoste=prima;applicaSezioni();const m=$("msg");m.textContent="Non sono riuscito a salvare: "+((err&&err.message)||"riprova.");m.className="msg ko"}},true);
 function drawPasti(sel){
   const p=D.raduno.pasti;
   $("pasti").innerHTML=p.map(x=>opt("pasti","checkbox",[x,x])).join("");
@@ -688,6 +710,7 @@ function vals(){
   if(admIscr())return {a:"iscrivi",codice:"",nuova:true,codiceOrg:mem.get("cambusa-codice-org"),nome:$("nome").value.trim(),contatto:$("contatto").value.trim(),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
     note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked};
+  if(nascoste().includes("tutto"))document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
   return {a:"iscrivi",codice:mem.get("cambusa-codice")||"",nome:$("nome").value.trim(),contatto:$("contatto").value.trim(),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
     note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked};
@@ -1182,7 +1205,7 @@ const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
-function applicaSchede(){if(!D||!D.raduno)return;applicaWa();const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
+function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":""});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}

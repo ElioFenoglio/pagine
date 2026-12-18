@@ -86,6 +86,7 @@ function prepara() {
   ['Schede disattivate', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa']
     .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
+  if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
   if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
   if (!chiavi.includes('Chiudi iscrizioni il')) rad.appendRow(['Chiudi iscrizioni il', '']);
   if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", 'castagna']);
@@ -176,6 +177,7 @@ function doPost(e) {
     if (d.a === 'codice') return out({ ok: d.soloAdmin ? passwordOrgGiusta(d.codice) : codiceGiusto(d.codice) });
     if (d.a === 'raduno') return out(salvaRaduno(d));
     if (d.a === 'passwordOrg') return out(cambiaPasswordOrg(d));
+    if (d.a === 'sezioni') return out(salvaSezioni(d));
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -239,6 +241,7 @@ function leggiRaduno() {
     quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
     aperte: !/^no/i.test(r['Iscrizioni aperte'] || 'sì'),
     whatsapp: !/^no/i.test(r['WhatsApp'] || 'sì'),
+    nascoste: leggiSezioni(r['Sezioni nascoste']),
     spente: leggiSpente(r['Schede disattivate'])
   };
 }
@@ -454,6 +457,18 @@ const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c'
 function leggiSpente(testo) {
   const t = String(testo || '').toLowerCase();
   return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);
+}
+/** Sezioni del modulo d'iscrizione che l'amministratore può nascondere. Nel foglio: "Come mangi, Altro da sapere". */
+const SEZIONI = [['persone', 'Ai pasti siete in'], ['alim', 'Come mangi'], ['intol', 'Intolleranze o allergie'], ['note', 'Altro da sapere'], ['tutto', 'Ci sei per tutto il seminario']];
+function leggiSezioni(testo) {
+  const t = String(testo || '').toLowerCase().split(',').map(x => x.trim()).filter(x => x.length >= 4);
+  return SEZIONI.filter(([k, nome]) => t.some(x => nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase()))).map(x => x[0]);
+}
+function salvaSezioni(d) {
+  if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const n = SEZIONI.filter(([k]) => (d.nascoste || []).includes(k)).map(x => x[1]);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Sezioni nascoste', n.join(', '));
+  return { ok: true };
 }
 function schedeSpente() { return leggiSpente(voceRaduno('Schede disattivate')); }
 
