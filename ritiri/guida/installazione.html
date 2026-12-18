@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Installazione e gestione – Il tam tam del ritiro</title>
+<link rel="icon" type="image/svg+xml" href="../logo/tamtam-icona.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1b2422;--mute:#5d6966;--line:#e2ded4;--board:#1a2d23}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Nunito Sans",system-ui,sans-serif}
+header{background:var(--board);color:#f3f1e8;padding:24px 18px}header .m{display:flex;align-items:center;gap:12px}header img{width:56px;height:56px}header b{font:700 40px/1.1 Caveat,cursive}header p{margin:8px 0 0;color:#b8d4b0}
+.apri{display:inline-block;margin-top:12px;background:#b8d4b0;color:var(--board);padding:9px 15px;border-radius:12px;font-weight:800;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:10px 16px 60px}
+h1{font:700 36px/1.15 Caveat,cursive;margin:22px 0 8px}h2{font:700 32px/1.15 Caveat,cursive;margin:34px 0 8px;padding-top:10px;border-top:5px solid var(--board)}h3{margin:24px 0 6px}
+hr{display:none}a{color:#1d5a3c;word-break:break-word}code{background:#e9e5da;padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;background:var(--card);margin:10px 0 18px;font-size:16px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#e9efe6}
+li{margin:5px 0}
+@media print{body{font-size:12.5px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.apri{display:none}h2{break-after:avoid}table,li{break-inside:avoid}}
+</style></head><body>
+<header><div class="m"><img src="../logo/tamtam-icona.svg" alt=""><b>Il tam tam del ritiro</b></div><p>Installazione e gestione, per chi organizza.</p>
+<a class="apri" href="./">← Guida illustrata</a> <a class="apri" href="installazione.pdf" style="background:#f3f1e8">Scarica in PDF</a></header>
+<main><h1>Il tam tam del ritiro: guida di installazione e gestione</h1>
+<p><strong>Il tam tam del ritiro</strong> è la pagina con cui ci si organizza per un ritiro: iscrizioni, informazioni, passaggi in macchina, pasti condivisi (la cambusa) e dispensa. Questa guida spiega come si installa e come si gestisce. Per l'uso dal telefono, passo passo e con le figure, c'è la <strong>guida illustrata</strong>: <a href="https://eliofenoglio.github.io/pagine/ritiri/guida/">https://eliofenoglio.github.io/pagine/ritiri/guida/</a></p>
+<h2>Come è fatto</h2>
+<p>Il Tam tam ha due pezzi.</p>
+<ul>
+<li><strong>La pagina</strong>, pubblicata su GitHub Pages all'indirizzo <strong><a href="https://eliofenoglio.github.io/pagine/ritiri/">https://eliofenoglio.github.io/pagine/ritiri/</a></strong>. Tutto il codice sta nel repository <code>pagine</code> di GitHub, nella cartella <code>ritiri/</code>. Non va scaricata né caricata da nessuna parte. C'è anche una <strong>pagina di prova</strong>, che non salva niente: <a href="https://eliofenoglio.github.io/pagine/ritiri/prova/">https://eliofenoglio.github.io/pagine/ritiri/prova/</a> (password <code>castagna</code> per i partecipanti, <code>admin</code> per l'amministratore).</li>
+<li><strong>Il Foglio Google con il suo codice</strong> (<code>Code.gs</code>). Fa da archivio, controlla le password e lavora da solo ogni mattina. Gira gratis sui server di Google. Serve perché GitHub Pages non può tenere dati.</li>
+</ul>
+<p>L'unico collegamento fra i due è un indirizzo di Google che finisce con <code>/exec</code>, scritto nella pagina.</p>
+<p>La pagina ha cinque schede:</p>
+<table>
+<thead>
+<tr>
+<th>Scheda</th>
+<th>A cosa serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Iscrizione e informazioni</td>
+<td>In cima il riquadro <strong>Informazioni</strong> sul ritiro (titolo, argomento, quando, ritrovo, dove con Google Maps, accessibilità, materiale da portare). Sotto il modulo <strong>Le tue info</strong> per iscriversi</td>
+</tr>
+<tr>
+<td>Passaggi auto</td>
+<td>Chi offre e chi cerca un passaggio in macchina</td>
+</tr>
+<tr>
+<td>La cambusa</td>
+<td>Menu dei pasti, piatti proposti, cosa manca, cosa portare</td>
+</tr>
+<tr>
+<td>Dispensa</td>
+<td>Cosa è rimasto in casa dall'ultimo ritiro</td>
+</tr>
+<tr>
+<td>Organizzazione ritiro</td>
+<td>Solo per l'amministratore: dati del ritiro, password, schede accese o spente</td>
+</tr>
+</tbody>
+</table>
+<h2>Le cartelle del progetto</h2>
+<p>Nella cartella <strong>tamtam</strong> dei file del progetto ci sono:</p>
+<ul>
+<li><code>tamtam-online.html</code>: la pagina collegata al foglio (è quella pubblicata come <code>ritiri/index.html</code>);</li>
+<li><code>tamtam.html</code>: la pagina di prova (pubblicata come <code>ritiri/prova/index.html</code>);</li>
+<li><code>Code.gs</code>: il codice del foglio (pubblicato anche in <code>ritiri/codice/Code.gs</code>);</li>
+<li><code>tamtam-prova-locale.zip</code> e la cartella <code>prova-locale/</code>: un kit per provare tutto sul computer, senza Google (istruzioni nel suo <code>LEGGIMI.md</code>);</li>
+<li><code>guida/</code>: il PDF della guida illustrata e gli script per rifarla;</li>
+<li><code>logo/</code>: il logo del tam tam.</li>
+</ul>
+<p>Le modifiche alla pagina le pubblica Claude direttamente su GitHub.</p>
+<hr />
+<h2>1. Installare il Foglio Google (una volta sola, circa 20 minuti)</h2>
+<p>Si fa con l'account Google che deve tenere il foglio (oggi quello personale di Elio).</p>
+<ol>
+<li>Crea un nuovo Foglio Google (<a href="https://sheets.new">https://sheets.new</a>) e dagli un nome, per esempio "Tam tam ritiri". Il nome del file si può cambiare quando si vuole.</li>
+<li>Apri <strong>Estensioni → Apps Script</strong>. Cancella quello che c'è, incolla tutto il codice che si copia da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs">https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs</a> e salva (icona del dischetto).</li>
+<li>Torna al foglio e ricarica. Compare il menu <strong>Tam tam</strong>: scegli <strong>Prepara il foglio</strong>. Google chiede di autorizzare lo script: accetta. Se compare "App non verificata", scegli "Avanzate" e poi "Vai a …". Lo script chiede questi permessi perché deve leggere e scrivere il foglio, mandare email a chi organizza e lavorare da solo ogni mattina.</li>
+<li>In Apps Script: <strong>Esegui il deployment → Nuovo deployment → App web</strong>, con "Esegui come: <strong>Me</strong>" e "Chi ha accesso: <strong>Chiunque</strong>". Copia l'indirizzo che finisce con <code>/exec</code>.</li>
+<li><strong>Collega la pagina:</strong> manda l'indirizzo a Claude nella chat del progetto, che lo mette nella pagina e la ripubblica. Oppure da soli: su GitHub apri <code>ritiri/index.html</code> del repository <code>pagine</code>, tocca la matita, cerca <code>const API_URL =</code>, metti il nuovo indirizzo fra le virgolette e salva con <strong>Commit changes</strong>. Dopo un paio di minuti la pagina usa il foglio.</li>
+<li>Apri la pagina, entra con <code>admin</code> e dalla scheda <strong>Organizzazione ritiro</strong> cambia subito la password da amministratore e scegli la password del ritiro.</li>
+</ol>
+<p><strong>Non rinominare le schede in basso del foglio</strong> (Raduno, Iscrizioni, Menu, Da portare, Ingredienti, Passaggi, Dispensa): lo script le cerca per nome.</p>
+<p><strong>Un secondo foglio:</strong> <em>File → Crea una copia</em> copia anche il codice. Nella copia rifai solo i punti 3, 4 e 5.</p>
+<h3>Quando arriva un codice nuovo</h3>
+<ol>
+<li>Copia il codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs">https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs</a></li>
+<li>In Apps Script cancella tutto, incolla e salva.</li>
+<li><strong>Esegui il deployment → Gestisci deployment → matita → Versione: Nuova versione → Esegui il deployment.</strong> L'indirizzo <code>/exec</code> resta lo stesso, quindi la pagina non va toccata.</li>
+<li>Se il codice nuovo aggiunge voci al foglio, rifai anche <em>Tam tam → Prepara il foglio</em>: aggiunge quello che manca senza toccare il resto.</li>
+</ol>
+<p>Se l'amministratore vede in alto nella pagina un <strong>riquadro rosso</strong> "Il codice del foglio Google non è aggiornato", vuol dire che manca questo passaggio.</p>
+<hr />
+<h2>2. Le password</h2>
+<ul>
+<li><strong>Password del ritiro</strong>: la si dà a chi partecipa, insieme al link. Si cambia a ogni ritiro dalla scheda Organizzazione ritiro (nel foglio è la riga "Parola d'accesso").</li>
+<li><strong>Password da amministratore</strong>: vale per tutti i ritiri. All'inizio è <code>admin</code> e va cambiata subito, in fondo alla scheda Organizzazione ritiro (serve quella attuale). Dopo il cambio compare "Password modificata con successo": si tocca OK e si rientra con quella nuova.</li>
+<li>La pagina <strong>chiede la password a ogni apertura</strong> e non la ricorda. Sul telefono restano ricordati solo la propria iscrizione e i propri passaggi.</li>
+<li>Si diventa amministratore scrivendo la password da amministratore all'ingresso, oppure con il pulsante rosso <strong>Accesso admin</strong> in fondo alla scheda Iscrizione e informazioni. Da amministratore <strong>tutte le schede sono rosse</strong>. Per uscire c'è <strong>Esci da organizzatore</strong> in fondo alla scheda Organizzazione ritiro.</li>
+</ul>
+<hr />
+<h2>3. Preparare ogni ritiro (2 minuti)</h2>
+<p>Da amministratore, nella scheda <strong>Organizzazione ritiro</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Cosa scrivere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Titolo del ritiro</td>
+<td>Compare in grande in cima al riquadro Informazioni (facoltativo)</td>
+</tr>
+<tr>
+<td>Argomento del seminario</td>
+<td>Poche righe, centrate sotto il titolo (facoltativo)</td>
+</tr>
+<tr>
+<td>Dal, Al</td>
+<td>Le date, scelte dal calendario</td>
+</tr>
+<tr>
+<td>Ritrovo</td>
+<td>Giorno, ora e punto d'incontro</td>
+</tr>
+<tr>
+<td>Cerca il posto sulla mappa</td>
+<td>Si scrive il nome della struttura o del paese e si tocca il posto giusto: posto, indirizzo e link Google Maps si riempiono da soli. Il link si può anche incollare da Google Maps</td>
+</tr>
+<tr>
+<td>Indirizzo e come arrivare, Accessibilità, Altro da sapere</td>
+<td>Compaiono nelle Informazioni</td>
+</tr>
+<tr>
+<td>Materiale per il seminario</td>
+<td>Cosa portare: compare in evidenza, nel riquadro verde scuro in fondo alle Informazioni</td>
+</tr>
+<tr>
+<td>Pasti</td>
+<td>Separati da virgola. Se vuoto non compare e il modulo non chiede i pasti</td>
+</tr>
+<tr>
+<td>Limite di spesa a testa</td>
+<td>Per esempio <code>20–25 €</code>. Se vuoto non compare</td>
+</tr>
+<tr>
+<td>Email di chi organizza</td>
+<td>Dove arriva il riepilogo delle iscrizioni e l'avviso dei piatti da approvare</td>
+</tr>
+<tr>
+<td>Password del ritiro</td>
+<td>Quella da dare ai partecipanti</td>
+</tr>
+<tr>
+<td>Schede per i partecipanti</td>
+<td>Togliendo la spunta una scheda si <strong>spegne</strong>: i partecipanti non la vedono e non possono usarla; l'amministratore la vede grigia con un avviso. Rimettendo la spunta torna com'era</td>
+</tr>
+<tr>
+<td>WhatsApp</td>
+<td>Senza spunta spariscono il pulsante WhatsApp dei passaggi e "Copia i passaggi per WhatsApp"</td>
+</tr>
+</tbody>
+</table>
+<p>Poi <strong>Salva il ritiro</strong>. Tutto finisce nella scheda <strong>Raduno</strong> del foglio, dove si può correggere anche a mano.</p>
+<p>Infine, nel foglio: <strong>Tam tam → Nuovo ritiro</strong>. Archivia le iscrizioni vecchie, svuota "Da portare" e "Passaggi" e rifà lo schema del menu (primo e secondo per ogni pasto, resti all'ultimo) dai pasti scritti. La dispensa resta com'è.</p>
+<h3>Condividere la pagina</h3>
+<p>Si manda nel gruppo il link <strong><a href="https://eliofenoglio.github.io/pagine/ritiri/">https://eliofenoglio.github.io/pagine/ritiri/</a></strong> con la password del ritiro. Il sito alleanzeevolutive.it può avere un collegamento a questo indirizzo. Conviene non metterlo in un menu pubblico: la pagina dice già ai motori di ricerca di non mostrarla.</p>
+<hr />
+<h2>4. Le iscrizioni</h2>
+<ul>
+<li>Le iscrizioni sono <strong>sempre aperte</strong>: chi riceve la password è già stato accettato da chi guida il ritiro, quindi non ci sono chiusure né date limite.</li>
+<li>Chi si iscrive compila <strong>Le tue info</strong> e tocca Invia. Compare la finestra <strong>Congratulazioni</strong>, che ricorda come cambiare i dati: riaprire la pagina e andare in Iscrizione e informazioni.</li>
+<li><strong>Niente iscrizioni doppie:</strong> dallo stesso telefono la persona ritrova i suoi dati e li aggiorna. Da un altro telefono, lo stesso cellulare o la stessa email aggiorna l'iscrizione esistente invece di crearne una nuova.</li>
+<li><strong>L'amministratore iscrive altre persone</strong>: nella scheda Iscrizione e informazioni compare il riquadro rosso <strong>Modalità amministratore</strong>. Ogni invio aggiunge una persona nuova, il contatto è facoltativo e il modulo si svuota per la successiva.</li>
+<li><strong>Domande del modulo:</strong> accanto a ogni domanda (Ai pasti siete in, Come mangi, Intolleranze o allergie, Altro da sapere, Ci sei per tutto il seminario) l'amministratore vede il pulsantino <strong>Mostra / Nascosta</strong>. Una domanda nascosta diventa grigia per lui e sparisce per i partecipanti. Si salva da solo. Nome, contatto e consenso restano sempre.</li>
+<li><strong>Riepilogo per email</strong> (totali, persone da sentire in privato per celiachia, allergie "anche alle tracce" o note, chi salta qualche pasto): dal foglio, <em>Tam tam → Manda ora il riepilogo per email</em>.</li>
+<li>Delle iscrizioni la pagina mostra solo i totali, mai i nomi. I nomi sono nel foglio <strong>Iscrizioni</strong>.</li>
+</ul>
+<hr />
+<h2>5. La cambusa: menu e piatti</h2>
+<ul>
+<li>Chi vuole cucinare tocca <strong>Proponi un piatto</strong> (basta la password del ritiro): sceglie pasto e portata, scrive il piatto, chi lo prepara e gli <strong>ingredienti separati da virgola</strong>.</li>
+<li><strong>La classificazione è automatica</strong>: ogni ingrediente viene cercato nel foglio <strong>Ingredienti</strong> e il piatto prende l'etichetta più restrittiva. Le sigle sono <code>VG</code> vegano, <code>V</code> vegetariano, <code>GF</code> senza glutine, <code>SL</code> senza lattosio, <code>C</code> carne, <code>P</code> pesce. Se un ingrediente è sconosciuto la pagina non dà sigle di "via libera" e chi propone può segnarle a mano.</li>
+<li>Il piatto entra come <strong>"da approvare"</strong> e a chi organizza arriva un'email.</li>
+<li><strong>L'amministratore approva</strong> in <strong>Modifica e approva il menu</strong>: vede ingredienti, proposta automatica e sigle, con un avviso rosso se le sigle segnate contraddicono gli ingredienti. Tocca <strong>Approva</strong>. La <strong>×</strong> rossa barra un piatto (si può <strong>Rimettere</strong>). Tutto diventa definitivo solo con <strong>Salva</strong>, mentre <strong>Annulla</strong> lascia tutto com'era.</li>
+<li>Gli ingredienti nuovi compaiono in fondo, sotto "Ingredienti nuovi": si sceglie tipo, glutine e lattosio e al salvataggio entrano nella tabella.</li>
+<li><strong>Da portare:</strong> ogni voce ha <strong>Lo porto io</strong> e si possono aggiungere cose nuove con "Porto anche…".</li>
+<li><strong>Copia il riepilogo</strong> prepara il messaggio per la chat del gruppo.</li>
+</ul>
+<p><strong>Il foglio Ingredienti</strong> ha una riga per ingrediente: Ingrediente, Altri nomi (separati da virgola), Tipo (<code>vegano</code>, <code>vegetariano</code>, <code>caglio animale</code>, <code>pesce</code>, <code>carne</code>), Glutine e Lattosio (<code>sì</code>, <code>no</code> o <code>controlla</code>), Note. "Controlla" è per i prodotti dove decide l'etichetta (dado, salsa di soia…). I dati sono stati verificati l'11/12/2026 con le liste AIC (Associazione Italiana Celiachia) e il Reg. UE 1169/2011. La tabella resta un aiuto: per chi è celiaco o allergico "anche alle tracce" conta sempre l'etichetta.</p>
+<hr />
+<h2>6. Passaggi auto</h2>
+<ul>
+<li>Chiunque abbia la password può <strong>offrire</strong> o <strong>cercare</strong> un passaggio. Mentre scrive "Da dove parti" compaiono i posti da toccare, con il link alla mappa.</li>
+<li><strong>Salgo anch'io</strong> fa salire su una macchina: i posti liberi si aggiornano da soli.</li>
+<li>Si contatta chi guida con <strong>Chiama</strong>, email o WhatsApp (se acceso).</li>
+<li>La pagina segnala gli abbinamenti possibili ("Forse va bene: …").</li>
+<li>Ognuno modifica solo i passaggi scritti dal proprio telefono. L'amministratore, con <strong>Modifica i passaggi (amministratore)</strong>, può correggere o togliere qualsiasi passaggio con la × rossa e poi Salva.</li>
+</ul>
+<hr />
+<h2>7. Fine ritiro: la dispensa</h2>
+<p>Prima di partire, l'amministratore apre la scheda <strong>Dispensa</strong> e tocca <strong>Aggiorna la dispensa</strong>. Scrive cosa resta, quanto e quando scade, barra con la × rossa le cose finite e tocca <strong>Salva la dispensa</strong>. Al ritiro successivo le cose scadute compaiono in rosso. Solo l'amministratore può aggiornarla.</p>
+<hr />
+<h2>8. Cosa succede da solo</h2>
+<ul>
+<li>Ogni mattina verso le 7 lo script <strong>cancella gli archivi</strong> delle iscrizioni (fogli "Archivio …") più vecchi di 30 giorni, perché contengono dati sulla salute.</li>
+<li>La pagina si aggiorna da sola ogni 30 secondi e quando la si riapre.</li>
+<li>Per essere veloce, la pagina tiene una copia dei dati sul telefono e il foglio tiene i dati in memoria per un paio di minuti. Ogni modifica svuota la memoria, quindi si vede subito.</li>
+</ul>
+<h2>Privacy, in breve</h2>
+<ul>
+<li>Il foglio va condiviso solo con chi organizza.</li>
+<li>Senza la password giusta la pagina non mostra e non salva nulla: il controllo lo fa il foglio Google. Il codice della pagina è pubblico su GitHub, ma non contiene dati né password (a parte <code>admin</code>, quella iniziale, da cambiare subito).</li>
+<li>Il modulo chiede un consenso esplicito, perché intolleranze e allergie sono dati sulla salute. Gli archivi si cancellano da soli dopo 30 giorni.</li>
+<li>Nella scheda Passaggi compaiono nome e contatto di chi si propone, scritti apposta per farsi trovare.</li>
+</ul></main></body></html>
