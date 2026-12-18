@@ -137,7 +137,9 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
 #v-r fieldset{margin-bottom:14px}
-.pin{text-decoration:none;font-size:.9em}
+.da-btn{all:unset;cursor:pointer;font:inherit;color:inherit}.da-btn:focus-visible{outline:2px solid var(--board);border-radius:6px}
+.da-pin{font-size:13px;font-weight:700;color:var(--board);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px}
+.mapbox{margin:8px 0 10px}.mapbox iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:#e9ece8}.mapbox .porto{display:inline-block;margin-top:8px}
 .cerca{display:flex;gap:8px}.cerca input{flex:1}.cerca .btn{min-height:46px}
 .sugg{margin-top:8px}.sugg button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .sugg button:last-child{border-bottom:0}.sugg button b{display:block}.sugg .vuoto{margin:0;border:0}.sugg .sugg-x{color:var(--mute);font-size:14px}
@@ -907,7 +909,8 @@ function rideHtml(p){
   if(!mio)acts.push(contattiHtml(p));
   if(puoiCambiare(p))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">${mio?"Modifica o togli":"Modifica o togli (amministratore)"}</button>`);
   const sc=off&&p.tratta==="andata e ritorno"?`<div class="scegli" id="sc-${esc(p.id)}" hidden>Per quale viaggio? ${[["andata e ritorno",L.andata>0&&L.ritorno>0],["andata",L.andata>0],["ritorno",L.ritorno>0]].filter(x=>x[1]).map(([t])=>`<button type="button" class="porto" data-sali2="${esc(p.id)}" data-t="${t}">${t==="andata e ritorno"?"Andata e ritorno":"Solo "+t}</button>`).join("")}</div>`:"";
-  return `<div class="meal ride"><div class="mh"><h3>Da ${esc(p.da)}${p.mappa?` <a class="pin" href="${esc(p.mappa)}" target="_blank" rel="noopener" aria-label="Apri sulla mappa">📍</a>`:""}</h3><span class="count">${esc(p.nome)}</span></div>
+  return `<div class="meal ride"><div class="mh"><h3><button type="button" class="da-btn" data-mappa-id="${esc(p.id)}" aria-expanded="false">Da ${esc(p.da)} <span class="da-pin">📍 mappa ▾</span></button></h3><span class="count">${esc(p.nome)}</span></div>
+    <div class="mapbox" id="mb-${esc(p.id)}" hidden></div>
     <div class="quando">${quando}</div><div class="chips">${chips}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:""}${bordo}${match}
     <div class="acts">${acts.join("")}</div>${sc}</div>`;
 }
@@ -932,6 +935,15 @@ async function sali(id,tratta,togli){
     drawPassaggi();const p=(D.passaggi||[]).find(x=>x.id===id);
     if(!togli&&p)rMsg(`Fatto, sei nell'elenco di ${p.nome}. Scrivigli per mettervi d'accordo su orario e punto d'incontro.`,true);
   }catch(err){drawPassaggi();rMsg(errTxt(err),false)}}
+/* toccando "Da …" si apre sotto la mappa di Google Maps con il punto di partenza */
+function mappaPassaggio(p){const m=/query=(-?[\d.]+)%2C(-?[\d.]+)/.exec(p.mappa||""),q=m?`${m[1]},${m[2]}`:p.da+", Italia";
+  const apri=p.mappa||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.da)}`;
+  return `<iframe title="Mappa: ${esc(p.da)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${m?14:11}&hl=it&output=embed"></iframe>
+    <a class="porto" href="${esc(apri)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a>`}
+$("v-p").addEventListener("click",e=>{const g=e.target.closest("[data-mappa-id]");if(!g)return;e.stopPropagation();
+  const id=g.dataset.mappaId,box=$("mb-"+id),p=(D.passaggi||[]).find(x=>x.id===id);if(!box||!p)return;
+  const apri=box.hidden;box.hidden=!apri;g.setAttribute("aria-expanded",apri);g.querySelector(".da-pin").textContent=apri?"📍 chiudi ▴":"📍 mappa ▾";
+  if(apri&&!box.innerHTML)box.innerHTML=mappaPassaggio(p)},true);
 $("v-p").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.sali){const sc=$("sc-"+b.dataset.sali);if(sc){sc.hidden=!sc.hidden;return}b.disabled=true;sali(b.dataset.sali,"",false);return}
   if(b.dataset.sali2){b.disabled=true;sali(b.dataset.sali2,b.dataset.t,false);return}
@@ -1113,7 +1125,7 @@ const stamp=()=>{const d=new Date();$("upd").textContent=`Aggiornata alle ${Stri
 async function refresh(){
   if(!API_URL||!parola()||!D||document.hidden)return;
   if(!$("m-editor").hidden||!$("d-editor").hidden||!$("m-pf").hidden||!$("r-form").hidden||!$("v-r").hidden)return;
-  if(document.querySelector(".scegli:not([hidden])"))return;
+  if(document.querySelector(".scegli:not([hidden]),.mapbox:not([hidden])"))return;
   if($("addp-cosa")&&$("addp-cosa").value.trim())return;
   try{const r=await apiGet("a=info");if(r.ok){D=r;drawCambusa();drawDispensa();drawPassaggi();stamp()}}catch(e){}
 }
