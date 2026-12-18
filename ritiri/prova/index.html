@@ -150,14 +150,14 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
 <main class="wrap">
 <section id="gate" hidden>
   <h2>Benvenuto</h2>
-  <p class="lead">Questa pagina è riservata a chi partecipa al raduno. Scrivi la parola d'accesso che trovi nel gruppo WhatsApp.</p>
+  <p class="lead">Questa pagina è riservata a chi partecipa al raduno. Scrivi la password del raduno che trovi nel gruppo WhatsApp. Chi organizza scrive la sua password da organizzatore.</p>
   <form id="g-f" class="list" style="padding:16px" novalidate>
-    <label class="lab" for="g-p">Parola d'accesso</label>
+    <label class="lab" for="g-p">Password</label>
     <input type="text" id="g-p" autocomplete="off" autocapitalize="none">
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Entra</button></div>
     <div class="msg" id="g-msg" role="status"></div>
   </form>
-  <p class="priv">Chi organizza entra con la sua password: così vede anche la scheda Raduno.</p>
+  <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore.</p>
 </section>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
@@ -348,7 +348,8 @@ const INTOL=[["nessuna","Nessuna"],["celiachia","Celiachia","senza glutine stret
 const GRAV=[["lieve","Mi dà fastidio, ma niente di grave"],["tracce","Devo stare molto attento, anche alle tracce"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const PRE=API_URL?"":"prova-";
+const mem={get(k){try{return localStorage.getItem(PRE+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PRE+k,v)}catch(e){}}};
 let D=null,persone=1;
 const parola=()=>mem.get("cambusa-parola")||"";
 const apiGet=async q=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json();
@@ -973,7 +974,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=isOrg();$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+function showOrgTab(){const on=!!mem.get("cambusa-codice-org");$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
 const RA=["titolo","dal","al","ritrovo","posto","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1014,7 +1015,7 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-m
     m.textContent="Password cambiata ✓ Da ora entri con quella nuova.";m.className="msg ok";
   }catch(err){ko("Connessione non riuscita. Riprova.")}});
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
-  if(API_URL&&parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
+  if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* riquadro con i dati del raduno, per i partecipanti (scheda Iscrizione) */
 function drawRaduno(){const R=D.raduno||{},box=$("i-raduno");
   const righe=[["Ritrovo",R.ritrovo],["Dove",[R.posto,R.indirizzo].filter(Boolean).join("\n")],["Accessibilità",R.accessibilita],["Da sapere",R.note]].filter(x=>x[1]);
@@ -1045,11 +1046,13 @@ const panels=["v-i","v-c","v-p","v-d","v-r"];
 function lock(on){$("gate").hidden=!on;document.querySelector("nav").hidden=on;if(on)panels.forEach(id=>$(id).hidden=true)}
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cambusa-parola",w);$("g-msg").className="msg";
-  try{const r=await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else tab("i");start2()}else{$("g-msg").textContent="Parola sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
+  try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else tab("i");start2()}else{$("g-msg").textContent="Password sbagliata. Controlla nel gruppo WhatsApp.";$("g-msg").className="msg ko"}}
   catch(err){$("g-msg").textContent="Connessione non riuscita. Riprova.";$("g-msg").className="msg ko"}});
 (async()=>{
   try{
-    if(!API_URL){D=DEMO;$("demo").hidden=false}
+    if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false;const w=parola();
+      if(w.toLowerCase()!=="castagna"&&w!==(mem.get("cambusa-pw-demo")||"admin")){lock(true);$("sub").textContent="";return}
+      D=DEMO}
     else{
       if(!parola()){lock(true);$("sub").textContent="";return}
       D=await apiGet("a=info");
