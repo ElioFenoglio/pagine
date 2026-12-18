@@ -156,7 +156,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f"><label>Questo climatizzatore <b>*</b></label><div class="opts">
 <label class="opt"><input type="radio" name="interv" id="int_n" value="Nuova installazione (prima non c'era un climatizzatore)" checked> È una nuova installazione</label>
 <label class="opt"><input type="radio" name="interv" id="int_s" value="Sostituzione di un climatizzatore esistente"> Sostituisce uno esistente</label></div></div>
-<div class="f"><label>Il climatizzatore serve <b>*</b></label><div class="opts">
+<div class="f"><label>L'impianto di raffrescamento serve <b>*</b></label><div class="opts">
 <label class="opt"><input type="radio" name="zona" id="zona_t" value="Tutta l'unità" checked> Tutta l'unità</label>
 <label class="opt"><input type="radio" name="zona" id="zona_p" value="Solo alcuni locali"> Solo alcuni locali</label></div></div>
 <div class="f s3"><label for="alt">Altezza dei locali (m) <b>*</b></label><input type="number" id="alt" inputmode="decimal" min="2" max="10" step="0.05" value="2.70"><span class="small">Se non la conosce lasci 2,70.</span><span class="msg"></span></div>
@@ -169,7 +169,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="calc" aria-live="polite">Volume raffrescato<br><b id="vol_f">—</b> m³<small>Superficie raffrescata × altezza</small></div></div>
 <div class="f zt"><div class="calc" aria-live="polite">Volume riscaldato e raffrescato: <b id="vol">—</b> m³<small>Superficie × altezza</small></div></div>
 </div>
-<p class="hint" style="margin:14px 0 0">Bastano valori indicativi: non servono misure precise.</p>
+<p class="hint" style="margin:14px 0 0">Bastano valori indicativi: non servono misure precise.<br>"Impianto di raffrescamento" è l'insieme di tutti i climatizzatori dell'unità, compresi quelli già presenti, non solo quello che stiamo installando.</p>
 </fieldset>
 
 <fieldset>
@@ -348,11 +348,11 @@ function text(){
   if(/Inquilino|Comodatario/.test(val('titolo')))L.push('Proprietario: '+(val('p_nome')||'non indicato')+(val('p_cf')?' – CF '+up(val('p_cf')):''));
   L.push(
   ...($('zona_p').checked?[
-   'Zona servita: solo alcuni locali',
+   'Zona servita dall\'impianto di raffrescamento: solo alcuni locali',
    `Superficie riscaldata: ${num('sup_r')} m² – volume indicativo riscaldato ${vol('sup_r')} m³`,
    `Superficie raffrescata: ${num('sup_f')} m² – volume indicativo raffrescato ${vol('sup_f')} m³`,
    `Altezza locali: ${alt} m`]:[
-   'Zona servita: tutta l\'unità',
+   'Zona servita dall\'impianto di raffrescamento: tutta l\'unità',
    `Superficie: ${num('sup')} m² – altezza ${alt} m – volume indicativo (riscaldato e raffrescato) ${vol('sup')} m³`]),
   '--- UTENZE ---',
   'POD: '+up(val('pod')).replace(/\s/g,''),
