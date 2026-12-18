@@ -994,14 +994,14 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
       if(r.ok&&vecchia!==mem.get("cambusa-codice-org"))mem.set("cambusa-parola",dati.parola)}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(r.info)D=r.info;drawCambusa();drawRaduno();
-    m.textContent="Salvato nel foglio ✓";m.className="msg ok";
+    m.textContent=API_URL?"Salvato nel foglio ✓":"Salvato ✓ (pagina di prova: il foglio non cambia)";m.className="msg ok";
   }catch(err){m.textContent=err.message||"Connessione non riuscita. Riprova.";m.className="msg ko"}
   $("ra-save").disabled=false});
 $("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-msg");m.className="msg";
@@ -1020,6 +1020,12 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-m
   }catch(err){ko("Connessione non riuscita. Riprova.")}});
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
+/* "19–21 giugno 2027, Casa al Giogo" da date e posto (come fa il foglio) */
+function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  b=b||a;posto=(posto||"").trim();if(!a&&!posto)return "";let q="";
+  if(a){const [y1,m1,g1]=a.split("-").map(Number),[y2,m2,g2]=b.split("-").map(Number);
+    q=a===b?`${g1} ${M[m1-1]} ${y1}`:y1===y2&&m1===m2?`${g1}–${g2} ${M[m1-1]} ${y1}`:y1===y2?`${g1} ${M[m1-1]} – ${g2} ${M[m2-1]} ${y1}`:`${g1} ${M[m1-1]} ${y1} – ${g2} ${M[m2-1]} ${y2}`}
+  return [q,posto].filter(Boolean).join(", ")}
 /* riquadro con i dati del raduno, per i partecipanti (scheda Iscrizione) */
 function drawRaduno(){const R=D.raduno||{},box=$("i-raduno");
   const righe=[["Ritrovo",R.ritrovo],["Dove",[R.posto,R.indirizzo].filter(Boolean).join("\n")],["Accessibilità",R.accessibilita],["Da sapere",R.note]].filter(x=>x[1]);
