@@ -23,6 +23,7 @@ input,select,textarea,button{font:inherit;font-size:16px}
 header{background:#111;color:#f2f2f2;padding:28px 16px 24px}
 header .in{max-width:720px;margin:auto}
 header h1{font-size:clamp(30px,7vw,44px)}
+header .brand{text-align:right;font-size:15px;font-weight:600;color:#fff;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #3a3d42}
 header p{color:#c9cbcf;margin:10px 0 0;max-width:60ch}
 header .req{color:#fff;background:#2a2c30;border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px;margin-top:14px;font-weight:500}
 header .req b{color:var(--acc);font-size:18px}
@@ -31,8 +32,9 @@ header .req b{color:var(--acc);font-size:18px}
 .steps span.on{background:var(--acc)}
 </style>
 <header><div class="in">
+<div class="brand">Daniele Rovasio</div>
 <h1>Dati per il suo nuovo climatizzatore</h1>
-<p>Compili questo modulo una volta sola: servono per la dichiarazione di conformità, il libretto d'impianto e la comunicazione obbligatoria alla Banca Dati FGAS. Ci vogliono circa 5 minuti. Ai dati delle macchine pensa l'installatore.</p>
+<p>Compili questo modulo una volta sola: servono per la dichiarazione di conformità, il libretto d'impianto e la comunicazione obbligatoria alla Banca Dati FGAS. Ci vogliono circa 5 minuti. Ai dati delle macchine ci pensiamo noi!</p>
 <p class="req">Sono obbligatori solo i campi con l'asterisco <b>*</b>. Gli altri li compili solo se ha il dato.</p>
 <div class="steps" id="bar"><span></span><span></span><span></span><span></span><span></span></div>
 </div></header>
@@ -153,7 +155,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 <label class="opt"><input type="radio" name="cit" id="cit_ns" value="ns"> Non lo so</label></div>
 <span class="small">Il codice impianto si trova sul libretto d'impianto della caldaia o del climatizzatore. Se non lo sa, lo verifichiamo noi.</span><span class="msg"></span></div>
 
-<div class="f"><label for="note">Note per l'installatore</label><textarea id="note"></textarea></div>
+<div class="f"><label for="note">Note</label><textarea id="note"></textarea></div>
 <div class="f"><label class="opt" style="align-items:flex-start"><input type="checkbox" id="privacy" style="margin-top:3px"> Acconsento al trattamento dei miei dati personali ai soli fini degli adempimenti di legge legati all'installazione (Reg. UE 2016/679). <b>*</b></label><span class="msg"></span></div>
 </div>
 </fieldset>
@@ -172,7 +174,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{o
 </style>
 <section id="out" class="hide" aria-live="polite">
 <h2>Quasi fatto</h2>
-<p style="margin:0">Invii il riepilogo all'installatore con uno dei pulsanti. <strong>Alleghi al messaggio la foto della bolletta della luce</strong> (e del gas, se c'è).</p>
+<p style="margin:0">Invii il riepilogo con uno dei pulsanti. <strong>Alleghi al messaggio la foto della bolletta della luce</strong> (e del gas, se c'è).</p>
 <div id="txt"></div>
 <div class="btns">
 <a id="wa" class="pri" href="#" target="_blank" rel="noopener">Invia con WhatsApp</a>
