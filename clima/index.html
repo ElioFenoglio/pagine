@@ -225,9 +225,11 @@ let cur=-1;
 function setCur(i){if(i===cur)return;cur=i;bars.forEach((b,j)=>b.classList.toggle('on',j===i))}
 function onScroll(){
   if($('frm').classList.contains('hide')){setCur(-1);return}
-  const lim=$('stick').getBoundingClientRect().bottom+60;let k=0;
+  const top=$('stick').getBoundingClientRect().bottom,lim=top+(innerHeight-top)*0.35;let k=0;
   secs.forEach((f,i)=>{if(f.getBoundingClientRect().top<lim)k=i});
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;
+  const ae=document.activeElement,fs=ae&&ae.closest&&ae.closest('fieldset');
+  if(fs){const r=ae.getBoundingClientRect();if(r.bottom>top&&r.top<innerHeight)k=secs.indexOf(fs)}
   setCur(k);
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
