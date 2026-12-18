@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="https://eliofenoglio.github.io/pagine/ritiri/logo/tamtam-icona.svg">
+<link rel="apple-touch-icon" href="https://eliofenoglio.github.io/pagine/ritiri/logo/tamtam-icona-512.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Il tam tam del ritiro</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
@@ -16,6 +18,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",
 header{background:var(--board);color:var(--chalk);padding:28px 0 0;background-image:radial-gradient(ellipse at 20% 0%,#273930 0,transparent 60%)}
 .chalk{font-family:Caveat,cursive;font-weight:700}
 h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:0}
+header h1,header .sub{text-align:center}
+.marchio{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 6px}
+.marchio img{width:44px;height:44px;flex:none}.marchio span{font-size:clamp(26px,4.6vw,34px);line-height:1;color:#b8d4b0}
+header h1[hidden]+.marchio img{width:56px;height:56px}header h1[hidden]+.marchio span{font-size:clamp(34px,6vw,48px);color:var(--chalk)}
 .sub{color:#b8d4b0;margin:6px 0 18px}
 nav{display:flex;gap:4px}
 nav button{flex:1;min-height:48px;font-size:15px;padding:0 6px;border:0;border-radius:12px 12px 0 0;background:#273930;color:#b8d4b0;font:inherit;font-weight:800;cursor:pointer}
@@ -208,7 +214,8 @@ body.admin #adm-in{display:none}
 </head>
 <body>
 <header><div class="wrap">
-  <h1 class="chalk" id="t">Il tam tam del ritiro</h1>
+  <h1 class="chalk" id="t" hidden></h1>
+  <div class="marchio"><img src="https://eliofenoglio.github.io/pagine/ritiri/logo/tamtam-icona.svg" alt="" width="44" height="44"><span class="chalk">Il tam tam del ritiro</span></div>
   <div class="sub" id="sub">Caricamento…</div>
   <nav role="tablist">
     <button role="tab" id="tab-i" aria-selected="true" aria-controls="v-i">Iscrizione e informazioni</button>
@@ -801,7 +808,7 @@ function cover(p){
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
   const R=D.raduno;drawRaduno();applicaSchede();
-  $("t").textContent=R.titolo?"Il tam tam · "+R.titolo:"Il tam tam del ritiro";
+  const tit=String(R.titolo||"").trim();$("t").textContent=tit;$("t").hidden=!tit;   // in alto il titolo del ritiro, sotto il marchio del Tam tam
   $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
