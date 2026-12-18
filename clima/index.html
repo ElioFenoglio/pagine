@@ -258,10 +258,11 @@ function cfOk(v){
   return String.fromCharCode(65+s%26)===v[15];
 }
 
-function check(){
+function clearF(f){f.classList.remove('bad');const m=f.querySelector(':scope > .msg');if(m)m.textContent=''}
+function check(only){
   const errs=[];
-  document.querySelectorAll('.f').forEach(f=>{f.classList.remove('bad');const m=f.querySelector('.msg');if(m)m.textContent=''});
-  const bad=(id,msg)=>{const f=$(id).closest('.f');f.classList.add('bad');const m=f.querySelector(':scope > .msg');if(m)m.textContent=msg;errs.push(id)};
+  if(only)clearF($(only).closest('.f'));else document.querySelectorAll('.f').forEach(clearF);
+  const bad=(id,msg)=>{if(only&&id!==only)return;const f=$(id).closest('.f');f.classList.add('bad');const m=f.querySelector(':scope > .msg');if(m)m.textContent=msg;errs.push(id)};
   const req=(id,msg='Campo obbligatorio')=>{if(!val(id))bad(id,msg)};
   if(az()){req('rs');if(!/^\d{11}$/.test(val('piva')))bad('piva','La partita IVA ha 11 cifre');}
   else{req('nome');req('cognome');}
@@ -327,7 +328,14 @@ function text(){
   return L.join('\n');
 }
 
-document.addEventListener('input',sync);document.addEventListener('change',sync);
+document.addEventListener('input',sync);
+// controllo immediato: quando si esce da un campo compilato, e mentre si corregge un campo segnato in rosso
+const fieldId=e=>{const t=e.target;if(!t||!t.id||!t.closest('#frm'))return null;return t.name==='cit'?'cit_si':t.id};
+document.addEventListener('focusout',e=>{const id=fieldId(e);if(!id)return;const t=e.target;
+  if(t.type==='radio'||t.type==='checkbox')return;
+  if(val(t.id))check(id);else clearF(t.closest('.f'))});
+document.addEventListener('input',e=>{const id=fieldId(e);if(!id)return;const f=$(id).closest('.f');if(f.classList.contains('bad'))check(id)});
+document.addEventListener('change',e=>{const id=fieldId(e);if(!id)return;const t=e.target;if(t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT')check(id)});document.addEventListener('change',sync);
 $('frm').addEventListener('submit',e=>{
   e.preventDefault();
   const errs=check();
