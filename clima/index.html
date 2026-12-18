@@ -102,9 +102,9 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f s3 pv"><label for="nome">Nome <b>*</b></label><input type="text" id="nome" autocomplete="given-name"><span class="msg"></span></div>
 <div class="f s3 pv"><label for="cognome">Cognome <b>*</b></label><input type="text" id="cognome" autocomplete="family-name"><span class="msg"></span></div>
 <div class="f az hide"><label for="rs">Ragione sociale <b>*</b></label><input type="text" id="rs" autocomplete="organization"><span class="msg"></span></div>
-<div class="f s3 az hide"><label for="piva">Partita IVA <b>*</b></label><input type="text" id="piva" inputmode="numeric" maxlength="11"><span class="msg"></span></div>
+<div class="f s3 az hide"><label for="piva">Partita IVA <b>*</b></label><input type="text" id="piva" inputmode="numeric" maxlength="16"><span class="msg"></span></div>
 <div class="f s3 az hide"><label for="refe">Referente (nome e cognome)</label><input type="text" id="refe"><span class="msg"></span></div>
-<div class="f s3"><label for="cf">Codice fiscale <b>*</b></label><input type="text" id="cf" maxlength="16" autocapitalize="characters" style="text-transform:uppercase"><span class="msg"></span></div>
+<div class="f s3"><label for="cf">Codice fiscale <b>*</b></label><input type="text" id="cf" maxlength="22" autocapitalize="characters" style="text-transform:uppercase"><span class="msg"></span></div>
 <div class="f s3"><label for="tel">Telefono <b>*</b></label><input type="tel" id="tel" autocomplete="tel"><span class="msg"></span></div>
 <div class="f"><label for="email">Email <b>*</b></label><input type="email" id="email" autocomplete="email"><span class="small">Obbligatoria per la comunicazione FGAS: lì le arriveranno anche i documenti.</span><span class="msg"></span></div>
 </div>
@@ -115,7 +115,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="g">
 <div class="f s4"><label for="r_via">Via / corso / piazza <b>*</b></label><input type="text" id="r_via" autocomplete="address-line1"><span class="msg"></span></div>
 <div class="f s2"><label for="r_civ">N. civico <b>*</b></label><input type="text" id="r_civ"><span class="msg"></span></div>
-<div class="f s2"><label for="r_cap">CAP <b>*</b></label><input type="text" id="r_cap" inputmode="numeric" maxlength="5" autocomplete="postal-code"><span class="msg"></span></div>
+<div class="f s2"><label for="r_cap">CAP <b>*</b></label><input type="text" id="r_cap" inputmode="numeric" maxlength="7" autocomplete="postal-code"><span class="msg"></span></div>
 <div class="f s3"><label for="r_com">Comune <b>*</b></label><input type="text" id="r_com" autocomplete="address-level2"><span class="msg"></span></div>
 <div class="f s1" style="grid-column:span 1"><label for="r_prov">Prov. <b>*</b></label><input type="text" id="r_prov" maxlength="2" style="text-transform:uppercase"><span class="msg"></span></div>
 </div>
@@ -127,7 +127,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="g">
 <div class="f s4 ins hide"><label for="i_via">Via / corso / piazza <b>*</b></label><input type="text" id="i_via"><span class="msg"></span></div>
 <div class="f s2 ins hide"><label for="i_civ">N. civico <b>*</b></label><input type="text" id="i_civ"><span class="msg"></span></div>
-<div class="f s2 ins hide"><label for="i_cap">CAP <b>*</b></label><input type="text" id="i_cap" inputmode="numeric" maxlength="5"><span class="msg"></span></div>
+<div class="f s2 ins hide"><label for="i_cap">CAP <b>*</b></label><input type="text" id="i_cap" inputmode="numeric" maxlength="7"><span class="msg"></span></div>
 <div class="f s3 ins hide"><label for="i_com">Comune <b>*</b></label><input type="text" id="i_com"><span class="msg"></span></div>
 <div class="f ins hide" style="grid-column:span 1"><label for="i_prov">Prov. <b>*</b></label><input type="text" id="i_prov" maxlength="2" style="text-transform:uppercase"><span class="msg"></span></div>
 <div class="f s2"><label for="scala">Scala</label><input type="text" id="scala"></div>
@@ -139,7 +139,7 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <div class="f"><label for="titolo">Lei rispetto all'immobile è <b>*</b></label>
 <select id="titolo"><option value="">Scegliere…</option><option>Proprietario</option><option>Inquilino / affittuario</option><option>Comodatario</option><option>Amministratore di condominio</option><option>Legale rappresentante della società</option></select><span class="msg"></span></div>
 <div class="f s3 prop hide"><label for="p_nome">Nome e cognome del proprietario</label><input type="text" id="p_nome"></div>
-<div class="f s3 prop hide"><label for="p_cf">Codice fiscale del proprietario</label><input type="text" id="p_cf" maxlength="16" style="text-transform:uppercase"></div>
+<div class="f s3 prop hide"><label for="p_cf">Codice fiscale del proprietario</label><input type="text" id="p_cf" maxlength="22" style="text-transform:uppercase"></div>
 </div>
 <p class="hint" style="margin-top:16px">Dati catastali: li indichi solo se li ha a disposizione (atto, visura), altrimenti lasci vuoto.</p>
 <div class="g">
@@ -172,8 +172,8 @@ input:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;bo
 <legend>5 · Utenze e libretto d'impianto</legend>
 <p class="hint">Si trovano in prima o seconda pagina della bolletta. Se preferisce, alleghi la foto delle bollette al messaggio finale.</p>
 <div class="g">
-<div class="f s3"><label for="pod">POD energia elettrica <b>*</b></label><input type="text" id="pod" maxlength="15" placeholder="IT001E12345678" style="text-transform:uppercase"><span class="small">Inizia con IT, 14-15 caratteri.</span><span class="msg"></span></div>
-<div class="f s3"><label for="pdr">PDR gas</label><input type="text" id="pdr" inputmode="numeric" maxlength="14" placeholder="14 cifre"><span class="msg"></span></div>
+<div class="f s3"><label for="pod">POD energia elettrica <b>*</b></label><input type="text" id="pod" maxlength="24" autocapitalize="characters" autocomplete="off" placeholder="IT001E12345678" style="text-transform:uppercase"><span class="small">Inizia con IT, 14-15 caratteri.</span><span class="msg"></span></div>
+<div class="f s3"><label for="pdr">PDR gas</label><input type="text" id="pdr" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="14 cifre"><span class="msg"></span></div>
 <div class="f"><label class="opt"><input type="checkbox" id="nogas"> Non ho il gas</label></div>
 <div class="f"><label>La sua unità immobiliare ha già un codice impianto (libretto d'impianto CIT)? <b>*</b></label><div class="opts col">
 <label class="opt"><input type="radio" name="cit" id="cit_si" value="si"> Sì, ha già un codice impianto</label>
@@ -362,6 +362,8 @@ document.addEventListener('input',sync);
 // controllo immediato: quando si esce da un campo compilato, e mentre si corregge un campo segnato in rosso
 const fieldId=e=>{const t=e.target;if(!t||!t.id||!t.closest('#frm'))return null;return t.name==='cit'?'cit_si':t.id};
 document.addEventListener('focusout',e=>{const id=fieldId(e);if(!id)return;const t=e.target;
+  if(t.id==='pod'||t.id==='pdr'||t.id==='cit_cod'||t.id==='cf'||t.id==='p_cf'||t.id==='piva'||t.id==='r_cap'||t.id==='i_cap'){const n=t.value.replace(/\s+/g,'');const v=/cf|pod/.test(t.id)?n.toUpperCase():n;if(v!==t.value){t.value=v;sync()}}
+  if(t.id==='r_prov'||t.id==='i_prov'){t.value=t.value.trim().toUpperCase()}
   if(t.type==='radio'||t.type==='checkbox')return;
   if(val(t.id))check(id);else clearF(t.closest('.f'))});
 document.addEventListener('input',e=>{const id=fieldId(e);if(!id)return;const f=$(id).closest('.f');if(f.classList.contains('bad'))check(id)});
@@ -369,7 +371,7 @@ document.addEventListener('change',e=>{const id=fieldId(e);if(!id)return;const t
 $('frm').addEventListener('submit',e=>{
   e.preventDefault();
   const errs=check();
-  if(errs.length){$('errbox').textContent=`Ci sono ${errs.length} campi da sistemare, evidenziati in rosso.`;$(errs[0]).focus();return}
+  if(errs.length){$('errbox').textContent=errs.length===1?'C\'è 1 campo da sistemare, evidenziato in rosso.':`Ci sono ${errs.length} campi da sistemare, evidenziati in rosso.`;$(errs[0]).focus();return}
   $('errbox').textContent='';
   const d=new Date(),p2=n=>String(n).padStart(2,'0');
   stamp=`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ore ${p2(d.getHours())}:${p2(d.getMinutes())}`;
