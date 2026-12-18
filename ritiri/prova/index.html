@@ -135,7 +135,12 @@ textarea{min-height:80px}
 input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
-#v-r fieldset{margin-bottom:14px}#v-r .grp{font-size:18px;margin:24px 0 10px}
+#v-r fieldset{margin-bottom:14px}
+.cerca{display:flex;gap:8px}.cerca input{flex:1}.cerca .btn{min-height:46px}
+#ra-ris{margin-top:8px}#ra-ris button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+#ra-ris button:last-child{border-bottom:0}#ra-ris button b{display:block}#ra-ris .vuoto{margin:0;border:0}
+#ra-mappa-v{display:inline-block;margin-top:6px}
+.sub a,.infor a{color:inherit;font-weight:700}#v-r .grp{font-size:18px;margin:24px 0 10px}
 @media(max-width:600px){.dish{grid-template-columns:1fr}}
 </style>
 </head>
@@ -300,20 +305,26 @@ input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-s
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno" e i partecipanti vedono date, posto, ritrovo e accessibilità nella scheda Iscrizione.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
-    <fieldset><label class="lab" for="ra-titolo">Titolo del raduno</label><input type="text" id="ra-titolo"></fieldset>
+    <fieldset><label class="lab" for="ra-titolo">Titolo del raduno <span class="hint">(facoltativo: se lo lasci vuoto, in alto c'è solo "Il cortile del raduno")</span></label><input type="text" id="ra-titolo"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-dal">Dal</label><input type="date" id="ra-dal"></fieldset>
       <fieldset><label class="lab" for="ra-al">Al</label><input type="date" id="ra-al"></fieldset>
     </div>
     <fieldset><label class="lab" for="ra-ritrovo">Ritrovo <span class="hint">(giorno, ora e punto d'incontro)</span></label><input type="text" id="ra-ritrovo" placeholder="Es. venerdì 6 alle 17, al cancello"></fieldset>
+    <fieldset><label class="lab" for="ra-cerca">Cerca il posto sulla mappa <span class="hint">(scrivi nome o indirizzo, poi tocca Cerca e scegli)</span></label>
+      <div class="cerca"><input type="text" id="ra-cerca" placeholder="Es. Pian della Castagna, Bosio"><button class="btn small" type="button" id="ra-cerca-b">Cerca</button></div>
+      <div class="list" id="ra-ris" hidden></div>
+      <div class="hint" style="margin-top:6px">Ricerca con OpenStreetMap; il link che si crea apre il posto in Google Maps.</div></fieldset>
     <fieldset><label class="lab" for="ra-posto">Posto</label><input type="text" id="ra-posto" placeholder="Es. Pian della Castagna"></fieldset>
+    <fieldset><label class="lab" for="ra-mappa">Link Google Maps <span class="hint">(si riempie scegliendo il posto, oppure incollalo da Google Maps)</span></label>
+      <input type="text" id="ra-mappa" placeholder="https://maps.google.com/…" autocapitalize="none"><a id="ra-mappa-v" class="porto" target="_blank" rel="noopener" hidden>Apri in Google Maps ↗</a></fieldset>
     <fieldset><label class="lab" for="ra-indirizzo">Indirizzo e come arrivare</label><textarea id="ra-indirizzo" placeholder="Indirizzo, ultimi chilometri, parcheggio, stazione più vicina"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. portare lenzuola e asciugamani, scarpe comode"></textarea></fieldset>
     <h3 class="grp">Pasti e iscrizioni</h3>
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
-      <fieldset><label class="lab" for="ra-quota">Spesa a testa</label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
+      <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
       <fieldset><label class="lab" for="ra-aperte">Iscrizioni aperte</label><select id="ra-aperte"><option>sì</option><option>no</option></select></fieldset>
     </div>
     <div class="two">
@@ -646,8 +657,8 @@ function cover(p){
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
 function drawCambusa(){
   const R=D.raduno;drawRaduno();
-  $("t").textContent="Il cortile · "+R.titolo;
-  $("sub").textContent=[R.quando,R.quota&&R.quota+" a testa"].filter(Boolean).join(" · ");
+  $("t").textContent=R.titolo?"Il cortile · "+R.titolo:"Il cortile del raduno";
+  $("sub").innerHTML=[esc(R.quando),R.quota&&esc(R.quota+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
@@ -669,7 +680,7 @@ function drawCambusa(){
   else if(R.chiude&&!mem.get("cambusa-codice")){$("lead").textContent=`Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto: compila entro il ${dIt2(R.chiude)}.`}
 }
 function waText(){
-  const R=D.raduno,T=D.totali||{},L=[`🍽 *CAMBUSA – ${R.titolo}*`,R.quando,`${T.persone||0} persone`,""];
+  const R=D.raduno,T=D.totali||{},L=[`🍽 *CAMBUSA${R.titolo?" – "+R.titolo:""}*`,R.quando,`${T.persone||0} persone`,""];
   R.pasti.forEach(p=>{const {c,dishes,miss}=cover(p);const d=(T.persone||0)-(c.persone||0);L.push(`*${p.toUpperCase()}*${d>0?` (${c.persone} persone)`:""}`);
     dishes.forEach(m=>L.push(`• ${m.portata}: ${m.piatto.trim()?m.piatto+(m.chi.trim()?" – "+m.chi:"")+(m.adatto.length?" ["+m.adatto.join(" ")+"]":"")+(m.stato==="da approvare"?" (da approvare)":""):"❗LIBERO"}`));
     miss.forEach(n=>L.push(`  ❗ niente ${n[3]}`));L.push("")});
@@ -852,8 +863,8 @@ const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 const rTratta={"andata e ritorno":"andata e ritorno","andata":"solo andata","ritorno":"solo ritorno"};
 /** link per contattare: WhatsApp e chiamata se è un cellulare, email altrimenti */
 function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
-  const testo=`Ciao ${p.nome}, ho visto nel Cortile del raduno ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo}.`;
-  if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+D.raduno.titolo)}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
+  const testo=`Ciao ${p.nome}, ho visto nel Cortile del raduno ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il raduno"}.`;
+  if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il raduno"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
   const cifre=n.replace(/\D/g,"");if(cifre.length<8)return `<span class="count">${esc(s)}</span>`;
@@ -967,7 +978,7 @@ $("r-del").onclick=async()=>{
   }catch(err){m.textContent=errTxt(err);m.className="msg ko"}
   finally{$("r-del").disabled=false}};
 function waPassaggi(){
-  const P=D.passaggi||[],L=[`🚗 *PASSAGGI – ${D.raduno.titolo}*`,D.raduno.quando,""];
+  const P=D.passaggi||[],L=[`🚗 *PASSAGGI${D.raduno.titolo?" – "+D.raduno.titolo:""}*`,D.raduno.quando,""];
   const riga=p=>{const L2=liberi(p),q=[vaA(p.tratta)&&p.andata&&"andata "+p.andata,vaR(p.tratta)&&p.ritorno&&"ritorno "+p.ritorno].filter(Boolean).join(", ");
     return `• ${p.nome} da ${p.da} (${rTratta[p.tratta]})${q?" – "+q:""} – ${p.tipo==="offro"?(Math.max(L2.andata,L2.ritorno)>0?pl(Math.max(L2.andata,L2.ritorno),"posto libero","posti liberi"):"pieno"):pl(p.posti,"persona","persone")}`};
   L.push("*OFFRONO UN PASSAGGIO*");P.filter(p=>p.tipo==="offro").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="offro"))L.push("• nessuno, per ora");
@@ -979,14 +990,14 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
 function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
-const RA=["titolo","dal","al","ritrovo","posto","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
+const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
   try{let r;
     if(!API_URL){const R=D.raduno;raDemo=raDemo||{titolo:R.titolo,dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"",pasti:R.pasti.join(", "),quota:R.quota,aperte:"sì",chiude:"",email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cambusa-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
-    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));
+    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||(k==="aperte"?"sì":""));vediMappa();
   }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del raduno. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
@@ -994,7 +1005,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{mappa:dati.mappa,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,quota:dati.quota,aperte:dati.aperte!=="no",pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cambusa-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del raduno continua a entrare con la nuova
@@ -1029,8 +1040,29 @@ function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","
 /* riquadro con i dati del raduno, per i partecipanti (scheda Iscrizione) */
 function drawRaduno(){const R=D.raduno||{},box=$("i-raduno");
   const righe=[["Ritrovo",R.ritrovo],["Dove",[R.posto,R.indirizzo].filter(Boolean).join("\n")],["Accessibilità",R.accessibilita],["Da sapere",R.note]].filter(x=>x[1]);
+  if(R.mappa&&!righe.some(x=>x[0]==="Dove"))righe.splice(1,0,["Dove",""]);
   box.hidden=!righe.length;
-  box.innerHTML=`<h3>Il raduno</h3>`+righe.map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")}
+  box.innerHTML=`<h3>Il raduno</h3>`+righe.map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}${k==="Dove"&&R.mappa?` <a href="${esc(R.mappa)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a>`:""}</p>`).join("")}
+/* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
+const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
+function vediMappa(){const u=$("ra-mappa").value.trim(),ok=/^https:\/\//.test(u);$("ra-mappa-v").hidden=!ok;if(ok)$("ra-mappa-v").href=u}
+$("ra-mappa").addEventListener("input",vediMappa);
+let trovati=[];
+async function cercaPosto(){const q=$("ra-cerca").value.trim(),box=$("ra-ris");if(q.length<3)return;
+  box.hidden=false;box.innerHTML=`<div class="vuoto">Cerco…</div>`;
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=it&q="+encodeURIComponent(q));
+    trovati=await r.json();
+    box.innerHTML=trovati.length?trovati.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.name||x.display_name.split(",")[0])}</b>${esc(x.display_name)}</button>`).join("")
+      :`<div class="vuoto">Non ho trovato niente. Prova con il paese o la via, oppure incolla il link da Google Maps qui sotto.</div>`}
+  catch(e){box.innerHTML=`<div class="vuoto">Ricerca non riuscita. Riprova, oppure incolla il link da Google Maps qui sotto.</div>`}}
+$("ra-cerca-b").onclick=cercaPosto;
+$("ra-cerca").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();cercaPosto()}});
+$("ra-ris").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=trovati[Number(b.dataset.i)];
+  $("ra-posto").value=x.name||x.display_name.split(",")[0];
+  const nome=$("ra-posto").value,ind=x.display_name.startsWith(nome+", ")?x.display_name.slice(nome.length+2):x.display_name;
+  if(!$("ra-indirizzo").value.trim())$("ra-indirizzo").value=ind;
+  $("ra-mappa").value=linkMappa(x.lat,x.lon);vediMappa();
+  $("ra-ris").hidden=true;$("ra-cerca").value="";$("ra-msg").textContent="Posto scelto: ricordati di salvare.";$("ra-msg").className="msg ok"});
 
 /* ---------- aggiornamento automatico ---------- */
 const stamp=()=>{const d=new Date();$("upd").textContent=`Aggiornata alle ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}, si aggiorna da sola.`};
