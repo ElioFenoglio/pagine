@@ -1062,7 +1062,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Raduno (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cambusa-codice-org",c);showOrgTab()}
-function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;applicaSchede();$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i")}
+function showOrgTab(){const on=!!mem.get("cambusa-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;if(!on&&!$("v-r").hidden)tab("i");applicaSchede()}
 const RA=["titolo","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","pasti","quota","aperte","chiude","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";
@@ -1106,12 +1106,12 @@ $("pw-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("pw-m
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi",c:"La cambusa",d:"Dispensa"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi",c:"La cambusa",d:"Dispensa",r:"Raduno"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
-    +`<label class="opt"><input type="checkbox" checked disabled><span>Raduno<small>sempre attiva: è la tua scheda da amministratore</small></span></label>`}
+}
 function applicaSchede(){if(!D||!D.raduno)return;const off=D.raduno.spente||[],org=!!mem.get("cambusa-codice-org");
-  Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=sp&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":""});
+  Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":""});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
   if(!$("gate").hidden)return;
