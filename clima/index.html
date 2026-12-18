@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulo dati cliente climatizzatore</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5e63,#a3a6ab);--line:light-dark(#cfd1d5,#33363b);--acc:#ff4f00;--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:500;line-height:1.05;margin:0}
+input,select,textarea,button{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#111;color:#f2f2f2;padding:28px 16px 24px}
+header .in{max-width:720px;margin:auto}
+header h1{font-size:clamp(30px,7vw,44px)}
+header p{color:#c9cbcf;margin:10px 0 0;max-width:60ch}
+header .req{color:#fff;background:#2a2c30;border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px;margin-top:14px;font-weight:500}
+header .req b{color:var(--acc);font-size:18px}
+.steps{display:flex;gap:6px;margin-top:18px}
+.steps span{flex:1;height:4px;background:#3a3d42;border-radius:2px}
+.steps span.on{background:var(--acc)}
+</style>
+<header><div class="in">
+<h1>Dati per il suo nuovo climatizzatore</h1>
+<p>Compili questo modulo una volta sola: servono per la dichiarazione di conformità, il libretto d'impianto e la comunicazione obbligatoria alla Banca Dati FGAS. Ci vogliono circa 5 minuti. Ai dati delle macchine pensa l'installatore.</p>
+<p class="req">Sono obbligatori solo i campi con l'asterisco <b>*</b>. Gli altri li compili solo se ha il dato.</p>
+<div class="steps" id="bar"><span></span><span></span><span></span><span></span><span></span></div>
+</div></header>
+
+<style>
+main{max-width:720px;margin:auto;padding:16px 16px 120px}
+fieldset{border:0;background:var(--card);border-radius:12px;padding:20px 16px;margin:0 0 16px;border-top:3px solid var(--acc)}
+legend{float:left;width:100%;font-size:22px;font-weight:500;margin-bottom:6px}
+legend+*{clear:both}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.f{grid-column:span 6;display:flex;flex-direction:column;gap:4px}
+.s3{grid-column:span 3}.s2{grid-column:span 2}.s4{grid-column:span 4}
+@media(max-width:520px){.s3,.s4{grid-column:span 6}.s2{grid-column:span 3}}
+label{font-size:14px;font-weight:500}
+label b{color:var(--acc)}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,.opt:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.small{font-size:13px;color:var(--mute)}
+.bad input,.bad select{border-color:var(--err)}
+.msg{color:var(--err);font-size:13px;min-height:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:15px;font-weight:400}
+.opt input{accent-color:var(--acc);width:18px;height:18px;margin:0;flex:none}
+.opts.col{flex-direction:column;align-items:flex-start}
+.sub{align-self:stretch;margin:0 0 4px 28px;padding-left:12px;border-left:2px solid var(--acc)}
+.opt:has(input:checked){border-color:var(--acc)}
+.hide{display:none!important}
+.calc{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px}
+.calc b{font-size:20px;font-weight:600}
+</style>
+<main>
+<form id="frm" novalidate>
+
+<fieldset>
+<legend>1 · Intestatario</legend>
+<p class="hint">La persona o la società a cui è intestata la fattura.</p>
+<div class="opts" style="margin-bottom:14px">
+<label class="opt"><input type="radio" name="tipo" id="tipo_p" value="Privato" checked> Privato</label>
+<label class="opt"><input type="radio" name="tipo" id="tipo_a" value="Azienda / ente"> Azienda, ente o condominio</label>
+</div>
+<div class="g">
+<div class="f s3 pv"><label for="nome">Nome <b>*</b></label><input type="text" id="nome" autocomplete="given-name"><span class="msg"></span></div>
+<div class="f s3 pv"><label for="cognome">Cognome <b>*</b></label><input type="text" id="cognome" autocomplete="family-name"><span class="msg"></span></div>
+<div class="f az hide"><label for="rs">Ragione sociale <b>*</b></label><input type="text" id="rs" autocomplete="organization"><span class="msg"></span></div>
+<div class="f s3 az hide"><label for="piva">Partita IVA <b>*</b></label><input type="text" id="piva" inputmode="numeric" maxlength="11"><span class="msg"></span></div>
+<div class="f s3 az hide"><label for="refe">Referente (nome e cognome)</label><input type="text" id="refe"><span class="msg"></span></div>
+<div class="f s3"><label for="cf">Codice fiscale <b>*</b></label><input type="text" id="cf" maxlength="16" autocapitalize="characters" style="text-transform:uppercase"><span class="msg"></span></div>
+<div class="f s3"><label for="tel">Telefono <b>*</b></label><input type="tel" id="tel" autocomplete="tel"><span class="msg"></span></div>
+<div class="f"><label for="email">Email <b>*</b></label><input type="email" id="email" autocomplete="email"><span class="small">Obbligatoria per la comunicazione FGAS: lì le arriveranno anche i documenti.</span><span class="msg"></span></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>2 · Residenza o sede</legend>
+<div class="g">
+<div class="f s4"><label for="r_via">Via / corso / piazza <b>*</b></label><input type="text" id="r_via" autocomplete="address-line1"><span class="msg"></span></div>
+<div class="f s2"><label for="r_civ">N. civico <b>*</b></label><input type="text" id="r_civ"><span class="msg"></span></div>
+<div class="f s2"><label for="r_cap">CAP <b>*</b></label><input type="text" id="r_cap" inputmode="numeric" maxlength="5" autocomplete="postal-code"><span class="msg"></span></div>
+<div class="f s3"><label for="r_com">Comune <b>*</b></label><input type="text" id="r_com" autocomplete="address-level2"><span class="msg"></span></div>
+<div class="f s1" style="grid-column:span 1"><label for="r_prov">Prov. <b>*</b></label><input type="text" id="r_prov" maxlength="2" style="text-transform:uppercase"><span class="msg"></span></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>3 · Dove è installato il climatizzatore</legend>
+<label class="opt" style="margin-bottom:14px"><input type="checkbox" id="stesso" checked> Stesso indirizzo della residenza o sede</label>
+<div class="g">
+<div class="f s4 ins hide"><label for="i_via">Via / corso / piazza <b>*</b></label><input type="text" id="i_via"><span class="msg"></span></div>
+<div class="f s2 ins hide"><label for="i_civ">N. civico <b>*</b></label><input type="text" id="i_civ"><span class="msg"></span></div>
+<div class="f s2 ins hide"><label for="i_cap">CAP <b>*</b></label><input type="text" id="i_cap" inputmode="numeric" maxlength="5"><span class="msg"></span></div>
+<div class="f s3 ins hide"><label for="i_com">Comune <b>*</b></label><input type="text" id="i_com"><span class="msg"></span></div>
+<div class="f ins hide" style="grid-column:span 1"><label for="i_prov">Prov. <b>*</b></label><input type="text" id="i_prov" maxlength="2" style="text-transform:uppercase"><span class="msg"></span></div>
+<div class="f s2"><label for="scala">Scala</label><input type="text" id="scala"></div>
+<div class="f s2"><label for="piano">Piano</label><input type="text" id="piano"></div>
+<div class="f s2"><label for="interno">Interno</label><input type="text" id="interno"></div>
+<div class="f"><label for="uso">L'immobile è <b>*</b></label>
+<select id="uso"><option value="">Scegliere…</option><option>Abitazione</option><option>Ufficio o studio professionale</option><option>Negozio o attività commerciale</option><option>Laboratorio o capannone</option><option>Bar, ristorante, struttura ricettiva</option><option>Altro</option></select><span class="msg"></span></div>
+<div class="f uso2 hide"><label for="uso_alt">Specificare</label><input type="text" id="uso_alt"></div>
+<div class="f"><label for="titolo">Lei rispetto all'immobile è <b>*</b></label>
+<select id="titolo"><option value="">Scegliere…</option><option>Proprietario</option><option>Inquilino / affittuario</option><option>Comodatario</option><option>Amministratore di condominio</option><option>Legale rappresentante della società</option></select><span class="msg"></span></div>
+<div class="f s3 prop hide"><label for="p_nome">Nome e cognome del proprietario</label><input type="text" id="p_nome"></div>
+<div class="f s3 prop hide"><label for="p_cf">Codice fiscale del proprietario</label><input type="text" id="p_cf" maxlength="16" style="text-transform:uppercase"></div>
+</div>
+<p class="hint" style="margin-top:16px">Dati catastali: li indichi solo se li ha a disposizione (atto, visura), altrimenti lasci vuoto.</p>
+<div class="g">
+<div class="f s2"><label for="fg">Foglio</label><input type="text" id="fg" inputmode="numeric"></div>
+<div class="f s2"><label for="part">Particella</label><input type="text" id="part" inputmode="numeric"></div>
+<div class="f s2"><label for="sub">Subalterno</label><input type="text" id="sub" inputmode="numeric"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>4 · Locali e impianto</legend>
+<div class="g">
+<div class="f s3"><label for="sup">Superficie dell'unità (m²) <b>*</b></label><input type="number" id="sup" inputmode="decimal" min="5" step="any"><span class="msg"></span></div>
+<div class="f s3"><label for="alt">Altezza dei locali (m) <b>*</b></label><input type="number" id="alt" inputmode="decimal" min="2" max="10" step="0.05" value="2.70"><span class="small">Se non la conosce lasci 2,70.</span><span class="msg"></span></div>
+<div class="f"><div class="calc">Volume indicativo: <b id="vol">—</b> m³</div></div>
+<div class="f"><label>Il climatizzatore serve <b>*</b></label><div class="opts">
+<label class="opt"><input type="radio" name="zona" id="zona_t" value="Tutta l'unità" checked> Tutta l'unità</label>
+<label class="opt"><input type="radio" name="zona" id="zona_p" value="Solo alcuni locali"> Solo alcuni locali</label></div></div>
+<div class="f zp hide"><label for="zona_m">Superficie servita dal climatizzatore (m²)</label><input type="number" id="zona_m" inputmode="decimal" step="any"></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>5 · Utenze e libretto d'impianto</legend>
+<p class="hint">Si trovano in prima o seconda pagina della bolletta. Se preferisce, alleghi la foto delle bollette al messaggio finale.</p>
+<div class="g">
+<div class="f s3"><label for="pod">POD energia elettrica <b>*</b></label><input type="text" id="pod" maxlength="15" placeholder="IT001E12345678" style="text-transform:uppercase"><span class="small">Inizia con IT, 14-15 caratteri.</span><span class="msg"></span></div>
+<div class="f s3"><label for="pdr">PDR gas</label><input type="text" id="pdr" inputmode="numeric" maxlength="14" placeholder="14 cifre"><span class="msg"></span></div>
+<div class="f"><label class="opt"><input type="checkbox" id="nogas"> Non ho il gas</label></div>
+<div class="f"><label>La sua unità immobiliare ha già un codice impianto (libretto d'impianto CIT)? <b>*</b></label><div class="opts col">
+<label class="opt"><input type="radio" name="cit" id="cit_si" value="si"> Sì, ha già un codice impianto</label>
+<div class="f citc sub hide"><label for="cit_cod">Codice impianto CIT <b>*</b></label><input type="text" id="cit_cod" inputmode="numeric"><span class="msg"></span></div>
+<label class="opt"><input type="radio" name="cit" id="cit_no" value="no"> No, non ha un codice impianto</label>
+<label class="opt"><input type="radio" name="cit" id="cit_ns" value="ns"> Non lo so</label></div>
+<span class="small">Il codice impianto si trova sul libretto d'impianto della caldaia o del climatizzatore. Se non lo sa, lo verifichiamo noi.</span><span class="msg"></span></div>
+
+<div class="f"><label for="note">Note per l'installatore</label><textarea id="note"></textarea></div>
+<div class="f"><label class="opt" style="align-items:flex-start"><input type="checkbox" id="privacy" style="margin-top:3px"> Acconsento al trattamento dei miei dati personali ai soli fini degli adempimenti di legge legati all'installazione (Reg. UE 2016/679). <b>*</b></label><span class="msg"></span></div>
+</div>
+</fieldset>
+
+<div id="errbox" class="msg" style="font-size:15px;margin-bottom:10px"></div>
+<button type="submit" id="go" style="width:100%;min-height:54px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:18px;cursor:pointer">Controlla e prepara l'invio</button>
+</form>
+
+<style>
+#out{background:var(--card);border-radius:12px;padding:20px 16px;border-top:3px solid var(--acc)}
+#out h2{font-size:28px;margin-bottom:8px}
+#txt{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px;max-height:320px;overflow:auto;margin:12px 0}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btns .pri{background:#25d366;border-color:#25d366;color:#08311a}
+</style>
+<section id="out" class="hide" aria-live="polite">
+<h2>Quasi fatto</h2>
+<p style="margin:0">Invii il riepilogo all'installatore con uno dei pulsanti. <strong>Alleghi al messaggio la foto della bolletta della luce</strong> (e del gas, se c'è).</p>
+<div id="txt"></div>
+<div class="btns">
+<a id="wa" class="pri" href="#" target="_blank" rel="noopener">Invia con WhatsApp</a>
+<a id="ml" href="#" target="_blank" rel="noopener">Invia per email</a>
+<button type="button" id="cp">Copia il testo</button>
+<button type="button" id="ed">Modifica i dati</button>
+</div>
+<p class="small" id="cpmsg" style="margin-top:10px">Se i pulsanti non si aprono, copi il testo e lo invii a <strong>dani.rovasio@gmail.com</strong>.</p>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const MAIL='dani.rovasio@gmail.com';
+const val=i=>($(i)?.value||'').trim();
+const az=()=>$('tipo_a').checked;
+const show=(sel,on)=>document.querySelectorAll(sel).forEach(e=>e.classList.toggle('hide',!on));
+
+function sync(){
+  show('.az',az());show('.pv',!az());
+  show('.ins',!$('stesso').checked);
+  show('.uso2',val('uso')==='Altro');
+  show('.prop',/Inquilino|Comodatario/.test(val('titolo')));
+  show('.zp',$('zona_p').checked);
+  $('pdr').disabled=$('nogas').checked;
+  show('.citc',$('cit_si').checked);
+  const s=parseFloat(val('sup').replace(',','.')),h=parseFloat(val('alt').replace(',','.'));
+  $('vol').textContent=s>0&&h>0?Math.round(s*h):'—';
+  const filled=[...document.querySelectorAll('fieldset')].map(f=>[...f.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=number],select')].some(e=>e.value.trim()));
+  document.querySelectorAll('#bar span').forEach((s,i)=>s.classList.toggle('on',filled[i]));
+}
+
+function cfOk(v){
+  v=v.toUpperCase();
+  if(/^\d{11}$/.test(v))return true;
+  if(!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(v))return false;
+  const odd={0:1,1:0,2:5,3:7,4:9,5:13,6:15,7:17,8:19,9:21,A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23};
+  let s=0;
+  for(let i=0;i<15;i++){const c=v[i];s+=i%2===0?odd[c]:(/\d/.test(c)?+c:c.charCodeAt(0)-65);}
+  return String.fromCharCode(65+s%26)===v[15];
+}
+
+function check(){
+  const errs=[];
+  document.querySelectorAll('.f').forEach(f=>{f.classList.remove('bad');const m=f.querySelector('.msg');if(m)m.textContent=''});
+  const bad=(id,msg)=>{const f=$(id).closest('.f');f.classList.add('bad');const m=f.querySelector(':scope > .msg');if(m)m.textContent=msg;errs.push(id)};
+  const req=(id,msg='Campo obbligatorio')=>{if(!val(id))bad(id,msg)};
+  if(az()){req('rs');if(!/^\d{11}$/.test(val('piva')))bad('piva','La partita IVA ha 11 cifre');}
+  else{req('nome');req('cognome');}
+  if(!cfOk(val('cf')))bad('cf','Codice fiscale non valido: controlli le lettere e i numeri');
+  if(val('tel').replace(/\D/g,'').length<9)bad('tel','Numero di telefono incompleto');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')))bad('email','Indirizzo email non valido');
+  ['r_via','r_civ','r_com'].forEach(i=>req(i));
+  if(!/^\d{5}$/.test(val('r_cap')))bad('r_cap','5 cifre');
+  if(!/^[A-Za-z]{2}$/.test(val('r_prov')))bad('r_prov','Es. TO');
+  if(!$('stesso').checked){['i_via','i_civ','i_com'].forEach(i=>req(i));if(!/^\d{5}$/.test(val('i_cap')))bad('i_cap','5 cifre');if(!/^[A-Za-z]{2}$/.test(val('i_prov')))bad('i_prov','Es. TO');}
+  req('uso','Scelga un\'opzione');req('titolo','Scelga un\'opzione');
+  if(!(parseFloat(val('sup').replace(',','.'))>0))bad('sup','Indichi la superficie, anche approssimativa');
+  if(!(parseFloat(val('alt').replace(',','.'))>0))bad('alt','Indichi l\'altezza');
+  {const p=val('pod').toUpperCase().replace(/\s/g,'');
+   if(!/^IT\d{3}E[0-9A-Z]{7,8}$/.test(p)){
+     let m='Controlli il POD: deve essere IT + 3 cifre + E + 8 caratteri, es. IT001E12345678';
+     if(!p.startsWith('IT'))m='Il POD deve iniziare con IT';
+     else if(!/^IT\d{3}/.test(p))m='Dopo IT vengono subito 3 cifre (es. IT001…): controlli di non aver aggiunto lettere o usato la O al posto dello zero';
+     else if(p[5]!=='E')m='Dopo IT e le 3 cifre viene la lettera E (es. IT001E…)';
+     else if(p.length<14||p.length>15)m='Il POD ha 14-15 caratteri: ne ha scritti '+p.length;
+     bad('pod',m);}}
+  if(!$('nogas').checked&&val('pdr')&&!/^\d{14}$/.test(val('pdr').replace(/\s/g,'')))bad('pdr','Il PDR ha 14 cifre');
+  if(!document.querySelector('input[name=cit]:checked'))bad('cit_si','Scelga una delle tre opzioni');
+  else if($('cit_si').checked&&!/^\d{4,12}$/.test(val('cit_cod').replace(/\s/g,'')))bad('cit_cod','Indichi il codice impianto (solo numeri)');
+  if(!$('privacy').checked)bad('privacy','Serve il consenso per procedere');
+  return errs;
+}
+
+function text(){
+  const S=$('stesso').checked,up=s=>s.toUpperCase();
+  const intest=az()?`${val('rs')} (P.IVA ${val('piva')})${val('refe')?' – ref. '+val('refe'):''}`:`${val('nome')} ${val('cognome')}`;
+  const res=`${val('r_via')} ${val('r_civ')}, ${val('r_cap')} ${val('r_com')} (${up(val('r_prov'))})`;
+  const ins=S?res:`${val('i_via')} ${val('i_civ')}, ${val('i_cap')} ${val('i_com')} (${up(val('i_prov'))})`;
+  const pos=[val('scala')&&'scala '+val('scala'),val('piano')&&'piano '+val('piano'),val('interno')&&'int. '+val('interno')].filter(Boolean).join(', ');
+  const cat=[val('fg')&&'Fg '+val('fg'),val('part')&&'Part '+val('part'),val('sub')&&'Sub '+val('sub')].filter(Boolean).join(' ');
+  const sup=val('sup').replace(',','.'),alt=val('alt').replace(',','.');
+  const L=[
+  'MODULO DATI IMPIANTO CLIMA – v1',
+  '--- INTESTATARIO ---',
+  'Tipo: '+(az()?'Azienda / ente':'Privato'),
+  'Intestatario: '+intest,
+  'Codice fiscale: '+up(val('cf')),
+  'Telefono: '+val('tel'),
+  'Email: '+val('email'),
+  'Residenza/sede: '+res,
+  '--- IMPIANTO ---',
+  'Indirizzo installazione: '+ins+(pos?' – '+pos:''),
+  'Dati catastali: '+(cat||'non indicati'),
+  'Uso immobile: '+val('uso')+(val('uso')==='Altro'&&val('uso_alt')?' – '+val('uso_alt'):''),
+  'Titolo del cliente: '+val('titolo'),
+  ];
+  if(/Inquilino|Comodatario/.test(val('titolo')))L.push('Proprietario: '+(val('p_nome')||'non indicato')+(val('p_cf')?' – CF '+up(val('p_cf')):''));
+  L.push(
+  `Superficie: ${sup} m² – altezza ${alt} m – volume indicativo ${Math.round(sup*alt)} m³`,
+  'Zona servita: '+($('zona_p').checked?'solo alcuni locali'+(val('zona_m')?' ('+val('zona_m')+' m²)':''):'tutta l\'unità'),
+  '--- UTENZE ---',
+  'POD: '+up(val('pod')).replace(/\s/g,''),
+  'PDR: '+($('nogas').checked?'nessuna fornitura gas':(val('pdr').replace(/\s/g,'')||'non indicato')),
+  'Codice impianto CIT: '+($('cit_si').checked?val('cit_cod').replace(/\s/g,''):$('cit_no').checked?'nessuno (impianto da registrare)':'non noto – da verificare'),
+  'Note: '+(val('note')||'-'),
+  'Consenso privacy: sì'
+  );
+  return L.join('\n');
+}
+
+document.addEventListener('input',sync);document.addEventListener('change',sync);
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const errs=check();
+  if(errs.length){$('errbox').textContent=`Ci sono ${errs.length} campi da sistemare, evidenziati in rosso.`;$(errs[0]).focus();return}
+  $('errbox').textContent='';
+  const t=text(),nm=az()?val('rs'):val('cognome')+' '+val('nome');
+  $('txt').textContent=t;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
+  $('ml').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Dati impianto clima – '+nm)+'&body='+encodeURIComponent(t);
+  $('frm').classList.add('hide');$('out').classList.remove('hide');$('out').scrollIntoView({block:'start'});
+});
+$('ed').addEventListener('click',()=>{$('out').classList.add('hide');$('frm').classList.remove('hide')});
+$('cp').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('txt').textContent);$('cpmsg').textContent='Testo copiato. Lo incolli in un messaggio a dani.rovasio@gmail.com o su WhatsApp.'}
+  catch{const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpmsg').textContent='Testo selezionato: tenga premuto e scelga Copia.'}
+});
+sync();
+}
+</script>
+</body>
+</html>
