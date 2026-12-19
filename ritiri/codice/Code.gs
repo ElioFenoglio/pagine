@@ -34,6 +34,14 @@ const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
 const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
 const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
+// Versione del backend. La pagina sa qual è la versione minima che le serve: se questo numero è
+// più basso, mostra all'amministratore l'avviso "incolla il nuovo Code.gs". Grazie alle funzioni
+// generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
+// parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
+// lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
+const VERSIONE = 7;
+// Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
+const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso)$/;
 const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
   'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso'];
 
@@ -149,6 +157,7 @@ function doGet(e) {
   if (a === 'mia') return out(laMia(e.parameter.codice));
   if (a === 'iscritti') return out(elencoIscritti(e.parameter.codice));
   if (a === 'iscrittiAdmin') return out(elencoIscrittiAdmin(e.parameter.codice));
+  if (a === 'foglio') return out(adminFoglio(e.parameter.codice, e.parameter.nome));   // lettura generica (solo admin)
   const i = infoVeloce();
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;   // è entrato con la password organizzatore
   return out(i);
@@ -178,6 +187,8 @@ function doPost(e) {
     if (d.a === 'passwordOrg') return out(cambiaPasswordOrg(d));
     if (d.a === 'sezioni') return out(salvaSezioni(d));
     if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
+    if (d.a === 'cancellaRiga') return out(cancellaRiga(d));     // cancellazione generica di una riga (solo admin)
+    if (d.a === 'imposta') return out(impostaVoce(d));           // scrive una voce del Raduno (solo admin, non le segrete)
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -231,11 +242,14 @@ function out(o) {
 }
 
 function leggiRaduno() {
-  const v = valoriRaduno().filter(x => !/^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso)$/.test(String(x[0]).trim()));
+  const v = valoriRaduno().filter(x => !RADUNO_SEGRETE.test(String(x[0]).trim()));
   const r = {};
   v.slice(1).forEach(x => r[String(x[0]).trim()] = x[1] instanceof Date
     ? Utilities.formatDate(x[1], 'Europe/Rome', 'yyyy-MM-dd') : String(x[1]).trim());
   return {
+    // tutte le voci del foglio Raduno (tranne le segrete), così la pagina può leggere
+    // una voce nuova senza che questo codice debba conoscerla:
+    tutto: r,
     dispensaAggiornata: r['Dispensa aggiornata il'] || '',
     titolo: r['Titolo'] || '', argomento: r['Argomento del seminario'] || '',
     quando: quandoEDove(r) || r['Quando e dove'] || '',
@@ -289,7 +303,7 @@ function info() {
     });
   const portare = ss.getSheetByName(F_PORTARE).getDataRange().getValues().slice(1)
     .filter(x => x[0]).map(x => ({ cosa: String(x[0]), chi: String(x[1]) }));
-  return { ok: true, raduno: R, iscritti: righe.length, totali: totali, conti: conti, menu: menu, portare: portare,
+  return { ok: true, v: VERSIONE, raduno: R, iscritti: righe.length, totali: totali, conti: conti, menu: menu, portare: portare,
     dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi() };
 }
 
@@ -316,6 +330,46 @@ function cancellaIscritto(d) {
   const i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 0) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
   sh.deleteRow(i + 1);
+  return { ok: true, info: info() };
+}
+
+/* ---- strumenti generici per l'amministratore: leggere un foglio, cancellare una riga, scrivere
+   una voce del Raduno. Servono a far evolvere la pagina senza dover reincollare questo codice. ---- */
+
+/** Legge un foglio qualsiasi e lo restituisce come intestazioni + righe (solo amministratore). */
+function adminFoglio(codice, nome) {
+  if (!passwordOrgGiusta(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(String(nome || ''));
+  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  const v = sh.getDataRange().getValues();
+  const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd') : String(x == null ? '' : x);
+  return { ok: true, intestazioni: (v[0] || []).map(String), righe: v.slice(1).map(r => r.map(iso)) };
+}
+
+/** Cancella la riga di un foglio in cui la colonna <colonna> vale <valore> (solo amministratore).
+ *  <colonna> è il nome dell'intestazione, oppure un numero (0 = prima colonna). */
+function cancellaRiga(d) {
+  if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(String(d.nome || ''));
+  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  const v = sh.getDataRange().getValues();
+  let col = d.colonna;
+  if (typeof col !== 'number') col = (v[0] || []).findIndex(h => String(h).trim() === String(col).trim());
+  if (col < 0) return { ok: false, errore: 'Colonna non trovata.' };
+  const val = String(d.valore == null ? '' : d.valore).trim();
+  const i = v.findIndex((r, k) => k > 0 && String(r[col]).trim() === val);
+  if (i < 0) return { ok: false, errore: 'Riga non trovata.' };
+  sh.deleteRow(i + 1);
+  return { ok: true, info: info() };
+}
+
+/** Scrive una voce (chiave/valore) nel foglio Raduno (solo amministratore). Non tocca le voci segrete:
+ *  password e parola d'accesso passano dalle loro funzioni dedicate (con i controlli del caso). */
+function impostaVoce(d) {
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const chiave = String(d.chiave || '').trim();
+  if (!chiave || RADUNO_SEGRETE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
   return { ok: true, info: info() };
 }
 
@@ -460,7 +514,11 @@ function datiRaduno(codice) {
   d.whatsapp = /^no/i.test(d.whatsapp) ? 'no' : 'sì';
   d.spente = schedeSpente();
   if (!valoriRaduno().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
-  return { ok: true, dati: d };
+  // tutte le voci del foglio (tranne le segrete): la pagina può leggere una voce nuova da qui
+  d.tutto = {};
+  valoriRaduno().slice(1).forEach(x => { const k = String(x[0]).trim(); if (k && !RADUNO_SEGRETE.test(k))
+    d.tutto[k] = x[1] instanceof Date ? dataIso(x[1]) : String(x[1] == null ? '' : x[1]).trim(); });
+  return { ok: true, v: VERSIONE, dati: d };
 }
 
 function scriviVoce(rad, chiave, valore) {
@@ -490,7 +548,12 @@ function salvaRaduno(d) {
   scriviVoce(rad, 'Schede disattivate', spente.map(z => z[1]).join(', '));
   const q = quandoEDove({ 'Dal': x.dal, 'Al': x.al, 'Posto': x.posto });
   if (q) scriviVoce(rad, 'Quando e dove', q);
-  return { ok: true, dati: datiRaduno(d.codice).dati, info: info() };
+  // voci aggiuntive che la pagina manda in dati.tutto e che qui non sono elencate: si scrivono
+  // comunque (tranne le segrete), così un campo nuovo non obbliga a reincollare questo codice.
+  const note = CAMPI_RADUNO.map(z => z[1]).concat(['Schede disattivate', 'Quando e dove', 'Sezioni nascoste']);
+  if (x.tutto) Object.keys(x.tutto).forEach(k => { k = String(k).trim();
+    if (k && !RADUNO_SEGRETE.test(k) && note.indexOf(k) < 0) scriviVoce(rad, k, String(x.tutto[k] == null ? '' : x.tutto[k]).slice(0, 2000)); });
+  return { ok: true, v: VERSIONE, dati: datiRaduno(d.codice).dati, info: info() };
 }
 
 /** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
