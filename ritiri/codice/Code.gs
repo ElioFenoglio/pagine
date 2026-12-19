@@ -148,6 +148,7 @@ function doGet(e) {
   if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
   if (a === 'mia') return out(laMia(e.parameter.codice));
   if (a === 'iscritti') return out(elencoIscritti(e.parameter.codice));
+  if (a === 'iscrittiAdmin') return out(elencoIscrittiAdmin(e.parameter.codice));
   const i = infoVeloce();
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;   // è entrato con la password organizzatore
   return out(i);
@@ -176,6 +177,7 @@ function doPost(e) {
     if (d.a === 'raduno') return out(salvaRaduno(d));
     if (d.a === 'passwordOrg') return out(cambiaPasswordOrg(d));
     if (d.a === 'sezioni') return out(salvaSezioni(d));
+    if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -289,6 +291,32 @@ function info() {
     .filter(x => x[0]).map(x => ({ cosa: String(x[0]), chi: String(x[1]) }));
   return { ok: true, raduno: R, iscritti: righe.length, totali: totali, conti: conti, menu: menu, portare: portare,
     dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi() };
+}
+
+/** Elenco completo degli iscritti con tutti i dati: solo per l'amministratore. */
+function elencoIscrittiAdmin(codice) {
+  if (!codiceGiusto(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const v = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues();
+  const iscritti = v.slice(1).filter(r => String(r[2]).trim()).map(r => ({
+    codice: String(r[1]), data: r[0] instanceof Date ? Utilities.formatDate(r[0], 'Europe/Rome', 'dd/MM/yyyy') : String(r[0] || ''),
+    nome: String(r[2]).trim(), contatto: String(r[3] || '').trim(), persone: r[4] || 1, alimentazione: String(r[5] || '').trim(),
+    intolleranze: String(r[6] || '').split(',').map(s => s.trim()).filter(Boolean), gravita: String(r[7] || '').trim(),
+    note: String(r[8] || '').trim(), pasti: String(r[9] || '').split('|').filter(Boolean)
+  }));
+  return { ok: true, iscritti: iscritti };
+}
+
+/** Cancella un iscritto (una riga del foglio Iscrizioni) dal suo codice: solo per l'amministratore. */
+function cancellaIscritto(d) {
+  if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const cod = String(d.cod || '').trim();
+  if (!cod) return { ok: false, errore: 'Manca il codice della persona.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ISCR);
+  const v = sh.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
+  if (i < 0) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
+  sh.deleteRow(i + 1);
+  return { ok: true, info: info() };
 }
 
 function laMia(codice) {
