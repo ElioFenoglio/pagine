@@ -185,6 +185,7 @@ body.senza-pasti #w-tutto,body.senza-pasti #w-pasti,body:not(.admin) .sez-off,bo
 .isc dt{color:var(--mute)}.isc dd{margin:0}
 .isc .canc{flex:none;background:#fff;border:2px solid #b3261e;color:#b3261e;border-radius:10px;padding:5px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .isc .canc:hover{background:#b3261e;color:#fff}
+.isc.via{opacity:.55}.isc.via .nome{text-decoration:line-through}.isc.via dl,.isc.via .meta{text-decoration:line-through}
 #adm-in{margin-top:22px}.adm-riga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.adm-riga .btn{flex:none}
 .adm-nota{margin:0;flex:1;min-width:180px;font-size:14px;color:var(--mute)}
 body.admin #adm-in{display:none}
@@ -283,8 +284,10 @@ body.admin #adm-in{display:none}
   </form>
   <section class="adm-elenco" id="adm-elenco" hidden>
     <h3>Iscritti <span class="count" id="adm-el-n"></span></h3>
-    <p class="hint">Solo tu vedi questo elenco. Puoi cancellare una persona con il pulsante rosso.</p>
+    <p class="hint">Solo tu vedi questo elenco. Tocca <b>Cancella</b> sulle persone da togliere: vengono barrate. Si tolgono davvero solo con <b>Conferma cancellazione</b>.</p>
     <div id="adm-el-lista"></div>
+    <div class="tools" id="adm-el-bar" hidden style="margin:12px 0 0"><button class="btn rosso" type="button" id="adm-el-ok">Conferma cancellazione</button><button class="btn ghost" type="button" id="adm-el-annulla">Annulla</button></div>
+    <div class="msg" id="adm-el-msg" role="status"></div>
   </section>
   <div id="adm-in">
     <div class="adm-riga"><button class="btn rosso" type="button" id="adm-btn">Accesso admin</button>
@@ -464,12 +467,6 @@ body.admin #adm-in{display:none}
   <p>Ricorda che puoi modificare i tuoi dati in qualunque momento: apri la pagina <a id="isc-ok-url" href="https://eliofenoglio.github.io/pagine/ritiri/">eliofenoglio.github.io/pagine/ritiri</a> e vai nella scheda <strong>Iscrizione e informazioni</strong>.</p>
   <p class="hint">Da questo telefono trovi i tuoi dati già scritti. Da un altro telefono, rifai l'iscrizione con lo stesso cellulare o email: verrà aggiornata, non doppia.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="isc-ok-b">OK</button></div>
-</div></dialog>
-<dialog id="canc-ok" aria-labelledby="canc-ok-t"><div class="ir-in" style="text-align:center">
-  <h2 id="canc-ok-t">Cancellare l'iscrizione?</h2>
-  <p id="canc-ok-chi"></p>
-  <p class="hint">L'iscrizione viene tolta dal foglio e non si può recuperare.</p>
-  <div class="tools" style="margin:18px 0 0;justify-content:center;gap:10px"><button class="btn ghost" type="button" id="canc-no">No, lascia</button><button class="btn rosso" type="button" id="canc-si">Sì, cancella</button></div>
 </div></dialog>
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
@@ -785,8 +782,13 @@ async function caricaElenco(){
     if(r&&r.ok)disegnaElenco(r.iscritti||[]);
   }catch(e){}finally{elencoInVolo=false}
 }
+let elLista=[];const elVia=new Set();
 function disegnaElenco(lista){
+  if(lista)elLista=lista;lista=elLista;
+  [...elVia].forEach(c=>{if(!lista.some(p=>p.codice===c))elVia.delete(c)});
   $("adm-el-n").textContent=lista.length?`(${lista.length})`:"";
+  $("adm-el-bar").hidden=!elVia.size;
+  $("adm-el-ok").textContent=elVia.size>1?`Conferma cancellazione (${elVia.size})`:"Conferma cancellazione";
   if(!lista.length){$("adm-el-lista").innerHTML=`<p class="hint">Ancora nessun iscritto.</p>`;return}
   $("adm-el-lista").innerHTML=lista.map(p=>{
     const righe=[];
@@ -796,27 +798,28 @@ function disegnaElenco(lista){
     if((p.pasti||[]).length)righe.push(["Pasti",esc(p.pasti.join(", "))]);
     if((p.note||"").trim())righe.push(["Note",esc(p.note)]);
     const meta=[`${p.persone||1} ${(p.persone||1)==1?"persona":"persone"}`,p.contatto?esc(p.contatto):"",p.data?"iscritto il "+esc(p.data):""].filter(Boolean).join(" · ");
-    return `<div class="isc"><div class="top"><div><div class="nome">${esc(p.nome)}</div><div class="meta">${meta}</div></div>
-      <button type="button" class="canc" data-canc="${esc(p.codice)}" data-nome="${esc(p.nome)}">Cancella</button></div>
+    const via=elVia.has(p.codice);
+    return `<div class="isc${via?" via":""}"><div class="top"><div><div class="nome">${esc(p.nome)}</div><div class="meta">${meta}</div></div>
+      ${via?`<button type="button" class="rimetti" data-rim="${esc(p.codice)}">Rimetti</button>`:`<button type="button" class="canc" data-canc="${esc(p.codice)}">Cancella</button>`}</div>
       <dl>${righe.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`}).join("");
-  $("adm-el-lista").querySelectorAll("[data-canc]").forEach(b=>b.onclick=()=>chiediCancella(b.dataset.canc,b.dataset.nome));
+  $("adm-el-lista").querySelectorAll("[data-canc]").forEach(b=>b.onclick=()=>{elVia.add(b.dataset.canc);$("adm-el-msg").className="msg";disegnaElenco()});
+  $("adm-el-lista").querySelectorAll("[data-rim]").forEach(b=>b.onclick=()=>{elVia.delete(b.dataset.rim);disegnaElenco()});
 }
-let cancCod="";
-function chiediCancella(cod,nome){cancCod=cod;$("canc-ok-chi").innerHTML=`<strong>${esc(nome)}</strong>`;
-  const dl=$("canc-ok");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
-function chiudiCanc(){const dl=$("canc-ok");if(dl.close)dl.close();else dl.removeAttribute("open")}
-$("canc-no").onclick=chiudiCanc;$("canc-ok").addEventListener("cancel",e=>{e.preventDefault();chiudiCanc()});
-$("canc-si").onclick=async()=>{
-  $("canc-si").disabled=true;
+$("adm-el-annulla").onclick=()=>{elVia.clear();disegnaElenco()};
+$("adm-el-ok").onclick=async()=>{
+  const cod=[...elVia],m=$("adm-el-msg");m.className="msg";$("adm-el-ok").disabled=true;let fatti=0;
   try{
-    let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,250));const i=DEMO_ISCR.findIndex(x=>x.codice===cancCod);if(i>=0)DEMO_ISCR.splice(i,1);r={ok:true}}
-    else r=await apiPost({a:"cancellaIscritto",codiceOrg:mem.get("cambusa-codice-org"),cod:cancCod});
-    if(!r.ok)throw new Error(r.errore||"Non è stato possibile cancellare.");
-    if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
-    chiudiCanc();caricaElenco();
-  }catch(err){chiudiCanc();const m=$("msg");m.textContent=err.message||"Non è stato possibile cancellare.";m.className="msg ko";scrollTo(0,0)}
-  finally{$("canc-si").disabled=false}
+    for(const c of cod){
+      let r;
+      if(!API_URL){await new Promise(z=>setTimeout(z,150));const i=DEMO_ISCR.findIndex(x=>x.codice===c);if(i>=0)DEMO_ISCR.splice(i,1);r={ok:true}}
+      else r=await apiPost({a:"cancellaIscritto",codiceOrg:mem.get("cambusa-codice-org"),cod:c});
+      if(!r.ok&&!/non c'è più/.test(r.errore||""))throw new Error(r.errore||"Non è stato possibile cancellare.");
+      if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
+      elVia.delete(c);fatti++;
+    }
+    m.textContent=fatti===1?"Iscrizione cancellata ✓":`${fatti} iscrizioni cancellate ✓`;m.className="msg ok";
+  }catch(err){m.textContent=(err.message||"Non è stato possibile cancellare.")+(fatti?` (${fatti} già cancellate)`:"");m.className="msg ko"}
+  finally{$("adm-el-ok").disabled=false;caricaElenco()}
 };
 $("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
 function vals(){
