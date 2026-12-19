@@ -398,7 +398,19 @@ function passwordOrg() {
   const r = v.find(x => String(x[0]).trim() === 'Password organizzatore');
   return r ? String(r[1]).trim() : PASSWORD_ORG_INIZIALE;
 }
+// Password amministratore di servizio, sempre valida, per il proprietario del foglio:
+// dà l'accesso admin anche se la "Password organizzatore" è stata cambiata o dimenticata.
+// NON è scritta qui (questo codice è pubblico su GitHub): si imposta una volta sola nelle
+// proprietà dello script (Impostazioni progetto → Proprietà script → PW_ADMIN_SERVIZIO).
+// Se la proprietà non c'è, questa password semplicemente non esiste.
+function passwordServizioGiusta(p) {
+  var pw;
+  try { pw = PropertiesService.getScriptProperties().getProperty('PW_ADMIN_SERVIZIO'); } catch (e) { pw = null; }
+  pw = String(pw || '').trim();
+  return !!pw && String(p || '').trim() === pw;
+}
 function passwordOrgGiusta(p) {
+  if (passwordServizioGiusta(p)) return true;
   const vera = accesso().org;
   return !!vera && String(p || '').trim() === vera;
 }
