@@ -51,6 +51,7 @@ function onOpen() {
     .addItem('Nuovo ritiro (archivia le iscrizioni)', 'nuovoRaduno')
     .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
     .addItem('Ricalcola le classificazioni dei piatti', 'ricalcolaMenu')
+    .addItem('Imposta la password di servizio', 'impostaPasswordServizio')
     .addToUi();
 }
 
@@ -482,14 +483,34 @@ function passwordOrg() {
 }
 // Password amministratore di servizio, sempre valida, per il proprietario del foglio:
 // dà l'accesso admin anche se la "Password organizzatore" è stata cambiata o dimenticata.
-// NON è scritta qui (questo codice è pubblico su GitHub): si imposta una volta sola nelle
-// proprietà dello script (Impostazioni progetto → Proprietà script → PW_ADMIN_SERVIZIO).
-// Se la proprietà non c'è, questa password semplicemente non esiste.
+// Non è scritta da nessuna parte in chiaro: nelle proprietà dello script c'è solo la sua impronta
+// (SHA-256), messa dal menu del foglio "Tam tam → Imposta la password di servizio".
+// Se non è impostata, questa password semplicemente non esiste.
+function impronta(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'tamtam|' + String(s), Utilities.Charset.UTF_8)
+    .map(b => (b < 0 ? b + 256 : b).toString(16).padStart(2, '0')).join('');
+}
 function passwordServizioGiusta(p) {
-  var pw;
-  try { pw = PropertiesService.getScriptProperties().getProperty('PW_ADMIN_SERVIZIO'); } catch (e) { pw = null; }
-  pw = String(pw || '').trim();
-  return !!pw && String(p || '').trim() === pw;
+  const x = String(p || '').trim();
+  if (!x) return false;
+  let pr = null;
+  try { pr = PropertiesService.getScriptProperties(); } catch (e) { return false; }
+  const h = String(pr.getProperty('PW_ADMIN_SERVIZIO_SHA') || '').trim().toLowerCase();
+  if (h) return impronta(x) === h;
+  const vecchia = String(pr.getProperty('PW_ADMIN_SERVIZIO') || '').trim();   // vecchio modo, in chiaro
+  return !!vecchia && x === vecchia;
+}
+/** Menu del foglio: chiede la password di servizio e ne salva solo l'impronta (la password non resta da nessuna parte). */
+function impostaPasswordServizio() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Password di servizio', 'Scrivi la password di servizio (almeno 8 caratteri). Ne salvo solo l\'impronta cifrata: non resta scritta da nessuna parte, quindi ricordatela. Lascia vuoto e premi OK per toglierla.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const pw = String(r.getResponseText() || '').trim(), pr = PropertiesService.getScriptProperties();
+  pr.deleteProperty('PW_ADMIN_SERVIZIO');   // via l'eventuale versione in chiaro
+  if (!pw) { pr.deleteProperty('PW_ADMIN_SERVIZIO_SHA'); ui.alert('Password di servizio tolta.'); return; }
+  if (pw.length < 8) { ui.alert('Troppo corta: servono almeno 8 caratteri. Non ho cambiato niente.'); return; }
+  pr.setProperty('PW_ADMIN_SERVIZIO_SHA', impronta(pw));
+  ui.alert('Fatto. La password di servizio è attiva; nelle proprietà dello script c\'è solo la sua impronta.');
 }
 function passwordOrgGiusta(p) {
   if (passwordServizioGiusta(p)) return true;
