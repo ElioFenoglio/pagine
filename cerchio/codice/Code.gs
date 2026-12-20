@@ -2,7 +2,7 @@
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
  * "Tam tam del ritiro" (che resta com'è): stessa pagina e stessi sistemi, più l'archivio e la
- * funzione "Nuovo ritiro" (dal menu del foglio o dalla pagina, scheda Organizzazione ritiro).
+ * funzione "Nuovo ritiro" (dal menu del foglio o dalla pagina, scheda Gestione ritiro).
  * Si incolla in: Foglio Google > Estensioni > Apps Script.
  * Poi: menu "Cerchio" > "Prepara il foglio", e Pubblica come App web.
  *
@@ -154,7 +154,7 @@ function prepara() {
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   svuotaCache();
   idRitiro();   // il ritiro in corso entra subito nell'archivio dei ritiri
-  SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Organizzazione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
+  SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Gestione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
 }
 
 /** Menu Cerchio → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
@@ -169,7 +169,7 @@ function nuovoRaduno() {
   const al = chiedi('Nuovo ritiro', 'Ultimo giorno (gg/mm/aaaa, vuoto = stesso giorno):');
   if (al === null) return;
   const r = creaNuovoRitiro({ titolo: titolo, dal: dataIso(dal), al: dataIso(al) });
-  ui.alert(r.ok ? 'Fatto. Il ritiro precedente è nell\'archivio (fogli Ritiri, Partecipazioni, Menu dei ritiri); ora è in corso "' + r.titolo + '" (' + r.id + '). Completa i dati dalla scheda Organizzazione ritiro della pagina.' : r.errore);
+  ui.alert(r.ok ? 'Fatto. Il ritiro precedente è nell\'archivio (fogli Ritiri, Partecipazioni, Menu dei ritiri); ora è in corso "' + r.titolo + '" (' + r.id + '). Completa i dati dalla scheda Gestione ritiro della pagina.' : r.errore);
 }
 
 /* ------------------------- archivio dei ritiri ------------------------- */
@@ -326,7 +326,7 @@ function foglioPassaggiArchivio() {
   }
   return sh;
 }
-/** Dalla pagina (scheda Organizzazione ritiro): solo con la password organizzatore. */
+/** Dalla pagina (scheda Gestione ritiro): solo con la password organizzatore. */
 function nuovoRitiroDallaPagina(d) {
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const r = creaNuovoRitiro(d.dati || {});
@@ -779,7 +779,7 @@ function salvaRaduno(d) {
 }
 
 /** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
-const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Organizzazione ritiro']];
+const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Gestione ritiro']];
 function leggiSpente(testo) {
   const t = String(testo || '').toLowerCase().replace(/raduno/g, 'ritiro');   // vecchi nomi: Raduno, Organizzazione raduno
   return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);
