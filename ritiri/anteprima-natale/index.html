@@ -1475,7 +1475,7 @@ header.natale>.wrap{position:relative;z-index:2}
 <script>
 (function(){
   const d=new Date(),q=location.search+location.hash;
-  if(!((d.getMonth()===11&&d.getDate()===25)||/natale/i.test(q)))return;
+  /* anteprima: sempre attiva */
   const h=document.querySelector("header");if(!h)return;h.classList.add("natale");
   // slitta di Babbo Natale con due renne (sagoma color gesso, cappello e vestito rossi)
   const s=document.createElement("div");s.id="slitta";s.setAttribute("aria-hidden","true");
