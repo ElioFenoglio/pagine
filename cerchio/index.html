@@ -284,7 +284,7 @@ body.admin #adm-in{display:none}
 <div class="sz" data-sz="Iscriviti">
   <h2>Le tue info</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
-  <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
+  <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email (serve comunque un cellulare o un'email, scritti giusti). Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
   <form id="f" novalidate>
     <div class="two">
       <fieldset id="w-nome"><label class="lab" for="nome">Nome e cognome</label>
@@ -654,7 +654,7 @@ const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaG
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
  menu:[{pasto:"Venerdì sera",portata:"Primo",piatto:"Risotto alla zucca",chi:"Silvia + Hilary",ingredienti:"riso, zucca, cipolla, parmigiano, burro",adatto:["V","GF"],stato:"approvato"},{pasto:"Venerdì sera",portata:"Secondo",piatto:"Pollo con pisellini",chi:"Tiziana",ingredienti:"pollo, piselli, cipolla, olio",adatto:["GF","SL","C"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Piatto unico",piatto:"Riso con curry di tofu e verdure",chi:"Jonah + Martina",ingredienti:"riso, tofu, verdure, curry, latte di cocco",adatto:["VG","V","GF","SL"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Dolce",piatto:"Crostata di more",chi:"Elena",ingredienti:"farina, burro, uova, zucchero, marmellata di more",adatto:["V"],stato:"da approvare"},{pasto:"Sabato sera",portata:"Primo",piatto:"Lenticchie con seitan e verza",chi:"Sonia",ingredienti:"lenticchie, seitan, verza, olio",adatto:["VG","V","SL"],stato:"approvato"},{pasto:"Sabato sera",portata:"Secondo",piatto:"Flan di verdure con fonduta",chi:"Franca",ingredienti:"verdure, uova, fonduta",adatto:["V","GF"],stato:"da approvare"},{pasto:"Domenica pranzo",portata:"Resti",piatto:"Si finisce quello che avanza",chi:"Tutti",ingredienti:"",adatto:[],stato:"approvato"}],
  dispensa:[{cosa:"Caffè",quantita:"1 pacco",scade:"",note:""},{cosa:"Cous cous integrale",quantita:"300 g",scade:"2027-03-31",note:""},{cosa:"Parmigiano",quantita:"200 g",scade:"2026-11-20",note:"in frigo"},{cosa:"Biscotti integrali",quantita:"2 pacchi",scade:"",note:""}],
- passaggi:[{id:"d1",tipo:"offro",nome:"Marco",contatto:"+39 333 123 4567",da:"Torino, Porta Susa",tratta:"andata e ritorno",andata:"venerdì verso le 16",ritorno:"domenica dopo pranzo",posti:3,note:"Passo da Asti. Benzina divisa.",passeggeri:[{nome:"Silvia",tratta:"andata e ritorno"},{nome:"Jonah",tratta:"andata"}]},{id:"d2",tipo:"offro",nome:"Francesca",contatto:"francesca@esempio.it",da:"Genova",tratta:"andata",andata:"venerdì alle 18",ritorno:"",posti:2,note:"",passeggeri:[]},{id:"d3",tipo:"cerco",nome:"Elena",contatto:"+39 347 765 4321",da:"Torino",tratta:"ritorno",andata:"",ritorno:"domenica pomeriggio",posti:1,note:"Ho una valigia grande.",passeggeri:[]},{id:"d4",tipo:"cerco",nome:"Claudio",contatto:"+39 340 111 2222",da:"Milano Centrale",tratta:"andata e ritorno",andata:"venerdì sera",ritorno:"domenica",posti:2,note:"Siamo in due.",passeggeri:[]}],
+ passaggi:[{id:"d1",tipo:"offro",nome:"Marco",contatto:"+39 333 123 4567",email:"marco@esempio.it",da:"Torino, Porta Susa",tratta:"andata e ritorno",andata:"venerdì verso le 16",ritorno:"domenica dopo pranzo",posti:3,note:"Passo da Asti. Benzina divisa.",passeggeri:[{nome:"Silvia",tratta:"andata e ritorno"},{nome:"Jonah",tratta:"andata"}]},{id:"d2",tipo:"offro",nome:"Francesca",contatto:"francesca@esempio.it",da:"Genova",tratta:"andata",andata:"venerdì alle 18",ritorno:"",posti:2,note:"",passeggeri:[]},{id:"d3",tipo:"cerco",nome:"Elena",contatto:"+39 347 765 4321",da:"Torino",tratta:"ritorno",andata:"",ritorno:"domenica pomeriggio",posti:1,note:"Ho una valigia grande.",passeggeri:[]},{id:"d4",tipo:"cerco",nome:"Claudio",contatto:"+39 340 111 2222",da:"Milano Centrale",tratta:"andata e ritorno",andata:"venerdì sera",ritorno:"domenica",posti:2,note:"Siamo in due.",passeggeri:[]}],
  portare:[{cosa:"Caffè",chi:""},{cosa:"Latte vegetale",chi:"Roberto V."},{cosa:"Torta dolce",chi:""},{cosa:"Pane fresco",chi:"Francesca, Claudio"},{cosa:"Verdura da mangiare cruda",chi:"Marco"},{cosa:"Sale fino",chi:""}]};
 /* ---------- classificazione dei piatti dagli ingredienti ---------- */
 const ING_STOP = ['di','del','dello','della','dei','degli','delle','d','al','allo','alla','ai','agli','alle','a','in','da','e','con','il','lo','la','l','i','gli','le','un','una','uno','per','q','b','qb','g','gr','kg','ml','cl','l'];
@@ -848,7 +848,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=2;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=3;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -909,14 +909,26 @@ function telBello(c){c=String(c||"").trim();if(!c||/@/.test(c))return c;let d=c.
   if(d.startsWith("+")||d.startsWith("00")){d=d.replace(/^(\+|00)/,"");const p=PREFISSI.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(x=>d.startsWith(x));if(!p)return c;pre=p;d=d.slice(p.length)}
   else d=cifreTel("39",d);
   return `+${pre} ${gruppi(d)}`}
+/* nel foglio: "Contatto" = cellulare (o l'email se manca il cellulare), "Email" = l'email, se c'è */
 function contattoDaCampi(k){const [pi,ti,ei]=TEL[k],pre=$(pi).value,d=cifreTel(pre,$(ti).value),em=$(ei).value.trim();
   return d.length>=6?`+${pre} ${gruppi(d)}`:em}
-function campiDaContatto(k,c){const [pi,ti,ei,hi]=TEL[k];c=String(c||"").trim();$(ti).value="";$(ei).value="";$(pi).value="39";$(hi).value=c;
+function emailDaCampi(k){return $(TEL[k][2]).value.trim()}
+const EMAIL_OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/* serve il cellulare o l'email; quello che è scritto deve essere giusto. Torna "" se va bene, altrimenti il motivo */
+function erroreContatto(k){const [pi,ti]=TEL[k],pre=$(pi).value,t=$(ti).value.trim(),em=emailDaCampi(k);
+  if(!t&&!em)return "Serve un cellulare o un'email";
+  if(t){const d=cifreTel(pre,t),min=pre==="39"?9:6,max=pre==="39"?11:15-pre.length;
+    if(/[^\d\s+().\/-]/.test(t)||d.length<min||d.length>max)return "Il numero di cellulare non sembra giusto: controlla le cifre";}
+  if(em&&!EMAIL_OK.test(em))return "L'email non sembra giusta: controlla che sia tipo nome@esempio.it";
+  return ""}
+function segnaContatto(k,w){const e=erroreContatto(k);$(w).querySelector(".err").textContent=e||"Serve un cellulare o un'email";return !!e}
+function campiDaContatto(k,c,email){const [pi,ti,ei,hi]=TEL[k];c=String(c||"").trim();$(ti).value="";$(ei).value="";$(pi).value="39";$(hi).value=c;
   if(c){if(/@/.test(c))$(ei).value=c;else{let d=c.replace(/[^\d+]/g,"");
     if(d.startsWith("+")||d.startsWith("00")){d=d.replace(/^(\+|00)/,"");const p=PREFISSI.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(x=>d.startsWith(x));
       if(p){$(pi).value=p;d=d.slice(p.length)}}
     else d=cifreTel("39",d);
     $(ti).value=gruppi(d)}}
+  if(email&&!$(ei).value)$(ei).value=String(email).trim();
   prefVista(k)}
 Object.keys(TEL).forEach(k=>{const [pi,ti,ei,hi]=TEL[k];
   $(pi).innerHTML=PREFISSI.map(([p,n,b])=>`<option value="${p}">${b} +${p} ${n}</option>`).join("");
@@ -925,7 +937,7 @@ Object.keys(TEL).forEach(k=>{const [pi,ti,ei,hi]=TEL[k];
   $(ti).addEventListener("blur",()=>{const d=cifreTel($(pi).value,$(ti).value);if(d)$(ti).value=gruppi(d)});
   $(hi).closest("form").addEventListener("reset",()=>setTimeout(()=>campiDaContatto(k,""),0))});
 function fill(r){
-  $("nome").value=r.nome||"";campiDaContatto("c",r.contatto);persone=Number(r.persone)||1;showP();
+  $("nome").value=r.nome||"";campiDaContatto("c",r.contatto,r.email);persone=Number(r.persone)||1;showP();
   const a=document.querySelector(`input[name=alim][value="${CSS.escape(r.alimentazione||"tutto")}"]`);if(a)a.checked=true;
   const it=r.intolleranze&&r.intolleranze.length?r.intolleranze:["nessuna"];
   document.querySelectorAll("input[name=intol]").forEach(i=>i.checked=it.includes(i.value));
@@ -946,7 +958,7 @@ function aggiornaAdmIscr(){const on=admIscr();$("adm-iscr").hidden=!on;$("adm-el
 const ALIM_L=Object.fromEntries(ALIM.map(o=>[o[0],o[1]])),INTOL_L=Object.fromEntries(INTOL.map(o=>[o[0],o[1]]));
 const GRAV_L={tracce:"attenzione anche alle tracce",lieve:"forma lieve"};
 const DEMO_ISCR=[
-  {codice:"ab12cd34",data:"02/11/2026",nome:"Marta Rossi",contatto:"+39 333 123 4567",persone:1,alimentazione:"vegetariano",intolleranze:["lattosio"],gravita:"",note:"Porto io il pane senza lievito.",pasti:[]},
+  {codice:"ab12cd34",data:"02/11/2026",nome:"Marta Rossi",contatto:"+39 333 123 4567",email:"marta.rossi@esempio.it",persone:1,alimentazione:"vegetariano",intolleranze:["lattosio"],gravita:"",note:"Porto io il pane senza lievito.",pasti:[]},
   {codice:"ef56gh78",data:"03/11/2026",nome:"Luca Bianchi",contatto:"luca@email.it",persone:2,alimentazione:"tutto",intolleranze:[],gravita:"",note:"",pasti:[]},
   {codice:"ij90kl12",data:"04/11/2026",nome:"Sara Verdi",contatto:"+39 347 987 6543",persone:1,alimentazione:"vegano",intolleranze:["celiachia"],gravita:"tracce",note:"Celiaca, attenta alle contaminazioni.",pasti:["Venerdì sera","Sabato pranzo"]}];
 let elencoInVolo=false;
@@ -974,7 +986,7 @@ function disegnaElenco(lista){
     if(intol.length)righe.push(["Intolleranze",esc(intol.join(", "))+(p.gravita&&GRAV_L[p.gravita]?` (${esc(GRAV_L[p.gravita])})`:"")]);
     if((p.pasti||[]).length)righe.push(["Pasti",esc(p.pasti.join(", "))]);
     if((p.note||"").trim())righe.push(["Note",esc(p.note)]);
-    const meta=[`${p.persone||1} ${(p.persone||1)==1?"persona":"persone"}`,p.contatto?esc(telBello(p.contatto)):"",p.data?"iscritto il "+esc(p.data):""].filter(Boolean).join(" · ");
+    const meta=[`${p.persone||1} ${(p.persone||1)==1?"persona":"persone"}`,p.contatto?esc(telBello(p.contatto)):"",p.email&&p.email!==p.contatto?esc(p.email):"",p.data?"iscritto il "+esc(p.data):""].filter(Boolean).join(" · ");
     const via=elVia.has(p.codice);
     return `<div class="isc${via?" via":""}"><div class="top"><div><div class="nome">${esc(p.nome)}</div><div class="meta">${meta}</div></div>
       ${via?`<button type="button" class="rimetti" data-rim="${esc(p.codice)}">Rimetti</button>`:`<button type="button" class="canc" data-canc="${esc(p.codice)}">Cancella</button>`}</div>
@@ -1001,17 +1013,17 @@ $("adm-el-ok").onclick=async()=>{
 $("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
 function vals(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
-  if(admIscr())return {a:"iscrivi",codice:"",nuova:true,codiceOrg:mem.get("cerchio-codice-org"),nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),persone,
+  if(admIscr())return {a:"iscrivi",codice:"",nuova:true,codiceOrg:mem.get("cerchio-codice-org"),nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),email:emailDaCampi("c"),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
     note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked};
   if(nascoste().includes("tutto"))document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
-  return {a:"iscrivi",codice:mem.get("cerchio-codice")||"",nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),persone,
+  return {a:"iscrivi",codice:mem.get("cerchio-codice")||"",nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),email:emailDaCampi("c"),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
     note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked};
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
-  const bad={"w-nome":!v.nome,"w-contatto":!v.contatto&&!v.nuova,"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso};
+  const bad={"w-nome":!v.nome,"w-contatto":segnaContatto("c","w-contatto"),"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
   const m=$("msg");m.className="msg";$("invia").disabled=true;
@@ -1284,7 +1296,10 @@ const waOn=()=>!(D&&D.raduno&&D.raduno.whatsapp===false);
 const copiaLabel=()=>waOn()?"Copia il riepilogo per WhatsApp":"Copia il riepilogo";
 function applicaWa(){document.body.classList.toggle("no-wa",!waOn());if(!/✓|riuscita/.test($("copy").textContent))$("copy").textContent=copiaLabel()}
 /** link per contattare: WhatsApp e chiamata se è un cellulare, email altrimenti */
-function contattiHtml(p){const s=p.contatto.trim();if(!s)return "";
+function contattiHtml(p){const em=String(p.email||"").trim(),c=String(p.contatto||"").trim();
+  const base=contattiTel(p);if(!em||em===c||/@/.test(c))return base;
+  return base+`<a class="porto" href="mailto:${esc(em)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}">Scrivi una email</a>`}
+function contattiTel(p){const s=String(p.contatto||"").trim();if(!s)return "";
   const testo=`Ciao ${p.nome}, ho visto nel Cerchio dei ritiri ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
   if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
@@ -1387,7 +1402,7 @@ function rOpen(tipo,p){
   rTipo=tipo;rEdit=p||null;rDelOk=false;const off=tipo==="offro";
   let me={};try{me=JSON.parse(mem.get("cerchio-dati"))||{}}catch(e){}
   $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Offro un passaggio":"Cerco un passaggio");
-  $("r-nome").value=p?p.nome:(mioNome()||me.nome||"");campiDaContatto("r",p?p.contatto:(me.contatto||mem.get("cerchio-tel")||""));
+  $("r-nome").value=p?p.nome:(mioNome()||me.nome||"");campiDaContatto("r",p?p.contatto:(me.contatto||mem.get("cerchio-tel")||""),p?p.email:me.email);
   $("r-da").value=p?p.da:"";$("r-da").dataset.mappa=p&&p.mappa||"";$("r-da").dataset.scelto=p?p.da:"";$("r-da-ris").hidden=true;$("r-andata").value=p?p.andata:"";$("r-ritorno").value=p?p.ritorno:"";$("r-note").value=p?p.note:"";
   document.querySelectorAll("input[name=r-tratta]").forEach(i=>i.checked=i.value===(p?p.tratta:"andata e ritorno"));rTratteShow();
   rPosti=p?p.posti:(off?3:1);rShowP();
@@ -1403,9 +1418,9 @@ $("r-offro").onclick=()=>rOpen("offro");$("r-cerco").onclick=()=>rOpen("cerco");
 $("r-cancel").onclick=()=>{rMode("view");drawPassaggi()};
 $("rf").addEventListener("submit",async e=>{e.preventDefault();
   const v={a:"passaggio",id:rEdit?rEdit.id:"",chiave:rEdit?mieChiavi()[rEdit.id]||"":"",codiceOrg:mem.get("cerchio-codice-org")||"",tipo:rTipo,
-    nome:$("r-nome").value.trim(),contatto:contattoDaCampi("r"),da:$("r-da").value.trim(),mappa:$("r-da").dataset.mappa||"",tratta:rTr(),
+    nome:$("r-nome").value.trim(),contatto:contattoDaCampi("r"),email:emailDaCampi("r"),da:$("r-da").value.trim(),mappa:$("r-da").dataset.mappa||"",tratta:rTr(),
     andata:$("r-andata").value.trim(),ritorno:$("r-ritorno").value.trim(),posti:rPosti,note:$("r-note").value.trim()};
-  const bad={"w-r-nome":!v.nome,"w-r-contatto":!v.contatto,"w-r-da":!v.da};
+  const bad={"w-r-nome":!v.nome,"w-r-contatto":segnaContatto("r","w-r-contatto"),"w-r-da":!v.da};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
   const m=$("r-fmsg");m.className="msg";$("r-send").disabled=true;
@@ -1524,8 +1539,8 @@ const DEMO_STORICO={
     ["R-2026-03-20","Equinozio di primavera","","2026-03-20","2026-03-22","Sacre Terre","concluso","4","5","2","1","1","0"],
     ["R-2026-06-19","Solstizio nel bosco","","2026-06-19","2026-06-21","Pian della Castagna","concluso","3","3","1","0","1","1"],
     ["R-2026-11-06","Alleanze Evolutive","","2026-11-06","2026-11-08","Pian della Castagna","in corso","3","4","2","1","0","1"]]},
-  Persone:{intestazioni:["Codice persona","Nome","Contatto","Prima iscrizione","Ultima iscrizione","Ritiri","Consenso a tenere i dati alimentari","Alimentazione","Intolleranze","Gravità","Note"],righe:[
-    ["P-1","Elena","+39 333 111 1111","2026-03-01","2026-10-20","3","sì","vegetariano","lattosio","lieve",""],
+  Persone:{intestazioni:["Codice persona","Nome","Contatto","Prima iscrizione","Ultima iscrizione","Ritiri","Consenso a tenere i dati alimentari","Alimentazione","Intolleranze","Gravità","Note","Email"],righe:[
+    ["P-1","Elena","+39 333 111 1111","2026-03-01","2026-10-20","3","sì","vegetariano","lattosio","lieve","","elena@esempio.it"],
     ["P-2","Marco","marco@esempio.it","2026-03-02","2026-10-21","3","no","","","",""],
     ["P-3","Silvia","+39 347 222 2222","2026-03-05","2026-06-10","2","sì","vegano","","",""],
     ["P-4","Roberto V.","+39 339 333 3333","2026-03-06","2026-03-06","1","sì","tutto","celiachia","tracce","porta il suo pane"],
@@ -1639,22 +1654,22 @@ function disegnaCucina(R){
 function disegnaPersone(){if(!ST)return;const q=$("st-cerca").value.trim().toLowerCase();
   const A=ST.Partecipazioni,perPersona={};A.forEach(a=>(perPersona[a["Codice persona"]]=perPersona[a["Codice persona"]]||[]).push(a));
   const P=ST.Persone.filter(x=>x["Codice persona"]).map(p=>({p,rit:perPersona[p["Codice persona"]]||[]}))
-    .filter(x=>!q||(String(x.p.Nome)+" "+String(x.p.Contatto)).toLowerCase().includes(q))
+    .filter(x=>!q||(String(x.p.Nome)+" "+String(x.p.Contatto)+" "+String(x.p.Email||"")).toLowerCase().includes(q))
     .sort((a,b)=>b.rit.length-a.rit.length||String(a.p.Nome).localeCompare(String(b.p.Nome)));
   $("st-np").textContent="("+P.length+(q?" trovate":"")+")";
   $("st-persone").innerHTML=P.map(({p,rit})=>{const c=telBello(p.Contatto),tel=/^[+\d\s().-]{6,}$/.test(c),consenso=/^s/i.test(String(p["Consenso a tenere i dati alimentari"]));
     const intol=String(p.Intolleranze||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>INT_NOME[x]||x);
     const salute=consenso?[ALIM_NOME[p.Alimentazione]||p.Alimentazione,intol.length?"intolleranze: "+intol.join(", ")+(p["Gravità"]?" ("+p["Gravità"]+")":""):"nessuna intolleranza",p.Note].filter(Boolean).join(" · "):"dati alimentari non conservati (senza consenso)";
     return `<details><summary>${esc(p.Nome)} <small>· ${rit.length} ${rit.length===1?"ritiro":"ritiri"}</small></summary><div class="st-det">
-      <p>${c?(tel?`<a href="tel:${esc(c.replace(/[^+\d]/g,""))}">${esc(c)}</a>`:/@/.test(c)?`<a href="mailto:${esc(c)}">${esc(c)}</a>`:esc(c)):"nessun contatto"}</p>
+      <p>${c?(tel?`<a href="tel:${esc(c.replace(/[^+\d]/g,""))}">${esc(c)}</a>`:/@/.test(c)?`<a href="mailto:${esc(c)}">${esc(c)}</a>`:esc(c)):"nessun contatto"}${p.Email&&p.Email!==p.Contatto?` · <a href="mailto:${esc(p.Email)}">${esc(p.Email)}</a>`:""}</p>
       <p>${esc(salute)}</p><p>Prima iscrizione ${esc(dataBreve(p["Prima iscrizione"]))} · ultima ${esc(dataBreve(p["Ultima iscrizione"]))}</p>
       <p><b>Ritiri:</b> ${rit.length?rit.slice().sort((a,b)=>String(b.Dal).localeCompare(String(a.Dal))).map(a=>esc(a.Ritiro||a["ID ritiro"])+(a.Dal?" ("+esc(dataBreve(a.Dal))+")":"")).join(", "):"nessuno"}</p></div></details>`}).join("")||`<p class="hint">Nessuna persona${q?" trovata":""}.</p>`}
 $("st-cerca").addEventListener("input",disegnaPersone);
 $("st-agg").onclick=()=>caricaStorico(true);
 $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=>(per[a["Codice persona"]]=per[a["Codice persona"]]||[]).push(a.Ritiro||a["ID ritiro"]));
-  const H=["Nome","Contatto","Ritiri","Quali ritiri","Prima iscrizione","Ultima iscrizione","Consenso dati alimentari","Alimentazione","Intolleranze","Gravità","Note"];
+  const H=["Nome","Contatto","Email","Ritiri","Quali ritiri","Prima iscrizione","Ultima iscrizione","Consenso dati alimentari","Alimentazione","Intolleranze","Gravità","Note"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
+  const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,p.Email||"",(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
   const blob=new Blob(["\ufeff"+[H].concat(righe).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-cerchio-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
 /* ---- sezioni delle schede lunghe: la scheda scorre tutta, una sezione dopo l'altra; la barra verde

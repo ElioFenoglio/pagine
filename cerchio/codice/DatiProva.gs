@@ -1,5 +1,5 @@
-// Il cerchio dei ritiri – DatiProva.gs – versione 2.2 (20/12/2026), va con Code.gs 2.1
-// Storia: 2.1 tre ritiri, persone, piatti e passaggi di prova · 2.2 cellulari nel formato del nuovo campo ("+39 340 000 0101")
+// Il cerchio dei ritiri – DatiProva.gs – versione 3.0 (20/12/2026), va con Code.gs 3.0
+// Storia: 2.1 tre ritiri, persone, piatti e passaggi di prova · 2.2 cellulari nel formato del nuovo campo ("+39 340 000 0101") · 3.0 colonna Email (alcuni hanno cellulare e email)
 /**
  * DATI DI PROVA per "Il cerchio dei ritiri".
  * Si incolla in Apps Script come SECONDO file (+ accanto a "File" → Script → nome "DatiProva"),
@@ -90,6 +90,10 @@ const PROVA_MENU = [
 // per ritiro: offro/cerco, nome, da dove, tratta, andata, ritorno, posti, passeggeri, note
 // Situazioni: auto piene con ritrovo comune, chi sale a metà strada, solo andata o solo ritorno,
 // richieste soddisfatte e richieste rimaste senza passaggio, auto partite vuote.
+// chi ha dato anche l'email oltre al cellulare
+const PROVA_EMAIL = { 'Elena Ferri': 'elena.ferri@esempio.it', 'Sonia De Luca': 'sonia.deluca@esempio.it', 'Anna Lombardi': 'anna.l@esempio.it',
+  'Luca Marchetti': 'luca.marchetti@esempio.it', 'Claudio Fontana': 'claudio.f@esempio.it', 'Laura Monti': 'laura.monti@esempio.it' };
+const emailProva = (nome, contatto) => /@/.test(contatto || '') ? contatto : (PROVA_EMAIL[nome] || '');
 const PROVA_PASSAGGI = [
   [ // Equinozio di primavera (Sacre Terre)
     ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca, Paolo Serra', 'Ritrovo per tutti davanti all\'ingresso di Porta Susa, lato corso Bolzano.'],
@@ -146,7 +150,7 @@ function riempiDatiProva() {
     const prima = PROVA_RITIRI[rit[0]].dal, ultima = PROVA_RITIRI[rit[rit.length - 1]].dal;
     const giorno = (d, meno) => Utilities.formatDate(new Date(new Date(d + 'T12:00:00').getTime() - meno * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
     righeP.push([cod, nome, contatto, giorno(prima, 10 + k % 7), giorno(ultima, 3 + k % 9), rit.length,
-      tieni ? 'sì' : 'no', tieni ? alim : '', tieni ? intol : '', tieni ? grav : '', tieni ? (PROVA_NOTE[nome] || '') : '']);
+      tieni ? 'sì' : 'no', tieni ? alim : '', tieni ? intol : '', tieni ? grav : '', tieni ? (PROVA_NOTE[nome] || '') : '', emailProva(nome, contatto)]);
     rit.forEach(i => { const R = PROVA_RITIRI[i];
       righeA.push([R.id, R.titolo, R.dal, cod, nome, persone, 'Venerdì sera|Sabato pranzo|Sabato sera|Domenica pranzo', giorno(R.dal, 5 + k % 12), 'prova' + i + '-' + (k + 1)]); });
   });
@@ -166,9 +170,9 @@ function riempiDatiProva() {
   const righePa = [], contatto = {};
   PROVA_PERSONE.forEach(p => contatto[p[0]] = p[1]);
   PROVA_PASSAGGI.forEach((l, i) => l.forEach((x, k) => { const R = PROVA_RITIRI[i];
-    righePa.push([R.id, R.titolo, 'prova' + i + '-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], R.dal, '']); }));
+    righePa.push([R.id, R.titolo, 'prova' + i + '-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], R.dal, '', emailProva(x[1], contatto[x[1]])]); }));
   const pa = foglioPassaggi(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM HH:mm');
-  const righeOra = PROVA_PASSAGGI_ORA.map((x, k) => ['prova-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], 'prova', oggi, '']);
+  const righeOra = PROVA_PASSAGGI_ORA.map((x, k) => ['prova-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], 'prova', oggi, '', emailProva(x[1], contatto[x[1]])]);
   metti(shR, righeR); metti(shP, righeP); metti(shA, righeA); metti(shM, righeM); metti(foglioPassaggiArchivio(), righePa); metti(pa, righeOra);
   svuotaCache();
   try { SpreadsheetApp.getUi().alert('Fatto: 3 ritiri di prova, ' + righeP.length + ' persone, ' + righeA.length + ' partecipazioni, ' + righeM.length + ' piatti, ' + righePa.length + ' passaggi nei ritiri conclusi e ' + righeOra.length + ' nel ritiro in corso. Guarda la scheda Statistiche della pagina. Per toglierli: svuotaDatiProva.'); } catch (e) { }

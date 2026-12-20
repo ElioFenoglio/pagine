@@ -1,6 +1,9 @@
-// Il cerchio dei ritiri – Code.gs – versione 2.1 (20/12/2026)
+// Il cerchio dei ritiri – Code.gs – versione 3.0 (20/12/2026)
 // Storia: 1.0 progetto multiritiro con archivio e Nuovo ritiro · 2.0 archivio dei passaggi ("Passaggi dei ritiri")
 //         · 2.1 scheda "Gestione ritiro", messaggio di Prepara il foglio
+//         · 3.0 cellulare ed email in due colonne: nuova colonna "Email" in Iscrizioni, Persone, Passaggi e
+//               Passaggi dei ritiri (si aggiunge da sola); "Contatto" resta il cellulare (o l'email se manca il cellulare);
+//               serve il cellulare o l'email, scritti giusti, anche quando iscrive l'amministratore
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -50,10 +53,10 @@ const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_M
 const INTEST_RITIRI = ['ID ritiro', 'Titolo', 'Argomento', 'Dal', 'Al', 'Posto', 'Stato', 'Iscrizioni', 'Persone ai pasti',
   'Vegetariani', 'Vegani', 'Senza glutine', 'Senza lattosio', 'Creato il', 'Concluso il'];
 const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione', 'Ultima iscrizione', 'Ritiri',
-  'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note'];
+  'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note', 'Email'];
 const INTEST_PART = ['ID ritiro', 'Ritiro', 'Dal', 'Codice persona', 'Nome', 'Persone', 'Pasti', 'Iscritto il', 'Codice iscrizione'];
 const F_RADUNO = 'Raduno', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
-const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa'];
+const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email'];
 const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
 const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
@@ -63,13 +66,33 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 2;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri")
+const VERSIONE = 3;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
 const RADUNO_FISSE = /^ID ritiro$/;
 const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
-  'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso', 'Persona', 'Tenere i dati alimentari'];
+  'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso', 'Persona', 'Tenere i dati alimentari', 'Email'];
+/** Se un foglio già esistente non ha ancora l'ultima colonna (es. "Email", aggiunta nella 3.0), la aggiunge. */
+function colonnaIn(sh, intest) {
+  if (!sh) return sh;
+  const n = intest.length;
+  if (String(sh.getRange(1, n).getValue()).trim() !== intest[n - 1]) sh.getRange(1, n).setValue(intest[n - 1]).setFontWeight('bold');
+  return sh;
+}
+/** Email pulita (o vuota se non sembra un'email). */
+/** Serve il cellulare o l'email, e quello che c'è deve essere scritto giusto (anche quando iscrive l'amministratore).
+ *  Torna '' se va bene, altrimenti il motivo. */
+function erroreContatto(contatto, email) {
+  const c = String(contatto || '').trim(), e = String(email || '').trim();
+  if (!c && !e) return 'Serve un cellulare o un\'email.';
+  if (e && !emailPulita(e)) return 'L\'email non sembra giusta.';
+  if (c && /@/.test(c)) return emailPulita(c) ? '' : 'L\'email non sembra giusta.';
+  const cifre = c.replace(/\D/g, '');
+  if (c && (/[^\d\s+().\/-]/.test(c) || cifre.length < 6 || cifre.length > 15)) return 'Il numero di cellulare non sembra giusto.';
+  return '';
+}
+const emailPulita = s => { s = String(s || '').trim().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ''; };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Cerchio')
@@ -217,22 +240,24 @@ function aggiornaRitiro(stato) {
 }
 /** Una persona nell'archivio Persone: la ritrova dal contatto (o dal codice persona), altrimenti la aggiunge.
  *  I dati alimentari e le intolleranze restano SOLO con il consenso esplicito (tieni = true). */
-function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, note) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(F_PERSONE);
+function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, note, email) {
+  const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_PERSONE), INTEST_PERSONE);
   if (!sh) return '';
   const v = sh.getDataRange().getValues(), oggi = oggiIso(), c = normContatto(contatto);
   let i = codPersona ? v.findIndex((r, k) => k > 0 && String(r[0]) === String(codPersona)) : -1;
   if (i < 0 && c) i = v.findIndex((r, k) => k > 0 && normContatto(r[2]) === c);
+  if (i < 0 && email) i = v.findIndex((r, k) => k > 0 && (normContatto(r[2]) === normContatto(email) || normContatto(r[11]) === normContatto(email)));
   const salute = tieni ? ['sì', alim, intol, grav, note] : ['no', '', '', '', ''];
   if (i > 0) {
     const r = v[i];
     sh.getRange(i + 1, 2, 1, 2).setValues([[nome, contatto || String(r[2] || '')]]);
     sh.getRange(i + 1, 5).setValue(oggi);
     sh.getRange(i + 1, 7, 1, 5).setValues([salute]);
+    if (email) sh.getRange(i + 1, INTEST_PERSONE.length).setValue(email);
     return String(r[0]);
   }
   const cod = 'P-' + Utilities.getUuid().slice(0, 8);
-  sh.appendRow([cod, nome, contatto, oggi, oggi, 0].concat(salute));
+  sh.appendRow([cod, nome, contatto, oggi, oggi, 0].concat(salute, [email || '']));
   return cod;
 }
 /** Conta in quanti ritiri è stata ogni persona (colonna "Ritiri" del foglio Persone). */
@@ -327,7 +352,7 @@ function foglioPassaggiArchivio() {
     sh.getRange(1, 1, 1, int.length).setValues([int]).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
-  return sh;
+  return colonnaIn(sh, ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave')));
 }
 /** Dalla pagina (scheda Gestione ritiro): solo con la password organizzatore. */
 function nuovoRitiroDallaPagina(d) {
@@ -518,7 +543,7 @@ function elencoIscrittiAdmin(codice) {
     codice: String(r[1]), data: r[0] instanceof Date ? Utilities.formatDate(r[0], 'Europe/Rome', 'dd/MM/yyyy') : String(r[0] || ''),
     nome: String(r[2]).trim(), contatto: String(r[3] || '').trim(), persone: r[4] || 1, alimentazione: String(r[5] || '').trim(),
     intolleranze: String(r[6] || '').split(',').map(s => s.trim()).filter(Boolean), gravita: String(r[7] || '').trim(),
-    note: String(r[8] || '').trim(), pasti: String(r[9] || '').split('|').filter(Boolean)
+    note: String(r[8] || '').trim(), pasti: String(r[9] || '').split('|').filter(Boolean), email: String(r[13] || '').trim()
   }));
   return { ok: true, iscritti: iscritti };
 }
@@ -585,18 +610,20 @@ function laMia(codice) {
   if (!x) return { ok: false };
   return { ok: true, iscrizione: { codice: x[1], nome: x[2], contatto: x[3], persone: x[4], alimentazione: x[5],
     intolleranze: String(x[6]).split(',').map(s => s.trim()).filter(Boolean), gravita: x[7], note: x[8],
-    pasti: String(x[9]).split('|').filter(Boolean), tieni: /^s/i.test(String(x[12] || '')) } };
+    pasti: String(x[9]).split('|').filter(Boolean), tieni: /^s/i.test(String(x[12] || '')), email: String(x[13] || '') } };
 }
 
 function iscrivi(d) {
   const R = leggiRaduno();
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   // iscrizioni sempre aperte (voluto da Elio): chi ha la password ha già il permesso di chi guida il ritiro.
-  // l'amministratore iscrive quante persone vuole: sempre una riga nuova, contatto facoltativo
+  // l'amministratore iscrive quante persone vuole: sempre una riga nuova (il contatto serve anche a lui)
   const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
   const t = (s, n) => String(s || '').trim().slice(0, n);
-  const nome = t(d.nome, 80), contatto = t(d.contatto, 80);
-  if (!nome || (!contatto && !admin)) return { ok: false, errore: 'Servono nome e contatto.' };
+  const nome = t(d.nome, 80), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email;
+  if (!nome) return { ok: false, errore: 'Serve il nome.' };
+  const errC = erroreContatto(d.contatto, d.email);
+  if (errC) return { ok: false, errore: errC };
   if (!d.consenso) return { ok: false, errore: 'Serve il consenso per usare questi dati.' };
   const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'];
   const INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
@@ -608,9 +635,9 @@ function iscrivi(d) {
     d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : ''),
     t(d.note, 500),
     (d.pasti || []).filter(p => R.pasti.includes(p)).join('|'),
-    'sì', '', d.tieni ? 'sì' : 'no'
+    'sì', '', d.tieni ? 'sì' : 'no', email
   ];
-  const sh = SpreadsheetApp.getActive().getSheetByName(F_ISCR);
+  const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR);
   const v = sh.getDataRange().getValues();
   const norm = s => String(s).toLowerCase().replace(/[\s.+-]/g, '');
   let idx = -1;
@@ -619,7 +646,7 @@ function iscrivi(d) {
   if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
   idRitiro();   // il ritiro in corso è nell'archivio
   // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
-  riga[11] = registraPersona(nome, contatto, idx > 0 ? String(v[idx][11] || '') : '', !!d.tieni, riga[5], riga[6], riga[7], riga[8]);
+  riga[11] = registraPersona(nome, contatto, idx > 0 ? String(v[idx][11] || '') : '', !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
   if (idx > 0) {
     riga[1] = v[idx][1];
     sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
@@ -1000,8 +1027,9 @@ function foglioPassaggi() {
     sh.getRange(1, 1, 1, INTEST_PASS.length).setValues([INTEST_PASS]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange('A:K').setNumberFormat('@'); // i numeri di telefono restano testo (lo 0 e il + non spariscono)
-  } else if (String(sh.getRange(1, INTEST_PASS.length).getValue()).trim() !== 'Mappa') {
-    sh.getRange(1, INTEST_PASS.length).setValue('Mappa').setFontWeight('bold');   // colonna aggiunta il 18/12/2026
+  } else {
+    if (String(sh.getRange(1, 14).getValue()).trim() !== 'Mappa') sh.getRange(1, 14).setValue('Mappa').setFontWeight('bold');   // colonna aggiunta il 18/12/2026
+    colonnaIn(sh, INTEST_PASS);   // colonna Email (3.0)
   }
   return sh;
 }
@@ -1030,7 +1058,7 @@ function leggiPassaggi() {
     .map(([x, i]) => ({ id: idPassaggio(x, i), tipo: /^cerc/i.test(testoCella(x[1])) ? 'cerco' : 'offro', nome: testoCella(x[2]),
       contatto: testoCella(x[3]), da: testoCella(x[4]), tratta: trattaDi(x[5]), andata: testoCella(x[6]), ritorno: testoCella(x[7]),
       posti: Math.min(9, Math.max(1, parseInt(x[8], 10) || 1)), note: testoCella(x[9]), passeggeri: leggiPasseggeri(x[10]),
-      mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '' }));
+      mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '', email: testoCella(x[14]) }));
 }
 
 /** Chi l'ha scritto (con la sua chiave) o l'amministratore (password organizzatore) può cambiarlo o toglierlo. */
@@ -1042,8 +1070,10 @@ function puoCambiare(riga, d) {
 function salvaPassaggio(d) {
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const tipo = d.tipo === 'cerco' ? 'cerco' : 'offro';
-  const nome = t(d.nome, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(), contatto = t(d.contatto, 80), da = t(d.da, 80);
-  if (!nome || !contatto || !da) return { ok: false, errore: 'Servono il nome, un contatto e da dove parti.' };
+  const nome = t(d.nome, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email, da = t(d.da, 80);
+  if (!nome || !da) return { ok: false, errore: 'Servono il nome e da dove parti.' };
+  const errC = erroreContatto(d.contatto, d.email);
+  if (errC) return { ok: false, errore: errC };
   const tratta = TRATTE.includes(d.tratta) ? d.tratta : 'andata e ritorno';
   const posti = Math.min(9, Math.max(1, parseInt(d.posti, 10) || 1));
   const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
@@ -1064,7 +1094,7 @@ function salvaPassaggio(d) {
   }
   const riga = [id, tipo, nome, contatto, da, tratta, vaA(tratta) ? t(d.andata, 80) : '', vaR(tratta) ? t(d.ritorno, 80) : '',
     posti, t(d.note, 300), scriviPasseggeri(pass), chiave, new Date(),
-    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : ''];
+    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email];
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
   else sh.appendRow(riga);
   return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
