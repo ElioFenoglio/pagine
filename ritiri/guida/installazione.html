@@ -51,7 +51,7 @@ li{margin:5px 0}
 <td>Cosa è rimasto in casa dall'ultimo ritiro</td>
 </tr>
 <tr>
-<td>Organizzazione ritiro</td>
+<td>Gestione ritiro</td>
 <td>Solo per l'amministratore: dati del ritiro, password, schede accese o spente</td>
 </tr>
 </tbody>
@@ -75,8 +75,9 @@ li{margin:5px 0}
 <li>Apri <strong>Estensioni → Apps Script</strong>. Cancella quello che c'è, incolla tutto il codice che si copia da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs">https://raw.githubusercontent.com/ElioFenoglio/pagine/main/ritiri/codice/Code.gs</a> e salva (icona del dischetto).</li>
 <li>Torna al foglio e ricarica. Compare il menu <strong>Tam tam</strong>: scegli <strong>Prepara il foglio</strong>. Google chiede di autorizzare lo script: accetta. Se compare "App non verificata", scegli "Avanzate" e poi "Vai a …". Lo script chiede questi permessi perché deve leggere e scrivere il foglio, mandare email a chi organizza e lavorare da solo ogni mattina.</li>
 <li>In Apps Script: <strong>Esegui il deployment → Nuovo deployment → App web</strong>, con "Esegui come: <strong>Me</strong>" e "Chi ha accesso: <strong>Chiunque</strong>". Copia l'indirizzo che finisce con <code>/exec</code>.</li>
-<li><strong>Collega la pagina:</strong> manda l'indirizzo a Claude nella chat del progetto, che lo mette nella pagina e la ripubblica. Oppure da soli: su GitHub apri <code>ritiri/index.html</code> del repository <code>pagine</code>, tocca la matita, cerca <code>const API_URL =</code>, metti il nuovo indirizzo fra le virgolette e salva con <strong>Commit changes</strong>. Dopo un paio di minuti la pagina usa il foglio.</li>
-<li>Apri la pagina, entra con <code>admin</code> e dalla scheda <strong>Organizzazione ritiro</strong> cambia subito la password da amministratore e scegli la password del ritiro.</li>
+<li><strong>Collega la pagina:</strong> manda l'indirizzo a Claude nella chat del progetto, che lo mette nella pagina e la ripubblica. Oppure da soli: su GitHub apri <code>ritiri/index.html</code> del repository <code>pagine</code>, tocca la matita, cerca <code>const API_URL =</code>, metti il nuovo indirizzo fra le virgolette e salva con <strong>Commit changes</strong>. Dopo un paio di minuti la pagina usa il foglio.
+   Più comodo, se la pagina è già collegata a un foglio che funziona: entra come amministratore, apri <strong>Gestione ritiro</strong> e in fondo, nel riquadro <strong>Indirizzo del foglio (App web)</strong>, incolla il nuovo indirizzo e tocca <strong>Prova e usa questo indirizzo</strong>. La pagina lo prova e lo fa usare a tutti. Se il vecchio foglio non risponde più, nella schermata della password compare il campo <strong>"Il foglio è stato spostato?"</strong> dove incollarlo. Prima di cancellare il vecchio foglio, l'indirizzo va comunque scritto anche nel file della pagina, come sopra.</li>
+<li>Apri la pagina, entra con <code>admin</code> e dalla scheda <strong>Gestione ritiro</strong> cambia subito la password da amministratore e scegli la password del ritiro.</li>
 </ol>
 <p><strong>Non rinominare le schede in basso del foglio</strong> (Raduno, Iscrizioni, Menu, Da portare, Ingredienti, Passaggi, Dispensa): lo script le cerca per nome.</p>
 <p><strong>Un secondo foglio:</strong> <em>File → Crea una copia</em> copia anche il codice. Nella copia rifai solo i punti 3, 4 e 5.</p>
@@ -91,14 +92,14 @@ li{margin:5px 0}
 <hr />
 <h2>2. Le password</h2>
 <ul>
-<li><strong>Password del ritiro</strong>: la si dà a chi partecipa, insieme al link. Si cambia a ogni ritiro dalla scheda Organizzazione ritiro (nel foglio è la riga "Parola d'accesso").</li>
-<li><strong>Password da amministratore</strong>: vale per tutti i ritiri. All'inizio è <code>admin</code> e va cambiata subito, in fondo alla scheda Organizzazione ritiro (serve quella attuale). Dopo il cambio compare "Password modificata con successo": si tocca OK e si rientra con quella nuova.</li>
+<li><strong>Password del ritiro</strong>: la si dà a chi partecipa, insieme al link. Si cambia a ogni ritiro dalla scheda Gestione ritiro (nel foglio è la riga "Parola d'accesso").</li>
+<li><strong>Password da amministratore</strong>: vale per tutti i ritiri. All'inizio è <code>admin</code> e va cambiata subito, in fondo alla scheda Gestione ritiro (serve quella attuale). Dopo il cambio compare "Password modificata con successo": si tocca OK e si rientra con quella nuova.</li>
 <li>La pagina <strong>chiede la password a ogni apertura</strong> e non la ricorda. Sul telefono restano ricordati solo la propria iscrizione e i propri passaggi.</li>
-<li>Si diventa amministratore scrivendo la password da amministratore all'ingresso, oppure con il pulsante rosso <strong>Accesso admin</strong> in fondo alla scheda Iscrizione e informazioni. Da amministratore <strong>tutte le schede sono rosse</strong>. Per uscire c'è <strong>Esci da organizzatore</strong> in fondo alla scheda Organizzazione ritiro.</li>
+<li>Si diventa amministratore scrivendo la password da amministratore all'ingresso, oppure con il pulsante rosso <strong>Accesso admin</strong> in fondo alla scheda Iscrizione e informazioni. Da amministratore <strong>tutte le schede sono rosse</strong>. Per uscire c'è <strong>Esci da organizzatore</strong> in fondo alla scheda Gestione ritiro.</li>
 </ul>
 <hr />
 <h2>3. Preparare ogni ritiro (2 minuti)</h2>
-<p>Da amministratore, nella scheda <strong>Organizzazione ritiro</strong>:</p>
+<p>Da amministratore, nella scheda <strong>Gestione ritiro</strong>:</p>
 <table>
 <thead>
 <tr>

@@ -413,7 +413,7 @@ body.admin #adm-in{display:none}
   </div>
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
-  <h2>Organizzazione ritiro</h2>
+  <h2>Gestione ritiro</h2>
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul ritiro" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
     <h3 class="grp">Quando e dove</h3>
@@ -489,7 +489,7 @@ body.admin #adm-in{display:none}
 </div></dialog>
 <dialog id="pw-ok" aria-labelledby="pw-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="pw-ok-t">Password modificata con successo ✓</h2>
-  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Organizzazione ritiro.</p>
+  <p>Ora la pagina si chiude e ti chiede di nuovo la password: entra con quella <strong>nuova</strong> e torni qui nella scheda Gestione ritiro.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="pw-ok-b">OK</button></div>
 </div></dialog>
 
@@ -518,7 +518,7 @@ function attesa(on){attese=Math.max(0,attese+(on?1:-1));const el=$("attesa");if(
   if(!attese){clearTimeout(attesaT);attesaT=null;el.hidden=true}}
 async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return await f()}finally{if(vedi)attesa(false)}}
 /* indirizzo del foglio: quello scritto in alto, oppure quello nuovo deciso dall'organizzatore
-   (riquadro "Indirizzo del foglio" in Organizzazione ritiro). Se il nuovo non risponde si torna a quello scritto in alto. */
+   (riquadro "Indirizzo del foglio" in Gestione ritiro). Se il nuovo non risponde si torna a quello scritto in alto. */
 const VOCE_URL="Nuovo indirizzo App web";
 const urlBuono=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(String(u||"").trim());
 let API=API_URL;try{const o=API_URL&&localStorage.getItem("cambusa-api");if(urlBuono(o))API=o}catch(e){}
@@ -1388,7 +1388,7 @@ disegnaUrl();
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Organizzazione ritiro"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",r:"Gestione ritiro"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
@@ -1396,7 +1396,7 @@ function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();co
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":"";
     // per l'amministratore la scheda spenta resta visibile ma tutta grigia; riaccesa torna com'era (è solo una classe)
     const v=$("v-"+k);if(!v.querySelector(":scope>.spenta-avviso")){const a=document.createElement("div");a.className="spenta-avviso";
-      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Organizzazione ritiro → Schede per i partecipanti.";v.prepend(a)}
+      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: scheda Gestione ritiro → Schede per i partecipanti.";v.prepend(a)}
     v.classList.toggle("spenta-adm",sp&&org)});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
@@ -1426,7 +1426,7 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cambusa-codice-org");
   const porta=cp?`<div class="porta-box"><h4>🎒 Materiale per il seminario</h4><p>${esc(cp)}</p></div>`
-    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il seminario</h4><p>Ancora vuoto: scrivilo nella scheda <b>Organizzazione ritiro</b>, campo “Materiale per il seminario”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
+    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il seminario</h4><p>Ancora vuoto: scrivilo nella scheda <b>Gestione ritiro</b>, campo “Materiale per il seminario”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
   $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib"><h4>${esc(k)}</h4><p>${v}</p></div>`).join("")
     ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
