@@ -1525,7 +1525,7 @@ function disegnaCucina(R){
   const norm=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
   const conta=(lista)=>{const c={};lista.forEach(([k,et])=>{if(!k)return;(c[k]=c[k]||{n:0,et,rit:new Set()}).n++});return c};
   const piatti={};tutti.forEach(m=>{const k=norm(m.Piatto);(piatti[k]=piatti[k]||{n:0,et:String(m.Piatto).trim(),rit:new Set()}).n++;piatti[k].rit.add(m["ID ritiro"])});
-  const ingr={};tutti.forEach(m=>String(m.Ingredienti||"").split(/[,;\n]+/).map(x=>x.replace(/\b\d+([.,]\d+)?\s*(g|gr|kg|ml|cl|l)\b/gi,"").trim()).filter(x=>x.length>1).forEach(x=>{const k=norm(x);(ingr[k]=ingr[k]||{n:0,et:x}).n++}));
+  const ingr={};tutti.forEach(m=>String(m.Ingredienti||"").split(/[,;\n]+/).map(x=>x.replace(/\b\d+([.,]\d+)?\s*(g|gr|kg|ml|cl|l)\b/gi,"").trim()).filter(x=>x.length>1&&!/^(olio( extravergine)?( d'oliva)?|sale|pepe|acqua)$/i.test(x)).forEach(x=>{const k=norm(x);(ingr[k]=ingr[k]||{n:0,et:x}).n++}));
   const cuochi={};tutti.forEach(m=>String(m.Chi||"").split(/[,;+&\/]|\be\b/).map(x=>x.trim()).filter(x=>x&&!/^tutti$/i.test(x)).forEach(x=>{const k=norm(x);(cuochi[k]=cuochi[k]||{n:0,et:x}).n++}));
   const sig={};tutti.forEach(m=>String(m["Adatto a (VG V GF SL C P)"]||"").toUpperCase().split(/[\s,]+/).filter(x=>SIGLA_NOME[x]).concat([]).reduce((l,x)=>{l.push(x);if(x==="VG"&&!l.includes("V"))l.push("V");return l},[]).filter((x,i,l)=>l.indexOf(x)===i).forEach(x=>sig[x]=(sig[x]||0)+1));
   const port={};tutti.forEach(m=>{const k=String(m.Portata||"").trim()||"altro";port[k]=(port[k]||0)+1});
