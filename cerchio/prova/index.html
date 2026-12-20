@@ -634,7 +634,10 @@ function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL
     return p.then(r=>{if(r&&r.ok)CACHE.set(q,r)}).catch(()=>{}).finally(()=>{fatti++;if(barra)barraCarica(Math.round(fatti/tot*100))})}))
     .finally(()=>{precInCorso=null;if(barra)setTimeout(()=>barraCarica(-1),250)});
   return precInCorso}
-function barraCarica(pc){const el=$("carica");if(pc<0){el.hidden=true;return}el.hidden=false;$("carica-i").style.width=pc+"%";$("carica-n").textContent=pc+"%"}
+/* dopo l'ingresso la pagina parte dall'alto (sul telefono la tastiera della password la lascia scorsa a metà) */
+function inCima(){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+  [0,120,400].forEach(t=>setTimeout(()=>window.scrollTo(0,0),t))}
+function barraCarica(pc){const el=$("carica");if(pc<0){el.hidden=true;inCima();return}el.hidden=false;$("carica-i").style.width=pc+"%";$("carica-n").textContent=pc+"%"}
 
 const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",argomento:"Tre giorni per riscoprire il legame con la natura e con gli altri, tra cerchi, meditazione e lavoro nel bosco.",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
@@ -1082,7 +1085,7 @@ $("d-edit").onclick=()=>{if(mem.get("cerchio-codice-org"))startEdit();else{$("d-
 $("adm-btn").onclick=()=>{const f=$("adm-f");f.hidden=!f.hidden;$("adm-msg").className="msg";$("adm-pw").value="";if(!f.hidden)$("adm-pw").focus()};
 $("adm-f").addEventListener("submit",async e=>{e.preventDefault();const c=$("adm-pw").value.trim(),m=$("adm-msg");m.className="msg";if(!c)return;
   try{const r=!API_URL?{ok:c===(mem.get("cerchio-pw-demo")||"admin")}:await apiPost({a:"codice",codice:c,soloAdmin:true});
-    if(r.ok){$("adm-pw").value="";$("adm-f").hidden=true;setOrg(c);tab("r");apriRaduno();window.scrollTo(0,0)}
+    if(r.ok){$("adm-pw").value="";$("adm-f").hidden=true;setOrg(c);tab("r");apriRaduno();inCima()}
     else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("d-cancel1").onclick=$("d-cancel2").onclick=()=>dMode("view");
@@ -1795,7 +1798,7 @@ async function leggiCopia(w){if(!API_URL)return null;try{const c=JSON.parse(mem.
 const gateKo=t=>{$("g-msg").textContent=t;$("g-msg").className="msg ko"};
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cerchio-parola",w);$("g-msg").className="msg";
-  const entra=r=>{D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()};
+  const entra=r=>{D=r;lock(false);inCima();if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()};
   const gu=$("g-url").value.trim();
   if(API_URL&&!$("g-url-box").hidden&&gu){   // indirizzo nuovo scritto nella schermata della password
     if(!urlBuono(gu)||!/\/exec$/.test(gu))return gateKo("L'indirizzo deve cominciare con https://script.google.com/ e finire con /exec.");
