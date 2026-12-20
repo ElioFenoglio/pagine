@@ -220,6 +220,11 @@ body.admin #adm-in{display:none}
 .info-link span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 #attesa{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(246,244,239,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:at-fade .2s ease}
 #attesa[hidden]{display:none}
+#carica{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(246,244,239,.7);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#carica[hidden]{display:none}
+#carica .ca-in{background:var(--board);color:var(--chalk);padding:18px 22px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-weight:700;width:min(320px,86vw);text-align:center}
+#carica .ca-bar{height:12px;border-radius:6px;background:rgba(243,241,232,.2);margin:12px 0 8px;overflow:hidden}
+#carica .ca-bar i{display:block;height:100%;width:0;background:#b8d4b0;border-radius:6px;transition:width .25s}
 #attesa .at-in{display:flex;align-items:center;gap:14px;background:var(--board);color:var(--chalk);padding:16px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-weight:700;font-size:16px}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
@@ -553,6 +558,7 @@ body.admin #adm-in{display:none}
 </main>
 
 
+<div id="carica" hidden role="progressbar" aria-label="Caricamento dei dati"><div class="ca-in"><span>Carico tutti i dati…</span><div class="ca-bar"><i id="carica-i"></i></div><b id="carica-n">0%</b></div></div>
 <div id="attesa" hidden role="status" aria-live="polite"><div class="at-in"><span class="at-giro" aria-hidden="true"></span><span>Un momento, carico i dati…</span></div></div>
 
 <dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
@@ -609,8 +615,26 @@ async function chiama(f){try{return await f(API)}catch(e){if(API!==API_URL){usaI
 function segui(r){const n=String(r&&r.raduno&&r.raduno.tutto&&r.raduno.tutto[VOCE_URL]||"").trim();
   if(API_URL&&urlBuono(n)&&n!==API){usaIndirizzo(n);return true}return false}
 const getJ=(u,q)=>fetch(`${u}?${q}&parola=${encodeURIComponent(parola())}`).then(x=>x.json());
-const apiGet=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=info/.test(q)&&segui(r)){try{const r2=await getJ(API,q);if(r2&&r2.ok)return r2}catch(e){}usaIndirizzo("")}return r});
-const apiPost=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json()));
+const apiGetRete=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=info/.test(q)&&segui(r)){try{const r2=await getJ(API,q);if(r2&&r2.ok)return r2}catch(e){}usaIndirizzo("")}return r});
+const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json()));
+/* ---- dati dell'amministratore caricati una volta sola all'ingresso (con la barra di avanzamento) e
+   poi tenuti in memoria: cambiando scheda non si ricarica niente. Dopo ogni modifica si riaggiornano
+   da soli in sottofondo, senza attese. ---- */
+const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
+const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
+  return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
+let precInCorso=null;
+function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
+  if(precInCorso)return precInCorso;
+  const e=encodeURIComponent(c),qs=["a=raduno&codice="+e,"a=ritiri&codice="+e,"a=iscrittiAdmin&codice="+e].concat(NOMI_STAT.map(n=>"a=foglio&nome="+encodeURIComponent(n)+"&codice="+e));
+  let fatti=0;const tot=qs.length;if(barra)barraCarica(0);
+  precInCorso=Promise.all(qs.map(q=>{silenzio=true;const p=apiGetRete(q);silenzio=false;
+    return p.then(r=>{if(r&&r.ok)CACHE.set(q,r)}).catch(()=>{}).finally(()=>{fatti++;if(barra)barraCarica(Math.round(fatti/tot*100))})}))
+    .finally(()=>{precInCorso=null;if(barra)setTimeout(()=>barraCarica(-1),250)});
+  return precInCorso}
+function barraCarica(pc){const el=$("carica");if(pc<0){el.hidden=true;return}el.hidden=false;$("carica-i").style.width=pc+"%";$("carica-n").textContent=pc+"%"}
 
 const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",argomento:"Tre giorni per riscoprire il legame con la natura e con gli altri, tra cerchi, meditazione e lavoro nel bosco.",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
@@ -885,7 +909,7 @@ const DEMO_ISCR=[
   {codice:"ij90kl12",data:"04/11/2026",nome:"Sara Verdi",contatto:"347 987 6543",persone:1,alimentazione:"vegano",intolleranze:["celiachia"],gravita:"tracce",note:"Celiaca, attenta alle contaminazioni.",pasti:["Venerdì sera","Sabato pranzo"]}];
 let elencoInVolo=false;
 async function caricaElenco(){
-  if(elencoInVolo)return;elencoInVolo=true;
+  if(elencoInVolo)return;elencoInVolo=true;if(precInCorso)await precInCorso;
   try{
     let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,250));r={ok:true,iscritti:DEMO_ISCR}}
@@ -1376,11 +1400,11 @@ function waPassaggi(){
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 
 /* ---------- scheda Ritiro (solo chi organizza) ---------- */
-function setOrg(c){mem.set("cerchio-codice-org",c);showOrgTab()}
+function setOrg(c){const prima=mem.get("cerchio-codice-org");mem.set("cerchio-codice-org",c);if(!c){CACHE.clear()}else if(c!==prima)precaricaAdmin(true);showOrgTab()}
 function showOrgTab(){if(typeof aggiornaSezioni==="function")setTimeout(aggiornaSezioni,0);aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
 const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","email","parola"];
 let raDemo=null;
-async function apriRaduno(){const m=$("ra-msg");m.className="msg";caricaArchivio();
+async function apriRaduno(){const m=$("ra-msg");m.className="msg";if(precInCorso)await precInCorso;caricaArchivio();
   try{let r;
     if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,argomento:R.argomento||"",dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,cosaportare:R.cosaPortare||"",pasti:R.pasti.join(", "),quota:R.quota,email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
@@ -1487,7 +1511,9 @@ DEMO_STORICO["Passaggi dei ritiri"]={intestazioni:["ID ritiro","Ritiro","Codice"
 let ST=null;
 const ALIM_NOME={tutto:"mangia di tutto",carne_poco:"poca carne",vegetariano:"vegetariano",vegano:"vegano"};
 const INT_NOME={celiachia:"celiachia",glutine:"sensibilità al glutine",lattosio:"lattosio",frutta_guscio:"frutta a guscio",altro:"altro"};
-async function caricaStorico(){const m=$("st-msg");m.className="msg";
+async function caricaStorico(forza){const m=$("st-msg");m.className="msg";if(precInCorso)await precInCorso;
+  if(forza)[...CACHE.keys()].filter(k=>/^a=foglio&/.test(k)).forEach(k=>CACHE.delete(k));
+  if(ST&&!forza&&[...CACHE.keys()].some(k=>/^a=foglio&nome=Persone/.test(k))){disegnaStorico();return}
   if(!ST){m.textContent="Carico le statistiche…";}
   try{const nomi=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"],F={};
     const rr=!API_URL?nomi.map(n=>DEMO_STORICO[n]?{ok:true,...DEMO_STORICO[n]}:n==="Passaggi"?{ok:true,intestazioni:["Codice","Offro o cerco","Nome","Contatto","Da dove","Tratta","Andata","Ritorno","Posti","Note","Passeggeri"],righe:(D.passaggi||[]).map(x=>[x.id,x.tipo,x.nome,"",x.da,x.tratta,"","",x.posti,"",(x.passeggeri||[]).map(q=>q.nome||q).join(", ")])}:{ok:true,intestazioni:["Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:(D.menu||[]).map(m=>[m.pasto,m.portata,m.piatto,m.chi,(m.adatto||[]).join(" "),m.ingredienti,"",m.stato])}):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
@@ -1582,7 +1608,7 @@ function disegnaPersone(){if(!ST)return;const q=$("st-cerca").value.trim().toLow
       <p>${esc(salute)}</p><p>Prima iscrizione ${esc(dataBreve(p["Prima iscrizione"]))} · ultima ${esc(dataBreve(p["Ultima iscrizione"]))}</p>
       <p><b>Ritiri:</b> ${rit.length?rit.slice().sort((a,b)=>String(b.Dal).localeCompare(String(a.Dal))).map(a=>esc(a.Ritiro||a["ID ritiro"])+(a.Dal?" ("+esc(dataBreve(a.Dal))+")":"")).join(", "):"nessuno"}</p></div></details>`}).join("")||`<p class="hint">Nessuna persona${q?" trovata":""}.</p>`}
 $("st-cerca").addEventListener("input",disegnaPersone);
-$("st-agg").onclick=()=>caricaStorico();
+$("st-agg").onclick=()=>caricaStorico(true);
 $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=>(per[a["Codice persona"]]=per[a["Codice persona"]]||[]).push(a.Ritiro||a["ID ritiro"]));
   const H=["Nome","Contatto","Ritiri","Quali ritiri","Prima iscrizione","Ultima iscrizione","Consenso dati alimentari","Alimentazione","Intolleranze","Gravità","Note"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -1755,7 +1781,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()}
 /* ---------- schede ---------- */
 const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"raduno",s:"statistiche"};
 function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
-Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico();else if(k!=="i")refresh()});
+Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
 {const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg()));if(h){tab(h);if(h==="s")caricaStorico()}}
 
@@ -1799,6 +1825,7 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
   start2();
 })();
 async function start2(){
+  if(mem.get("cerchio-codice-org")&&!CACHE.size)precaricaAdmin(true);
   showOrgTab();drawCambusa();if(!$("v-r").hidden)apriRaduno();drawDispensa();drawPassaggi();stamp();
   const cod=mem.get("cerchio-codice");let mine=null;
   if(cod&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(cod));if(r.ok)mine=r.iscrizione}catch(e){}}
