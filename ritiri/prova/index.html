@@ -748,7 +748,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=8;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=7;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cambusa-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
