@@ -152,7 +152,7 @@ function prepara() {
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   svuotaCache();
   idRitiro();   // il ritiro in corso entra subito nell'archivio dei ritiri
-  SpreadsheetApp.getUi().alert('Fatto. Ora compila "Raduno": la "Parola d\'accesso" va data ai partecipanti, la "Password organizzatore" (all\'inizio: admin) solo a chi organizza: cambiala dalla scheda Organizzazione ritiro della pagina. Poi pubblica come App web.');
+  SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Organizzazione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
 }
 
 /** Menu Cerchio → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
