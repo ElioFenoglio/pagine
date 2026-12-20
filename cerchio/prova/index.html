@@ -158,10 +158,9 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .st-bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.st-bar i{display:block;height:12px;border-radius:6px;background:#b3261e;min-width:2px}.st-bar em{font-style:normal;width:120px;flex:none}
 #v-s details{border-top:1px solid rgba(0,0,0,.08);padding:8px 0}#v-s summary{cursor:pointer;font-weight:800}#v-s summary small{font-weight:400;color:var(--mute)}#v-s .st-det{font-size:14px;margin:6px 0 2px 16px}#v-s .st-det p{margin:2px 0}
 .szbar{display:flex;gap:6px;margin:2px 0 18px;padding:8px 0;position:sticky;top:0;z-index:6;background:var(--bg)}
-.szbar button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:999px;background:var(--board);color:#b8d4b0;font:inherit;font-size:14px;font-weight:800;line-height:1.1;padding:6px 8px;cursor:pointer}
-.szbar button[aria-current=true]{color:#fff;box-shadow:0 0 0 3px #b8d4b0}
+.szbar button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:999px;background:var(--board);color:#b8d4b0;font:inherit;font-size:14px;font-weight:800;line-height:1.1;padding:6px 8px;cursor:pointer;transition:background .2s,color .2s}
+.szbar button[aria-current=true]{background:#4f8a63;color:#fff}
 @media(max-width:440px){.szbar{gap:4px}.szbar button{font-size:12.5px;padding:5px 4px}}
-.sz-off{display:none!important}
 .adm-bar{background:#fbe6df;border:1.5px solid #b3261e;border-radius:14px;padding:12px 16px;margin:0 0 14px}.adm-bar p{margin:0}
 .adm-btn{color:#b3261e;border-color:#b3261e}
 .da-btn{all:unset;cursor:pointer;font:inherit;color:inherit}.da-btn:focus-visible{outline:2px solid var(--board);border-radius:6px}
@@ -1590,21 +1589,34 @@ $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=
   const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
   const blob=new Blob(["\ufeff"+[H].concat(righe).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-cerchio-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
-/* ---- sezioni delle schede lunghe: barra verde in cima, si vede una sezione alla volta ---- */
+/* ---- sezioni delle schede lunghe: la scheda scorre tutta, una sezione dopo l'altra; la barra verde
+   resta in alto e i pulsanti portano alla sezione; mentre scorri si accende quello della sezione in cui sei ---- */
 function initSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(panel=>{
   const els=[...panel.querySelectorAll("[data-sz]")];if(!els.length||panel._sz)return;
   const nomi=[];els.forEach(e=>e.dataset.sz.split("|").forEach(n=>{if(!nomi.includes(n))nomi.push(n)}));
   let primo=els[0];while(primo.parentElement!==panel)primo=primo.parentElement;
   const bar=document.createElement("div");bar.className="szbar";bar.setAttribute("aria-label","Sezioni");
   nomi.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.dataset.n=n;
-    b.onclick=()=>{mostraSezione(panel,n);const t=bar.getBoundingClientRect().top;if(t<0)window.scrollBy(0,t)};bar.appendChild(b)});
-  panel.insertBefore(bar,primo);panel._sz={bar,els,nomi,ora:nomi[0]};mostraSezione(panel,nomi[0])})}
-function mostraSezione(panel,n){const z=panel._sz;if(!z)return;
-  const adm=document.body.classList.contains("admin"),ok=x=>adm||!z.els.some(e=>e.dataset.sz.split("|").includes(x)&&e.hasAttribute("data-solo-admin"));
-  if(!ok(n))n=z.nomi.find(ok);z.ora=n;
-  z.bar.querySelectorAll("button").forEach(b=>{b.hidden=!ok(b.dataset.n);b.setAttribute("aria-current",String(b.dataset.n===n))});
-  z.els.forEach(e=>e.classList.toggle("sz-off",!e.dataset.sz.split("|").includes(n)))}
-function aggiornaSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(p=>{if(p._sz)mostraSezione(p,p._sz.ora)})}
+    b.onclick=()=>vaiSezione(panel,n);bar.appendChild(b)});
+  panel.insertBefore(bar,primo);panel._sz={bar,els,nomi,ora:nomi[0]};aggiornaBarra(panel)})}
+const visibile=e=>!!(e.offsetParent||e.getClientRects().length);
+function vaiSezione(panel,n){const z=panel._sz;if(!z)return;const e=z.els.find(x=>x.dataset.sz.split("|")[0]===n&&visibile(x))||z.els.find(x=>x.dataset.sz.split("|").includes(n)&&visibile(x));if(!e)return;
+  const y=e.getBoundingClientRect().top+window.scrollY-z.bar.offsetHeight-10;z.blocca=n;accendi(panel,n);
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});clearTimeout(z.t);z.t=setTimeout(()=>{z.blocca=null},900)}
+function accendi(panel,n){const z=panel._sz;z.ora=n;z.bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.n===n)))}
+function aggiornaBarra(panel){const z=panel._sz;if(!z)return;
+  const adm=document.body.classList.contains("admin");
+  z.bar.querySelectorAll("button").forEach(b=>{const n=b.dataset.n;b.hidden=!adm&&z.els.some(e=>e.dataset.sz.split("|").includes(n)&&e.hasAttribute("data-solo-admin"))});
+  spia(panel)}
+function spia(panel){const z=panel._sz;if(!z||z.blocca||panel.hidden)return;
+  const lim=z.bar.getBoundingClientRect().bottom+30;let n=null;
+  z.els.forEach(e=>{if(visibile(e)&&e.getBoundingClientRect().top<=lim){const l=e.dataset.sz.split("|");n=l[l.length-1]}});
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){const v=z.els.filter(visibile);if(v.length){const l=v[v.length-1].dataset.sz.split("|");n=l[l.length-1]}}
+  const ok=[...z.bar.querySelectorAll("button")].filter(b=>!b.hidden).map(b=>b.dataset.n);
+  accendi(panel,n&&ok.includes(n)?n:ok[0])}
+function mostraSezione(panel,n){vaiSezione(panel,n)}
+function aggiornaSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(p=>{if(p._sz)aggiornaBarra(p)})}
+window.addEventListener("scroll",()=>document.querySelectorAll("[role=tabpanel]").forEach(spia),{passive:true});
 initSezioni();
 let pwInCorso=false;
 $("pw-f").addEventListener("submit",async e=>{e.preventDefault();if(pwInCorso)return;const m=$("pw-msg");m.className="msg";
@@ -1742,7 +1754,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()}
 
 /* ---------- schede ---------- */
 const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"raduno",s:"statistiche"};
-function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
+function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
 Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico();else if(k!=="i")refresh()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
 {const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg()));if(h){tab(h);if(h==="s")caricaStorico()}}
