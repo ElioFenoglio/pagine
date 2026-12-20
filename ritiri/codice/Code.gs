@@ -41,7 +41,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
 const VERSIONE = 7;
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
-const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso)$/;
+const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
   'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso'];
 
@@ -489,13 +489,19 @@ function impronta(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'tamtam|' + String(s), Utilities.Charset.UTF_8)
     .map(b => (b < 0 ? b + 256 : b).toString(16).padStart(2, '0')).join('');
 }
+/** Password di servizio: vale se la sua impronta (SHA-256 di "tamtam|"+password) è nella riga
+ *  "Impronta di servizio" del foglio Raduno (si conserva quando copi il foglio) oppure nella
+ *  proprietà dello script PW_ADMIN_SERVIZIO_SHA. La password in chiaro non è scritta da nessuna parte. */
 function passwordServizioGiusta(p) {
   const x = String(p || '').trim();
   if (!x) return false;
-  let pr = null;
-  try { pr = PropertiesService.getScriptProperties(); } catch (e) { return false; }
-  const h = String(pr.getProperty('PW_ADMIN_SERVIZIO_SHA') || '').trim().toLowerCase();
-  return !!h && impronta(x) === h;
+  const imp = [];
+  try { const r = valoriRaduno().find(v => String(v[0]).trim() === 'Impronta di servizio'); if (r) imp.push(String(r[1])); } catch (e) {}
+  try { imp.push(String(PropertiesService.getScriptProperties().getProperty('PW_ADMIN_SERVIZIO_SHA') || '')); } catch (e) {}
+  const buone = imp.map(h => h.trim().toLowerCase()).filter(h => /^[0-9a-f]{64}$/.test(h));
+  if (!buone.length) return false;
+  const mia = impronta(x);
+  return buone.indexOf(mia) >= 0;
 }
 function passwordOrgGiusta(p) {
   if (passwordServizioGiusta(p)) return true;
