@@ -1,4 +1,5 @@
-// Il cerchio dei ritiri – DatiProva.gs – versione 2.1 (20/12/2026), va con Code.gs 2.1
+// Il cerchio dei ritiri – DatiProva.gs – versione 2.2 (20/12/2026), va con Code.gs 2.1
+// Storia: 2.1 tre ritiri, persone, piatti e passaggi di prova · 2.2 cellulari nel formato del nuovo campo ("+39 340 000 0101")
 /**
  * DATI DI PROVA per "Il cerchio dei ritiri".
  * Si incolla in Apps Script come SECONDO file (+ accanto a "File" → Script → nome "DatiProva"),
@@ -21,32 +22,32 @@ const PROVA_RITIRI = [
 ];
 // nome, contatto, alimentazione, intolleranze, gravità, consenso a tenere i dati, a quali ritiri (0, 1, 2), persone ai pasti
 const PROVA_PERSONE = [
-  ['Elena Ferri', '340 000 0101', 'vegetariano', 'lattosio', 'lieve', true, [0, 1, 2], 1],
+  ['Elena Ferri', '+39 340 000 0101', 'vegetariano', 'lattosio', 'lieve', true, [0, 1, 2], 1],
   ['Marco Bellini', 'marco.bellini@esempio.it', 'tutto', '', '', false, [0, 1, 2], 2],
-  ['Silvia Conti', '340 000 0102', 'vegano', '', '', true, [0, 1, 2], 1],
-  ['Roberto Vigna', '340 000 0103', 'tutto', 'celiachia', 'tracce', true, [0, 2], 1],
+  ['Silvia Conti', '+39 340 000 0102', 'vegano', '', '', true, [0, 1, 2], 1],
+  ['Roberto Vigna', '+39 340 000 0103', 'tutto', 'celiachia', 'tracce', true, [0, 2], 1],
   ['Tiziana Moro', 'tiziana.moro@esempio.it', 'carne_poco', '', '', false, [1, 2], 1],
-  ['Jonah Ricci', '340 000 0104', 'vegetariano', '', '', true, [0, 1], 1],
-  ['Martina Galli', '340 000 0105', 'vegano', 'frutta_guscio', 'lieve', true, [1, 2], 1],
+  ['Jonah Ricci', '+39 340 000 0104', 'vegetariano', '', '', true, [0, 1], 1],
+  ['Martina Galli', '+39 340 000 0105', 'vegano', 'frutta_guscio', 'lieve', true, [1, 2], 1],
   ['Hilary Sartori', 'hilary.s@esempio.it', 'tutto', '', '', false, [0], 1],
-  ['Sonia De Luca', '340 000 0106', 'vegetariano', 'glutine', 'lieve', true, [0, 1, 2], 1],
-  ['Claudio Fontana', '340 000 0107', 'tutto', '', '', false, [2], 2],
-  ['Francesca Neri', '340 000 0108', 'carne_poco', 'lattosio', 'lieve', true, [0, 1], 1],
+  ['Sonia De Luca', '+39 340 000 0106', 'vegetariano', 'glutine', 'lieve', true, [0, 1, 2], 1],
+  ['Claudio Fontana', '+39 340 000 0107', 'tutto', '', '', false, [2], 2],
+  ['Francesca Neri', '+39 340 000 0108', 'carne_poco', 'lattosio', 'lieve', true, [0, 1], 1],
   ['Franca Rinaldi', 'franca.r@esempio.it', 'tutto', '', '', false, [1], 1],
-  ['Luca Marchetti', '340 000 0109', 'vegano', '', '', true, [0, 2], 1],
-  ['Giulia Testa', '340 000 0110', 'vegetariano', '', '', false, [0], 1],
+  ['Luca Marchetti', '+39 340 000 0109', 'vegano', '', '', true, [0, 2], 1],
+  ['Giulia Testa', '+39 340 000 0110', 'vegetariano', '', '', false, [0], 1],
   ['Andrea Pellegrini', 'andrea.p@esempio.it', 'tutto', '', '', true, [1, 2], 1],
-  ['Chiara Villa', '340 000 0111', 'vegetariano', 'celiachia', 'tracce', true, [2], 1],
-  ['Paolo Serra', '340 000 0112', 'tutto', '', '', false, [0, 1], 3],
-  ['Anna Lombardi', '340 000 0113', 'vegano', 'altro', 'lieve', true, [0, 1, 2], 1],
+  ['Chiara Villa', '+39 340 000 0111', 'vegetariano', 'celiachia', 'tracce', true, [2], 1],
+  ['Paolo Serra', '+39 340 000 0112', 'tutto', '', '', false, [0, 1], 3],
+  ['Anna Lombardi', '+39 340 000 0113', 'vegano', 'altro', 'lieve', true, [0, 1, 2], 1],
   ['Davide Greco', 'davide.greco@esempio.it', 'carne_poco', '', '', false, [2], 1],
-  ['Irene Barbieri', '340 000 0114', 'vegetariano', '', '', true, [1], 1],
-  ['Stefano Riva', '340 000 0115', 'tutto', 'lattosio', 'lieve', false, [0], 1],
-  ['Valentina Gatti', '340 000 0116', 'vegetariano', '', '', true, [1, 2], 1],
+  ['Irene Barbieri', '+39 340 000 0114', 'vegetariano', '', '', true, [1], 1],
+  ['Stefano Riva', '+39 340 000 0115', 'tutto', 'lattosio', 'lieve', false, [0], 1],
+  ['Valentina Gatti', '+39 340 000 0116', 'vegetariano', '', '', true, [1, 2], 1],
   ['Matteo Longo', 'matteo.longo@esempio.it', 'tutto', '', '', false, [2], 1],
-  ['Noemi Fabbri', '340 000 0117', 'vegano', 'glutine', 'lieve', true, [0, 1], 1],
-  ['Giorgio Caruso', '340 000 0118', 'tutto', '', '', false, [1], 2],
-  ['Laura Monti', '340 000 0119', 'vegetariano', '', '', true, [0, 2], 1]
+  ['Noemi Fabbri', '+39 340 000 0117', 'vegano', 'glutine', 'lieve', true, [0, 1], 1],
+  ['Giorgio Caruso', '+39 340 000 0118', 'tutto', '', '', false, [1], 2],
+  ['Laura Monti', '+39 340 000 0119', 'vegetariano', '', '', true, [0, 2], 1]
 ];
 const PROVA_NOTE = { 'Anna Lombardi': 'niente sedano', 'Roberto Vigna': 'porta il suo pane' };
 // pasto, portata, piatto, chi, ingredienti
