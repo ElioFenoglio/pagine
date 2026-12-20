@@ -1,3 +1,6 @@
+// Il cerchio dei ritiri – Code.gs – versione 2.1 (20/12/2026)
+// Storia: 1.0 progetto multiritiro con archivio e Nuovo ritiro · 2.0 archivio dei passaggi ("Passaggi dei ritiri")
+//         · 2.1 scheda "Gestione ritiro", messaggio di Prepara il foglio
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal

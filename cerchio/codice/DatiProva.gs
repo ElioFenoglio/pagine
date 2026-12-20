@@ -1,3 +1,4 @@
+// Il cerchio dei ritiri – DatiProva.gs – versione 2.1 (20/12/2026), va con Code.gs 2.1
 /**
  * DATI DI PROVA per "Il cerchio dei ritiri".
  * Si incolla in Apps Script come SECONDO file (+ accanto a "File" → Script → nome "DatiProva"),
