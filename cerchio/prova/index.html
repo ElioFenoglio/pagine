@@ -157,6 +157,11 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .st-bar span{white-space:nowrap}
 .st-bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.st-bar i{display:block;height:12px;border-radius:6px;background:#b3261e;min-width:2px}.st-bar em{font-style:normal;width:120px;flex:none}
 #v-s details{border-top:1px solid rgba(0,0,0,.08);padding:8px 0}#v-s summary{cursor:pointer;font-weight:800}#v-s summary small{font-weight:400;color:var(--mute)}#v-s .st-det{font-size:14px;margin:6px 0 2px 16px}#v-s .st-det p{margin:2px 0}
+.szbar{display:flex;gap:6px;margin:2px 0 18px;padding:8px 0;position:sticky;top:0;z-index:6;background:var(--bg)}
+.szbar button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:999px;background:var(--board);color:#b8d4b0;font:inherit;font-size:14px;font-weight:800;line-height:1.1;padding:6px 8px;cursor:pointer}
+.szbar button[aria-current=true]{color:#fff;box-shadow:0 0 0 3px #b8d4b0}
+@media(max-width:440px){.szbar{gap:4px}.szbar button{font-size:12.5px;padding:5px 4px}}
+.sz-off{display:none!important}
 .adm-bar{background:#fbe6df;border:1.5px solid #b3261e;border-radius:14px;padding:12px 16px;margin:0 0 14px}.adm-bar p{margin:0}
 .adm-btn{color:#b3261e;border-color:#b3261e}
 .da-btn{all:unset;cursor:pointer;font:inherit;color:inherit}.da-btn:focus-visible{outline:2px solid var(--board);border-radius:6px}
@@ -265,7 +270,8 @@ body.admin #adm-in{display:none}
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i">
-  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section>
+<div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
+<div class="sz" data-sz="Iscriviti">
   <h2>Le tue info</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email, e il cellulare/email si può lasciare vuoto. Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
@@ -294,6 +300,8 @@ body.admin #adm-in{display:none}
     <button class="btn" id="invia" type="submit">Invia</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
+</div>
+<div class="sz" data-sz="Iscritti" data-solo-admin>
   <section class="adm-elenco" id="adm-elenco" hidden>
     <h3>Iscritti <span class="count" id="adm-el-n"></span></h3>
     <p class="hint">Solo tu vedi questo elenco. Tocca <b>Cancella</b> sulle persone da togliere: vengono barrate. Si tolgono davvero solo con <b>Conferma cancellazione</b>.</p>
@@ -301,6 +309,8 @@ body.admin #adm-in{display:none}
     <div class="tools" id="adm-el-bar" hidden style="margin:12px 0 0"><button class="btn rosso" type="button" id="adm-el-ok">Conferma cancellazione</button><button class="btn ghost" type="button" id="adm-el-annulla">Annulla</button></div>
     <div class="msg" id="adm-el-msg" role="status"></div>
   </section>
+</div>
+<div class="sz" data-sz="Iscriviti">
   <div id="adm-in">
     <div class="adm-riga"><button class="btn rosso" type="button" id="adm-btn">Accesso admin</button>
       <p class="adm-nota">L'accesso amministrativo è protetto da password. Fai attenzione a quello che inserisci e modifichi.</p></div>
@@ -311,21 +321,28 @@ body.admin #adm-in{display:none}
     </form>
   </div>
   <p class="priv">I tuoi dati li vede solo chi organizza la cambusa. Nella scheda "La cambusa" compaiono soltanto i totali, mai i nomi.</p>
+  </div>
 </section>
 
 <section id="v-c" role="tabpanel" aria-labelledby="tab-c" hidden>
   <h2>La cambusa</h2>
+<div class="sz" data-sz="Pasti">
   <p class="lead" id="tot"></p>
   <div class="meal" id="chi"></div>
   <p class="upd" id="upd"></p>
+  </div>
   <div id="c-view">
+<div class="sz" data-sz="Menu">
   <div class="msg" id="c-msg" role="status" style="margin:0 0 14px"></div>
   <div class="tools"><button class="btn ghost" id="copy">Copia il riepilogo per WhatsApp</button><button class="btn" id="m-prop">Proponi un piatto</button><button class="btn ghost" id="m-edit">Modifica e approva il menu (chi organizza)</button></div>
   <div class="legend">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce. Le sigle si calcolano dagli ingredienti; chi organizza le controlla e approva il piatto.</div>
   <div id="meals"></div>
+  </div>
+<div class="sz" data-sz="Da portare">
   <h2 style="margin-top:26px">Da portare</h2>
   <p class="lead">Prima di comprare guarda la <a href="#dispensa" id="go-d">Dispensa</a>: qualcosa potrebbe esserci già. Tocca <b>Lo porto io</b> per segnarti: il tuo nome compare subito.</p>
   <div class="list" id="portare"></div>
+  </div>
   </div>
   <div id="m-pf" hidden><form id="pf" novalidate>
     <p class="lead" style="margin-top:0">Scrivi cosa prepari e gli ingredienti principali. La pagina capisce da sola a chi va bene il piatto; chi organizza poi lo approva.</p>
@@ -370,10 +387,14 @@ body.admin #adm-in{display:none}
     <div class="adm-bar" id="r-adm-bar" hidden><p>Modifica dei passaggi: tocca la <b>×</b> rossa per togliere un passaggio, <b>Modifica</b> per cambiarlo. Poi <b>Salva</b>.</p>
       <div class="tools" style="margin:8px 0 0"><button class="btn" type="button" id="r-adm-save">Salva</button><button class="btn ghost" type="button" id="r-adm-cancel">Annulla</button></div>
       <div class="msg" id="r-adm-msg" role="status"></div></div>
+<div class="sz" data-sz="Chi offre">
     <h3 class="sec">Chi offre un passaggio</h3>
     <div id="r-offerte"></div>
+</div>
+<div class="sz" data-sz="Chi cerca">
     <h3 class="sec">Chi cerca un passaggio</h3>
     <div id="r-cerche"></div>
+    </div>
     <p class="priv">Nomi e contatti li vede solo chi entra con la parola d'accesso del ritiro. Quando inizia il ritiro successivo, l'elenco si svuota.</p>
   </div>
   <div id="r-form" hidden><form id="rf" novalidate>
@@ -419,25 +440,34 @@ body.admin #adm-in{display:none}
   <h2>Statistiche</h2>
   <p class="lead">Solo tu vedi questa scheda. Qui c'è tutto l'archivio: le statistiche, tutti i ritiri con chi c'era e tutte le persone con i loro dati, senza aprire il foglio.</p>
   <div class="msg" id="st-msg" role="status"></div>
+<div class="sz" data-sz="Numeri">
   <div id="st-kpi" class="st-kpi"></div>
   <h3 class="grp" style="font-size:18px">Come mangiano <span class="count">(somma di tutti i ritiri, persone ai pasti)</span></h3>
   <div id="st-alim" class="list" style="padding:12px 16px"></div>
   <h3 class="grp" style="font-size:18px;margin-top:24px">Chi torna più spesso</h3>
   <div id="st-top" class="list" style="padding:12px 16px"></div>
+</div>
+<div class="sz" data-sz="In cucina">
   <h3 class="grp" style="font-size:18px;margin-top:24px">In cucina <span class="count">(tutti i menu, ritiro in corso compreso)</span></h3>
   <div id="st-cucina" class="list" style="padding:12px 16px"></div>
+</div>
+<div class="sz" data-sz="Ritiri">
   <h3 class="grp" style="font-size:18px;margin-top:24px">Ritiri <span class="count" id="st-nr"></span></h3>
   <div id="st-ritiri" class="list" style="padding:4px 16px"></div>
+</div>
+<div class="sz" data-sz="Persone">
   <h3 class="grp" style="font-size:18px;margin-top:24px">Persone <span class="count" id="st-np"></span></h3>
   <input type="search" id="st-cerca" placeholder="Cerca per nome o contatto" autocomplete="off" style="margin-bottom:10px">
   <div id="st-persone" class="list" style="padding:4px 16px"></div>
   <p class="priv">Come mangia e le intolleranze si vedono solo per chi ha messo la spunta "tieni i miei dati per i prossimi ritiri". Degli altri l'archivio tiene solo nome, contatto e ritiri.</p>
+  </div>
   <div class="tools"><button class="btn ghost small" type="button" id="st-csv">Scarica l'elenco delle persone (CSV, si apre con Excel)</button><button class="btn ghost small" type="button" id="st-agg">Aggiorna</button></div>
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <h2>Organizzazione ritiro</h2>
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio "Raduno". I partecipanti toccano "Informazioni sul ritiro" nella scheda Iscrizione e vedono una paginetta con ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
+<div class="sz" data-sz="Il ritiro">
     <h3 class="grp">Quando e dove</h3>
     <fieldset><label class="lab" for="ra-titolo">Titolo del ritiro <span class="hint">(facoltativo: compare in grande in cima al riquadro Informazioni)</span></label><input type="text" id="ra-titolo"></fieldset>
     <fieldset><label class="lab" for="ra-argomento">Argomento del seminario <span class="hint">(facoltativo: compare centrato sotto il titolo, in cima alle informazioni)</span></label><textarea id="ra-argomento" rows="2" placeholder="Es. Tre giorni di cerchi, meditazione e lavoro con la natura per…"></textarea></fieldset>
@@ -463,6 +493,8 @@ body.admin #adm-in{display:none}
       <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del seminario)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
       <fieldset><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
+</div>
+<div class="sz" data-sz="Accesso">
     <h3 class="grp">Parola d'accesso del ritiro</h3>
     <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni ritiro)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
     <h3 class="grp">Schede per i partecipanti</h3>
@@ -470,10 +502,14 @@ body.admin #adm-in{display:none}
     <div class="opts schede-on" id="ra-schede"></div>
     <h3 class="grp">WhatsApp</h3>
     <label class="opt"><input type="checkbox" id="ra-wa" checked><span>Mostra i collegamenti a WhatsApp<small>pulsante "WhatsApp" accanto a chi offre o cerca un passaggio, "Copia i passaggi per WhatsApp". Senza spunta spariscono: restano "Chiama" e l'email.</small></span></label>
+</div>
+<div class="sz" data-sz="Il ritiro|Accesso">
     <p class="priv" style="margin-top:0">Se cambi i pasti a ritiro già avviato, lo schema del menu si rifà con "Nuovo ritiro" qui sotto.</p>
     <div class="tools"><button class="btn" type="submit" id="ra-save">Salva il ritiro</button></div>
     <div class="msg" id="ra-msg" role="status"></div>
+    </div>
   </form>
+<div class="sz" data-sz="Nuovo ritiro">
   <h3 class="grp" style="font-size:18px;margin-top:30px">Nuovo ritiro</h3>
   <p class="lead">Chiude il ritiro in corso <b id="nr-ora"></b> e lo mette nell'archivio, poi apre quello nuovo. Le iscrizioni, il menu, "Da portare" e i passaggi ripartono da zero; le persone, la dispensa, il posto e gli altri dati restano.</p>
   <form id="nr-f" class="list" style="padding:16px" novalidate>
@@ -488,6 +524,8 @@ body.admin #adm-in{display:none}
   <h3 class="grp" style="font-size:18px;margin-top:30px">Archivio dei ritiri</h3>
   <p class="lead">Tutti i ritiri, dal più recente. Per ognuno restano solo i numeri; chi ha partecipato a cosa è nel foglio, schede <b>Persone</b> e <b>Partecipazioni</b>.</p>
   <div class="list" style="padding:12px 16px" id="ar-box"><p class="hint" id="ar-vuoto" style="margin:0">Carico l'archivio…</p><div id="ar-lista"></div></div>
+</div>
+<div class="sz" data-sz="Accesso">
   <h3 class="grp" style="font-size:18px;margin-top:30px">La tua password da organizzatore</h3>
   <p class="lead">Vale sempre, per tutti i ritiri. Per cambiarla serve quella attuale.</p>
   <form id="pw-f" class="list" style="padding:16px" novalidate>
@@ -499,6 +537,8 @@ body.admin #adm-in{display:none}
     <div class="tools" style="margin:0"><button class="btn" type="submit" id="pw-btn">Cambia la password</button></div>
     <div class="msg" id="pw-msg" role="status"></div>
   </form>
+</div>
+<div class="sz" data-sz="Foglio">
   <h3 class="grp" style="font-size:18px;margin-top:30px">Indirizzo del foglio (App web)</h3>
   <p class="lead">Serve solo se sposti il foglio Google su un altro account: incolla qui l'indirizzo della nuova App web (finisce con <b>/exec</b>). La pagina lo prova e poi lo usano tutti.</p>
   <div class="list" style="padding:16px" id="url-box">
@@ -508,6 +548,7 @@ body.admin #adm-in{display:none}
     <div class="msg" id="url-msg" role="status"></div>
     <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
   </div>
+</div>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore</button></div>
 </section>
 </main>
@@ -1269,7 +1310,7 @@ $("r-adm-save").onclick=async()=>{const m=$("r-adm-msg"),ids=[...rVia];m.classNa
   finally{$("r-adm-save").disabled=false}};
 /* modulo offro / cerco */
 let rEdit=null,rTipo="offro",rPosti=1,rDelOk=false;
-const rMode=m=>{$("r-view").hidden=m!=="view";$("r-form").hidden=m!=="form"};
+const rMode=m=>{$("r-view").hidden=m!=="view";$("r-form").hidden=m!=="form";if(m==="view"&&typeof mostraSezione==="function")mostraSezione($("v-p"),rTipo==="offro"?"Chi offre":"Chi cerca")};
 $("r-tratta").innerHTML=TRATTE.map(o=>opt("r-tratta","radio",o)).join("");
 const rTr=()=>(document.querySelector("input[name=r-tratta]:checked")||{}).value||"andata e ritorno";
 function rTratteShow(){const t=rTr();$("w-r-andata").hidden=!vaA(t);$("w-r-ritorno").hidden=!vaR(t)}
@@ -1337,7 +1378,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Ritiro (solo chi organizza) ---------- */
 function setOrg(c){mem.set("cerchio-codice-org",c);showOrgTab()}
-function showOrgTab(){aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
+function showOrgTab(){if(typeof aggiornaSezioni==="function")setTimeout(aggiornaSezioni,0);aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
 const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";caricaArchivio();
@@ -1519,6 +1560,22 @@ $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=
   const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
   const blob=new Blob(["\ufeff"+[H].concat(righe).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-cerchio-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
+/* ---- sezioni delle schede lunghe: barra verde in cima, si vede una sezione alla volta ---- */
+function initSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(panel=>{
+  const els=[...panel.querySelectorAll("[data-sz]")];if(!els.length||panel._sz)return;
+  const nomi=[];els.forEach(e=>e.dataset.sz.split("|").forEach(n=>{if(!nomi.includes(n))nomi.push(n)}));
+  let primo=els[0];while(primo.parentElement!==panel)primo=primo.parentElement;
+  const bar=document.createElement("div");bar.className="szbar";bar.setAttribute("aria-label","Sezioni");
+  nomi.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.dataset.n=n;
+    b.onclick=()=>{mostraSezione(panel,n);const t=bar.getBoundingClientRect().top;if(t<0)window.scrollBy(0,t)};bar.appendChild(b)});
+  panel.insertBefore(bar,primo);panel._sz={bar,els,nomi,ora:nomi[0]};mostraSezione(panel,nomi[0])})}
+function mostraSezione(panel,n){const z=panel._sz;if(!z)return;
+  const adm=document.body.classList.contains("admin"),ok=x=>adm||!z.els.some(e=>e.dataset.sz.split("|").includes(x)&&e.hasAttribute("data-solo-admin"));
+  if(!ok(n))n=z.nomi.find(ok);z.ora=n;
+  z.bar.querySelectorAll("button").forEach(b=>{b.hidden=!ok(b.dataset.n);b.setAttribute("aria-current",String(b.dataset.n===n))});
+  z.els.forEach(e=>e.classList.toggle("sz-off",!e.dataset.sz.split("|").includes(n)))}
+function aggiornaSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(p=>{if(p._sz)mostraSezione(p,p._sz.ora)})}
+initSezioni();
 let pwInCorso=false;
 $("pw-f").addEventListener("submit",async e=>{e.preventDefault();if(pwInCorso)return;const m=$("pw-msg");m.className="msg";
   const vecchia=$("pw-old").value.trim(),nuova=$("pw-new").value.trim();
