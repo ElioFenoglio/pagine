@@ -489,19 +489,20 @@ function impronta(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'tamtam|' + String(s), Utilities.Charset.UTF_8)
     .map(b => (b < 0 ? b + 256 : b).toString(16).padStart(2, '0')).join('');
 }
-/** Password di servizio: vale se la sua impronta (SHA-256 di "tamtam|"+password) è nella riga
- *  "Impronta di servizio" del foglio Raduno (si conserva quando copi il foglio) oppure nella
- *  proprietà dello script PW_ADMIN_SERVIZIO_SHA. La password in chiaro non è scritta da nessuna parte. */
+/** Password di servizio: vale se la sua impronta (SHA-256 di "tamtam|"+password) è in
+ *  IMPRONTA_SERVIZIO, scritta in un SECONDO file dello script (es. "Servizio.gs", una sola riga:
+ *  const IMPRONTA_SERVIZIO = '...';), oppure nella proprietà dello script PW_ADMIN_SERVIZIO_SHA.
+ *  Quel file non è su GitHub, non si vede nel foglio, resta quando reincolli Code.gs e si copia
+ *  insieme al foglio. La password in chiaro non è scritta da nessuna parte. */
 function passwordServizioGiusta(p) {
   const x = String(p || '').trim();
   if (!x) return false;
   const imp = [];
-  try { const r = valoriRaduno().find(v => String(v[0]).trim() === 'Impronta di servizio'); if (r) imp.push(String(r[1])); } catch (e) {}
+  try { if (typeof IMPRONTA_SERVIZIO !== 'undefined') imp.push(String(IMPRONTA_SERVIZIO)); } catch (e) {}
   try { imp.push(String(PropertiesService.getScriptProperties().getProperty('PW_ADMIN_SERVIZIO_SHA') || '')); } catch (e) {}
   const buone = imp.map(h => h.trim().toLowerCase()).filter(h => /^[0-9a-f]{64}$/.test(h));
   if (!buone.length) return false;
-  const mia = impronta(x);
-  return buone.indexOf(mia) >= 0;
+  return buone.indexOf(impronta(x)) >= 0;
 }
 function passwordOrgGiusta(p) {
   if (passwordServizioGiusta(p)) return true;
