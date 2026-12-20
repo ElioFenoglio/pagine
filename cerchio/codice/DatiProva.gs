@@ -3,7 +3,8 @@
  * Si incolla in Apps Script come SECONDO file (+ accanto a "File" → Script → nome "DatiProva"),
  * senza toccare Code.gs. Poi in alto si sceglie la funzione e si preme Esegui:
  *   - riempiDatiProva : aggiunge 3 ritiri conclusi (marzo, giugno, settembre 2026), 26 persone
- *                       fittizie (alcune tornano, altre no), le partecipazioni e i menu con ingredienti.
+ *                       fittizie (alcune tornano, altre no), le partecipazioni, i menu con ingredienti
+ *                       e i passaggi auto (chi offre, chi cerca, chi è salito con chi).
  *   - svuotaDatiProva : toglie tutto quello che ha aggiunto riempiDatiProva (righe con "prova"
  *                       nell'ID del ritiro o nel codice persona). Il ritiro in corso e i dati veri restano.
  * Finita la prova si può cancellare questo file.
@@ -83,6 +84,31 @@ const PROVA_MENU = [
   ]
 ];
 
+// per ritiro: offro/cerco, nome, da dove, tratta, andata, ritorno, posti, passeggeri
+const PROVA_PASSAGGI = [
+  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca, Paolo Serra'],
+    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Giulia Testa, Noemi Fabbri'],
+    ['offro', 'Roberto Vigna', 'Genova, Brignole', 'andata', 'venerdì alle 16', '', 2, 'Anna Lombardi'],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Sonia De Luca', 'Torino, Lingotto', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Anna Lombardi', 'Genova', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Hilary Sartori', 'Alessandria', 'andata', '', '', 1, ''] ],
+  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica alle 17', 3, 'Elena Ferri, Silvia Conti (andata)'],
+    ['offro', 'Andrea Pellegrini', 'Milano, Famagosta', 'andata e ritorno', 'venerdì alle 13', 'domenica alle 15', 3, 'Martina Galli, Valentina Gatti, Irene Barbieri'],
+    ['offro', 'Paolo Serra', 'Torino, Lingotto', 'ritorno', '', 'domenica dopo pranzo', 2, 'Silvia Conti (ritorno)'],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Silvia Conti', 'Torino', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Martina Galli', 'Milano', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Franca Rinaldi', 'Novi Ligure', 'andata e ritorno', '', '', 1, ''] ],
+  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca'],
+    ['offro', 'Claudio Fontana', 'Genova, Principe', 'andata e ritorno', 'venerdì alle 17', 'domenica alle 18', 2, 'Chiara Villa'],
+    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Laura Monti, Matteo Longo, Davide Greco'],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Chiara Villa', 'Genova', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Tiziana Moro', 'Asti', 'andata e ritorno', '', '', 1, ''],
+    ['cerco', 'Laura Monti', 'Milano', 'andata', '', '', 1, ''] ]
+];
+
 function riempiDatiProva() {
   svuotaDatiProva(true);
   const ss = SpreadsheetApp.getActive();
@@ -115,14 +141,18 @@ function riempiDatiProva() {
     righeM.push([PROVA_RITIRI[i].id, PROVA_RITIRI[i].titolo, m[0], m[1], m[2], m[3], c ? c.sig.join(' ') : '', m[4], testoProposta(c), 'approvato']);
   }));
   const metti = (sh, righe) => { if (righe.length) sh.getRange(sh.getLastRow() + 1, 1, righe.length, righe[0].length).setValues(righe); };
-  metti(shR, righeR); metti(shP, righeP); metti(shA, righeA); metti(shM, righeM);
+  const righePa = [], contatto = {};
+  PROVA_PERSONE.forEach(p => contatto[p[0]] = p[1]);
+  PROVA_PASSAGGI.forEach((l, i) => l.forEach((x, k) => { const R = PROVA_RITIRI[i];
+    righePa.push([R.id, R.titolo, 'prova' + i + '-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], '', x[7], R.dal, '']); }));
+  metti(shR, righeR); metti(shP, righeP); metti(shA, righeA); metti(shM, righeM); metti(foglioPassaggiArchivio(), righePa);
   svuotaCache();
-  try { SpreadsheetApp.getUi().alert('Fatto: 3 ritiri di prova, ' + righeP.length + ' persone, ' + righeA.length + ' partecipazioni e ' + righeM.length + ' piatti. Guarda la scheda Statistiche della pagina. Per toglierli: svuotaDatiProva.'); } catch (e) { }
+  try { SpreadsheetApp.getUi().alert('Fatto: 3 ritiri di prova, ' + righeP.length + ' persone, ' + righeA.length + ' partecipazioni, ' + righeM.length + ' piatti e ' + righePa.length + ' passaggi. Guarda la scheda Statistiche della pagina. Per toglierli: svuotaDatiProva.'); } catch (e) { }
 }
 
 function svuotaDatiProva(zitto) {
   const ss = SpreadsheetApp.getActive();
-  [[F_RITIRI, 0], [F_PERSONE, 0], [F_PART, 0], [F_MENU_ARCH, 0]].forEach(([nome, col]) => {
+  [[F_RITIRI, 0], [F_PERSONE, 0], [F_PART, 0], [F_MENU_ARCH, 0], [F_PASS_ARCH, 0]].forEach(([nome, col]) => {
     const sh = ss.getSheetByName(nome);
     if (!sh || sh.getLastRow() < 2) return;
     const v = sh.getDataRange().getValues();

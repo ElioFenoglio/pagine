@@ -451,6 +451,10 @@ body.admin #adm-in{display:none}
   <h3 class="grp" style="font-size:18px;margin-top:24px">In cucina <span class="count">(tutti i menu, ritiro in corso compreso)</span></h3>
   <div id="st-cucina" class="list" style="padding:12px 16px"></div>
 </div>
+<div class="sz" data-sz="Passaggi">
+  <h3 class="grp" style="font-size:18px;margin-top:24px">Passaggi auto <span class="count">(tutti i ritiri, quello in corso compreso)</span></h3>
+  <div id="st-pass" class="list" style="padding:12px 16px"></div>
+  </div>
 <div class="sz" data-sz="Ritiri">
   <h3 class="grp" style="font-size:18px;margin-top:24px">Ritiri <span class="count" id="st-nr"></span></h3>
   <div id="st-ritiri" class="list" style="padding:4px 16px"></div>
@@ -811,7 +815,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=1;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=2;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -1478,13 +1482,20 @@ DEMO_STORICO["Menu dei ritiri"]={intestazioni:["ID ritiro","Ritiro","Pasto","Por
   ["R-2026-06-19","Solstizio nel bosco","Venerdì sera","Primo","Zuppa di lenticchie","Elena","VG GF SL","lenticchie, carote, cipolla","","approvato"],
   ["R-2026-06-19","Solstizio nel bosco","Sabato pranzo","Primo","Cous cous di verdure","Silvia","VG SL","cous cous, zucchine, carote, ceci","","approvato"],
   ["R-2026-06-19","Solstizio nel bosco","Sabato sera","Secondo","Pollo al limone","Marco","GF SL C","pollo, limone, rosmarino","","approvato"]]};
+DEMO_STORICO["Passaggi dei ritiri"]={intestazioni:["ID ritiro","Ritiro","Codice","Offro o cerco","Nome","Contatto","Da dove","Tratta","Andata","Ritorno","Posti","Note","Passeggeri"],righe:[
+  ["R-2026-03-20","Equinozio di primavera","a","offro","Marco","","Torino, Porta Susa","andata e ritorno","venerdì 15","domenica 16","3","","Elena, Silvia"],
+  ["R-2026-03-20","Equinozio di primavera","b","cerco","Elena","","Torino","andata e ritorno","","","1","",""],
+  ["R-2026-03-20","Equinozio di primavera","c","cerco","Silvia","","Torino, Lingotto","andata","","","1","",""],
+  ["R-2026-06-19","Solstizio nel bosco","d","offro","Marco","","Torino","andata e ritorno","","","2","","Elena (andata)"],
+  ["R-2026-06-19","Solstizio nel bosco","e","offro","Roberto V.","","Genova, Brignole","andata e ritorno","","","3","","Silvia"],
+  ["R-2026-06-19","Solstizio nel bosco","f","cerco","Silvia","","Genova","andata e ritorno","","","1","",""]]};
 let ST=null;
 const ALIM_NOME={tutto:"mangia di tutto",carne_poco:"poca carne",vegetariano:"vegetariano",vegano:"vegano"};
 const INT_NOME={celiachia:"celiachia",glutine:"sensibilità al glutine",lattosio:"lattosio",frutta_guscio:"frutta a guscio",altro:"altro"};
 async function caricaStorico(){const m=$("st-msg");m.className="msg";
   if(!ST){m.textContent="Carico le statistiche…";}
-  try{const nomi=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu"],F={};
-    const rr=!API_URL?nomi.map(n=>DEMO_STORICO[n]?{ok:true,...DEMO_STORICO[n]}:{ok:true,intestazioni:["Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:(D.menu||[]).map(m=>[m.pasto,m.portata,m.piatto,m.chi,(m.adatto||[]).join(" "),m.ingredienti,"",m.stato])}):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
+  try{const nomi=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"],F={};
+    const rr=!API_URL?nomi.map(n=>DEMO_STORICO[n]?{ok:true,...DEMO_STORICO[n]}:n==="Passaggi"?{ok:true,intestazioni:["Codice","Offro o cerco","Nome","Contatto","Da dove","Tratta","Andata","Ritorno","Posti","Note","Passeggeri"],righe:(D.passaggi||[]).map(x=>[x.id,x.tipo,x.nome,"",x.da,x.tratta,"","",x.posti,"",(x.passeggeri||[]).map(q=>q.nome||q).join(", ")])}:{ok:true,intestazioni:["Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:(D.menu||[]).map(m=>[m.pasto,m.portata,m.piatto,m.chi,(m.adatto||[]).join(" "),m.ingredienti,"",m.stato])}):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
     rr.forEach((r,i)=>{if(!r.ok&&i>=3){r={ok:true,intestazioni:[],righe:[]}}if(!r.ok)throw new Error(/password/i.test(r.errore||"")?r.errore:"Non trovo il foglio "+nomi[i]+": nel foglio Google scegli Cerchio → Prepara il foglio.");
       F[nomi[i]]=(r.righe||[]).map(x=>Object.fromEntries(r.intestazioni.map((h,j)=>[h,x[j]??""])))});
     ST=F;m.textContent="";disegnaStorico();
@@ -1509,8 +1520,31 @@ function disegnaStorico(){if(!ST)return;
     const date=r["Dal"]?(r["Al"]&&r["Al"]!==r["Dal"]?dataBreve(r["Dal"])+" – "+dataBreve(r["Al"]):dataBreve(r["Dal"])):"";
     return `<details><summary>${esc(r.Titolo||"(senza titolo)")} ${r.Stato==="in corso"?'<span class="count">· in corso</span>':""}<br><small>${esc([date,r.Posto,n(r["Iscrizioni"])+" iscrizioni, "+n(r["Persone ai pasti"])+" ai pasti"].filter(Boolean).join(" · "))}</small></summary>
       <div class="st-det"><p>Vegetariani ${n(r.Vegetariani)} (vegani ${n(r.Vegani)}) · senza glutine ${n(r["Senza glutine"])} · senza lattosio ${n(r["Senza lattosio"])}</p>
-      ${r.Argomento?`<p>${esc(r.Argomento)}</p>`:""}<p><b>Chi c'era:</b> ${chi.length?chi.map(a=>esc(a.Nome)+(n(a.Persone)>1?" ("+n(a.Persone)+")":"")).join(", "):"nessuno"}</p>${menuDi(r["ID ritiro"],R)}<p class="hint">${esc(r["ID ritiro"])}</p></div></details>`}).join("")||`<p class="hint">Ancora nessun ritiro.</p>`;
-  disegnaCucina(R);disegnaPersone();}
+      ${r.Argomento?`<p>${esc(r.Argomento)}</p>`:""}<p><b>Chi c'era:</b> ${chi.length?chi.map(a=>esc(a.Nome)+(n(a.Persone)>1?" ("+n(a.Persone)+")":"")).join(", "):"nessuno"}</p>${menuDi(r["ID ritiro"],R)}${(()=>{const q=passaggiTutti(R).filter(x=>x["ID ritiro"]===r["ID ritiro"]);return q.length?`<p><b>Passaggi:</b> ${q.map(x=>esc(x.Nome)+(/^off/i.test(String(x["Offro o cerco"]))?" offre "+(Number(x.Posti)||0)+" posti":" cerca")+(x["Da dove"]?" da "+esc(String(x["Da dove"]).split(",")[0]):"")).join("; ")}</p>`:""})()}<p class="hint">${esc(r["ID ritiro"])}</p></div></details>`}).join("")||`<p class="hint">Ancora nessun ritiro.</p>`;
+  disegnaCucina(R);disegnaPassaggiSt(R);disegnaPersone();}
+/* passaggi auto: archivio dei ritiri conclusi + quelli del ritiro in corso */
+function passaggiTutti(R){const inCorso=(R.find(r=>r.Stato==="in corso")||{})["ID ritiro"]||"";
+  return (ST["Passaggi dei ritiri"]||[]).concat((ST.Passaggi||[]).map(x=>({...x,"ID ritiro":inCorso}))).filter(x=>String(x.Nome||"").trim())}
+function disegnaPassaggiSt(R){const B=$("st-pass"),L=passaggiTutti(R);
+  if(!L.length){B.innerHTML='<p class="hint" style="margin:0">Ancora nessun passaggio.</p>';return}
+  const norm=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," "),n=x=>Number(x)||0;
+  const off=L.filter(x=>/^off/i.test(String(x["Offro o cerco"]))),cer=L.filter(x=>!/^off/i.test(String(x["Offro o cerco"])));
+  const saliti=[];off.forEach(x=>String(x.Passeggeri||"").split(",").map(q=>q.replace(/\(.*?\)/g,"").trim()).filter(Boolean).forEach(q=>saliti.push({x,q})));
+  const posti=off.reduce((s,x)=>s+n(x.Posti),0);
+  const conta=(lista,chiave)=>{const c={};lista.forEach(v=>{const et=chiave(v);if(!et)return;const k=norm(et);(c[k]=c[k]||{n:0,et}).n++});return Object.values(c).sort((a,b)=>b.n-a.n||a.et.localeCompare(b.et))};
+  const zona=v=>String(v["Da dove"]||"").split(/[,(–-]/)[0].trim().replace(/^./,c=>c.toUpperCase());
+  const barre=(lista,suff,max)=>{lista=lista.slice(0,8);const m=max||((lista[0]||{}).n||1);return lista.map(x=>`<div class="st-bar"><em>${esc(x.et)}</em><i style="width:${Math.round(x.n/m*55)}%"></i><span>${x.n} ${x.n===1?suff[0]:suff[1]}</span></div>`).join("")};
+  const tratte=conta(L,v=>String(v.Tratta||"andata e ritorno").trim());
+  const perRit=R.slice().sort((a,b)=>String(b["Dal"]).localeCompare(String(a["Dal"]))).map(r=>{const q=L.filter(x=>x["ID ritiro"]===r["ID ritiro"]);
+    const no=q.filter(x=>/^off/i.test(String(x["Offro o cerco"]))).length,nc=q.length-no;return q.length?`<p style="margin:2px 0;font-size:14px"><b>${esc(r.Titolo)}</b>: ${no} ${no===1?"offerta":"offerte"}, ${nc} ${nc===1?"richiesta":"richieste"}</p>`:""}).join("");
+  B.innerHTML=`<div class="st-kpi" style="margin-bottom:10px"><div><b>${off.length}</b><span>passaggi offerti</span></div><div><b>${posti}</b><span>posti in macchina offerti</span></div>
+    <div><b>${cer.length}</b><span>passaggi cercati</span></div><div><b>${saliti.length}</b><span>persone salite in macchina</span></div></div>
+    <h4 style="margin:10px 0 4px">Da dove si parte più spesso</h4>${barre(conta(L,zona),["passaggio","passaggi"])}
+    <h4 style="margin:14px 0 4px">Chi offre più passaggi</h4>${off.length?barre(conta(off,v=>String(v.Nome).trim()),["volta","volte"]):'<p class="hint" style="margin:0">Nessuno.</p>'}
+    <h4 style="margin:14px 0 4px">Chi cerca più spesso un passaggio</h4>${cer.length?barre(conta(cer,v=>String(v.Nome).trim()),["volta","volte"]):'<p class="hint" style="margin:0">Nessuno.</p>'}
+    ${saliti.length?`<h4 style="margin:14px 0 4px">Chi sale più spesso in macchina con altri</h4>${barre(conta(saliti,v=>v.q),["volta","volte"])}`:""}
+    <h4 style="margin:14px 0 4px">Viaggi</h4><p style="margin:0;font-size:14px">${tratte.map(t=>esc(t.et)+" "+t.n).join(" · ")}</p>
+    ${perRit?`<h4 style="margin:14px 0 4px">Per ritiro</h4>${perRit}`:""}`}
 /* piatti, ingredienti e cuochi da tutti i menu (archiviati + quello in corso, solo i piatti approvati) */
 const SIGLA_NOME={VG:"vegani",V:"vegetariani",GF:"senza glutine",SL:"senza lattosio",C:"con carne",P:"con pesce"};
 function menuDi(id,R){const inCorso=(R.find(r=>r.Stato==="in corso")||{})["ID ritiro"];

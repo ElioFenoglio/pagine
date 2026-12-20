@@ -14,6 +14,7 @@
  *                      esplicito a tenerle per i prossimi ritiri (spunta nel modulo); senza, solo nome e contatto.
  *  - Partecipazioni  : chi ha partecipato a quale ritiro (ID ritiro, persona, pasti), senza dati sanitari.
  *  - Menu dei ritiri : il menu di ogni ritiro concluso, con l'ID del ritiro.
+ *  - Passaggi dei ritiri : i passaggi auto di ogni ritiro concluso (offerte, richieste, chi è salito).
  * Il ritiro in corso usa i fogli di sempre (Raduno, Iscrizioni, Menu, Passaggi…): "Nuovo ritiro"
  * chiude quello in corso nell'archivio, svuota i fogli del ritiro e apre il nuovo con titolo e data.
  *
@@ -42,7 +43,7 @@
  *                  Basta la parola d'accesso; ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
  */
 
-const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_MENU_ARCH = 'Menu dei ritiri';
+const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_MENU_ARCH = 'Menu dei ritiri', F_PASS_ARCH = 'Passaggi dei ritiri';
 const INTEST_RITIRI = ['ID ritiro', 'Titolo', 'Argomento', 'Dal', 'Al', 'Posto', 'Stato', 'Iscrizioni', 'Persone ai pasti',
   'Vegetariani', 'Vegani', 'Senza glutine', 'Senza lattosio', 'Creato il', 'Concluso il'];
 const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione', 'Ultima iscrizione', 'Ritiri',
@@ -59,7 +60,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 1;
+const VERSIONE = 2;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri")
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -125,6 +126,7 @@ function prepara() {
   crea(F_PERSONE, [INTEST_PERSONE]).getRange('A:C').setNumberFormat('@');
   crea(F_PART, [INTEST_PART]).getRange('A:A').setNumberFormat('@');
   crea(F_MENU_ARCH, [['ID ritiro', 'Ritiro'].concat(INTEST_MENU)]);
+  foglioPassaggiArchivio();
   crea(F_DISP, [
     ['Cosa', 'Quantità', 'Scade il', 'Note'],
     ['Caffè', '1 pacco', '', ''],
@@ -278,6 +280,14 @@ function creaNuovoRitiro(x) {
     if (righe.length) ma.getRange(ma.getLastRow() + 1, 1, righe.length, INTEST_MENU.length + 2)
       .setValues(righe.map(r => [vecchio, Rv.titolo].concat(r)));
   }
+  // anche i passaggi (senza la chiave del telefono di chi li ha scritti)
+  const pa0 = ss.getSheetByName(F_PASS), paA = foglioPassaggiArchivio();
+  if (pa0 && pa0.getLastRow() > 1) {
+    const v = pa0.getRange(2, 1, pa0.getLastRow() - 1, INTEST_PASS.length).getValues().filter(r => String(r[2]).trim());
+    const iCh = INTEST_PASS.indexOf('Chiave');
+    if (v.length) paA.getRange(paA.getLastRow() + 1, 1, v.length, INTEST_PASS.length + 1)
+      .setValues(v.map(r => [vecchio, Rv.titolo].concat(r.filter((x, k) => k !== iCh))));
+  }
   // 2. si svuotano i fogli del ritiro
   const sh = ss.getSheetByName(F_ISCR);
   if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
@@ -303,6 +313,18 @@ function creaNuovoRitiro(x) {
   aggiornaRitiro('in corso');
   svuotaCache();
   return { ok: true, id: id, titolo: titolo, precedente: vecchio };
+}
+/** Il foglio d'archivio dei passaggi (lo crea se manca: così basta reincollare il codice). */
+function foglioPassaggiArchivio() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_PASS_ARCH);
+  if (!sh) {
+    const int = ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave'));
+    sh = ss.insertSheet(F_PASS_ARCH);
+    sh.getRange(1, 1, 1, int.length).setValues([int]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
 }
 /** Dalla pagina (scheda Organizzazione ritiro): solo con la password organizzatore. */
 function nuovoRitiroDallaPagina(d) {
