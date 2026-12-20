@@ -240,7 +240,7 @@ body.admin #adm-in{display:none}
     <button role="tab" id="tab-c" aria-selected="false" aria-controls="v-c">La cambusa</button>
     <button role="tab" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
     <button role="tab" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Organizzazione ritiro</button>
-    <button role="tab" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Storico</button>
+    <button role="tab" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Statistiche</button>
   </nav>
 </div></header>
 <main class="wrap">
@@ -416,7 +416,7 @@ body.admin #adm-in{display:none}
   </div>
 </section>
 <section id="v-s" role="tabpanel" aria-labelledby="tab-s" hidden>
-  <h2>Storico</h2>
+  <h2>Statistiche</h2>
   <p class="lead">Solo tu vedi questa scheda. Qui c'è tutto l'archivio: le statistiche, tutti i ritiri con chi c'era e tutte le persone con i loro dati, senza aprire il foglio.</p>
   <div class="msg" id="st-msg" role="status"></div>
   <div id="st-kpi" class="st-kpi"></div>
@@ -424,6 +424,8 @@ body.admin #adm-in{display:none}
   <div id="st-alim" class="list" style="padding:12px 16px"></div>
   <h3 class="grp" style="font-size:18px;margin-top:24px">Chi torna più spesso</h3>
   <div id="st-top" class="list" style="padding:12px 16px"></div>
+  <h3 class="grp" style="font-size:18px;margin-top:24px">In cucina <span class="count">(tutti i menu, ritiro in corso compreso)</span></h3>
+  <div id="st-cucina" class="list" style="padding:12px 16px"></div>
   <h3 class="grp" style="font-size:18px;margin-top:24px">Ritiri <span class="count" id="st-nr"></span></h3>
   <div id="st-ritiri" class="list" style="padding:4px 16px"></div>
   <h3 class="grp" style="font-size:18px;margin-top:24px">Persone <span class="count" id="st-np"></span></h3>
@@ -1428,17 +1430,24 @@ const DEMO_STORICO={
     ["R-2026-06-19","Solstizio nel bosco","2026-06-19","P-1","Elena","1","","2026-06-01","e"],["R-2026-06-19","Solstizio nel bosco","2026-06-19","P-2","Marco","1","","2026-06-02","f"],
     ["R-2026-06-19","Solstizio nel bosco","2026-06-19","P-3","Silvia","1","","2026-06-10","g"],["R-2026-11-06","Alleanze Evolutive","2026-11-06","P-1","Elena","1","","2026-10-20","h"],
     ["R-2026-11-06","Alleanze Evolutive","2026-11-06","P-2","Marco","2","","2026-10-21","i"],["R-2026-11-06","Alleanze Evolutive","2026-11-06","P-5","Tiziana","1","","2026-10-25","l"]]}};
+DEMO_STORICO["Menu dei ritiri"]={intestazioni:["ID ritiro","Ritiro","Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:[
+  ["R-2026-03-20","Equinozio di primavera","Venerdì sera","Primo","Zuppa di lenticchie","Elena","VG GF SL","lenticchie, carote, sedano, cipolla","","approvato"],
+  ["R-2026-03-20","Equinozio di primavera","Sabato pranzo","Primo","Pasta al pesto","Marco","V","pasta, basilico, pinoli, parmigiano","","approvato"],
+  ["R-2026-03-20","Equinozio di primavera","Sabato sera","Secondo","Frittata di verdure","Silvia","V GF","uova, zucchine, cipolla","","approvato"],
+  ["R-2026-06-19","Solstizio nel bosco","Venerdì sera","Primo","Zuppa di lenticchie","Elena","VG GF SL","lenticchie, carote, cipolla","","approvato"],
+  ["R-2026-06-19","Solstizio nel bosco","Sabato pranzo","Primo","Cous cous di verdure","Silvia","VG SL","cous cous, zucchine, carote, ceci","","approvato"],
+  ["R-2026-06-19","Solstizio nel bosco","Sabato sera","Secondo","Pollo al limone","Marco","GF SL C","pollo, limone, rosmarino","","approvato"]]};
 let ST=null;
 const ALIM_NOME={tutto:"mangia di tutto",carne_poco:"poca carne",vegetariano:"vegetariano",vegano:"vegano"};
 const INT_NOME={celiachia:"celiachia",glutine:"sensibilità al glutine",lattosio:"lattosio",frutta_guscio:"frutta a guscio",altro:"altro"};
 async function caricaStorico(){const m=$("st-msg");m.className="msg";
-  if(!ST){m.textContent="Carico lo storico…";}
-  try{const nomi=["Ritiri","Persone","Partecipazioni"],F={};
-    const rr=!API_URL?nomi.map(n=>({ok:true,...DEMO_STORICO[n]})):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
-    rr.forEach((r,i)=>{if(!r.ok)throw new Error(/password/i.test(r.errore||"")?r.errore:"Non trovo il foglio "+nomi[i]+": nel foglio Google scegli Cerchio → Prepara il foglio.");
-      F[nomi[i]]=r.righe.map(x=>Object.fromEntries(r.intestazioni.map((h,j)=>[h,x[j]??""])))});
+  if(!ST){m.textContent="Carico le statistiche…";}
+  try{const nomi=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu"],F={};
+    const rr=!API_URL?nomi.map(n=>DEMO_STORICO[n]?{ok:true,...DEMO_STORICO[n]}:{ok:true,intestazioni:["Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:(D.menu||[]).map(m=>[m.pasto,m.portata,m.piatto,m.chi,(m.adatto||[]).join(" "),m.ingredienti,"",m.stato])}):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
+    rr.forEach((r,i)=>{if(!r.ok&&i>=3){r={ok:true,intestazioni:[],righe:[]}}if(!r.ok)throw new Error(/password/i.test(r.errore||"")?r.errore:"Non trovo il foglio "+nomi[i]+": nel foglio Google scegli Cerchio → Prepara il foglio.");
+      F[nomi[i]]=(r.righe||[]).map(x=>Object.fromEntries(r.intestazioni.map((h,j)=>[h,x[j]??""])))});
     ST=F;m.textContent="";disegnaStorico();
-  }catch(e){m.textContent=e.message||"Non riesco a leggere lo storico. Riprova.";m.className="msg ko"}}
+  }catch(e){m.textContent=e.message||"Non riesco a leggere le statistiche. Riprova.";m.className="msg ko"}}
 function disegnaStorico(){if(!ST)return;
   const R=ST.Ritiri.filter(x=>x["ID ritiro"]),P=ST.Persone.filter(x=>x["Codice persona"]),A=ST.Partecipazioni.filter(x=>x["ID ritiro"]);
   const titolo={};R.forEach(r=>titolo[r["ID ritiro"]]=r);
@@ -1459,8 +1468,36 @@ function disegnaStorico(){if(!ST)return;
     const date=r["Dal"]?(r["Al"]&&r["Al"]!==r["Dal"]?dataBreve(r["Dal"])+" – "+dataBreve(r["Al"]):dataBreve(r["Dal"])):"";
     return `<details><summary>${esc(r.Titolo||"(senza titolo)")} ${r.Stato==="in corso"?'<span class="count">· in corso</span>':""}<br><small>${esc([date,r.Posto,n(r["Iscrizioni"])+" iscrizioni, "+n(r["Persone ai pasti"])+" ai pasti"].filter(Boolean).join(" · "))}</small></summary>
       <div class="st-det"><p>Vegetariani ${n(r.Vegetariani)} (vegani ${n(r.Vegani)}) · senza glutine ${n(r["Senza glutine"])} · senza lattosio ${n(r["Senza lattosio"])}</p>
-      ${r.Argomento?`<p>${esc(r.Argomento)}</p>`:""}<p><b>Chi c'era:</b> ${chi.length?chi.map(a=>esc(a.Nome)+(n(a.Persone)>1?" ("+n(a.Persone)+")":"")).join(", "):"nessuno"}</p><p class="hint">${esc(r["ID ritiro"])}</p></div></details>`}).join("")||`<p class="hint">Ancora nessun ritiro.</p>`;
-  disegnaPersone();}
+      ${r.Argomento?`<p>${esc(r.Argomento)}</p>`:""}<p><b>Chi c'era:</b> ${chi.length?chi.map(a=>esc(a.Nome)+(n(a.Persone)>1?" ("+n(a.Persone)+")":"")).join(", "):"nessuno"}</p>${menuDi(r["ID ritiro"],R)}<p class="hint">${esc(r["ID ritiro"])}</p></div></details>`}).join("")||`<p class="hint">Ancora nessun ritiro.</p>`;
+  disegnaCucina(R);disegnaPersone();}
+/* piatti, ingredienti e cuochi da tutti i menu (archiviati + quello in corso, solo i piatti approvati) */
+const SIGLA_NOME={VG:"vegani",V:"vegetariani",GF:"senza glutine",SL:"senza lattosio",C:"con carne",P:"con pesce"};
+function menuDi(id,R){const inCorso=(R.find(r=>r.Stato==="in corso")||{})["ID ritiro"];
+  const l=(id===inCorso?(ST.Menu||[]).filter(m=>!/^da/i.test(String(m.Stato||"").trim())):(ST["Menu dei ritiri"]||[]).filter(m=>m["ID ritiro"]===id)).filter(m=>String(m.Piatto||"").trim()&&!/^resti$/i.test(String(m.Portata||"").trim()));
+  return l.length?`<p><b>Menu:</b> ${l.map(m=>esc(m.Piatto)+(m.Chi?" ("+esc(m.Chi)+")":"")).join(", ")}</p>`:""}
+function disegnaCucina(R){
+  const inCorso=(R.find(r=>r.Stato==="in corso")||{})["ID ritiro"]||"";
+  const arch=(ST["Menu dei ritiri"]||[]).filter(m=>String(m.Piatto||"").trim());
+  const ora=(ST.Menu||[]).filter(m=>String(m.Piatto||"").trim()&&!/^da/i.test(String(m.Stato||"").trim())).map(m=>({...m,"ID ritiro":inCorso}));
+  const tutti=arch.concat(ora).filter(m=>!/^resti$/i.test(String(m.Portata||"").trim()));
+  const B=$("st-cucina");if(!tutti.length){B.innerHTML='<p class="hint" style="margin:0">Ancora nessun piatto nei menu.</p>';return}
+  const norm=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+  const conta=(lista)=>{const c={};lista.forEach(([k,et])=>{if(!k)return;(c[k]=c[k]||{n:0,et,rit:new Set()}).n++});return c};
+  const piatti={};tutti.forEach(m=>{const k=norm(m.Piatto);(piatti[k]=piatti[k]||{n:0,et:String(m.Piatto).trim(),rit:new Set()}).n++;piatti[k].rit.add(m["ID ritiro"])});
+  const ingr={};tutti.forEach(m=>String(m.Ingredienti||"").split(/[,;\n]+/).map(x=>x.replace(/\b\d+([.,]\d+)?\s*(g|gr|kg|ml|cl|l)\b/gi,"").trim()).filter(x=>x.length>1).forEach(x=>{const k=norm(x);(ingr[k]=ingr[k]||{n:0,et:x}).n++}));
+  const cuochi={};tutti.forEach(m=>String(m.Chi||"").split(/[,;+&\/]|\be\b/).map(x=>x.trim()).filter(x=>x&&!/^tutti$/i.test(x)).forEach(x=>{const k=norm(x);(cuochi[k]=cuochi[k]||{n:0,et:x}).n++}));
+  const sig={};tutti.forEach(m=>String(m["Adatto a (VG V GF SL C P)"]||"").toUpperCase().split(/[\s,]+/).filter(x=>SIGLA_NOME[x]).concat([]).reduce((l,x)=>{l.push(x);if(x==="VG"&&!l.includes("V"))l.push("V");return l},[]).filter((x,i,l)=>l.indexOf(x)===i).forEach(x=>sig[x]=(sig[x]||0)+1));
+  const port={};tutti.forEach(m=>{const k=String(m.Portata||"").trim()||"altro";port[k]=(port[k]||0)+1});
+  const top=(o,n)=>Object.values(o).sort((a,b)=>b.n-a.n||a.et.localeCompare(b.et)).slice(0,n);
+  const barre=(lista,max,suff)=>lista.map(x=>`<div class="st-bar"><em>${esc(x.et)}</em><i style="width:${Math.round(x.n/max*55)}%"></i><span>${x.n} ${x.n===1?suff[0]:suff[1]}</span></div>`).join("");
+  const tp=top(piatti,10),ti=top(ingr,12),tc=top(cuochi,8),nr=new Set(tutti.map(m=>m["ID ritiro"])).size;
+  B.innerHTML=`<p class="hint" style="margin:0 0 8px">${tutti.length} piatti in ${nr} ${nr===1?"menu":"menu"} · ${Object.keys(piatti).length} piatti diversi</p>
+    <h4 style="margin:10px 0 4px">Piatti più preparati</h4>${barre(tp,tp[0].n,["volta","volte"])}
+    ${ti.length?`<h4 style="margin:14px 0 4px">Ingredienti più usati</h4>${barre(ti,ti[0].n,["piatto","piatti"])}`:""}
+    ${tc.length?`<h4 style="margin:14px 0 4px">Chi cucina di più</h4>${barre(tc,tc[0].n,["piatto","piatti"])}`:""}
+    ${Object.keys(sig).length?`<h4 style="margin:14px 0 4px">Piatti adatti a</h4>${barre(Object.entries(sig).map(([k,n])=>({et:SIGLA_NOME[k],n})).sort((a,b)=>b.n-a.n),tutti.length,["piatto","piatti"])}`:""}
+    <h4 style="margin:14px 0 4px">Per portata</h4><p style="margin:0;font-size:14px">${Object.entries(port).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+" "+n).join(" · ")}</p>`;
+}
 function disegnaPersone(){if(!ST)return;const q=$("st-cerca").value.trim().toLowerCase();
   const A=ST.Partecipazioni,perPersona={};A.forEach(a=>(perPersona[a["Codice persona"]]=perPersona[a["Codice persona"]]||[]).push(a));
   const P=ST.Persone.filter(x=>x["Codice persona"]).map(p=>({p,rit:perPersona[p["Codice persona"]]||[]}))
@@ -1617,7 +1654,7 @@ setInterval(refresh,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 
 /* ---------- schede ---------- */
-const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"raduno",s:"storico"};
+const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"raduno",s:"statistiche"};
 function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
 Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico();else if(k!=="i")refresh()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
