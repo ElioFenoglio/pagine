@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Installazione e gestione – Il cerchio dei ritiri</title>
+<link rel="icon" type="image/svg+xml" href="../logo/tamtam-icona.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1b2422;--mute:#5d6966;--line:#e2ded4;--board:#1a2d23}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Nunito Sans",system-ui,sans-serif}
+header{background:var(--board);color:#f3f1e8;padding:24px 18px}header .m{display:flex;align-items:center;gap:12px}header img{width:56px;height:56px}header b{font:700 40px/1.1 Caveat,cursive}header p{margin:8px 0 0;color:#b8d4b0}
+.apri{display:inline-block;margin-top:12px;background:#b8d4b0;color:var(--board);padding:9px 15px;border-radius:12px;font-weight:800;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:10px 16px 60px}
+h1{font:700 36px/1.15 Caveat,cursive;margin:22px 0 8px}h2{font:700 32px/1.15 Caveat,cursive;margin:34px 0 8px;padding-top:10px;border-top:5px solid var(--board)}h3{margin:24px 0 6px}
+hr{display:none}a{color:#1d5a3c;word-break:break-word}code{background:#e9e5da;padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;background:var(--card);margin:10px 0 18px;font-size:16px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#e9efe6}
+li{margin:5px 0}
+@media print{body{font-size:12.5px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.apri{display:none}h2{break-after:avoid}table,li{break-inside:avoid}}
+</style></head><body>
+<header><div class="m"><img src="../logo/tamtam-icona.svg" alt=""><b>Il cerchio dei ritiri</b></div><p>Installazione e gestione, per chi organizza.</p>
+<a class="apri" href="./">← Guida illustrata</a> <a class="apri" href="installazione.pdf" style="background:#f3f1e8">Scarica in PDF</a></header>
+<main><h1>Il cerchio dei ritiri: installazione e uso</h1>
+<p><strong>Il cerchio dei ritiri</strong> è un progetto separato dal <em>Tam tam del ritiro</em>, che resta com'è. La pagina e i sistemi sono gli stessi (iscrizione, informazioni, passaggi, cambusa, dispensa, organizzazione), ma qui un solo Foglio Google tiene l'<strong>archivio di tutti i ritiri</strong> e di tutte le persone, e c'è la funzione <strong>Nuovo ritiro</strong>.</p>
+<ul>
+<li>Pagina: <a href="https://eliofenoglio.github.io/pagine/cerchio/">https://eliofenoglio.github.io/pagine/cerchio/</a> (finché il foglio non è collegato è una pagina di prova: password <code>castagna</code> per i partecipanti, <code>admin</code> per l'amministratore; non salva niente).</li>
+<li>Codice del foglio: <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs">https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs</a></li>
+<li>I file del Tam tam (cartella <code>ritiri/</code> del repository) non sono stati toccati.</li>
+</ul>
+<h2>Il foglio Google</h2>
+<p>Fogli del <strong>ritiro in corso</strong> (come nel Tam tam): Raduno, Iscrizioni, Menu, Ingredienti, Da portare, Passaggi, Dispensa.</p>
+<p>Fogli dell'<strong>archivio</strong>, che non si svuotano mai:</p>
+<table>
+<thead>
+<tr>
+<th>Foglio</th>
+<th>Cosa tiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ritiri</td>
+<td>Un ritiro per riga: ID (es. <code>R-2027-03-20</code>), titolo, argomento, date, posto, stato (in corso / concluso) e i soli numeri: iscrizioni, persone ai pasti, vegetariani, vegani, senza glutine, senza lattosio</td>
+</tr>
+<tr>
+<td>Persone</td>
+<td>Una riga per persona, anche se torna a più ritiri (la riconosce dal cellulare o dall'email): nome, contatto, prima e ultima iscrizione, a quanti ritiri è venuta. Come mangia e le intolleranze <strong>solo</strong> se ha messo la spunta "tieni i miei dati per i prossimi ritiri"</td>
+</tr>
+<tr>
+<td>Partecipazioni</td>
+<td>Chi ha partecipato a quale ritiro (ID del ritiro, persona, pasti), senza dati sulla salute</td>
+</tr>
+<tr>
+<td>Menu dei ritiri</td>
+<td>Il menu di ogni ritiro concluso</td>
+</tr>
+<tr>
+<td>Passaggi dei ritiri</td>
+<td>I passaggi auto di ogni ritiro concluso: chi offriva, chi cercava, da dove, chi è salito con chi</td>
+</tr>
+</tbody>
+</table>
+<p>Le persone, per ora, si iscrivono e basta. Il codice persona (<code>P-…</code>) è già pronto per una futura area personale.</p>
+<h2>Installare (una volta, circa 20 minuti)</h2>
+<ol>
+<li>Crea un nuovo Foglio Google (<a href="https://sheets.new">https://sheets.new</a>), per esempio "Cerchio dei ritiri".</li>
+<li><strong>Estensioni → Apps Script</strong>: cancella quello che c'è, incolla il codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs">https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs</a> e salva.</li>
+<li>Se vuoi la tua password di servizio anche qui, aggiungi il file <code>Servizio.gs</code> come nel Tam tam (stessa impronta, funziona uguale).</li>
+<li>Torna al foglio e ricaricalo: compare il menu <strong>Cerchio</strong>. Scegli <strong>Cerchio → Prepara il foglio</strong> e concedi le autorizzazioni.</li>
+<li><strong>Esegui il deployment → Nuovo deployment → App web</strong>: esegui come "Me", accesso "Chiunque". Copia l'indirizzo che finisce con <code>/exec</code> e mandalo a Claude, che lo scrive nella pagina e la pubblica.</li>
+</ol>
+<h2>La scheda Statistiche</h2>
+<p>Solo l'amministratore la vede (rossa, accanto a Gestione ritiro). Mostra tutto l'archivio senza aprire il foglio: i numeri (ritiri, persone, iscrizioni, media per ritiro, quante persone tornano), come mangiano in tutto, chi torna più spesso, passaggi auto (da dove si parte, chi offre e chi cerca più spesso, chi sale con altri), in cucina (piatti più preparati, ingredienti più usati, chi cucina di più, piatti adatti a vegani, vegetariani, senza glutine…), ogni ritiro con chi c'era, e tutte le persone con contatto, ritiri fatti e, solo per chi ha dato il consenso, come mangia e le intolleranze. C'è la ricerca per nome e il pulsante per scaricare l'elenco delle persone in CSV (si apre con Excel).</p>
+<h2>Nuovo ritiro</h2>
+<p>Si fa dalla pagina (scheda <strong>Gestione ritiro → Nuovo ritiro</strong>: titolo, dal, al, poi conferma) oppure dal foglio (<strong>Cerchio → Nuovo ritiro</strong>). Succede questo:</p>
+<ol>
+<li>il ritiro in corso passa a "concluso" nel foglio Ritiri, con i suoi numeri; il suo menu va in "Menu dei ritiri";</li>
+<li>i passaggi vanno in "Passaggi dei ritiri"; Iscrizioni, Menu, "Da portare" e Passaggi ripartono da zero (le iscrizioni con i dati sui pasti si cancellano: in archivio restano Persone e Partecipazioni);</li>
+<li>il Raduno prende il nuovo titolo, le nuove date e un nuovo ID; posto, parola d'accesso, pasti e il resto restano, si cambiano dalla scheda Gestione ritiro;</li>
+<li>il nuovo ritiro compare "in corso" nel foglio Ritiri e nell'<strong>Archivio dei ritiri</strong> in fondo alla scheda Gestione ritiro.</li>
+</ol>
+<h2>Prova sul computer</h2>
+<p>La cartella <code>prova-locale/</code> (e lo zip <code>cerchio-prova-locale.zip</code>) fa girare tutto sul computer senza Google, su http://localhost:8766 (il kit del Tam tam usa la 8765, così possono andare insieme). Istruzioni nel suo <code>LEGGIMI.md</code>.</p></main></body></html>

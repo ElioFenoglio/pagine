@@ -266,7 +266,7 @@ body.admin #adm-in{display:none}
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Entra</button></div>
     <div class="msg" id="g-msg" role="status"></div>
   </form>
-  <p class="priv">Prima volta? <a href="https://eliofenoglio.github.io/pagine/ritiri/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
+  <p class="priv">Prima volta? <a href="https://eliofenoglio.github.io/pagine/cerchio/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
   <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore.</p>
 </section>
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
@@ -1433,13 +1433,13 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   }catch(err){m.textContent=err.message||"Connessione non riuscita. Riprova.";m.className="msg ko"}
   $("ra-save").disabled=false});
 /* ---- nuovo ritiro e archivio (Il cerchio dei ritiri) ---- */
-const DEMO_RITIRI=[{id:"R-2026-11-06",titolo:"Alleanze Evolutive",dal:"2026-11-06",al:"2026-11-08",posto:"Pian della Castagna",stato:"in corso",iscrizioni:20,persone:22},
-  {id:"R-2026-06-19",titolo:"Solstizio nel bosco",dal:"2026-06-19",al:"2026-06-21",posto:"Pian della Castagna",stato:"concluso",iscrizioni:18,persone:19},
-  {id:"R-2026-03-20",titolo:"Equinozio di primavera",dal:"2026-03-20",al:"2026-03-22",posto:"Sacre Terre",stato:"concluso",iscrizioni:23,persone:25}];
+const DEMO_RITIRI=[{id:"R-2026-11-06",titolo:"Alleanze Evolutive",dal:"2026-11-06",al:"2026-11-08",posto:"Pian della Castagna",stato:"in corso",iscrizioni:3,persone:4},
+  {id:"R-2026-06-19",titolo:"Solstizio nel bosco",dal:"2026-06-19",al:"2026-06-21",posto:"Pian della Castagna",stato:"concluso",iscrizioni:3,persone:3},
+  {id:"R-2026-03-20",titolo:"Equinozio di primavera",dal:"2026-03-20",al:"2026-03-22",posto:"Sacre Terre",stato:"concluso",iscrizioni:4,persone:5}];
 const dataBreve=d=>{if(!/^\d{4}-\d{2}-\d{2}/.test(d||""))return d||"";const[y,m,g]=d.split("-");return g+"/"+m+"/"+y};
 async function caricaArchivio(){const L=$("ar-lista"),V=$("ar-vuoto");
   $("nr-ora").textContent=D&&D.raduno&&D.raduno.titolo?"(“"+D.raduno.titolo+"”)":"";
-  try{const r=!API_URL?{ok:true,ritiri:DEMO_RITIRI,persone:41}:await apiGet("a=ritiri&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
+  try{const r=!API_URL?{ok:true,ritiri:DEMO_RITIRI,persone:5}:await apiGet("a=ritiri&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok)throw new Error(r.errore||"");
     L.textContent="";V.hidden=!!r.ritiri.length;V.textContent="Ancora nessun ritiro nell'archivio.";
     const tot=document.createElement("p");tot.className="hint";tot.style.margin="0 0 8px";
