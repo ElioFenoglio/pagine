@@ -4,7 +4,8 @@
  * senza toccare Code.gs. Poi in alto si sceglie la funzione e si preme Esegui:
  *   - riempiDatiProva : aggiunge 3 ritiri conclusi (marzo, giugno, settembre 2026), 26 persone
  *                       fittizie (alcune tornano, altre no), le partecipazioni, i menu con ingredienti
- *                       e i passaggi auto (chi offre, chi cerca, chi è salito con chi).
+ *                       e i passaggi auto (ritrovi comuni, chi sale a metà strada, richieste rimaste senza
+ *                       passaggio), anche 4 passaggi nel ritiro in corso, per vedere la scheda Passaggi.
  *   - svuotaDatiProva : toglie tutto quello che ha aggiunto riempiDatiProva (righe con "prova"
  *                       nell'ID del ritiro o nel codice persona). Il ritiro in corso e i dati veri restano.
  * Finita la prova si può cancellare questo file.
@@ -84,29 +85,48 @@ const PROVA_MENU = [
   ]
 ];
 
-// per ritiro: offro/cerco, nome, da dove, tratta, andata, ritorno, posti, passeggeri
+// per ritiro: offro/cerco, nome, da dove, tratta, andata, ritorno, posti, passeggeri, note
+// Situazioni: auto piene con ritrovo comune, chi sale a metà strada, solo andata o solo ritorno,
+// richieste soddisfatte e richieste rimaste senza passaggio, auto partite vuote.
 const PROVA_PASSAGGI = [
-  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca, Paolo Serra'],
-    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Giulia Testa, Noemi Fabbri'],
-    ['offro', 'Roberto Vigna', 'Genova, Brignole', 'andata', 'venerdì alle 16', '', 2, 'Anna Lombardi'],
-    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Sonia De Luca', 'Torino, Lingotto', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Anna Lombardi', 'Genova', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Hilary Sartori', 'Alessandria', 'andata', '', '', 1, ''] ],
-  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica alle 17', 3, 'Elena Ferri, Silvia Conti (andata)'],
-    ['offro', 'Andrea Pellegrini', 'Milano, Famagosta', 'andata e ritorno', 'venerdì alle 13', 'domenica alle 15', 3, 'Martina Galli, Valentina Gatti, Irene Barbieri'],
-    ['offro', 'Paolo Serra', 'Torino, Lingotto', 'ritorno', '', 'domenica dopo pranzo', 2, 'Silvia Conti (ritorno)'],
-    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Silvia Conti', 'Torino', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Martina Galli', 'Milano', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Franca Rinaldi', 'Novi Ligure', 'andata e ritorno', '', '', 1, ''] ],
-  [ ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca'],
-    ['offro', 'Claudio Fontana', 'Genova, Principe', 'andata e ritorno', 'venerdì alle 17', 'domenica alle 18', 2, 'Chiara Villa'],
-    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Laura Monti, Matteo Longo, Davide Greco'],
-    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Chiara Villa', 'Genova', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Tiziana Moro', 'Asti', 'andata e ritorno', '', '', 1, ''],
-    ['cerco', 'Laura Monti', 'Milano', 'andata', '', '', 1, ''] ]
+  [ // Equinozio di primavera (Sacre Terre)
+    ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca, Paolo Serra', 'Ritrovo per tutti davanti all\'ingresso di Porta Susa, lato corso Bolzano.'],
+    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Giulia Testa, Noemi Fabbri (andata)', 'Passo da Pavia: chi è lì può salire al casello.'],
+    ['offro', 'Roberto Vigna', 'Genova, Brignole', 'andata', 'venerdì alle 16', '', 2, 'Anna Lombardi', 'Torno lunedì, quindi solo andata.'],
+    ['offro', 'Stefano Riva', 'Alessandria', 'andata e ritorno', 'venerdì alle 17', 'domenica alle 15', 3, '', ''],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, '', 'Vengo con lo zaino grande e il tamburo.'],
+    ['cerco', 'Sonia De Luca', 'Torino, Lingotto', 'andata e ritorno', '', '', 1, '', 'Posso arrivare a Porta Susa.'],
+    ['cerco', 'Paolo Serra', 'Torino', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Anna Lombardi', 'Genova', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Noemi Fabbri', 'Pavia', 'ritorno', '', '', 1, '', 'All\'andata mi accompagnano, mi serve il ritorno.'],
+    ['cerco', 'Hilary Sartori', 'Savona', 'andata e ritorno', '', '', 1, '', 'Nessuno parte dalla mia zona: arrivo in treno ad Alessandria?'] ],
+  [ // Solstizio nel bosco (Pian della Castagna)
+    ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica alle 17', 3, 'Elena Ferri, Silvia Conti (andata), Paolo Serra', 'Stesso ritrovo dell\'altra volta: Porta Susa, lato corso Bolzano.'],
+    ['offro', 'Andrea Pellegrini', 'Milano, Famagosta', 'andata e ritorno', 'venerdì alle 13', 'domenica alle 15', 3, 'Martina Galli, Valentina Gatti, Irene Barbieri', 'Ci troviamo al parcheggio del metrò Famagosta.'],
+    ['offro', 'Paolo Serra', 'Torino, Lingotto', 'ritorno', '', 'domenica dopo pranzo', 2, 'Silvia Conti (ritorno)', 'All\'andata vado con Marco, al ritorno ho la mia macchina.'],
+    ['offro', 'Giorgio Caruso', 'Ovada', 'andata e ritorno', 'venerdì alle 18', 'domenica sera', 2, 'Franca Rinaldi', 'Passo da Novi Ligure verso le 17:30.'],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Silvia Conti', 'Torino', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Martina Galli', 'Milano', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Franca Rinaldi', 'Novi Ligure', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Jonah Ricci', 'Bologna', 'andata e ritorno', '', '', 1, '', 'Se nessuno passa, prendo il treno per Genova.'] ],
+  [ // Equinozio d'autunno (Casa al Giogo)
+    ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri, Sonia De Luca', 'Porta Susa, come sempre.'],
+    ['offro', 'Claudio Fontana', 'Genova, Principe', 'andata e ritorno', 'venerdì alle 17', 'domenica alle 18', 2, 'Chiara Villa, Roberto Vigna', 'Ritrovo in piazza Acquaverde.'],
+    ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata e ritorno', 'venerdì alle 14', 'domenica alle 16', 4, 'Laura Monti, Matteo Longo, Davide Greco (andata)', ''],
+    ['offro', 'Andrea Pellegrini', 'Milano, Famagosta', 'andata e ritorno', 'venerdì alle 13', 'domenica alle 15', 3, 'Valentina Gatti, Martina Galli, Davide Greco (ritorno)', 'Ci troviamo al parcheggio del metrò Famagosta.'],
+    ['cerco', 'Elena Ferri', 'Torino', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Chiara Villa', 'Genova', 'andata e ritorno', '', '', 1, '', ''],
+    ['cerco', 'Roberto Vigna', 'Genova, Nervi', 'andata e ritorno', '', '', 1, '', 'Stavolta senza macchina.'],
+    ['cerco', 'Tiziana Moro', 'Asti', 'andata e ritorno', '', '', 1, '', 'Asti è fuori strada per tutti: qualcuno passa di lì?'],
+    ['cerco', 'Laura Monti', 'Milano', 'andata', '', '', 1, '', ''] ]
+];
+// passaggi del ritiro IN CORSO (scheda Passaggi della pagina): spariscono con svuotaDatiProva
+const PROVA_PASSAGGI_ORA = [
+  ['offro', 'Marco Bellini', 'Torino, Porta Susa', 'andata e ritorno', 'venerdì alle 15', 'domenica dopo pranzo', 3, 'Elena Ferri', 'Porta Susa, lato corso Bolzano.'],
+  ['offro', 'Luca Marchetti', 'Milano, Lambrate', 'andata', 'venerdì alle 14', '', 3, '', 'Al ritorno resto un giorno in più.'],
+  ['cerco', 'Silvia Conti', 'Torino', 'andata e ritorno', '', '', 1, '', ''],
+  ['cerco', 'Tiziana Moro', 'Asti', 'andata e ritorno', '', '', 1, '', 'Anche solo fino ad Alessandria va bene.']
 ];
 
 function riempiDatiProva() {
@@ -144,15 +164,17 @@ function riempiDatiProva() {
   const righePa = [], contatto = {};
   PROVA_PERSONE.forEach(p => contatto[p[0]] = p[1]);
   PROVA_PASSAGGI.forEach((l, i) => l.forEach((x, k) => { const R = PROVA_RITIRI[i];
-    righePa.push([R.id, R.titolo, 'prova' + i + '-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], '', x[7], R.dal, '']); }));
-  metti(shR, righeR); metti(shP, righeP); metti(shA, righeA); metti(shM, righeM); metti(foglioPassaggiArchivio(), righePa);
+    righePa.push([R.id, R.titolo, 'prova' + i + '-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], R.dal, '']); }));
+  const pa = foglioPassaggi(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM HH:mm');
+  const righeOra = PROVA_PASSAGGI_ORA.map((x, k) => ['prova-' + (k + 1), x[0], x[1], contatto[x[1]] || '', x[2], x[3], x[4], x[5], x[6], x[8] || '', x[7], 'prova', oggi, '']);
+  metti(shR, righeR); metti(shP, righeP); metti(shA, righeA); metti(shM, righeM); metti(foglioPassaggiArchivio(), righePa); metti(pa, righeOra);
   svuotaCache();
-  try { SpreadsheetApp.getUi().alert('Fatto: 3 ritiri di prova, ' + righeP.length + ' persone, ' + righeA.length + ' partecipazioni, ' + righeM.length + ' piatti e ' + righePa.length + ' passaggi. Guarda la scheda Statistiche della pagina. Per toglierli: svuotaDatiProva.'); } catch (e) { }
+  try { SpreadsheetApp.getUi().alert('Fatto: 3 ritiri di prova, ' + righeP.length + ' persone, ' + righeA.length + ' partecipazioni, ' + righeM.length + ' piatti, ' + righePa.length + ' passaggi nei ritiri conclusi e ' + righeOra.length + ' nel ritiro in corso. Guarda la scheda Statistiche della pagina. Per toglierli: svuotaDatiProva.'); } catch (e) { }
 }
 
 function svuotaDatiProva(zitto) {
   const ss = SpreadsheetApp.getActive();
-  [[F_RITIRI, 0], [F_PERSONE, 0], [F_PART, 0], [F_MENU_ARCH, 0], [F_PASS_ARCH, 0]].forEach(([nome, col]) => {
+  [[F_RITIRI, 0], [F_PERSONE, 0], [F_PART, 0], [F_MENU_ARCH, 0], [F_PASS_ARCH, 0], [F_PASS, 0]].forEach(([nome, col]) => {
     const sh = ss.getSheetByName(nome);
     if (!sh || sh.getLastRow() < 2) return;
     const v = sh.getDataRange().getValues();
