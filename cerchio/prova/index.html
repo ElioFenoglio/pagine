@@ -151,6 +151,8 @@ textarea{min-height:80px}
 @media(max-width:380px){nav{gap:2px}nav button{font-size:12px;padding:0 1px;letter-spacing:-.2px}}
 [hidden]{display:none!important}
 nav button.spenta{text-decoration:line-through;opacity:.6}
+nav button.chiusa{opacity:.45}
+.r-chi{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 18px}
 input[type=date],input[type=password],#v-r select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
 .infor{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .infor h3{margin:0 0 6px}.infor p{margin:6px 0;white-space:pre-line}.infor b{font-weight:800}
@@ -407,6 +409,7 @@ body.admin #adm-in{display:none}
   </div>
   <div id="r-form" hidden><form id="rf" novalidate>
     <h3 id="rf-t" style="margin:0 0 14px;font-size:20px">Offro un passaggio</h3>
+    <p class="r-chi" id="r-chi" hidden></p>
     <div class="two">
       <fieldset id="w-r-nome"><label class="lab" for="r-nome">Il tuo nome</label><input type="text" id="r-nome" autocomplete="name"><div class="err">Scrivi il tuo nome</div></fieldset>
       <fieldset id="w-r-contatto"><label class="lab" for="r-tel">Cellulare <span class="hint">(per farti scrivere)</span></label>
@@ -879,7 +882,15 @@ function drawPasti(sel){
   $("w-pasti").hidden=!part;
 }
 const chiParti=s=>String(s||"").split(/\s*(?:,|\+)\s*/).map(x=>x.trim()).filter(Boolean);
-const mioNome=()=>{let n=mem.get("cerchio-nome")||"";if(!n){try{n=(JSON.parse(mem.get("cerchio-dati"))||{}).nome||""}catch(e){}}return n.trim()};
+const mioNome=()=>{const i=iscritto();return String(i?i.nome:(mem.get("cerchio-nome")||"")).trim()};
+/* chi si è iscritto da questo telefono (nome, contatto, email), altrimenti null */
+function iscritto(){if(!mem.get("cerchio-codice"))return null;try{const d=JSON.parse(mem.get("cerchio-dati"));return d&&String(d.nome||"").trim()?d:null}catch(e){return null}}
+/* i Passaggi si aprono dopo l'iscrizione (l'amministratore li vede sempre) */
+const passaggiAperti=()=>!!mem.get("cerchio-codice-org")||!!iscritto();
+function aggiornaTabPassaggi(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));
+  b.title=ok?"":"Si apre dopo che ti sei iscritto";if(!ok&&!$("v-p").hidden)tab("i")}
+function passaggiChiusi(){tab("i");const m=$("msg");m.textContent="I passaggi si aprono dopo che ti sei iscritto: compila il modulo qui sotto e premi Invia.";m.className="msg ko";
+  $("f").scrollIntoView({behavior:"smooth",block:"start"})}
 async function porto(cosa,togli){
   let nome=mioNome();
   if(!nome){nome=(prompt("Come ti chiami? (lo vedono tutti nell'elenco)")||"").trim();if(!nome)return;mem.set("cerchio-nome",nome)}
@@ -1034,7 +1045,7 @@ $("f").addEventListener("submit",async e=>{
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(v.nuova){if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
       moduloAdmin();caricaElenco();m.textContent=`Iscrizione di ${v.nome} aggiunta ✓ Il modulo è pronto per la persona successiva.`;m.className="msg ok";scrollTo(0,0);return}
-    mem.set("cerchio-codice",r.codice);mem.set("cerchio-dati",JSON.stringify(v));
+    mem.set("cerchio-codice",r.codice);mem.set("cerchio-dati",JSON.stringify(v));aggiornaTabPassaggi();
     if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
     m.textContent=r.aggiornata?"Fatto, i tuoi dati sono aggiornati. Grazie!":"Grazie, sei iscritto! Se cambia qualcosa torna qui da questo telefono e modifica.";
     m.className="msg ok";$("invia").textContent="Aggiorna";
@@ -1402,7 +1413,12 @@ function rOpen(tipo,p){
   rTipo=tipo;rEdit=p||null;rDelOk=false;const off=tipo==="offro";
   let me={};try{me=JSON.parse(mem.get("cerchio-dati"))||{}}catch(e){}
   $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Offro un passaggio":"Cerco un passaggio");
-  $("r-nome").value=p?p.nome:(mioNome()||me.nome||"");campiDaContatto("r",p?p.contatto:(me.contatto||mem.get("cerchio-tel")||""),p?p.email:me.email);
+  const isc=iscritto(),dalIscr=!!isc&&!mem.get("cerchio-codice-org");
+  if(dalIscr){$("r-nome").value=isc.nome;campiDaContatto("r",isc.contatto,isc.email);
+    const ct=[telBello(isc.contatto),isc.email&&isc.email!==isc.contatto?isc.email:""].filter(Boolean).join(" · ");
+    $("r-chi").innerHTML=`Ti trovano con i dati della tua iscrizione: <b>${esc(isc.nome)}</b>${ct?" · "+esc(ct):""}<br><small>Per cambiarli modifica l'iscrizione.</small>`}
+  else{$("r-nome").value=p?p.nome:(mioNome()||me.nome||"");campiDaContatto("r",p?p.contatto:(me.contatto||mem.get("cerchio-tel")||""),p?p.email:me.email)}
+  $("r-chi").hidden=!dalIscr;$("w-r-nome").hidden=dalIscr;$("w-r-contatto").hidden=dalIscr;
   $("r-da").value=p?p.da:"";$("r-da").dataset.mappa=p&&p.mappa||"";$("r-da").dataset.scelto=p?p.da:"";$("r-da-ris").hidden=true;$("r-andata").value=p?p.andata:"";$("r-ritorno").value=p?p.ritorno:"";$("r-note").value=p?p.note:"";
   document.querySelectorAll("input[name=r-tratta]").forEach(i=>i.checked=i.value===(p?p.tratta:"andata e ritorno"));rTratteShow();
   rPosti=p?p.posti:(off?3:1);rShowP();
@@ -1458,7 +1474,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 
 /* ---------- scheda Ritiro (solo chi organizza) ---------- */
 function setOrg(c){const prima=mem.get("cerchio-codice-org");mem.set("cerchio-codice-org",c);if(!c){CACHE.clear()}else if(c!==prima)precaricaAdmin(true);showOrgTab()}
-function showOrgTab(){if(typeof aggiornaSezioni==="function")setTimeout(aggiornaSezioni,0);aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
+function showOrgTab(){setTimeout(aggiornaTabPassaggi,0);if(typeof aggiornaSezioni==="function")setTimeout(aggiornaSezioni,0);aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
 const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";if(precInCorso)await precInCorso;caricaArchivio();
@@ -1838,9 +1854,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()}
 /* ---------- schede ---------- */
 const TABS={i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",r:"gestione",s:"statistiche"};
 function tab(w){Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
-Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
+Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{if(k==="p"&&!passaggiAperti()){passaggiChiusi();return}tab(k);if(k==="p"&&D)drawPassaggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
-{const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg()));if(h){tab(h);if(h==="s")caricaStorico()}}
+{const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg())&&(k!=="p"||passaggiAperti()));if(h){tab(h);if(h==="s")caricaStorico()}}
 
 /* ---------- avvio ---------- */
 const panels=["v-i","v-c","v-p","v-d","v-r","v-s"];
@@ -1885,9 +1901,12 @@ async function start2(){
   if(mem.get("cerchio-codice-org")&&!CACHE.size)precaricaAdmin(true);
   showOrgTab();drawCambusa();if(!$("v-r").hidden)apriRaduno();drawDispensa();drawPassaggi();stamp();
   const cod=mem.get("cerchio-codice");let mine=null;
-  if(cod&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(cod));if(r.ok)mine=r.iscrizione}catch(e){}}
+  if(cod&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(cod));
+    if(r.ok){mine=r.iscrizione;mem.set("cerchio-dati",JSON.stringify(mine))}
+    else if(r.ok===false){mem.set("cerchio-codice","");mem.set("cerchio-dati","")}}catch(e){}}
   else if(cod){try{mine=JSON.parse(mem.get("cerchio-dati"))}catch(e){}}
   if(admIscr()){eraAdmIscr=false;aggiornaAdmIscr()}else if(mine)fill(mine);else drawPasti();
+  aggiornaTabPassaggi();
 }
 }
 </script>
