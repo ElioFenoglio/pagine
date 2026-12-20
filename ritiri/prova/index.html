@@ -243,6 +243,10 @@ body.admin #adm-in{display:none}
   <form id="g-f" class="list" style="padding:16px" novalidate>
     <label class="lab" for="g-p">Password</label>
     <input type="text" id="g-p" autocomplete="off" autocapitalize="none">
+    <div id="g-url-box" hidden style="margin-top:12px">
+      <label class="lab" for="g-url">Il foglio è stato spostato? <span class="hint">Chi organizza può incollare qui il nuovo indirizzo dell'App web (finisce con /exec)</span></label>
+      <input type="url" id="g-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+    </div>
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Entra</button></div>
     <div class="msg" id="g-msg" role="status"></div>
   </form>
@@ -454,6 +458,15 @@ body.admin #adm-in{display:none}
     <div class="tools" style="margin:0"><button class="btn" type="submit" id="pw-btn">Cambia la password</button></div>
     <div class="msg" id="pw-msg" role="status"></div>
   </form>
+  <h3 class="grp" style="font-size:18px;margin-top:30px">Indirizzo del foglio (App web)</h3>
+  <p class="lead">Serve solo se sposti il foglio Google su un altro account: incolla qui l'indirizzo della nuova App web (finisce con <b>/exec</b>). La pagina lo prova e poi lo usano tutti.</p>
+  <div class="list" style="padding:16px" id="url-box">
+    <p class="hint" style="margin:0 0 8px">Indirizzo in uso: <code id="url-ora" style="word-break:break-all"></code></p>
+    <fieldset><label class="lab" for="url-nuovo">Nuovo indirizzo</label><input type="url" id="url-nuovo" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></fieldset>
+    <div class="tools" style="margin:0"><button class="btn" type="button" id="url-usa">Prova e usa questo indirizzo</button><button class="btn ghost small" type="button" id="url-orig" hidden>Torna all'indirizzo di partenza</button></div>
+    <div class="msg" id="url-msg" role="status"></div>
+    <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
+  </div>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore</button></div>
 </section>
 </main>
@@ -498,8 +511,19 @@ function attesa(on){attese=Math.max(0,attese+(on?1:-1));const el=$("attesa");if(
   if(attese&&!attesaT&&el.hidden)attesaT=setTimeout(()=>{attesaT=null;if(attese)el.hidden=false},150);
   if(!attese){clearTimeout(attesaT);attesaT=null;el.hidden=true}}
 async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return await f()}finally{if(vedi)attesa(false)}}
-const apiGet=q=>conAttesa(async()=>(await fetch(`${API_URL}?${q}&parola=${encodeURIComponent(parola())}`)).json());
-const apiPost=d=>conAttesa(async()=>(await fetch(API_URL,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json());
+/* indirizzo del foglio: quello scritto in alto, oppure quello nuovo deciso dall'organizzatore
+   (riquadro "Indirizzo del foglio" in Organizzazione ritiro). Se il nuovo non risponde si torna a quello scritto in alto. */
+const VOCE_URL="Nuovo indirizzo App web";
+const urlBuono=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(String(u||"").trim());
+let API=API_URL;try{const o=API_URL&&localStorage.getItem("cambusa-api");if(urlBuono(o))API=o}catch(e){}
+function usaIndirizzo(u){API=u||API_URL;try{if(u&&u!==API_URL)localStorage.setItem("cambusa-api",u);else localStorage.removeItem("cambusa-api")}catch(e){}}
+async function chiama(f){try{return await f(API)}catch(e){if(API!==API_URL){usaIndirizzo("");return await f(API)}throw e}}
+/* se il foglio dice che c'è un indirizzo nuovo, la pagina lo segue da sola (e lo ricorda su questo telefono) */
+function segui(r){const n=String(r&&r.raduno&&r.raduno.tutto&&r.raduno.tutto[VOCE_URL]||"").trim();
+  if(API_URL&&urlBuono(n)&&n!==API){usaIndirizzo(n);return true}return false}
+const getJ=(u,q)=>fetch(`${u}?${q}&parola=${encodeURIComponent(parola())}`).then(x=>x.json());
+const apiGet=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=info/.test(q)&&segui(r)){try{const r2=await getJ(API,q);if(r2&&r2.ok)return r2}catch(e){}usaIndirizzo("")}return r});
+const apiPost=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json()));
 
 const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},raduno:{titolo:"Alleanze Evolutive",argomento:"Tre giorni per riscoprire il legame con la natura e con gli altri, tra cerchi, meditazione e lavoro nel bosco.",quando:"6–8 novembre 2026, Pian della Castagna",dal:"2026-11-06",al:"2026-11-08",ritrovo:"Venerdì 6 alle 17, al cancello",posto:"Pian della Castagna",indirizzo:"Strada Provinciale Bosio - Capanne di Marcarolo, Bosio (AL)",mappa:"https://www.google.com/maps/search/?api=1&query=44.6135673%2C8.7974211",accessibilita:"Ultimi 2 km di sterrato. Camere al primo piano, un bagno al piano terra.",note:"In casa non si fuma. Silenzio dalle 23.",cosaPortare:"Lenzuola e asciugamani, scarpe comode, una torcia.",quota:"20–25 €",dispensaAggiornata:"2026-11-08",pasti:["Venerdì sera","Sabato pranzo","Sabato sera","Domenica pranzo"]},
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
@@ -1317,6 +1341,25 @@ function rientra(){const dl=$("pw-ok");if(dl.close)dl.close();else dl.removeAttr
   $("g-msg").textContent="Entra con la password nuova.";$("g-msg").className="msg ok";window.scrollTo(0,0);$("g-p").focus()}
 $("isc-ok-b").onclick=()=>{const dl=$("isc-ok");if(dl.close)dl.close();else dl.removeAttribute("open")};
 $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventDefault();rientra()});
+/* indirizzo del foglio */
+function disegnaUrl(){$("url-ora").textContent=API||"(pagina di prova: nessun foglio)";$("url-orig").hidden=!(API_URL&&API!==API_URL)}
+$("url-usa").onclick=async()=>{const m=$("url-msg"),u=$("url-nuovo").value.trim(),ko=t=>{m.textContent=t;m.className="msg ko"};
+  if(!API_URL)return ko("Nella pagina di prova non c'è un foglio da collegare.");
+  if(!urlBuono(u)||!/\/exec$/.test(u))return ko("L'indirizzo deve cominciare con https://script.google.com/ e finire con /exec.");
+  if(u===API)return ko("È già l'indirizzo in uso.");
+  $("url-usa").disabled=true;m.textContent="Provo il nuovo indirizzo…";m.className="msg";
+  try{let r;try{r=await conAttesa(()=>getJ(u,"a=info"))}catch(e){return ko("Il nuovo indirizzo non risponde. Controlla di averlo copiato tutto e che l'App web sia condivisa con \"Chiunque\".")}
+    if(!r||(!r.ok&&r.accesso===false))return ko("Il nuovo foglio risponde, ma la password del ritiro è diversa: mettila uguale nel foglio Raduno nuovo e riprova.");
+    if(!r.ok)return ko("Il nuovo foglio risponde con un errore: "+(r.errore||"sconosciuto"));
+    let avvisati=false;try{const p=await apiPost({a:"imposta",codice:mem.get("cambusa-codice-org"),chiave:VOCE_URL,valore:u});avvisati=!!(p&&p.ok)}catch(e){}
+    usaIndirizzo(u);$("url-nuovo").value="";disegnaUrl();
+    m.textContent=avvisati?"Fatto ✓ Il nuovo foglio funziona e da ora la pagina lo usa per tutti.":"Fatto su questo telefono ✓ Il vecchio foglio non ha risposto, quindi gli altri lo useranno solo quando l'indirizzo sarà scritto nel file della pagina.";
+    m.className="msg ok";apiGet("a=info").then(r=>{if(r&&r.ok){D=r;salvaCopia(parola(),r);drawCambusa();drawDispensa();drawPassaggi();stamp()}}).catch(()=>{})}
+  finally{$("url-usa").disabled=false}};
+$("url-orig").onclick=async()=>{const m=$("url-msg");usaIndirizzo("");disegnaUrl();
+  try{await apiPost({a:"imposta",codice:mem.get("cambusa-codice-org"),chiave:VOCE_URL,valore:""})}catch(e){}
+  m.textContent="Torno all'indirizzo di partenza ✓";m.className="msg ok"};
+disegnaUrl();
 $("ra-esci").onclick=()=>{const org=mem.get("cambusa-codice-org");setOrg("");
   if(parola()===org){mem.set("cambusa-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
@@ -1427,6 +1470,13 @@ const gateKo=t=>{$("g-msg").textContent=t;$("g-msg").className="msg ko"};
 $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p").value.trim();if(!w)return;
   mem.set("cambusa-parola",w);$("g-msg").className="msg";
   const entra=r=>{D=r;lock(false);if(r.org){setOrg(w);tab("r");apriRaduno()}else{setOrg("");tab("i")}start2()};
+  const gu=$("g-url").value.trim();
+  if(API_URL&&!$("g-url-box").hidden&&gu){   // indirizzo nuovo scritto nella schermata della password
+    if(!urlBuono(gu)||!/\/exec$/.test(gu))return gateKo("L'indirizzo deve cominciare con https://script.google.com/ e finire con /exec.");
+    try{const r=await conAttesa(()=>getJ(gu,"a=info"));
+      if(r&&r.ok){usaIndirizzo(gu);$("g-url").value="";$("g-url-box").hidden=true;salvaCopia(w,r);entra(r);return}
+      return gateKo(r&&r.accesso===false?"Il nuovo foglio risponde, ma la password non è giusta.":"Il nuovo foglio risponde con un errore.")}
+    catch(err){return gateKo("Il nuovo indirizzo non risponde. Controlla di averlo copiato tutto.")}}
   const copia=await leggiCopia(w);
   if(copia){entra(copia);   // si apre subito con i dati di prima, intanto arrivano quelli nuovi
     silenzio=true;const q=apiGet("a=info");silenzio=false;
@@ -1434,7 +1484,7 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
       else if(r.accesso===false){setOrg("");mem.set("cambusa-parola","");lock(true);gateKo("La password non vale più. Chiedi quella nuova a chi organizza.")}}).catch(()=>{});
     return}
   try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w===(mem.get("cambusa-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla quella che ti ha dato chi organizza.")}
-  catch(err){gateKo("Connessione non riuscita. Riprova.")}});
+  catch(err){gateKo("Il foglio non risponde. Riprova tra poco; se il foglio è stato spostato, chi organizza può incollare qui sopra il nuovo indirizzo.");if(API_URL)$("g-url-box").hidden=false}});
 (async()=>{
   try{
     if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false;const w=parola();
