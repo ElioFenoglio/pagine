@@ -469,7 +469,7 @@ body.admin #adm-in{display:none}
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <h2>Gestione ritiro</h2>
-  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio Google, nella scheda "Ritiro". I partecipanti lo leggono nel riquadro Informazioni, in cima alla scheda Iscrizione: ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
+  <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio Google. I partecipanti lo leggono nel riquadro Informazioni, in cima alla scheda Iscrizione: ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
 <div class="sz" data-sz="Il ritiro">
     <h3 class="grp">Quando e dove</h3>
@@ -1678,7 +1678,7 @@ $("url-usa").onclick=async()=>{const m=$("url-msg"),u=$("url-nuovo").value.trim(
   if(u===API)return ko("È già l'indirizzo in uso.");
   $("url-usa").disabled=true;m.textContent="Provo il nuovo indirizzo…";m.className="msg";
   try{let r;try{r=await conAttesa(()=>getJ(u,"a=info"))}catch(e){return ko("Il nuovo indirizzo non risponde. Controlla di averlo copiato tutto e che l'App web sia condivisa con \"Chiunque\".")}
-    if(!r||(!r.ok&&r.accesso===false))return ko("Il nuovo foglio risponde, ma la password del ritiro è diversa: mettila uguale nel foglio nuovo (scheda Ritiro) e riprova.");
+    if(!r||(!r.ok&&r.accesso===false))return ko("Il nuovo foglio risponde, ma la password del ritiro è diversa: mettila uguale nel foglio nuovo e riprova.");
     if(!r.ok)return ko("Il nuovo foglio risponde con un errore: "+(r.errore||"sconosciuto"));
     let avvisati=false;try{const p=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:VOCE_URL,valore:u});avvisati=!!(p&&p.ok)}catch(e){}
     usaIndirizzo(u);$("url-nuovo").value="";disegnaUrl();

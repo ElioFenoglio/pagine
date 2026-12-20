@@ -1,7 +1,6 @@
-// Il cerchio dei ritiri – Code.gs – versione 2.2 (20/12/2026)
+// Il cerchio dei ritiri – Code.gs – versione 2.1 (20/12/2026)
 // Storia: 1.0 progetto multiritiro con archivio e Nuovo ritiro · 2.0 archivio dei passaggi ("Passaggi dei ritiri")
 //         · 2.1 scheda "Gestione ritiro", messaggio di Prepara il foglio
-//         · 2.2 "ritiro" e non "raduno": il foglio delle impostazioni si chiama "Ritiro" (il vecchio "Raduno" si rinomina da solo)
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -19,21 +18,21 @@
  *  - Partecipazioni  : chi ha partecipato a quale ritiro (ID ritiro, persona, pasti), senza dati sanitari.
  *  - Menu dei ritiri : il menu di ogni ritiro concluso, con l'ID del ritiro.
  *  - Passaggi dei ritiri : i passaggi auto di ogni ritiro concluso (offerte, richieste, chi è salito).
- * Il ritiro in corso usa i fogli di sempre (Ritiro, Iscrizioni, Menu, Passaggi…): "Nuovo ritiro"
+ * Il ritiro in corso usa i fogli di sempre (Raduno, Iscrizioni, Menu, Passaggi…): "Nuovo ritiro"
  * chiude quello in corso nell'archivio, svuota i fogli del ritiro e apre il nuovo con titolo e data.
  *
  * Automatico (una volta al giorno, verso le 7):
  *  - (le iscrizioni sono sempre aperte: chi riceve la password è già stato accettato da chi guida il ritiro;
  *     il riepilogo per email si manda dal menu Cerchio → Manda ora il riepilogo per email);
  *  - cancella i fogli "Archivio …" (dati sulla salute) più vecchi di 30 giorni.
- * La pagina chiede la "Parola d'accesso" del foglio Ritiro: senza, non mostra né salva nulla.
+ * La pagina chiede la "Parola d'accesso" del foglio Raduno: senza, non mostra né salva nulla.
  * Chi organizza entra con la "Password organizzatore" (all'inizio: admin), valida sempre, anche
- * quando la parola d'accesso cambia da un ritiro all'altro: con quella vede la scheda "Gestione ritiro"
- * della pagina, dove cambia i dati del ritiro, la parola d'accesso e la sua stessa password.
+ * quando la parola d'accesso cambia da un raduno all'altro: con quella vede la scheda "Raduno"
+ * della pagina, dove cambia i dati del raduno, la parola d'accesso e la sua stessa password.
  *
  * Fogli usati:
- *  - Ritiro      : impostazioni (titolo, date, posto, ritrovo, accessibilità, pasti, iscrizioni,
- *                  parola d'accesso, password organizzatore). Si cambia anche dalla scheda Gestione ritiro della pagina.
+ *  - Raduno      : impostazioni (titolo, date, posto, ritrovo, accessibilità, pasti, iscrizioni,
+ *                  parola d'accesso, password organizzatore). Si cambia anche dalla scheda Raduno della pagina.
  *  - Iscrizioni  : una riga per persona (dati riservati, NON escono mai dalla pagina)
  *  - Menu        : pasto, portata, piatto, chi, adatto a, ingredienti, proposta automatica, stato.
  *                  I partecipanti propongono i piatti dalla pagina (stato "da approvare"),
@@ -41,10 +40,10 @@
  *  - Ingredienti : la tabella che classifica i piatti (vegano, vegetariano, pesce, carne;
  *                  glutine e lattosio: sì, no o controlla). Si arricchisce col tempo.
  *  - Da portare  : lo compila chi organizza: cosa, chi
- *  - Dispensa    : cosa è rimasto in casa; NON si svuota tra un ritiro e l'altro.
+ *  - Dispensa    : cosa è rimasto in casa; NON si svuota tra un raduno e l'altro.
  *                  Si aggiorna dalla pagina (scheda Dispensa) con il "Codice organizzatori".
  *  - Passaggi    : chi offre posti in macchina e chi cerca un passaggio (scheda Passaggi della pagina).
- *                  Basta la parola d'accesso; ognuno cambia solo i suoi. Si svuota con "Nuovo ritiro".
+ *                  Basta la parola d'accesso; ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
  */
 
 const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_MENU_ARCH = 'Menu dei ritiri', F_PASS_ARCH = 'Passaggi dei ritiri';
@@ -53,7 +52,7 @@ const INTEST_RITIRI = ['ID ritiro', 'Titolo', 'Argomento', 'Dal', 'Al', 'Posto',
 const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione', 'Ultima iscrizione', 'Ritiri',
   'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note'];
 const INTEST_PART = ['ID ritiro', 'Ritiro', 'Dal', 'Codice persona', 'Nome', 'Persone', 'Pasti', 'Iscritto il', 'Codice iscrizione'];
-const F_RADUNO = 'Ritiro', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
+const F_RADUNO = 'Raduno', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
 const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa'];
 const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
@@ -61,13 +60,13 @@ const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
 const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // Versione del backend. La pagina sa qual è la versione minima che le serve: se questo numero è
 // più basso, mostra all'amministratore l'avviso "incolla il nuovo Code.gs". Grazie alle funzioni
-// generiche qui sotto (Ritiro a chiave/valore, lettura e cancellazione righe generiche) la maggior
+// generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
 const VERSIONE = 2;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri")
-// Voci del foglio Ritiro che non escono MAI così come sono (password e parole d'accesso):
+// Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
-// voci del foglio Ritiro che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
+// voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
 const RADUNO_FISSE = /^ID ritiro$/;
 const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
   'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso', 'Persona', 'Tenere i dati alimentari'];
@@ -93,7 +92,6 @@ function prepara() {
     }
     return sh;
   };
-  foglioRitiro();   // un foglio preparato prima si chiamava "Raduno": lo rinomina
   crea(F_RADUNO, [
     ['Voce', 'Valore'],
     ['Titolo', 'Alleanze Evolutive'],
@@ -114,7 +112,7 @@ function prepara() {
     ['Dispensa aggiornata il', '']
   ]);
   // fogli preparati con una versione precedente: aggiunge le voci che mancano
-  const rad = foglioRitiro(), chiavi = rad.getRange(1, 1, rad.getLastRow(), 1).getValues().map(r => r[0]);
+  const rad = ss.getSheetByName(F_RADUNO), chiavi = rad.getRange(1, 1, rad.getLastRow(), 1).getValues().map(r => r[0]);
   // la password organizzatore (fissa) prende il posto del vecchio "Codice organizzatori", che resta valido finché c'è
   if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
   if (!chiavi.includes('Password organizzatore')) rad.appendRow(['Password organizzatore', PASSWORD_ORG_INIZIALE]);
@@ -182,13 +180,13 @@ function nuovoRaduno() {
 const oggiIso = () => Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
 const normContatto = s => String(s || '').toLowerCase().replace(/[\s.+()-]/g, '').replace(/^0039|^39(?=3\d{8,9}$)/, '');
 
-/** L'ID del ritiro in corso (voce "ID ritiro" del foglio Ritiro). Se manca, lo crea e mette il ritiro nell'archivio. */
+/** L'ID del ritiro in corso (voce "ID ritiro" del Raduno). Se manca, lo crea e mette il ritiro nell'archivio. */
 function idRitiro() {
   let id = String(voceRaduno('ID ritiro') || '').trim();
   if (id) return id;
   const R = leggiRaduno();
   id = nuovoIdRitiro(R.dal);
-  scriviVoce(foglioRitiro(), 'ID ritiro', id);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'ID ritiro', id);
   aggiornaRitiro('in corso');
   return id;
 }
@@ -201,7 +199,7 @@ function nuovoIdRitiro(dal) {
   while (ids.includes(id)) id = base + '-' + (n++);
   return id;
 }
-/** Scrive (o aggiorna) la riga del ritiro in corso nel foglio Ritiri: dati dal foglio Ritiro, numeri dalle Iscrizioni. */
+/** Scrive (o aggiorna) la riga del ritiro in corso nel foglio Ritiri: dati dal Raduno, numeri dalle Iscrizioni. */
 function aggiornaRitiro(stato) {
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_RITIRI);
   if (!sh) return;
@@ -268,7 +266,7 @@ function togliPartecipazione(codIscr) {
 /** Chiude il ritiro in corso nell'archivio e ne apre uno nuovo con titolo e date.
  *  Archivio: riga del foglio Ritiri (stato concluso, solo numeri), Menu dei ritiri; Persone e
  *  Partecipazioni sono già aggiornate a ogni iscrizione. Poi svuota Iscrizioni (dati sanitari del
- *  ritiro: via), Menu, Da portare e Passaggi come prima. La Dispensa e gli altri dati del foglio Ritiro restano. */
+ *  ritiro: via), Menu, Da portare e Passaggi come prima. La Dispensa e gli altri dati del Raduno restano. */
 function creaNuovoRitiro(x) {
   const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
   const titolo = t(x.titolo, 200), dal = t(x.dal, 10), al = t(x.al, 10) || dal;
@@ -302,7 +300,7 @@ function creaNuovoRitiro(x) {
   const pa = ss.getSheetByName(F_PASS);
   if (pa && pa.getLastRow() > 1) pa.deleteRows(2, pa.getLastRow() - 1);
   // 3. il nuovo ritiro
-  const rad = foglioRitiro(), id = nuovoIdRitiro(dal);
+  const rad = ss.getSheetByName(F_RADUNO), id = nuovoIdRitiro(dal);
   scriviVoce(rad, 'Titolo', titolo);
   scriviVoce(rad, 'Argomento del seminario', t(x.argomento, 1000));
   scriviVoce(rad, 'Dal', dal);
@@ -393,7 +391,7 @@ function doPost(e) {
     if (d.a === 'sezioni') return out(salvaSezioni(d));
     if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
     if (d.a === 'cancellaRiga') return out(cancellaRiga(d));     // cancellazione generica di una riga (solo admin)
-    if (d.a === 'imposta') return out(impostaVoce(d));           // scrive una voce del foglio Ritiro (solo admin, non le segrete)
+    if (d.a === 'imposta') return out(impostaVoce(d));           // scrive una voce del Raduno (solo admin, non le segrete)
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -403,18 +401,11 @@ function doPost(e) {
   }
 }
 
-/* ---------- velocità: il foglio Ritiro si legge una volta sola per richiesta,
+/* ---------- velocità: il foglio Raduno si legge una volta sola per richiesta,
    e i dati della pagina restano pronti in CacheService finché qualcuno non cambia qualcosa ---------- */
 let _rad = null;
-/** Il foglio delle impostazioni del ritiro in corso ("Ritiro"; nelle versioni prima della 2.2 si chiamava "Raduno"). */
-function foglioRitiro() {
-  const ss = SpreadsheetApp.getActive();
-  let sh = ss.getSheetByName(F_RADUNO);
-  if (!sh) { sh = ss.getSheetByName('Raduno'); if (sh) sh.setName(F_RADUNO); }
-  return sh;
-}
 function valoriRaduno() {
-  if (!_rad) _rad = foglioRitiro().getDataRange().getValues();
+  if (!_rad) _rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
   return _rad;
 }
 /** Da chiamare dopo ogni modifica: la prossima lettura riprende i dati dal foglio. */
@@ -426,7 +417,7 @@ function svuotaCache() {
     c.put('versione', String(Date.now()) + Math.random(), 21600);   // chi stava leggendo i dati vecchi non li mette in cache
   } catch (err) { }
 }
-/** Parola del ritiro e password organizzatore, tenute pronte per 5 minuti. */
+/** Parola del raduno e password organizzatore, tenute pronte per 5 minuti. */
 function accesso() {
   const c = CacheService.getScriptCache(), s = c.get('accesso');
   if (s) return JSON.parse(s);
@@ -459,7 +450,7 @@ function leggiRaduno() {
   v.slice(1).forEach(x => r[String(x[0]).trim()] = x[1] instanceof Date
     ? Utilities.formatDate(x[1], 'Europe/Rome', 'yyyy-MM-dd') : String(x[1]).trim());
   return {
-    // tutte le voci del foglio Ritiro (tranne le segrete), così la pagina può leggere
+    // tutte le voci del foglio Raduno (tranne le segrete), così la pagina può leggere
     // una voce nuova senza che questo codice debba conoscerla:
     tutto: r,
     dispensaAggiornata: r['Dispensa aggiornata il'] || '',
@@ -548,7 +539,7 @@ function cancellaIscritto(d) {
 }
 
 /* ---- strumenti generici per l'amministratore: leggere un foglio, cancellare una riga, scrivere
-   una voce del foglio Ritiro. Servono a far evolvere la pagina senza dover reincollare questo codice. ---- */
+   una voce del Raduno. Servono a far evolvere la pagina senza dover reincollare questo codice. ---- */
 
 /** Legge un foglio qualsiasi e lo restituisce come intestazioni + righe (solo amministratore). */
 function adminFoglio(codice, nome) {
@@ -577,13 +568,13 @@ function cancellaRiga(d) {
   return { ok: true, info: info() };
 }
 
-/** Scrive una voce (chiave/valore) nel foglio Ritiro (solo amministratore). Non tocca le voci segrete:
+/** Scrive una voce (chiave/valore) nel foglio Raduno (solo amministratore). Non tocca le voci segrete:
  *  password e parola d'accesso passano dalle loro funzioni dedicate (con i controlli del caso). */
 function impostaVoce(d) {
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const chiave = String(d.chiave || '').trim();
   if (!chiave || RADUNO_SEGRETE.test(chiave) || RADUNO_FISSE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
-  scriviVoce(foglioRitiro(), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
   return { ok: true, info: info() };
 }
 
@@ -670,7 +661,7 @@ function salvaDispensa(d) {
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_DISP);
   if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
   if (voci.length) sh.getRange(2, 1, voci.length, 4).setValues(voci);
-  const rad = foglioRitiro(), v = rad.getDataRange().getValues();
+  const rad = ss.getSheetByName(F_RADUNO), v = rad.getDataRange().getValues();
   const i = v.findIndex(r => String(r[0]).trim() === 'Dispensa aggiornata il');
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   if (i >= 0) rad.getRange(i + 1, 2).setValue(oggi); else rad.appendRow(['Dispensa aggiornata il', oggi]);
@@ -691,9 +682,9 @@ function parolaGiusta(p) {
   return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p);
 }
 
-/* ------------------------- scheda Gestione ritiro (solo chi organizza) ------------------------- */
+/* ------------------------- scheda Raduno (solo chi organizza) ------------------------- */
 
-/** La password organizzatore: quella del foglio Ritiro; se la riga non c'è ancora, "admin". */
+/** La password organizzatore: quella del foglio Raduno; se la riga non c'è ancora, "admin". */
 function passwordOrg() {
   const v = valoriRaduno();
   const r = v.find(x => String(x[0]).trim() === 'Password organizzatore');
@@ -729,7 +720,7 @@ function passwordOrgGiusta(p) {
   return !!vera && String(p || '').trim() === vera;
 }
 
-/** Le voci della scheda Gestione ritiro: chiave della pagina → riga del foglio Ritiro. */
+/** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
 const CAMPI_RADUNO = [['titolo', 'Titolo'], ['argomento', 'Argomento del seminario'], ['dal', 'Dal'], ['al', 'Al'], ['ritrovo', 'Ritrovo'], ['posto', 'Posto'], ['mappa', 'Link mappa'],
   ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'], ['cosaportare', 'Cosa portare'],
   ['pasti', 'Pasti'], ['quota', 'Spesa a testa'],
@@ -770,7 +761,7 @@ function salvaRaduno(d) {
   for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
   if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
   if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
-  const rad = foglioRitiro();
+  const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO);
   CAMPI_RADUNO.forEach(([k, riga]) => {
     let val = (k === 'aperte' || k === 'whatsapp') ? (/^no/i.test(String(x[k] || '')) ? 'no' : 'sì')
       : k === 'parola' ? parola : t(x[k], /indirizzo|accessibilita|note|mappa|cosaportare|argomento/.test(k) ? 1000 : 200);
@@ -805,7 +796,7 @@ function leggiSezioni(testo) {
 function salvaSezioni(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const n = SEZIONI.filter(([k]) => (d.nascoste || []).includes(k)).map(x => x[1]);
-  scriviVoce(foglioRitiro(), 'Sezioni nascoste', n.join(', '));
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Sezioni nascoste', n.join(', '));
   return { ok: true };
 }
 function schedeSpente() { return leggiSpente(voceRaduno('Schede disattivate')); }
@@ -817,7 +808,7 @@ function cambiaPasswordOrg(d) {
   if (nuova.length < 5) return { ok: false, errore: 'La nuova password deve avere almeno 5 caratteri.' };
   if (nuova.toLowerCase() === String(voceRaduno("Parola d'accesso")).trim().toLowerCase())
     return { ok: false, errore: "La password organizzatore deve essere diversa dalla parola d'accesso del ritiro." };
-  scriviVoce(foglioRitiro(), 'Password organizzatore', nuova);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password organizzatore', nuova);
   return { ok: true };
 }
 
