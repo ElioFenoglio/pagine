@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 1.1 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.0 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -6,6 +6,11 @@
 //         acconto online, tutto online o tutto al ritiro).
 //         1.1 contributo con tre scelte: verso ora l'acconto, verso ora tutto, verso tutto al ritiro;
 //         l'organizzatore può segnare "acconto ricevuto, resto al ritiro".
+//         2.0 account personali: ognuno entra con email e password (nel foglio "Account" solo l'impronta
+//         SHA-256 con sale), password dimenticata col codice via email, profilo (contatti, come mangia,
+//         intolleranze, salute) da cui si conferma la presenza scegliendo cosa condividere; ruoli
+//         (sciamano, organizzatore) nell'account, dati da chi organizza; niente più parola del ritiro
+//         né password di ruolo nel foglio.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -68,7 +73,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 5;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi
+const VERSIONE = 6;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -131,16 +136,14 @@ function prepara() {
     ['Note per chi partecipa', ''],
     ['Pasti', 'Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo'],
     ['Spesa a testa', SPESA_INIZIALE],
-    ["Parola d'accesso", 'castagna'],
+    ["Parola d'accesso", ''],
     ['Email di chi organizza', Session.getActiveUser().getEmail() || ''],
-    ['Password organizzatore', PASSWORD_ORG_INIZIALE],
     ['Dispensa aggiornata il', '']
   ]);
   // fogli preparati con una versione precedente: aggiunge le voci che mancano
   const rad = ss.getSheetByName(F_RADUNO), chiavi = rad.getRange(1, 1, rad.getLastRow(), 1).getValues().map(r => r[0]);
   // la password organizzatore (fissa) prende il posto del vecchio "Codice organizzatori", che resta valido finché c'è
   if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
-  if (!chiavi.includes('Password organizzatore')) rad.appendRow(['Password organizzatore', PASSWORD_ORG_INIZIALE]);
   ['Schede disattivate', 'Argomento del seminario', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa', 'Cosa portare']
     .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
@@ -255,7 +258,7 @@ function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, n
     sh.getRange(i + 1, 2, 1, 2).setValues([[nome, contatto || String(r[2] || '')]]);
     sh.getRange(i + 1, 5).setValue(oggi);
     sh.getRange(i + 1, 7, 1, 5).setValues([salute]);
-    if (email) sh.getRange(i + 1, INTEST_PERSONE.length).setValue(email);
+    if (email) sh.getRange(i + 1, 12).setValue(email);
     return String(r[0]);
   }
   const cod = 'P-' + Utilities.getUuid().slice(0, 8);
@@ -382,6 +385,7 @@ function doGet(e) {
   const a = (e && e.parameter && e.parameter.a) || 'info';
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
+  if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
   if (a === 'contenuti') return out(leggiContenuti());
   if (a === 'mioContributo') return out(mioContributo(e.parameter.codice));
   if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
@@ -390,9 +394,10 @@ function doGet(e) {
   if (a === 'iscrittiAdmin') return out(elencoIscrittiAdmin(e.parameter.codice));
   if (a === 'foglio') return out(adminFoglio(e.parameter.codice, e.parameter.nome));   // lettura generica (solo admin)
   if (a === 'ritiri') return out(elencoRitiri(e.parameter.codice));                      // archivio dei ritiri (solo admin)
-  const i = infoVeloce();
-  if (passwordOrgGiusta(e.parameter.parola)) i.org = true;   // è entrato con la password organizzatore
-  else if (passwordSciamanoGiusta(e.parameter.parola)) i.sciamano = true;   // è entrato Roberto
+  const i = JSON.parse(JSON.stringify(infoVeloce())), ru = ruoliDi(e.parameter.parola);
+  i.ruoli = ru;
+  if (passwordOrgGiusta(e.parameter.parola)) i.org = true;              // ha il ruolo organizzatore
+  if (ru.indexOf('sciamano') >= 0) i.sciamano = true;                   // è Roberto (o un altro sciamano)
   return out(i);
 }
 
@@ -404,6 +409,8 @@ function doPost(e) {
     // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
     if (d.a === 'chiediCodice') return out(chiediCodice(d));
     if (d.a === 'entraCodice') return out(entraConCodice(d));
+    if (d.a === 'accedi') return out(accedi(d));                 // email + password personale
+    if (d.a === 'impostaPassword') return out(impostaPassword(d)); // nuovo account o password dimenticata (col codice via email)
     if (!parolaGiusta(d.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
     // schede spente dall'amministratore: chi non è amministratore non può usarle
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
@@ -430,7 +437,10 @@ function doPost(e) {
     if (d.a === 'togliContenuto') return out(togliContenuto(d));
     if (d.a === 'passwordSciamano') return out(cambiaPasswordSciamano(d));
     if (d.a === 'contributo') return out(scegliContributo(d));            // chi partecipa: online o al ritiro
-    if (d.a === 'contributoStato') return out(statoContributo(d));        // chi organizza: ricevuto           // scrive una voce del Raduno (solo admin, non le segrete)
+    if (d.a === 'contributoStato') return out(statoContributo(d));
+    if (d.a === 'profilo') return out(salvaProfilo(d));                    // il proprio profilo
+    if (d.a === 'cambiaPassword') return out(cambiaPasswordPersonale(d));
+    if (d.a === 'ruoli') return out(cambiaRuoli(d));                       // chi organizza: dà o toglie i ruoli        // chi organizza: ricevuto           // scrive una voce del Raduno (solo admin, non le segrete)
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -658,9 +668,12 @@ function iscrivi(d) {
   if (admin) idx = -1;
   else if (d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice));
   if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
+  if (idx < 0 && !admin && personaDaChiave(d.parola)) idx = v.findIndex((r, i) => i > 0 && String(r[11]) === personaDaChiave(d.parola));
   idRitiro();   // il ritiro in corso è nell'archivio
   // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
-  riga[11] = registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : '') || (admin ? '' : (personaDaChiave(d.parola) || '')), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
+  const codAcc = admin ? '' : personaDaChiave(d.parola);
+  riga[11] = codAcc ? segnaIscrizionePersona(codAcc)   // ha l'account: il profilo non si tocca, condivide solo per questo ritiro
+    : registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : ''), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
   if (idx > 0) {
     riga[1] = v[idx][1];
     sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
@@ -718,9 +731,10 @@ function voceRaduno(chiave) {
   return r ? r[1] : '';
 }
 
+/** Chi può leggere e scrivere: chi è entrato col suo account (chiave personale), Roberto e chi organizza.
+ *  La vecchia parola comune del ritiro non apre più niente. */
 function parolaGiusta(p) {
-  const vera = accesso().parola;
-  return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p) || passwordSciamanoGiusta(p) || !!personaDaChiave(p);
+  return !!personaDaChiave(p) || passwordServizioGiusta(p);
 }
 
 /* ------------------------- scheda Raduno (solo chi organizza) ------------------------- */
@@ -755,10 +769,10 @@ function passwordServizioGiusta(p) {
   if (!buone.length) return false;
   return buone.indexOf(impronta(x)) >= 0;
 }
+/** Chi organizza: un account con il ruolo "organizzatore" (o la password di servizio del proprietario). */
 function passwordOrgGiusta(p) {
   if (passwordServizioGiusta(p)) return true;
-  const vera = accesso().org;
-  return !!vera && String(p || '').trim() === vera;
+  return ruoliDi(p).indexOf('organizzatore') >= 0;
 }
 
 /** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
@@ -796,9 +810,7 @@ function scriviVoce(rad, chiave, valore) {
 function salvaRaduno(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const x = d.dati || {}, t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
-  const parola = t(x.parola, 60);
-  if (!parola) return { ok: false, errore: "Serve una parola d'accesso per il ritiro: senza, la pagina sarebbe aperta a tutti." };
-  if (parola === passwordOrg()) return { ok: false, errore: "La parola d'accesso del ritiro deve essere diversa dalla password organizzatore." };
+  const parola = t(x.parola, 60);   // la parola comune del ritiro non si usa più: ognuno entra col suo account
   for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
   if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
   if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
@@ -844,12 +856,13 @@ function schedeSpente() { return leggiSpente(voceRaduno('Schede disattivate')); 
 
 /** Cambio della password organizzatore: serve quella attuale. */
 function cambiaPasswordOrg(d) {
+  return { ok: false, errore: 'Non ci sono più password di ruolo: ognuno entra col suo account e chi organizza dà i ruoli in Gestione.' };
   if (!passwordOrgGiusta(d.vecchia)) return { ok: false, errore: 'La password attuale non è giusta.' };
   const nuova = String(d.nuova || '').trim();
   if (nuova.length < 5) return { ok: false, errore: 'La nuova password deve avere almeno 5 caratteri.' };
   if (nuova.toLowerCase() === String(voceRaduno("Parola d'accesso")).trim().toLowerCase())
     return { ok: false, errore: "La password organizzatore deve essere diversa dalla parola d'accesso del ritiro." };
-  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password organizzatore', nuova);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password organizzatore', pwSalvata(nuova));
   return { ok: true };
 }
 
@@ -1370,7 +1383,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['codice', 'chiediCodice', 'entraCodice', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1389,14 +1402,13 @@ function personaDaEmail(email) {
 function chiediCodice(d) {
   const email = emailPulita(d.email);
   if (!email) return { ok: false, errore: "Scrivi un'email valida." };
-  const p = personaDaEmail(email);
-  if (!p) return { ok: false, sconosciuta: true, errore: "Questa email non è ancora nel cerchio. Entra con la parola del ritiro e iscriviti con questa email: la prossima volta potrai entrare così." };
+  const p = personaDaEmail(email) || { cod: '', nome: '' };   // email nuova: il codice serve a creare l'account
   const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), prima = c.get(k);
   if (prima && JSON.parse(prima).t > Date.now() - 60000) return { ok: false, errore: 'Ti ho appena mandato un codice: controlla la posta (anche nello spam) o riprova tra un minuto.' };
   const cod = String(Math.floor(100000 + Math.random() * 900000));
   c.put(k, JSON.stringify({ h: impronta('acc|' + cod), p: p.cod, n: 0, t: Date.now() }), 900);
   MailApp.sendEmail(email, 'Il cerchio dei ritiri – il tuo codice: ' + cod,
-    'Ciao ' + p.nome + ',\n\nil codice per entrare nel cerchio dei ritiri è:\n\n    ' + cod +
+    'Ciao' + (p.nome ? ' ' + p.nome : '') + ',\n\nil codice per il cerchio dei ritiri è:\n\n    ' + cod +
     '\n\nVale 15 minuti. Se non l\'hai chiesto tu, puoi ignorare questa email.\n');
   return { ok: true };
 }
@@ -1453,24 +1465,25 @@ function ilMioCammino(chiave) {
   const tieni = /^s/i.test(String(r[6] || ''));
   return { ok: true, persona: { codice: cod, nome: String(r[1] || ''), contatto: String(r[2] || ''), email: String(r[11] || ''), tieni: tieni,
     alimentazione: tieni ? String(r[7] || '') : '', intolleranze: tieni ? String(r[8] || '').split(',').map(t => t.trim()).filter(Boolean) : [],
-    gravita: tieni ? String(r[9] || '') : '', note: tieni ? String(r[10] || '') : '' }, ritiri: lista, iscrizioneOra: iscrizioneOra };
+    gravita: tieni ? String(r[9] || '') : '', note: tieni ? String(r[10] || '') : '', salute: tieni ? String(r[12] || '') : '' },
+    ritiri: lista, iscrizioneOra: iscrizioneOra, ruoli: ruoliDi(chiave) };
 }
 
 /* ======================= Roberto (sciamano) =======================
    Ha una sua password (voce segreta "Password sciamano" del foglio Raduno, la mette chi organizza):
    entra come chi partecipa e in più scrive messaggi, meditazioni e ricordi dei ritiri. */
 function passwordSciamanoGiusta(p) {
-  const v = String(voceRaduno('Password sciamano') || '').trim();
-  return !!v && String(p || '').trim() === v;
+  return ruoliDi(p).indexOf('sciamano') >= 0;
 }
 const puoScrivere = c => passwordOrgGiusta(c) || passwordSciamanoGiusta(c);
 function cambiaPasswordSciamano(d) {
+  return { ok: false, errore: 'Non ci sono più password di ruolo: Roberto entra col suo account e chi organizza gli dà il ruolo in Gestione.' };
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const nuova = String(d.nuova || '').trim();
   if (nuova && nuova.length < 5) return { ok: false, errore: 'La password di Roberto deve avere almeno 5 caratteri.' };
-  if (nuova && (nuova === passwordOrg() || nuova.toLowerCase() === String(voceRaduno("Parola d'accesso") || '').trim().toLowerCase()))
+  if (nuova && (pwGiusta(passwordOrg(), nuova) || nuova.toLowerCase() === String(voceRaduno("Parola d'accesso") || '').trim().toLowerCase()))
     return { ok: false, errore: "Deve essere diversa dalla password organizzatore e dalla parola d'accesso." };
-  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password sciamano', nuova);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password sciamano', nuova ? pwSalvata(nuova) : '');
   return { ok: true };
 }
 
@@ -1568,5 +1581,176 @@ function statoContributo(d) {
     if (!iscr) return { ok: false, errore: 'Iscrizione non trovata.' };
     x.sh.appendRow([x.id, String(d.codiceIscr), String(iscr[2]), 'al ritiro', stato, new Date()]);
   }
+  return { ok: true };
+}
+
+
+/* ======================= Account personali (dalla versione 2.0) =======================
+   Ognuno entra con la sua email e la sua password. Nel foglio "Account" c'è solo l'IMPRONTA della
+   password (SHA-256 ripetuto, con un sale diverso per ogni persona): la password in chiaro non è
+   scritta da nessuna parte. Il telefono tiene solo una chiave d'accesso (foglio "Accessi", anche lì solo l'impronta).
+   Ruoli: studente (tutti), sciamano, organizzatore. Chi ha l'email della voce "Email di chi organizza"
+   del foglio Raduno è sempre organizzatore; gli altri ruoli li dà chi organizza, dalla Gestione. */
+const F_ACCOUNT = 'Account';
+const INTEST_ACCOUNT = ['Email', 'Codice persona', 'Nome', 'Impronta della password', 'Ruoli', 'Creato il', 'Ultimo accesso'];
+const RUOLI = ['sciamano', 'organizzatore'];
+function foglioAccount() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_ACCOUNT);
+  if (!sh) { sh = ss.insertSheet(F_ACCOUNT); sh.getRange(1, 1, 1, INTEST_ACCOUNT.length).setValues([INTEST_ACCOUNT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+/** Impronta di una password: "sha:sale:esadecimale", SHA-256 ripetuto 200 volte su sale|password. */
+function pwSalvata(pw, sale) {
+  sale = sale || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  let h = sale + '|' + String(pw);
+  for (let i = 0; i < 200; i++) h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h, Utilities.Charset.UTF_8)
+    .map(b => (b < 0 ? b + 256 : b).toString(16).padStart(2, '0')).join('');
+  return 'sha:' + sale + ':' + h;
+}
+function pwGiusta(salvata, pw) {
+  salvata = String(salvata || '').trim(); pw = String(pw || '');
+  if (!salvata || !pw) return false;
+  if (!/^sha:/.test(salvata)) return false;   // in chiaro non vale niente
+  const sale = salvata.split(':')[1];
+  return pwSalvata(pw, sale) === salvata;
+}
+function rigaAccount(email) {
+  const sh = foglioAccount(), e = normContatto(email), v = sh.getDataRange().getValues();
+  const i = e ? v.findIndex((r, k) => k > 0 && normContatto(r[0]) === e) : -1;
+  return { sh, v, i };
+}
+function emailOrganizzatore() { return normContatto(String(voceRaduno('Email di chi organizza') || '')); }
+/** I ruoli di una chiave personale ([] se non è valida). Tenuti pronti 5 minuti. */
+function ruoliDi(chiave) {
+  const cod = personaDaChiave(chiave);
+  if (!cod) return [];
+  const c = CacheService.getScriptCache(), s = c.get('ru|' + cod);
+  if (s) return JSON.parse(s);
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCOUNT);
+  const r = sh ? sh.getDataRange().getValues().find((x, k) => k > 0 && String(x[1]) === cod) : null;
+  const ru = r ? String(r[4] || '').split(',').map(t => t.trim()).filter(t => RUOLI.indexOf(t) >= 0) : [];
+  if (r && emailOrganizzatore() && normContatto(r[0]) === emailOrganizzatore() && ru.indexOf('organizzatore') < 0) ru.push('organizzatore');
+  c.put('ru|' + cod, JSON.stringify(ru), 300);
+  return ru;
+}
+function nuovaChiave(cod, nome, email) {
+  const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), ora = new Date();
+  foglioAccessi().appendRow([impronta('chiave|' + chiave), cod, nome, email, ora, ora]);
+  return chiave;
+}
+function rispostaAccesso(chiave, cod, nome) {
+  return { ok: true, chiave: chiave, nome: nome, ruoli: ruoliDi(chiave) };
+}
+const PW_ERR = p => String(p || '').length < 8 ? 'La password deve avere almeno 8 caratteri.' : '';
+/** Entrare con email e password. Dopo 8 tentativi sbagliati l'account aspetta 15 minuti. */
+function accedi(d) {
+  const email = emailPulita(d.email);
+  if (!email || !d.password) return { ok: false, errore: 'Scrivi email e password.' };
+  const c = CacheService.getScriptCache(), k = 'tent|' + normContatto(email), n = Number(c.get(k) || 0);
+  if (n >= 8) return { ok: false, errore: 'Troppi tentativi: riprova tra un quarto d\'ora, o usa «Password dimenticata?».' };
+  const x = rigaAccount(email);
+  if (x.i < 1 || !pwGiusta(x.v[x.i][3], d.password)) {
+    c.put(k, String(n + 1), 900);
+    return { ok: false, errore: x.i < 1 ? 'Non trovo un account con questa email: crealo con «Crea il tuo account».' : 'La password non è giusta.' };
+  }
+  c.remove(k);
+  const r = x.v[x.i], cod = String(r[1]), nome = String(r[2] || '');
+  x.sh.getRange(x.i + 1, 7).setValue(new Date());
+  return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
+}
+/** Nuovo account o password dimenticata: col codice arrivato per email si sceglie la password. */
+function impostaPassword(d) {
+  const email = emailPulita(d.email), cod6 = String(d.codiceEmail || '').replace(/\D/g, '');
+  const e1 = PW_ERR(d.password);
+  if (e1) return { ok: false, errore: e1 };
+  const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), s = email ? c.get(k) : null;
+  if (!s) return { ok: false, errore: 'Il codice è scaduto: chiedine uno nuovo.' };
+  const x0 = JSON.parse(s);
+  if (impronta('acc|' + cod6) !== x0.h) {
+    x0.n++;
+    if (x0.n >= 5) { c.remove(k); return { ok: false, errore: 'Troppi tentativi: chiedi un codice nuovo.' }; }
+    c.put(k, JSON.stringify(x0), 900);
+    return { ok: false, errore: "Il codice non è giusto: controlla l'ultima email ricevuta." };
+  }
+  const x = rigaAccount(email), ora = new Date();
+  let cod, nome;
+  if (x.i > 0) {   // password dimenticata: la cambia e toglie gli accessi vecchi
+    cod = String(x.v[x.i][1]); nome = String(x.v[x.i][2] || '');
+    x.sh.getRange(x.i + 1, 4).setValue(pwSalvata(d.password));
+    x.sh.getRange(x.i + 1, 7).setValue(ora);
+    togliAccessi(cod);
+  } else {         // account nuovo: la persona c'è già nell'archivio (ritiri passati) oppure si aggiunge
+    nome = String(d.nome || '').trim().slice(0, 80);
+    const p = personaDaEmail(email);
+    if (!nome && !p) return { ok: false, errore: 'Scrivi il tuo nome.' };
+    cod = p ? p.cod : registraPersona(nome, '', '', false, '', '', '', '', email);
+    if (p && !nome) nome = p.nome;
+    x.sh.appendRow([email, cod, nome, pwSalvata(d.password), '', ora, ora]);
+  }
+  c.remove(k);
+  return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
+}
+function togliAccessi(cod) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) sh.deleteRow(i + 1);
+  CacheService.getScriptCache().removeAll([]);
+}
+function cambiaPasswordPersonale(d) {
+  const cod = personaDaChiave(d.parola);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const e1 = PW_ERR(d.nuova);
+  if (e1) return { ok: false, errore: e1 };
+  const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
+  if (i < 1 || !pwGiusta(v[i][3], d.vecchia)) return { ok: false, errore: 'La password attuale non è giusta.' };
+  sh.getRange(i + 1, 4).setValue(pwSalvata(d.nuova));
+  return { ok: true };
+}
+/** Il profilo: i dati fondamentali della persona, che restano per i prossimi ritiri.
+ *  Alla conferma di un ritiro la persona sceglie cosa condividere con chi cucina. */
+function salvaProfilo(d) {
+  const cod = personaDaChiave(d.parola);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const t = (s, n) => String(s || '').trim().slice(0, n), nome = t(d.nome, 80);
+  if (!nome) return { ok: false, errore: 'Serve il nome.' };
+  const tel = t(d.contatto, 80);
+  if (tel) { const e = erroreContatto(tel, ''); if (e) return { ok: false, errore: e }; }
+  const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'], INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
+  const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_PERSONE), INTEST_PERSONE.concat(['Salute']));
+  const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
+  if (i < 1) return { ok: false, errore: "Non ti trovo nell'archivio: chiedi a chi organizza." };
+  sh.getRange(i + 1, 2, 1, 2).setValues([[nome, tel || String(v[i][2] || '')]]);
+  sh.getRange(i + 1, 7, 1, 5).setValues([['sì', ALIM.includes(d.alimentazione) ? d.alimentazione : 'tutto',
+    (d.intolleranze || []).filter(x => INT.includes(x)).join(', '), d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : ''), t(d.note, 500)]]);
+  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(t(d.salute, 500));
+  const a = rigaAccount(String(v[i][11] || ''));
+  if (a.i > 0) a.sh.getRange(a.i + 1, 3).setValue(nome);
+  return { ok: true };
+}
+/** Chi ha l'account conferma un ritiro: nel suo profilo cambia solo la data dell'ultima iscrizione. */
+function segnaIscrizionePersona(cod) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PERSONE);
+  const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
+  if (i > 0) sh.getRange(i + 1, 5).setValue(oggiIso());
+  return cod;
+}
+/** Chi organizza: l'elenco degli account con i ruoli. */
+function elencoAccount(codice) {
+  if (!passwordOrgGiusta(codice)) return { ok: false, errore: 'Solo chi organizza.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCOUNT), eo = emailOrganizzatore();
+  const l = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({ email: String(r[0]), codice: String(r[1]), nome: String(r[2] || ''),
+    ruoli: String(r[4] || '').split(',').map(t => t.trim()).filter(t => RUOLI.indexOf(t) >= 0), fisso: !!eo && normContatto(r[0]) === eo,
+    ultimo: r[6] instanceof Date ? Utilities.formatDate(r[6], 'Europe/Rome', 'dd/MM/yyyy') : '' })) : [];
+  return { ok: true, account: l };
+}
+function cambiaRuoli(d) {
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Solo chi organizza può dare i ruoli.' };
+  const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === String(d.persona || ''));
+  if (i < 1) return { ok: false, errore: 'Account non trovato.' };
+  const ru = (d.ruoli || []).filter(t => RUOLI.indexOf(t) >= 0);
+  sh.getRange(i + 1, 5).setValue(ru.join(', '));
+  CacheService.getScriptCache().remove('ru|' + String(v[i][1]));
   return { ok: true };
 }

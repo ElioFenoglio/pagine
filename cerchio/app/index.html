@@ -367,6 +367,25 @@ body nav.sotto button.adm[aria-current=true]{color:#b3261e!important}
 body:not([data-g=oggi]) #demo{display:none!important}
 body:not(.admin) #m-edit{display:none}
 #v-p.bloccata>*:not(#p-chiuso):not(h2){display:none!important}
+
+/* ===== account e profilo ===== */
+.g-hero{text-align:center;margin:26px 0 14px}.g-hero img{border-radius:20px}.g-hero h2{margin:10px 0 2px}.g-hero .lead{margin:0}
+.g-card{padding:18px}.btn.largo{width:100%;margin-top:14px}
+.pw-riga{position:relative}.pw-riga input{padding-right:48px}.pw-vedi{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px}
+.g-link{text-align:center;margin-top:10px}button.link{border:0;background:none;color:var(--board);text-decoration:underline;font:inherit;font-size:14.5px;cursor:pointer;padding:4px}
+#a-crea{margin-top:0}
+#ruolo{cursor:pointer}
+#v-m .priv,#v-m .altro{display:none!important}
+.ru-riga{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}.ru-riga+.ru-riga{border-top:1px solid var(--line,#e3ddd0)}
+.ru-riga>span:first-child{flex:1 1 180px}.ru-riga small{display:block;color:var(--mute);font-size:12.5px}
+.ru-b{display:flex;gap:6px}.ru-b .chip{border:1px solid var(--line,#e3ddd0);cursor:pointer;font:inherit;font-size:13px;font-weight:700;background:#fff}.ru-b .chip.verde{background:#e6f0e8}
+.ru-b .chip:disabled{opacity:.8;cursor:default}
+#i-conferma .opt small{white-space:normal}
+#bio-lock{position:fixed;inset:0;z-index:200;background:var(--board,#1a2d23);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+#bio-lock[hidden]{display:none}.bl-in{max-width:360px;width:100%;text-align:center}.bl-in img{border-radius:22px}.bl-in h2{color:#fff;margin:12px 0 6px}.bl-in p{color:#cfe0d3}
+#bio-lock .btn:not(.ghost){background:#4f8a63;color:#fff}#bio-lock .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hidden}
+.priv-testo{text-align:left;max-height:80vh;overflow:auto}.priv-testo h4{margin:16px 0 4px;font-size:15.5px}.priv-testo p{margin:0;font-size:14.5px;line-height:1.5}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
 </head>
@@ -385,12 +404,43 @@ body:not(.admin) #m-edit{display:none}
     <button role="tab" data-g="ritiri" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
     <button role="tab" data-g="cerchio" id="tab-o" aria-selected="false" aria-controls="v-o">Il cerchio</button>
     <button role="tab" data-g="diario" id="tab-m" aria-selected="false" aria-controls="v-m">Il mio cammino</button>
+    <button role="tab" data-g="diario" id="tab-u" aria-selected="false" aria-controls="v-u">Profilo</button>
     <button role="tab" data-g="gestione" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Gestione ritiro</button>
     <button role="tab" data-g="gestione" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Statistiche</button>
   </nav>
 </div></header>
 <main class="wrap">
 <section id="gate" hidden>
+  <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il cerchio dei ritiri</h2><p class="lead">Entra con il tuo account.</p></div>
+  <form id="a-entra" class="list g-card" novalidate>
+    <label class="lab" for="a-email">Email</label>
+    <input type="email" id="a-email" autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none">
+    <label class="lab" for="a-pw" style="margin-top:12px">Password</label>
+    <div class="pw-riga"><input type="password" id="a-pw" autocomplete="current-password"><button type="button" class="pw-vedi" data-vedi="a-pw" aria-label="Mostra la password">👁</button></div>
+    <button class="btn largo" type="submit">Entra</button>
+    <div class="msg" id="a-msg" role="status"></div>
+    <div class="g-link"><button type="button" class="link" id="a-dimen">Password dimenticata?</button></div>
+  </form>
+  <div class="g-or">prima volta?</div>
+  <button class="btn ghost largo" type="button" id="a-crea">Crea il tuo account</button>
+  <form id="a-nuovo" class="list g-card" novalidate hidden>
+    <h3 id="a-n-t">Crea il tuo account</h3>
+    <div id="a-n-1"><p class="hint" id="a-n-spiega">Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.</p>
+      <label class="lab" for="a-n-email">Email</label><input type="email" id="a-n-email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="none">
+      <button class="btn largo" type="submit">Mandami il codice</button></div>
+    <div id="a-n-2" hidden>
+      <label class="lab" for="a-n-cod">Il codice arrivato per email <span class="hint" id="a-n-a"></span></label><input type="text" id="a-n-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <div id="a-n-nome-w"><label class="lab" for="a-n-nome" style="margin-top:12px">Nome e cognome</label><input type="text" id="a-n-nome" autocomplete="name"></div>
+      <label class="lab" for="a-n-pw" style="margin-top:12px"><span id="a-n-pw-l">Scegli una password</span> <span class="hint">(almeno 8 caratteri)</span></label>
+      <div class="pw-riga"><input type="password" id="a-n-pw" autocomplete="new-password"><button type="button" class="pw-vedi" data-vedi="a-n-pw" aria-label="Mostra la password">👁</button></div>
+      <button class="btn largo" type="submit" id="a-n-ok">Crea l'account</button></div>
+    <div class="msg" id="a-n-msg" role="status"></div>
+    <div class="g-link"><button type="button" class="link" id="a-n-indietro">‹ Torna a Entra</button></div>
+  </form>
+  <p class="priv">La password la sai solo tu: nel foglio c'è solo la sua impronta, mai la password. Questo telefono poi si ricorda che sei entrato.</p>
+  <p class="priv" id="g-demo" hidden>Pagina di prova: entra con un'email qualsiasi e una password di almeno 8 caratteri. Con <b>roberto@prova.it</b> sei Roberto, con <b>organizza@prova.it</b> sei chi organizza. Per creare l'account o cambiare la password il codice è <b>123456</b>.</p>
+  <div hidden>
+
   <h2>Benvenuto</h2>
   <p class="lead">Questa pagina è riservata a chi partecipa al ritiro. Scrivi la password del ritiro che ti ha dato chi organizza. Chi organizza scrive la sua password da organizzatore.</p>
   <form id="g-f" class="list" style="padding:16px" novalidate>
@@ -416,7 +466,8 @@ body:not(.admin) #m-edit{display:none}
     <div class="msg" id="g-mmsg" role="status"></div>
   </form>
   <p class="priv" id="g-guida" hidden>Prima volta? <a href="https://eliofenoglio.github.io/pagine/cerchio/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
-  <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore. Con l'email: scrivine una qualsiasi, il codice è <b>123456</b>. Roberto entra con <b>roberto</b>.</p>
+  <p class="priv" id="g-demo-vecchio" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore. Con l'email: scrivine una qualsiasi, il codice è <b>123456</b>. Roberto entra con <b>roberto</b>.</p>
+  </div>
 </section>
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
 <div class="vecchio" id="vecchio" hidden role="alert"><strong>Il codice del foglio Google non è aggiornato.</strong> Alcune funzioni nuove potrebbero non salvarsi. Apri il foglio → Estensioni → Apps Script, incolla il nuovo codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
@@ -432,6 +483,22 @@ body:not(.admin) #m-edit{display:none}
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i" hidden>
 <div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
 <div class="ocard" id="i-presenza"></div>
+<div class="ocard" id="i-conferma" hidden>
+  <div class="k">Conferma la presenza</div><h3 id="cf-tit"></h3>
+  <p class="hint" style="margin:4px 0 8px">Dal tuo profilo. Scegli cosa condividere per questo ritiro con chi organizza i pasti:</p>
+  <div class="opts" id="cf-cond"></div>
+  <p class="hint" id="cf-vuoto" hidden>Nel profilo non hai ancora scritto come mangi né la salute. <button type="button" class="link" id="cf-profilo2">Compila il profilo</button></p>
+  <fieldset style="margin-top:12px"><legend>Ai pasti siete in <span class="hint">(1 se vieni da solo)</span></legend>
+    <div class="step"><button type="button" id="cf-meno" aria-label="Meno">−</button><output id="cf-n">1</output><button type="button" id="cf-piu" aria-label="Più">+</button></div></fieldset>
+  <fieldset><legend>Ci sei per tutto il ritiro?</legend><div class="opts">
+    <label class="opt"><input type="radio" name="cf-tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
+    <label class="opt"><input type="radio" name="cf-tutto" value="no"><span>No, salto qualche pasto</span></label></div>
+    <div class="opts" id="cf-pasti" hidden style="margin-top:8px"></div></fieldset>
+  <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che quello che condivido sia usato solo per organizzare questo ritiro e cancellato dopo.</span></label>
+  <div class="tools" style="margin-top:12px"><button class="btn verde" type="button" id="cf-ok">Conferma</button><button class="btn ghost" type="button" id="cf-annulla">Annulla</button></div>
+  <div class="msg" id="cf-msg" role="status"></div>
+</div>
+
 <div class="sz" data-sz="Iscriviti">
 <div id="i-modulo" hidden>
   <h2>Le tue info</h2>
@@ -668,6 +735,7 @@ body:not(.admin) #m-edit{display:none}
 </div>
 </section>
 <section id="v-m" role="tabpanel" aria-labelledby="tab-m" hidden>
+<div class="voci" id="m-voci"><button type="button" id="m-profilo"><span class="vi">🌿</span><span><b>Il mio profilo</b><small>Contatti, come mangi, salute, password</small></span><i>›</i></button></div>
 <div class="sz" data-sz="I miei ritiri">
   <h2>Il mio cammino</h2>
   <div id="cam-fuori"><p class="lead">Qui trovi i ritiri a cui hai partecipato. Per vederli entra con la tua email: ti mandiamo un codice e da quel momento questo telefono ti riconosce.</p>
@@ -687,6 +755,36 @@ body:not(.admin) #m-edit{display:none}
   <h2 style="margin-top:34px">Proposte del cerchio</h2>
   <div class="vuoto" id="proposte-vuoto">Qui arriveranno i workshop, gli incontri a tema e le altre iniziative del cerchio. Per ora non c'è niente in programma.</div>
 </div>
+</section>
+<section id="v-u" role="tabpanel" aria-labelledby="tab-u" hidden>
+  <div class="ocard"><div class="k">Il tuo profilo</div><h3 id="u-chi"></h3><p class="hint" id="u-mail"></p><div class="chips" id="u-ruoli"></div></div>
+  <p class="lead">Qui restano le tue informazioni fondamentali, anche per i prossimi ritiri. Quando confermi la presenza a un ritiro scegli tu cosa condividere con chi organizza i pasti.</p>
+  <button class="btn ghost largo" type="button" id="u-priv" style="margin:0 0 14px">🔒 Sicurezza e privacy dei tuoi dati</button>
+  <form id="u-f" class="list" style="padding:16px" novalidate>
+    <label class="lab" for="u-nome">Nome e cognome</label><input type="text" id="u-nome" autocomplete="name">
+    <label class="lab" for="u-tel" style="margin-top:12px">Cellulare <span class="hint">(facoltativo)</span></label><input type="tel" id="u-tel" inputmode="tel" autocomplete="tel" placeholder="+39 347 123 4567">
+    <fieldset style="margin-top:14px"><legend>Come mangi</legend><div class="opts" id="u-alim"></div></fieldset>
+    <fieldset><legend>Intolleranze o allergie</legend><div class="opts" id="u-intol"></div></fieldset>
+    <fieldset id="u-grav-w" hidden><legend>Quanto è delicato?</legend><div class="opts" id="u-grav"></div></fieldset>
+    <label class="lab" for="u-salute">Salute <span class="hint">(problemi fisici da sapere: schiena, ginocchia, allergie alle punture, farmaci…)</span></label><textarea id="u-salute" rows="3"></textarea>
+    <label class="lab" for="u-note" style="margin-top:12px">Altro da sapere <span class="hint">(facoltativo)</span></label><textarea id="u-note" rows="2" placeholder="Es. niente cipolla cruda"></textarea>
+    <button class="btn largo" type="submit" style="margin-top:14px">Salva il profilo</button>
+    <div class="msg" id="u-msg" role="status"></div>
+  </form>
+  <h3 class="grp" style="margin-top:26px">Sblocco con impronta o volto</h3>
+  <div class="list" style="padding:16px" id="bio-box">
+    <p class="hint" id="bio-stato" style="margin:0 0 10px"></p>
+    <div class="tools" style="margin:0"><button class="btn" type="button" id="bio-on">Attiva lo sblocco</button><button class="btn ghost" type="button" id="bio-off" hidden>Disattiva</button></div>
+    <div class="msg" id="bio-msg" role="status"></div>
+  </div>
+  <h3 class="grp" style="margin-top:26px">Cambia la password</h3>
+  <form id="u-pw-f" class="list" style="padding:16px" novalidate>
+    <label class="lab" for="u-pw-old">Password attuale</label><input type="password" id="u-pw-old" autocomplete="current-password">
+    <label class="lab" for="u-pw-new" style="margin-top:12px">Nuova password <span class="hint">(almeno 8 caratteri)</span></label><input type="password" id="u-pw-new" autocomplete="new-password">
+    <button class="btn ghost" type="submit" style="margin-top:12px">Cambia la password</button>
+    <div class="msg" id="u-pw-msg" role="status"></div>
+  </form>
+  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="u-esci">Esci da questo telefono</button></div>
 </section>
 <section id="v-s" role="tabpanel" aria-labelledby="tab-s" hidden>
   <h2>Statistiche</h2>
@@ -752,8 +850,8 @@ body:not(.admin) #m-edit{display:none}
     </div>
 </div>
 <div class="sz" data-sz="Accesso">
-    <h3 class="grp">Parola d'accesso del ritiro</h3>
-    <fieldset><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni ritiro)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
+    <h3 class="grp" hidden>Parola d'accesso del ritiro</h3>
+    <fieldset hidden><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni ritiro)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
     <h3 class="grp">Schede per i partecipanti</h3>
     <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. Tu, da amministratore, la vedi sempre (barrata).</p>
     <div class="opts schede-on" id="ra-schede"></div>
@@ -782,7 +880,7 @@ body:not(.admin) #m-edit{display:none}
   <p class="lead">Tutti i ritiri, dal più recente. Per ognuno restano solo i numeri; chi ha partecipato a cosa è nel foglio, schede <b>Persone</b> e <b>Partecipazioni</b>.</p>
   <div class="list" style="padding:12px 16px" id="ar-box"><p class="hint" id="ar-vuoto" style="margin:0">Carico l'archivio…</p><div id="ar-lista"></div></div>
 </div>
-<div class="sz" data-sz="Accesso">
+<div class="sz" data-sz="Accesso" hidden>
   <h3 class="grp" style="font-size:18px;margin-top:30px">La tua password da organizzatore</h3>
   <p class="lead">Vale sempre, per tutti i ritiri. Per cambiarla serve quella attuale.</p>
   <form id="pw-f" class="list" style="padding:16px" novalidate>
@@ -794,6 +892,13 @@ body:not(.admin) #m-edit{display:none}
     <div class="tools" style="margin:0"><button class="btn" type="submit" id="pw-btn">Cambia la password</button></div>
     <div class="msg" id="pw-msg" role="status"></div>
   </form>
+</div>
+<div class="sz" data-sz="Persone">
+  <h3 class="grp" style="font-size:18px;margin-top:30px">Persone e ruoli</h3>
+  <p class="hint">Chi crea un account è studente. Qui dai o togli i ruoli: <b>sciamano</b> (scrive messaggi, meditazioni e ricordi) e <b>organizzatore</b> (vede questa Gestione). Chi ha l'email scritta in «Email di chi organizza» resta sempre organizzatore.</p>
+  <input type="search" id="ru-cerca" placeholder="Cerca per nome o email" style="margin:6px 0 10px">
+  <div id="ru-lista" class="voci"></div>
+  <div class="msg" id="ru-msg" role="status"></div>
 </div>
 <div class="sz" data-sz="Contributi">
   <h3 class="grp" style="font-size:18px;margin-top:30px">Contributi</h3>
@@ -809,7 +914,7 @@ body:not(.admin) #m-edit{display:none}
   <h3 class="grp" style="font-size:18px;margin-top:22px">Chi ha contribuito <span class="count" id="ct-a-conti"></span></h3>
   <div class="list" style="padding:6px 16px" id="ct-a-lista"><p class="hint">Carico…</p></div>
 </div>
-<div class="sz" data-sz="Accesso">
+<div class="sz" data-sz="Accesso" hidden>
   <h3 class="grp" style="font-size:18px;margin-top:30px">La password di Roberto</h3>
   <p class="lead">Con questa password Roberto entra nell'app e può scrivere messaggi, meditazioni e ricordi dei ritiri. Lasciala vuota per toglierla.</p>
   <div class="list" style="padding:16px"><fieldset><label class="lab" for="sc-pw">Password di Roberto <span class="hint">(almeno 5 caratteri)</span></label><input type="text" id="sc-pw" autocomplete="off"></fieldset>
@@ -826,9 +931,13 @@ body:not(.admin) #m-edit{display:none}
     <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
   </div>
 </div>
-  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci">Esci da organizzatore</button></div>
+  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
 </main>
+<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il cerchio dei ritiri</h2>
+  <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
+  <button class="btn largo" type="button" id="bl-sblocca">🔓 Sblocca con impronta o volto</button>
+  <button class="btn ghost largo" type="button" id="bl-pw">Entra con la password</button><div class="msg" id="bl-msg" role="status"></div></div></div>
 <nav class="sotto" id="sotto" aria-label="Sezioni dell'app" hidden>
   <button type="button" data-vai="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Oggi</button>
   <button type="button" data-vai="i"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>Ritiri</button>
@@ -842,11 +951,28 @@ body:not(.admin) #m-edit{display:none}
 <div id="carica" hidden role="progressbar" aria-label="Caricamento dei dati"><div class="ca-in"><span>Carico tutti i dati…</span><div class="ca-bar"><i id="carica-i"></i></div><b id="carica-n">0%</b></div></div>
 <div id="attesa" hidden role="status" aria-live="polite"><div class="at-in"><span class="at-giro" aria-hidden="true"></span><span>Un momento, carico i dati…</span></div></div>
 
+<dialog id="priv-dlg" aria-labelledby="priv-t"><div class="ir-in priv-testo">
+  <h2 id="priv-t">Sicurezza e privacy dei tuoi dati</h2>
+  <h4>Dove stanno i tuoi dati</h4>
+  <p>Il tuo profilo (nome, contatti, come mangi, intolleranze, salute, note) è salvato in un foglio Google di chi organizza il cerchio. Lì lo vede solo chi organizza: dall'app, nella Gestione, e chi ha accesso a quel foglio. Gli altri partecipanti e Roberto non vedono i tuoi dati di salute. Roberto li vede solo se ha anche il ruolo di organizzatore.</p>
+  <h4>Quando partecipi a un ritiro</h4>
+  <p>Al momento della conferma scegli tu cosa condividere. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Nella cambusa gli altri vedono solo i totali, mai i nomi. Quando si apre il ritiro successivo, l'elenco viene svuotato. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
+  <h4>La tua password</h4>
+  <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
+  <h4>Questo telefono</h4>
+  <p>Dopo l'accesso il telefono conserva una chiave d'accesso, non la password. Nel foglio c'è solo l'impronta di quella chiave. Con «Esci da questo telefono» la chiave viene cancellata, e chi organizza può togliere un accesso in qualunque momento. Il diario resta solo sul telefono e non arriva a nessuno.</p>
+  <h4>Impronta e volto</h4>
+  <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né il foglio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
+  <h4>Cosa l'app non fa</h4>
+  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi organizza. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro.</p>
+  <h4>Cambiare o cancellare</h4>
+  <p>Puoi cambiare o svuotare il profilo quando vuoi. Per cancellare del tutto il tuo account e i tuoi dati, chiedilo a chi organizza.</p>
+  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="priv-ok">Ho capito</button></div>
+</div></dialog>
 <dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="isc-ok-t">Congratulazioni! 🎉</h2>
-  <p>Ti sei appena iscritto/a al seminario.</p>
-  <p>Ricorda che puoi modificare i tuoi dati in qualunque momento: apri la pagina <a id="isc-ok-url" href="https://eliofenoglio.github.io/pagine/cerchio/">eliofenoglio.github.io/pagine/cerchio</a> e vai nella scheda <strong>Iscrizione e informazioni</strong>.</p>
-  <p class="hint">Da questo telefono trovi i tuoi dati già scritti. Da un altro telefono, rifai l'iscrizione con lo stesso cellulare o email: verrà aggiornata, non doppia.</p>
+  <p>Hai confermato la presenza al ritiro.</p>
+  <p>Puoi cambiare quello che condividi quando vuoi: <strong>Ritiri</strong> → la scheda con il tuo nome → <strong>Cambia cosa condividi</strong>. I tuoi dati restano nel <strong>Profilo</strong>, nel Diario.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="isc-ok-b">OK</button></div>
 </div></dialog>
 <dialog id="nr-ok" aria-labelledby="nr-ok-t"><div class="ir-in" style="text-align:center">
@@ -1127,7 +1253,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=5;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=6;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -1764,7 +1890,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
   dati.whatsapp=$("ra-wa").checked?"sì":"no";
   dati.spente=[...document.querySelectorAll("#ra-schede input[data-sk]")].filter(c=>!c.checked).map(c=>c.dataset.sk);
-  if(!dati.parola){m.textContent="Scrivi la parola d'accesso del ritiro: senza, la pagina sarebbe aperta a tutti.";m.className="msg ko";$("ra-parola").focus();return}
+
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
@@ -2132,7 +2258,7 @@ const TABS={g:"oggi",i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",o:"cer
 function tab(w){document.body.dataset.g=$("tab-"+w).dataset.g;document.querySelectorAll("#sotto [data-vai]").forEach(b=>b.setAttribute("aria-current",String(GRUPPO[b.dataset.vai]===document.body.dataset.g)));scrollTo(0,0);Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
 Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{if(k==="p"&&!passaggiAperti()){passaggiChiusi();return}tab(k);if(k==="p"&&D)drawPassaggi();if(k==="m"){drawCammino();drawDiario()}if(k==="o"||k==="a")caricaContenuti();if(k==="g")drawOggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
-{const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg())&&(k!=="p"||passaggiAperti()));if(h){tab(h);if(h==="s")caricaStorico()}}
+setTimeout(()=>{if(!$("gate").hidden)return;const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg())&&(k!=="p"||passaggiAperti()));if(h){tab(h);if(h==="s")caricaStorico();if(h==="u")drawProfilo()}},0);
 
 
 /* ======================= App (fase 1): accesso personale, Il mio cammino, installazione ======================= */
@@ -2457,14 +2583,15 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
 (async()=>{
   try{
     if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false;const w=parola();
-      if(w.toLowerCase()!=="castagna"&&w!=="roberto"&&w!==(mem.get("cerchio-pw-demo")||"admin")&&!conChiave()){lock(true);$("sub").textContent="";return}
-      D=DEMO}
+      if(!conChiave()){lock(true);$("sub").textContent="";return}
+      D=demoInfo()}
     else{
       if(!parola()){lock(true);$("sub").textContent="";return}
       D=await apiGet("a=info");
       if(D.accesso===false){if(conChiave()){mem.set("cerchio-chiave","");mem.set("cerchio-parola","")}lock(true);$("sub").textContent="";return}
       if(!D.ok)throw 0}
   }catch(e){$("sub").textContent="Non riesco a collegarmi. Ricarica la pagina tra poco.";return}
+  if(conChiave()){const k=chiave();mem.set("cerchio-codice-sci",D.sciamano?k:"");mem.set("cerchio-codice-org",D.org?k:"")}   // i ruoli dell'account (start2 apre la Gestione)
   start2();
 })();
 async function start2(){
@@ -2481,21 +2608,23 @@ async function start2(){
 }
 /* ===== Solo l'interfaccia nuova, da telefono: niente schede in alto, "Ritiri" e "Gestione" con voci che aprono una pagina con "‹ indietro" ===== */
 (function(){
-const SOTTO={p:["i","Passaggi"],c:["i","Cambusa"],d:["i","Dispensa"],s:["r","Statistiche"]},IND={i:"Il ritiro",r:"Gestione"};
+TABS.u="profilo";panels.push("v-u");
+const SOTTO={p:["i","Passaggi"],c:["i","Cambusa"],d:["i","Dispensa"],s:["r","Statistiche"],u:["m","Profilo"]},IND={i:"Il ritiro",r:"Gestione",m:"Diario"};
 const orgQui=()=>!!mem.get("cerchio-codice-org");
 const tabPrima=tab;
 tab=function(w){tabPrima(w);const s=SOTTO[w];$("subbar").hidden=!s;
   if(s){$("ind-t").textContent=IND[s[0]];$("sub-t").textContent=s[1];$("indietro").onclick=()=>$("tab-"+s[0]).click()}
-  ultimoRitiri="i";if(w==="i")drawPresenza()};
+  ultimoRitiri="i";if(w==="i")drawPresenza();if(w==="r")caricaAccount()};
 function drawPresenza(){const b=$("i-presenza"),isc=iscritto(),aperto=!$("i-modulo").hidden;
   if(orgQui())b.innerHTML=`<div class="k">Iscrizioni</div><h3>Iscrivi una persona</h3><p>Per chi non usa l'app: la aggiungi tu.</p><button class="btn" type="button" data-pr>${aperto?"Chiudi il modulo":"Apri il modulo"}</button>`;
-  else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>I tuoi dati per i pasti sono salvati.</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":"Modifica i tuoi dati"}</button>`;
-  else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti.</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
+  else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>${conChiave()?"Hai confermato dal tuo profilo.":"I tuoi dati per i pasti sono salvati."}</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":conChiave()?"Cambia cosa condividi":"Modifica i tuoi dati"}</button>`;
+  else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>${conChiave()?"Con un tocco, dal tuo profilo: scegli tu cosa condividere.":"Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti."}</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
   const ok=passaggiAperti();$("i-voci").querySelector('[data-voce="p"]').classList.toggle("chiusa",!ok);
   $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Prima serve confermare la presenza"}
 window.drawPresenza=drawPresenza;
 function apriModulo(on){$("i-modulo").hidden=!on;drawPresenza();if(on)setTimeout(()=>$("i-modulo").scrollIntoView({behavior:"smooth",block:"start"}),30)}
-$("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-pr]"))apriModulo($("i-modulo").hidden)});
+$("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-pr]")){if(conChiave()&&!orgQui())apriConferma();else apriModulo($("i-modulo").hidden)}});
+function apriPresenza(){if(conChiave()&&!orgQui())apriConferma();else apriModulo(true)}
 document.querySelectorAll(".voci [data-voce]").forEach(b=>b.addEventListener("click",()=>$("tab-"+b.dataset.voce).click()));
 // Passaggi: la pagina si apre sempre; senza presenza confermata mostra solo la spiegazione e il pulsante
 let tornaPassaggi=false;
@@ -2503,8 +2632,8 @@ function bloccaPassaggi(){const no=!passaggiAperti();$("v-p").classList.toggle("
 passaggiChiusi=function(){tab("p");bloccaPassaggi()};
 aggiornaTabPassaggi=function(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));bloccaPassaggi()};
 $("tab-p").addEventListener("click",bloccaPassaggi);
-$("p-conferma").onclick=()=>{tornaPassaggi=true;tab("i");apriModulo(true)};
-$("og-ritiro").addEventListener("click",e=>{if(e.target.closest('[data-og="isc"]'))setTimeout(()=>apriModulo(true),80)});
+$("p-conferma").onclick=()=>{tornaPassaggi=true;tab("i");apriPresenza()};
+$("og-ritiro").addEventListener("click",e=>{if(e.target.closest('[data-og="isc"]'))setTimeout(apriPresenza,80)});
 // dopo un invio riuscito il modulo si richiude e resta la scheda "Ci sarai"
 new MutationObserver(()=>{if($("msg").classList.contains("ok")&&!orgQui())setTimeout(()=>{apriModulo(false);scrollTo(0,0);if(tornaPassaggi&&passaggiAperti()){tornaPassaggi=false;$("tab-p").click()}},1400)}).observe($("msg"),{attributes:true,attributeFilter:["class"]});
 // le informazioni del ritiro: le prime righe, il resto con un tocco
@@ -2519,6 +2648,180 @@ const chiAl=()=>{al.hidden=orgQui()};chiAl();$("sotto").addEventListener("click"
 bloccaPassaggi();const vis=Object.keys(TABS).find(k=>!$("v-"+k).hidden);if(vis&&SOTTO[vis])tab(vis);
 drawPresenza();
 })();
+/* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
+function demoRuoli(){try{return JSON.parse(mem.get("cerchio-ruoli-demo")||"[]")}catch(e){return[]}}
+function demoInfo(){const ru=demoRuoli();return {...DEMO,ruoli:ru,org:ru.includes("organizzatore"),sciamano:ru.includes("sciamano")}}
+/* i ruoli arrivano dal foglio con i dati (info): chi organizza e Roberto usano la loro chiave personale come "password di ruolo" */
+function applicaRuoli(){const k=chiave();mem.set("cerchio-codice-sci",D&&D.sciamano?k:"");setOrg(D&&D.org?k:"")}
+function aMsg(id,t,ok){$(id).textContent=t;$(id).className="msg "+(ok?"ok":"ko")}
+var aModo="entra",aEmail="";
+function aVai(m){aModo=m;$("a-entra").hidden=m!=="entra";$("a-crea").hidden=m!=="entra";document.querySelector("#gate .g-or").hidden=m!=="entra";$("a-nuovo").hidden=m==="entra";
+  $("a-msg").className="msg";$("a-n-msg").className="msg";
+  if(m!=="entra"){$("a-n-t").textContent=m==="crea"?"Crea il tuo account":"Password dimenticata";
+    $("a-n-spiega").textContent=m==="crea"?"Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.":"Scrivi la tua email: ti mandiamo un codice di 6 cifre e poi scegli una password nuova.";
+    $("a-n-1").hidden=false;$("a-n-2").hidden=true;$("a-n-nome-w").hidden=m!=="crea";$("a-n-pw-l").textContent=m==="crea"?"Scegli una password":"La nuova password";
+    $("a-n-ok").textContent=m==="crea"?"Crea l'account":"Salva la nuova password";setTimeout(()=>$("a-n-email").focus(),50)}}
+$("a-crea").onclick=()=>aVai("crea");
+$("a-dimen").onclick=()=>{aVai("dimentica");$("a-n-email").value=$("a-email").value.trim()};
+$("a-n-indietro").onclick=()=>aVai("entra");
+document.querySelectorAll("[data-vedi]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.vedi);i.type=i.type==="password"?"text":"password"});
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function demoAccedi(em,pw){if(pw.length<8)return{ok:false,errore:"Nella prova va bene una password qualsiasi, di almeno 8 caratteri."};
+  const ru=/^roberto@/i.test(em)?["sciamano"]:/^organizza@/i.test(em)?["organizzatore"]:[];
+  return {ok:true,chiave:"k-"+"0".repeat(32),nome:ru.includes("sciamano")?"Roberto":ru.length?"Elio":"Chiara Bianchi",ruoli:ru}}
+async function dentro(r,em){
+  mem.set("cerchio-chiave",r.chiave);mem.set("cerchio-email",em);mem.set("cerchio-parola",r.chiave);CAM=null;
+  if(!API_URL)mem.set("cerchio-ruoli-demo",JSON.stringify(r.ruoli||[]));
+  const i=!API_URL?demoInfo():await apiGet("a=info");
+  if(!i.ok)throw new Error("Sei dentro, ma il foglio non risponde: riprova tra poco.");
+  D=i;salvaCopia(r.chiave,i);applicaRuoli();$("a-pw").value="";$("a-n-pw").value="";aVai("entra");
+  lock(false);inCima();if(D.org){tab("r");apriRaduno()}else if(D.sciamano){tab("o");caricaContenuti(true)}else tab("g");start2()}
+$("a-entra").addEventListener("submit",async e=>{e.preventDefault();const em=$("a-email").value.trim(),pw=$("a-pw").value;
+  if(!EMAIL_RE.test(em))return aMsg("a-msg","Scrivi la tua email per intero, per esempio nome@gmail.com.");
+  if(!pw)return aMsg("a-msg","Scrivi la password.");
+  try{const r=!API_URL?demoAccedi(em,pw):await apiPostRete({a:"accedi",email:em,password:pw});
+    if(!r.ok)return aMsg("a-msg",r.errore||"Non sono riuscito a farti entrare.");await dentro(r,em)}
+  catch(err){aMsg("a-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
+$("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
+  if(!$("a-n-1").hidden){const em=$("a-n-email").value.trim();
+    if(!EMAIL_RE.test(em))return aMsg("a-n-msg","Scrivi la tua email per intero, per esempio nome@gmail.com.");
+    try{const r=!API_URL?{ok:true}:await apiPostRete({a:"chiediCodice",email:em});
+      if(!r.ok)return aMsg("a-n-msg",r.errore||"Non sono riuscito a mandare il codice.");
+      aEmail=em;$("a-n-a").textContent="(mandato a "+em+")";$("a-n-1").hidden=true;$("a-n-2").hidden=false;$("a-n-cod").value="";setTimeout(()=>$("a-n-cod").focus(),50);
+      aMsg("a-n-msg","Ti ho mandato il codice: guarda la posta, anche nello spam. Vale 15 minuti.",true)}
+    catch(err){aMsg("a-n-msg","Il foglio non risponde. Riprova tra poco.")}
+    return}
+  const c=$("a-n-cod").value.replace(/\D/g,""),nome=$("a-n-nome").value.trim(),pw=$("a-n-pw").value;
+  if(c.length!==6)return aMsg("a-n-msg","Il codice ha 6 cifre.");
+  if(aModo==="crea"&&!nome)return aMsg("a-n-msg","Scrivi il tuo nome.");
+  if(pw.length<8)return aMsg("a-n-msg","La password deve avere almeno 8 caratteri.");
+  try{const r=!API_URL?(c==="123456"?{...demoAccedi(aEmail,pw),nome:nome||"Chiara Bianchi"}:{ok:false,errore:"Il codice non è giusto (nella prova è 123456)."})
+      :await apiPostRete({a:"impostaPassword",email:aEmail,codiceEmail:c,nome:aModo==="crea"?nome:"",password:pw});
+    if(!r.ok)return aMsg("a-n-msg",r.errore||"Non è andata: riprova.");
+    if(!API_URL&&aModo==="crea"){DEMO_CAM.persona={...DEMO_CAM.persona,nome:nome,email:aEmail,tieni:false,alimentazione:"",intolleranze:[],gravita:"",note:"",salute:""};DEMO_CAM.ritiri=[]}
+    const eraCrea=aModo==="crea";await dentro(r,aEmail);if(eraCrea)setTimeout(()=>{tab("u");drawProfilo()},300)}
+  catch(err){aMsg("a-n-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
+/* ---------- profilo ---------- */
+function opzioni(nome,tipo,lista){return lista.map(o=>`<label class="opt"><input type="${tipo}" name="${nome}" value="${esc(o[0])}"><span>${esc(o[1])}${o[2]?`<small>${esc(o[2])}</small>`:""}</span></label>`).join("")}
+$("u-alim").innerHTML=opzioni("u-alim","radio",ALIM);$("u-intol").innerHTML=opzioni("u-intol","checkbox",INTOL);$("u-grav").innerHTML=opzioni("u-grav","radio",GRAV);
+$("u-intol").addEventListener("change",e=>{const i=e.target;if(!i||i.name!=="u-intol")return;
+  const tutte=[...document.querySelectorAll("input[name=u-intol]")];
+  if(i.value==="nessuna"&&i.checked)tutte.forEach(x=>{if(x!==i)x.checked=false});else if(i.checked)tutte.find(x=>x.value==="nessuna").checked=false;
+  $("u-grav-w").hidden=!tutte.some(x=>x.checked&&x.value!=="nessuna")});
+async function profilo(forza){
+  if(!CAM||forza){if(!API_URL)CAM=DEMO_CAM;else{const r=await apiGet("a=cammino");if(!r.ok)throw new Error(r.errore||"Non riesco a leggere il profilo.");CAM=r}}
+  return CAM.persona||{}}
+const NOME_RUOLO={sciamano:"Sciamano",organizzatore:"Organizzatore"};
+async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aMsg("u-msg",err.message||"Il foglio non risponde.");return}
+  $("u-chi").textContent=P.nome||"";$("u-mail").textContent=P.email||mem.get("cerchio-email")||"";
+  const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=`<span class="chip verde">Studente</span>`+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("");
+  $("u-nome").value=P.nome||"";$("u-tel").value=/@/.test(P.contatto||"")?"":(P.contatto||"");
+  document.querySelectorAll("input[name=u-alim]").forEach(i=>i.checked=i.value===(P.alimentazione||"tutto"));
+  const it=(P.intolleranze&&P.intolleranze.length)?P.intolleranze:["nessuna"];document.querySelectorAll("input[name=u-intol]").forEach(i=>i.checked=it.includes(i.value));
+  $("u-grav-w").hidden=it.includes("nessuna");document.querySelectorAll("input[name=u-grav]").forEach(i=>i.checked=i.value===P.gravita);
+  $("u-salute").value=P.salute||"";$("u-note").value=P.note||"";$("u-msg").className="msg"}
+$("u-f").addEventListener("submit",async e=>{e.preventDefault();
+  const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+  const p={nome:$("u-nome").value.trim(),contatto:$("u-tel").value.trim(),alimentazione:ch("u-alim")[0]||"tutto",intolleranze:ch("u-intol").filter(x=>x!=="nessuna"),
+    gravita:ch("u-grav")[0]||"",salute:$("u-salute").value.trim(),note:$("u-note").value.trim()};
+  if(!p.nome)return aMsg("u-msg","Scrivi il tuo nome.");
+  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"profilo",...p});
+    if(!r.ok)return aMsg("u-msg",r.errore||"Non sono riuscito a salvare.");
+    if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:true};aggiornaTesta();drawProfilo();aMsg("u-msg","Profilo salvato ✓",true)}
+  catch(err){aMsg("u-msg","Il foglio non risponde. Riprova tra poco.")}});
+$("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-pw-old").value,n=$("u-pw-new").value;
+  if(n.length<8)return aMsg("u-pw-msg","La nuova password deve avere almeno 8 caratteri.");
+  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cambiaPassword",vecchia:v,nuova:n});
+    if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
+  catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
+$("u-esci").onclick=()=>{mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");mem.set("cerchio-ruoli-demo","");mem.set("cerchio-bio","");
+  mem.set("cerchio-codice-sci","");CAM=null;setOrg("");lock(true);inCima()};
+$("ruolo").addEventListener("click",()=>{tab("u");drawProfilo()});$("ruolo").title="Il tuo profilo";
+$("m-profilo").addEventListener("click",()=>{tab("u");drawProfilo()});
+/* ---------- conferma della presenza dal profilo ---------- */
+let cfN=1;
+function cfMostraN(){$("cf-n").textContent=cfN}
+$("cf-meno").onclick=()=>{if(cfN>1)cfN--;cfMostraN()};$("cf-piu").onclick=()=>{if(cfN<10)cfN++;cfMostraN()};
+document.querySelectorAll("input[name=cf-tutto]").forEach(i=>i.addEventListener("change",()=>{$("cf-pasti").hidden=document.querySelector("input[name=cf-tutto]:checked").value!=="no"}));
+async function apriConferma(){let P;try{P=await profilo()}catch(err){P={}}
+  const isc=iscritto()||{},R=D.raduno||{},alim=ALIM_L[P.alimentazione]||"",intol=(P.intolleranze||[]).map(x=>INTOL_L[x]||x).join(", ");
+  const voci=[["alim","Come mangi",alim],["intol","Intolleranze",intol+(intol&&P.gravita?" ("+(GRAV_L[P.gravita]||P.gravita)+")":"")],["salute","Salute",P.salute],["note","Altro da sapere",P.note]].filter(v=>v[2]);
+  $("cf-tit").textContent=R.titolo||"Il ritiro";
+  $("cf-cond").innerHTML=voci.map(v=>`<label class="opt"><input type="checkbox" name="cf-cond" value="${v[0]}" checked><span>${esc(v[1])}<small>${esc(v[2])}</small></span></label>`).join("");
+  $("cf-vuoto").hidden=!!voci.length;
+  cfN=Number(isc.persone)||1;cfMostraN();
+  const pasti=R.pasti||[],sel=isc.pasti&&isc.pasti.length?isc.pasti:pasti,part=pasti.some(x=>!sel.includes(x));
+  $("cf-pasti").innerHTML=pasti.map(x=>`<label class="opt"><input type="checkbox" name="cf-pasto" value="${esc(x)}"${sel.includes(x)?" checked":""}><span>${esc(x)}</span></label>`).join("");
+  document.querySelector(`input[name=cf-tutto][value=${part?"no":"si"}]`).checked=true;$("cf-pasti").hidden=!part;
+  $("cf-cons").checked=!!iscritto();$("cf-msg").className="msg";
+  $("i-conferma").hidden=false;$("i-presenza").hidden=true;$("i-modulo").hidden=true;setTimeout(()=>$("i-conferma").scrollIntoView({behavior:"smooth",block:"start"}),30)}
+function chiudiConferma(){$("i-conferma").hidden=true;$("i-presenza").hidden=false}
+$("cf-annulla").onclick=chiudiConferma;
+$("cf-profilo2").onclick=()=>{chiudiConferma();tab("u");drawProfilo()};
+$("cf-ok").onclick=async()=>{if(!$("cf-cons").checked)return aMsg("cf-msg","Serve il consenso per usare quello che condividi.");
+  const P=await profilo().catch(()=>({})),c=[...document.querySelectorAll("input[name=cf-cond]:checked")].map(i=>i.value),R=D.raduno||{};
+  const tutto=document.querySelector("input[name=cf-tutto]:checked").value==="si",pasti=tutto?(R.pasti||[]):[...document.querySelectorAll("input[name=cf-pasto]:checked")].map(i=>i.value);
+  if(!tutto&&!pasti.length&&(R.pasti||[]).length)return aMsg("cf-msg","Scegli almeno un pasto.");
+  const note=[c.includes("salute")&&P.salute?"Salute: "+P.salute:"",c.includes("note")?P.note||"":""].filter(Boolean).join(" · ");
+  fill({nome:P.nome||mem.get("cerchio-email")||"",contatto:P.contatto||P.email||mem.get("cerchio-email")||"",email:P.email||mem.get("cerchio-email")||"",persone:cfN,
+    alimentazione:c.includes("alim")?P.alimentazione:"tutto",intolleranze:c.includes("intol")?P.intolleranze:[],gravita:c.includes("intol")?P.gravita:"",note,pasti,tieni:false});
+  if(!$("email").value&&!$("tel").value)$("email").value=mem.get("cerchio-email")||"";
+  $("consenso").checked=true;
+  $("cf-msg").className="msg";chiudiConferma();$("f").requestSubmit()};
+/* ---------- sblocco con impronta o volto (WebAuthn, autenticatore del telefono) ----------
+   La verifica la fa il telefono: l'app chiede l'impronta (o il volto, o il PIN del telefono) prima di mostrarsi,
+   all'apertura e dopo 5 minuti in sottofondo. Il foglio continua a riconoscere la chiave d'accesso. */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const da64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const casuale=n=>crypto.getRandomValues(new Uint8Array(n));
+async function bioPossibile(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+const bioId=()=>mem.get("cerchio-bio")||"";
+async function drawBio(){const ok=await bioPossibile(),on=!!bioId();
+  $("bio-stato").textContent=!ok?"Questo telefono (o questo browser) non permette lo sblocco con impronta o volto. Puoi sempre entrare con la password."
+    :on?"Attivo: per aprire l'app serve la tua impronta o il volto (o il PIN del telefono)."
+    :"Per proteggere i tuoi dati: all'apertura, e dopo 5 minuti che l'app resta in sottofondo, il telefono ti chiede l'impronta o il volto.";
+  $("bio-on").hidden=!ok||on;$("bio-off").hidden=!on}
+$("bio-on").onclick=async()=>{try{
+    const P=CAM&&CAM.persona||{},em=mem.get("cerchio-email")||P.email||"persona";
+    const c=await navigator.credentials.create({publicKey:{challenge:casuale(32),rp:{name:"Il cerchio dei ritiri"},
+      user:{id:casuale(16),name:em,displayName:P.nome||em},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
+    mem.set("cerchio-bio",b64(c.rawId));aMsg("bio-msg","Fatto: da ora l'app si apre con la tua impronta o il volto ✓",true);drawBio()}
+  catch(e){aMsg("bio-msg",e&&e.name==="NotAllowedError"?"Annullato: lo sblocco non è stato attivato.":"Non sono riuscito ad attivarlo su questo telefono.")}};
+$("bio-off").onclick=()=>{mem.set("cerchio-bio","");aMsg("bio-msg","Sblocco con impronta o volto disattivato.",true);drawBio()};
+function bloccaBio(){if(!bioId()||!conChiave())return;document.body.classList.add("bio-chiusa");$("bio-lock").hidden=false;$("bl-msg").className="msg"}
+async function sbloccaBio(){try{
+    await navigator.credentials.get({publicKey:{challenge:casuale(32),allowCredentials:[{type:"public-key",id:da64(bioId())}],userVerification:"required",timeout:60000}});
+    document.body.classList.remove("bio-chiusa");$("bio-lock").hidden=true;bioVisto=Date.now()}
+  catch(e){aMsg("bl-msg",e&&e.name==="NotAllowedError"?"Non riconosciuto o annullato: riprova, oppure entra con la password.":"Il telefono non risponde: entra con la password.")}}
+$("bl-sblocca").onclick=sbloccaBio;
+$("bl-pw").onclick=()=>{document.body.classList.remove("bio-chiusa");$("bio-lock").hidden=true;$("u-esci").click()};
+let bioVisto=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)bioVisto=Date.now();else if(Date.now()-bioVisto>5*60000)bloccaBio()});
+bloccaBio();
+$("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")};
+$("priv-ok").onclick=()=>$("priv-dlg").close();
+/* ---------- Gestione: persone e ruoli ---------- */
+let ACC=null;
+const DEMO_ACC=[{email:"organizza@prova.it",codice:"P-org",nome:"Elio",ruoli:["organizzatore"],fisso:true,ultimo:"22/12/2026"},
+  {email:"roberto@prova.it",codice:"P-rob",nome:"Roberto",ruoli:["sciamano"],ultimo:"21/12/2026"},
+  {email:"chiara@esempio.it",codice:"P-chi",nome:"Chiara Bianchi",ruoli:[],ultimo:"20/12/2026"},
+  {email:"marta.rossi@esempio.it",codice:"P-mar",nome:"Marta Rossi",ruoli:[],ultimo:"18/12/2026"}];
+async function caricaAccount(){try{ACC=!API_URL?DEMO_ACC:(await apiGet("a=account&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))).account||[]}
+  catch(e){ACC=[];aMsg("ru-msg","Non riesco a leggere gli account.")}drawAccount()}
+function drawAccount(){if(!ACC)return;const q=$("ru-cerca").value.trim().toLowerCase();
+  const l=ACC.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q));
+  $("ru-lista").innerHTML=l.length?l.map(a=>`<div class="ru-riga"><span><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)}${a.ultimo?" · ultimo accesso "+esc(a.ultimo):""}</small></span>
+    <span class="ru-b">${["sciamano","organizzatore"].map(r=>{const on=a.ruoli.includes(r)||(r==="organizzatore"&&a.fisso);
+      return `<button type="button" class="chip ${on?"verde":""}" data-ru="${r}" data-p="${esc(a.codice)}" aria-pressed="${on}"${r==="organizzatore"&&a.fisso?" disabled title=\"È l'email di chi organizza\"":""}>${on?"✓ ":""}${NOME_RUOLO[r]}</button>`}).join("")}</span></div>`).join("")
+    :`<p class="hint" style="padding:12px 16px">${ACC.length?"Nessuno con questo nome.":"Nessun account ancora."}</p>`}
+$("ru-cerca").addEventListener("input",drawAccount);
+$("ru-lista").addEventListener("click",async e=>{const b=e.target.closest("[data-ru]");if(!b||b.disabled)return;
+  const a=ACC.find(x=>x.codice===b.dataset.p);if(!a)return;const r=b.dataset.ru,nuovi=a.ruoli.includes(r)?a.ruoli.filter(x=>x!==r):a.ruoli.concat(r);
+  try{const x=!API_URL?{ok:true}:await apiPostRete({a:"ruoli",codice:mem.get("cerchio-codice-org"),persona:a.codice,ruoli:nuovi});
+    if(!x.ok)return aMsg("ru-msg",x.errore||"Non è andata.");a.ruoli=nuovi;drawAccount();aMsg("ru-msg",`${a.nome||a.email}: ${nuovi.length?nuovi.map(x=>NOME_RUOLO[x]).join(" e "):"studente"} ✓`,true)}
+  catch(err){aMsg("ru-msg","Il foglio non risponde. Riprova tra poco.")}});
+
 }
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->
