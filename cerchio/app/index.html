@@ -13,7 +13,87 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Il cerchio">
 <title>Il cerchio dei ritiri</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* caratteri Caveat e Nunito Sans (SIL Open Font License), serviti dal sito stesso: niente richieste a Google Fonts */
+/* latin-ext */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(caratteri/Caveat-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(caratteri/Caveat-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(caratteri/NunitoSans-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
 <style>
 /* Il cerchio dei ritiri (progetto separato dal Tam tam del ritiro, stessa pagina + archivio di tutti i ritiri): iscrizione con esigenze alimentari, quadro dei pasti (cambusa), passaggi, dispensa.
    Verde lavagna, gesso, accento castagna. Una colonna su telefono. */
@@ -386,6 +466,7 @@ body:not(.admin) #m-edit{display:none}
 #bio-lock .btn:not(.ghost){background:#4f8a63;color:#fff}#bio-lock .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
 body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hidden}
 .priv-testo{text-align:left;max-height:80vh;overflow:auto}.priv-testo h4{margin:16px 0 4px;font-size:15.5px}.priv-testo p{margin:0;font-size:14.5px;line-height:1.5}
+.btn.rosso-t{color:#b3261e;border-color:#b3261e}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
 </head>
@@ -786,6 +867,17 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
     <div class="msg" id="u-pw-msg" role="status"></div>
   </form>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="u-esci">Esci da questo telefono</button></div>
+  <h3 class="grp" style="margin-top:30px">Cancellare i tuoi dati</h3>
+  <div class="list" style="padding:16px">
+    <p class="hint" style="margin:0 0 10px">Toglie dal profilo e dal ritiro in corso come mangi, le intolleranze, la salute e le note. Nome e contatti restano.</p>
+    <button class="btn ghost" type="button" id="u-via-salute">Cancella i miei dati sulla salute</button><div class="msg" id="u-via-s-msg" role="status"></div>
+    <hr style="border:0;border-top:1px solid var(--line,#e3ddd0);margin:16px 0">
+    <p class="hint" style="margin:0 0 10px">Cancella l'account, il profilo, l'iscrizione e il contributo del ritiro in corso e l'elenco dei ritiri a cui hai partecipato. Non si può tornare indietro.</p>
+    <button class="btn ghost rosso-t" type="button" id="u-via-acc">Cancella il mio account</button>
+    <div id="u-via-acc-2" hidden style="margin-top:10px"><label class="lab" for="u-via-pw">Per confermare scrivi la tua password</label><input type="password" id="u-via-pw" autocomplete="current-password">
+      <div class="tools" style="margin-top:10px"><button class="btn rosso" type="button" id="u-via-ok">Sì, cancella tutto</button><button class="btn ghost" type="button" id="u-via-no">Annulla</button></div></div>
+    <div class="msg" id="u-via-a-msg" role="status"></div>
+  </div>
 </section>
 <section id="v-s" role="tabpanel" aria-labelledby="tab-s" hidden>
   <h2>Statistiche</h2>
@@ -957,7 +1049,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
   <h4>Dove stanno i tuoi dati</h4>
   <p>Il tuo profilo è salvato in un foglio Google di chi organizza il cerchio: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Lì lo vede solo chi organizza: dall'app, nella Gestione, e chi ha accesso a quel foglio. Gli altri partecipanti e Roberto non vedono i tuoi dati di salute. Roberto li vede solo se ha anche il ruolo di organizzatore.</p>
   <h4>Quando partecipi a un ritiro</h4>
-  <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Nella cambusa gli altri vedono solo i totali, mai i nomi. Quando si apre il ritiro successivo, l'elenco viene svuotato. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
+  <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Gli altri partecipanti non vedono né i nomi né i conti su intolleranze e allergie: li vede solo chi organizza. I contatti dei passaggi li vede solo chi ha confermato la presenza. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
   <h4>La tua password</h4>
   <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
   <h4>Questo telefono</h4>
@@ -965,9 +1057,11 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
   <h4>Impronta e volto</h4>
   <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né il foglio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
   <h4>Cosa l'app non fa</h4>
-  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi organizza. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro.</p>
+  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi organizza. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro. L'app non usa servizi esterni per i caratteri, le statistiche o la pubblicità. Usa solo due servizi di mappe: Google Maps per mostrare il luogo del ritiro e Photon (OpenStreetMap) per suggerire i paesi quando offri o cerchi un passaggio; a Photon arriva solo il nome del paese che scrivi.</p>
+  <h4>Per quanto tempo</h4>
+  <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro e i contatti dei passaggi. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
   <h4>Cambiare o cancellare</h4>
-  <p>Puoi cambiare o svuotare il profilo quando vuoi. Per cancellare del tutto il tuo account e i tuoi dati, chiedilo a chi organizza.</p>
+  <p>Puoi cambiare o svuotare il profilo quando vuoi. In fondo al Profilo ci sono due pulsanti: uno cancella i tuoi dati sulla salute, l'altro cancella l'account e tutti i tuoi dati.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="priv-ok">Ho capito</button></div>
 </div></dialog>
 <dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
@@ -1496,7 +1590,7 @@ function drawCambusa(){
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   const dchips=c=>[c.vegani&&pl(c.vegani,"vegano","vegani"),(c.vegetariani-c.vegani)>0&&pl(c.vegetariani-c.vegani,"vegetariano","vegetariani"),c.senzaGlutine&&`${c.senzaGlutine} senza glutine${c.celiaci?` (${pl(c.celiaci,"celiaco","celiaci")})`:""}`,c.senzaLattosio&&`${c.senzaLattosio} senza lattosio`,c.fruttaGuscio&&pl(c.fruttaGuscio,"allergico","allergici")+" alla frutta a guscio",c.carne&&pl(c.carne,"mangia carne","mangiano carne"),c.conNote&&`${c.conNote} con note particolari`].filter(Boolean);
-  $("chi").innerHTML=`<div class="mh"><h3>Chi mangia</h3><span class="count">${T.persone||0} persone</span></div><div class="chips">${dchips(T).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><div class="count">Vale per tutto il seminario. Sotto ogni pasto sono segnati solo i cambi.</div>`;
+  $("chi").innerHTML=`<div class="mh"><h3>Chi mangia</h3><span class="count">${T.persone||0} persone</span></div><div class="chips">${dchips(T).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><div class="count">Vale per tutto il seminario. Sotto ogni pasto sono segnati solo i cambi.</div>${D.salutePrivata?`<div class="count" style="margin-top:6px">Intolleranze e allergie le vede solo chi organizza, che approva il menu tenendone conto.</div>`:""}`;
   $("meals").innerHTML=R.pasti.map(p=>{const {c,dishes,miss,empty}=cover(p);
     const diff=(T.persone||0)-(c.persone||0);
     const chips=diff>0?[`${diff} in meno`]:[];
@@ -2651,7 +2745,9 @@ drawPresenza();
 })();
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 function demoRuoli(){try{return JSON.parse(mem.get("cerchio-ruoli-demo")||"[]")}catch(e){return[]}}
-function demoInfo(){const ru=demoRuoli();return {...DEMO,ruoli:ru,org:ru.includes("organizzatore"),sciamano:ru.includes("sciamano")}}
+function demoInfo(){const ru=demoRuoli(),org=ru.includes("organizzatore"),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano")};
+  if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
+  return i}
 /* i ruoli arrivano dal foglio con i dati (info): chi organizza e Roberto usano la loro chiave personale come "password di ruolo" */
 function applicaRuoli(){const k=chiave();mem.set("cerchio-codice-sci",D&&D.sciamano?k:"");setOrg(D&&D.org?k:"")}
 function aMsg(id,t,ok){$(id).textContent=t;$(id).className="msg "+(ok?"ok":"ko")}
@@ -2802,6 +2898,20 @@ $("bl-pw").onclick=()=>{document.body.classList.remove("bio-chiusa");$("bio-lock
 let bioVisto=Date.now();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)bioVisto=Date.now();else if(Date.now()-bioVisto>5*60000)bloccaBio()});
 bloccaBio();
+$("u-via-salute").onclick=async()=>{try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cancellaSalute"});
+    if(!r.ok)return aMsg("u-via-s-msg",r.errore||"Non è andata.");
+    if(CAM)CAM.persona={...(CAM.persona||{}),alimentazione:"",intolleranze:[],gravita:"",salute:"",note:"",tieni:false};
+    const d=iscritto();if(d){mem.set("cerchio-dati",JSON.stringify({...d,alimentazione:"tutto",intolleranze:[],gravita:"",note:""}))}
+    drawProfilo();aMsg("u-via-s-msg","Fatto: i tuoi dati sulla salute sono stati cancellati ✓",true)}
+  catch(e){aMsg("u-via-s-msg","Il foglio non risponde. Riprova tra poco.")}};
+$("u-via-acc").onclick=()=>{$("u-via-acc-2").hidden=false;$("u-via-pw").focus()};
+$("u-via-no").onclick=()=>{$("u-via-acc-2").hidden=true;$("u-via-pw").value=""};
+$("u-via-ok").onclick=async()=>{const pw=$("u-via-pw").value;if(!pw)return aMsg("u-via-a-msg","Scrivi la password.");
+  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cancellaAccount",password:pw});
+    if(!r.ok)return aMsg("u-via-a-msg",r.errore||"Non è andata.");
+    ["cerchio-codice","cerchio-dati","cerchio-nome","cerchio-diario"].forEach(k=>mem.set(k,""));$("u-via-pw").value="";$("u-via-acc-2").hidden=true;
+    $("u-esci").click();aMsg("a-msg","Il tuo account e i tuoi dati sono stati cancellati.",true)}
+  catch(e){aMsg("u-via-a-msg","Il foglio non risponde. Riprova tra poco.")}};
 $("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")};
 $("priv-ok").onclick=()=>$("priv-dlg").close();
 /* ---------- Gestione: persone e ruoli ---------- */

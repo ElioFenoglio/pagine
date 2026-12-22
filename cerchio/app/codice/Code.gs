@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.1 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.2 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -13,6 +13,9 @@
 //         né password di ruolo nel foglio.
 //         2.1 i dati su alimentazione e salute restano nel profilo solo con il consenso (con la data);
 //         si può confermare la presenza senza condividere niente sulla salute (colonna Consenso: "sì, data" o "no").
+//         2.2 privacy: conti su intolleranze e note solo a chi organizza; contatti dei passaggi solo a chi ha confermato;
+//         dati del ritiro (alimentazione, salute, contatti dei passaggi) cancellati 30 giorni dopo la fine e account
+//         fermi cancellati dopo 24 mesi (tempi nel foglio Raduno); pulsanti per cancellare i dati sulla salute e l'account.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -151,7 +154,10 @@ function prepara() {
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
   if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
   if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
-  if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", 'castagna']);
+  if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", '']);
+  // tempi di conservazione (si cambiano scrivendo un altro numero nel foglio Raduno)
+  if (!chiavi.includes(VOCE_GIORNI)) rad.appendRow([VOCE_GIORNI, GIORNI_DATI_RITIRO]);
+  if (!chiavi.includes(VOCE_MESI)) rad.appendRow([VOCE_MESI, MESI_ACCOUNT_FERMI]);
   if (!chiavi.includes('Email di chi organizza')) rad.appendRow(['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
   if (!chiavi.includes('ID ritiro')) rad.appendRow(['ID ritiro', '']);
   installaTimer();
@@ -385,6 +391,7 @@ function elencoRitiri(codice) {
 
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.a) || 'info';
+  CHI = chiChiede(e && e.parameter && e.parameter.parola);
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
@@ -408,6 +415,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
+    CHI = chiChiede(d.parola, d.codiceOrg || d.codice);
     // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
     if (d.a === 'chiediCodice') return out(chiediCodice(d));
     if (d.a === 'entraCodice') return out(entraConCodice(d));
@@ -442,7 +450,9 @@ function doPost(e) {
     if (d.a === 'contributoStato') return out(statoContributo(d));
     if (d.a === 'profilo') return out(salvaProfilo(d));                    // il proprio profilo
     if (d.a === 'cambiaPassword') return out(cambiaPasswordPersonale(d));
-    if (d.a === 'ruoli') return out(cambiaRuoli(d));                       // chi organizza: dà o toglie i ruoli        // chi organizza: ricevuto           // scrive una voce del Raduno (solo admin, non le segrete)
+    if (d.a === 'ruoli') return out(cambiaRuoli(d));
+    if (d.a === 'cancellaSalute') return out(cancellaSalute(d));          // la persona toglie i suoi dati sulla salute
+    if (d.a === 'cancellaAccount') return out(cancellaAccount(d));        // la persona cancella il suo account                       // chi organizza: dà o toglie i ruoli        // chi organizza: ricevuto           // scrive una voce del Raduno (solo admin, non le segrete)
     return out({ ok: false, errore: 'Richiesta sconosciuta' });
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
@@ -491,7 +501,9 @@ function infoVeloce() {
 
 function d0a(e) { try { return JSON.parse(e.postData.contents || '{}').a; } catch (err) { return ''; } }
 
+let CHI = null;   // { org, iscritto } di chi fa la richiesta, deciso all'inizio di doGet/doPost
 function out(o) {
+  if (CHI && !CHI.org) { if (o && o.totali) riservato(o); if (o && o.info && o.info.totali) riservato(o.info); }
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -902,6 +914,7 @@ function installaTimer() {
 
 /** Gira da solo ogni mattina. */
 function controlloGiornaliero() {
+  try { pulisciDatiVecchi(); } catch (e) { }
   const ss = SpreadsheetApp.getActive(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   // archivi con dati sulla salute: via dopo 30 giorni
   const limite = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
@@ -1387,7 +1400,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1699,8 +1712,9 @@ function togliAccessi(cod) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) sh.deleteRow(i + 1);
-  CacheService.getScriptCache().removeAll([]);
+  const via = [];
+  for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) { via.push('ch|' + v[i][0]); sh.deleteRow(i + 1); }
+  CacheService.getScriptCache().removeAll(via);   // le chiavi tolte smettono subito di valere
 }
 function cambiaPasswordPersonale(d) {
   const cod = personaDaChiave(d.parola);
@@ -1758,5 +1772,101 @@ function cambiaRuoli(d) {
   const ru = (d.ruoli || []).filter(t => RUOLI.indexOf(t) >= 0);
   sh.getRange(i + 1, 5).setValue(ru.join(', '));
   CacheService.getScriptCache().remove('ru|' + String(v[i][1]));
+  return { ok: true };
+}
+
+
+/* ======================= Privacy (dalla versione 2.2) =======================
+   - Agli altri partecipanti non arrivano i conti su intolleranze e note (in un gruppo piccolo si capirebbe chi è):
+     li vede solo chi organizza. I contatti dei passaggi arrivano solo a chi ha confermato la presenza.
+   - Dopo GIORNI_DATI_RITIRO giorni dalla fine del ritiro si cancellano alimentazione, intolleranze e note delle
+     iscrizioni e i contatti dei passaggi (anche nell'archivio dei passaggi).
+   - Gli account fermi da MESI_ACCOUNT_FERMI mesi si cancellano con i loro dati.
+   I due tempi si cambiano nel foglio Raduno (voci qui sotto), senza toccare il codice. */
+const GIORNI_DATI_RITIRO = 30, MESI_ACCOUNT_FERMI = 24;
+const VOCE_GIORNI = 'Giorni dopo il ritiro per cancellare i dati', VOCE_MESI = 'Mesi senza accessi per cancellare un account';
+function numeroVoce(k, base) { const n = parseInt(String(voceRaduno(k) || ''), 10); return n > 0 ? n : base; }
+function chiChiede(parola, codiceOrg) {
+  const org = passwordOrgGiusta(codiceOrg) || passwordOrgGiusta(parola);
+  return { org: org, iscritto: org || iscrittoOra(personaDaChiave(parola)) };
+}
+function iscrittoOra(cod) {
+  if (!cod) return false;
+  const pa = SpreadsheetApp.getActive().getSheetByName(F_PART), id = String(voceRaduno('ID ritiro') || '').trim();
+  return !!pa && pa.getDataRange().getValues().some((r, k) => k > 0 && String(r[0]) === id && String(r[3]) === String(cod));
+}
+function riservato(i) {
+  const togli = c => { if (c) ['senzaGlutine', 'celiaci', 'senzaLattosio', 'fruttaGuscio', 'conNote'].forEach(k => c[k] = 0); };
+  togli(i.totali); Object.keys(i.conti || {}).forEach(k => togli(i.conti[k]));
+  i.salutePrivata = true;
+  if (!CHI.iscritto) i.passaggi = (i.passaggi || []).map(p => Object.assign({}, p, { contatto: '', email: '', mappa: '' }));
+}
+function dataGiorno(v) { const s = dataIso(v); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function pulisciDatiVecchi() {
+  const ss = SpreadsheetApp.getActive(), giorni = numeroVoce(VOCE_GIORNI, GIORNI_DATI_RITIRO), mesi = numeroVoce(VOCE_MESI, MESI_ACCOUNT_FERMI);
+  const limite = Utilities.formatDate(new Date(Date.now() - giorni * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
+  // il ritiro in corso è finito da più di N giorni: via i dati alimentari e sanitari delle iscrizioni e i contatti dei passaggi
+  const al = dataGiorno(voceRaduno('Al')) || dataGiorno(voceRaduno('Dal'));
+  if (al && al < limite) {
+    const is = ss.getSheetByName(F_ISCR);
+    if (is && is.getLastRow() > 1) is.getRange(2, 6, is.getLastRow() - 1, 4).clearContent();   // Alimentazione, Intolleranze, Gravità, Note
+    const pa = ss.getSheetByName(F_PASS);
+    if (pa && pa.getLastRow() > 1) { pa.getRange(2, 4, pa.getLastRow() - 1, 1).clearContent(); pa.getRange(2, 15, pa.getLastRow() - 1, 1).clearContent(); }
+  }
+  // archivio dei passaggi: niente contatti dei ritiri finiti da più di N giorni
+  const ar = ss.getSheetByName(F_PASS_ARCH), rs = ss.getSheetByName(F_RITIRI);
+  if (ar && rs && ar.getLastRow() > 1) {
+    const fine = {}; rs.getDataRange().getValues().slice(1).forEach(r => fine[String(r[0])] = dataGiorno(r[4]) || dataGiorno(r[3]));
+    const h = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0], iC = h.indexOf('Contatto'), iE = h.indexOf('Email');
+    const v = ar.getDataRange().getValues();
+    for (let k = 1; k < v.length; k++) {
+      const f = fine[String(v[k][0])];
+      if (f && f < limite) { if (iC >= 0 && v[k][iC]) ar.getRange(k + 1, iC + 1).clearContent(); if (iE >= 0 && v[k][iE]) ar.getRange(k + 1, iE + 1).clearContent(); }
+    }
+  }
+  // account fermi da troppo tempo
+  const ac = ss.getSheetByName(F_ACCOUNT);
+  if (ac) {
+    const soglia = new Date(); soglia.setMonth(soglia.getMonth() - mesi);
+    const uso = {}, sa = ss.getSheetByName(F_ACCESSI);   // vale anche l'ultimo uso della chiave del telefono
+    if (sa) sa.getDataRange().getValues().slice(1).forEach(r => { const t = r[5] instanceof Date ? r[5] : r[4]; if (t instanceof Date && (!uso[r[1]] || t > uso[r[1]])) uso[r[1]] = t; });
+    ac.getDataRange().getValues().slice(1).filter(r => { if (!r[0]) return false;
+      const t = [r[6], r[5], uso[String(r[1])]].filter(x => x instanceof Date).sort((a, b) => b - a)[0];
+      return t && t < soglia; }).forEach(r => eliminaAccount(String(r[1])));
+  }
+}
+/** Cancella un account e i dati della persona: account, accessi, profilo, iscrizione e contributo del ritiro in corso, partecipazioni. */
+function eliminaAccount(cod) {
+  if (!cod) return;
+  const ss = SpreadsheetApp.getActive();
+  const via = (nome, col, val) => { const sh = ss.getSheetByName(nome); if (!sh) return [];
+    const v = sh.getDataRange().getValues(), tolte = [];
+    for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); sh.deleteRow(k + 1); }
+    return tolte; };
+  via(F_ACCOUNT, 1, cod); togliAccessi(cod);
+  const iscr = via(F_ISCR, 11, cod);
+  iscr.forEach(r => via(F_CONTR, 1, r[1]));
+  via(F_PART, 3, cod); via(F_PERSONE, 0, cod);
+  CacheService.getScriptCache().remove('ru|' + cod);
+  svuotaCache();
+}
+function cancellaAccount(d) {
+  const cod = personaDaChiave(d.parola);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
+  if (i < 1 || !pwGiusta(v[i][3], d.password)) return { ok: false, errore: 'La password non è giusta.' };
+  eliminaAccount(cod);
+  return { ok: true };
+}
+/** Toglie dal profilo e dall'iscrizione al ritiro in corso alimentazione, intolleranze, salute e note. */
+function cancellaSalute(d) {
+  const cod = personaDaChiave(d.parola);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE), v = sp.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
+  if (i > 0) { sp.getRange(i + 1, 7, 1, 5).setValues([['no', '', '', '', '']]); if (sp.getLastColumn() > INTEST_PERSONE.length) sp.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(''); }
+  const is = ss.getSheetByName(F_ISCR), w = is.getDataRange().getValues();
+  for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) is.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]);
+  svuotaCache();
   return { ok: true };
 }
