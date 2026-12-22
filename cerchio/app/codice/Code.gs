@@ -16,6 +16,7 @@
 //         2.2 privacy: conti su intolleranze e note solo a chi organizza; contatti dei passaggi solo a chi ha confermato;
 //         dati del ritiro (alimentazione, salute, contatti dei passaggi) cancellati 30 giorni dopo la fine e account
 //         fermi cancellati dopo 24 mesi (tempi nel foglio Raduno); pulsanti per cancellare i dati sulla salute e l'account.
+//         Dei passaggi restano solo i dati senza persona; i contributi già ricevuti non si cancellano con l'account.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -1811,18 +1812,13 @@ function pulisciDatiVecchi() {
     const is = ss.getSheetByName(F_ISCR);
     if (is && is.getLastRow() > 1) is.getRange(2, 6, is.getLastRow() - 1, 4).clearContent();   // Alimentazione, Intolleranze, Gravità, Note
     const pa = ss.getSheetByName(F_PASS);
-    if (pa && pa.getLastRow() > 1) { pa.getRange(2, 4, pa.getLastRow() - 1, 1).clearContent(); pa.getRange(2, 15, pa.getLastRow() - 1, 1).clearContent(); }
+    if (pa && pa.getLastRow() > 1) anonimizzaPassaggi(pa, () => true);
   }
   // archivio dei passaggi: niente contatti dei ritiri finiti da più di N giorni
   const ar = ss.getSheetByName(F_PASS_ARCH), rs = ss.getSheetByName(F_RITIRI);
   if (ar && rs && ar.getLastRow() > 1) {
     const fine = {}; rs.getDataRange().getValues().slice(1).forEach(r => fine[String(r[0])] = dataGiorno(r[4]) || dataGiorno(r[3]));
-    const h = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0], iC = h.indexOf('Contatto'), iE = h.indexOf('Email');
-    const v = ar.getDataRange().getValues();
-    for (let k = 1; k < v.length; k++) {
-      const f = fine[String(v[k][0])];
-      if (f && f < limite) { if (iC >= 0 && v[k][iC]) ar.getRange(k + 1, iC + 1).clearContent(); if (iE >= 0 && v[k][iE]) ar.getRange(k + 1, iE + 1).clearContent(); }
-    }
+    anonimizzaPassaggi(ar, r => { const f = fine[String(r[0])]; return f && f < limite; });
   }
   // account fermi da troppo tempo
   const ac = ss.getSheetByName(F_ACCOUNT);
@@ -1835,6 +1831,19 @@ function pulisciDatiVecchi() {
       return t && t < soglia; }).forEach(r => eliminaAccount(String(r[1])));
   }
 }
+/** Nei passaggi toglie tutto ciò che indica una persona (nome, contatti, note, mappa, passeggeri, chiave):
+ *  restano solo offro/cerco, il paese, la tratta, le date e i posti, che servono alle statistiche. */
+const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email'];
+function anonimizzaPassaggi(sh, scegli) {
+  if (!sh || sh.getLastRow() < 2) return;
+  const v = sh.getDataRange().getValues(), h = v[0].map(String), cols = PASS_PERSONALI.map(n => h.indexOf(n)).filter(i => i >= 0), iN = h.indexOf('Nome');
+  let cambi = false;
+  for (let k = 1; k < v.length; k++) {
+    if (!scegli(v[k]) || (iN >= 0 && v[k][iN] === '—')) continue;
+    cols.forEach(i => v[k][i] = i === iN ? '—' : ''); cambi = true;
+  }
+  if (cambi) sh.getRange(1, 1, v.length, h.length).setValues(v);
+}
 /** Cancella un account e i dati della persona: account, accessi, profilo, iscrizione e contributo del ritiro in corso, partecipazioni. */
 function eliminaAccount(cod) {
   if (!cod) return;
@@ -1843,9 +1852,22 @@ function eliminaAccount(cod) {
     const v = sh.getDataRange().getValues(), tolte = [];
     for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); sh.deleteRow(k + 1); }
     return tolte; };
-  via(F_ACCOUNT, 1, cod); togliAccessi(cod);
+  const acc = via(F_ACCOUNT, 1, cod); togliAccessi(cod);
+  const email = acc.length ? String(acc[0][0]).trim().toLowerCase() : '';
   const iscr = via(F_ISCR, 11, cod);
-  iscr.forEach(r => via(F_CONTR, 1, r[1]));
+  // i contributi già ricevuti restano (possono servire per i conti); gli altri si cancellano
+  const sc = ss.getSheetByName(F_CONTR);
+  if (sc) { const v = sc.getDataRange().getValues(), cods = iscr.map(r => String(r[1]));
+    for (let k = v.length - 1; k > 0; k--) if (cods.includes(String(v[k][1])) && !/ricevut/i.test(String(v[k][4]))) sc.deleteRow(k + 1); }
+  // i suoi passaggi: via quelli del ritiro in corso, senza nome e contatti quelli in archivio
+  if (email) {
+    const pa = ss.getSheetByName(F_PASS);
+    if (pa && pa.getLastRow() > 1) { const v = pa.getDataRange().getValues(), iE = v[0].map(String).indexOf('Email');
+      if (iE >= 0) for (let k = v.length - 1; k > 0; k--) if (String(v[k][iE]).trim().toLowerCase() === email) pa.deleteRow(k + 1); }
+    const ar = ss.getSheetByName(F_PASS_ARCH);
+    if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
+      if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }
+  }
   via(F_PART, 3, cod); via(F_PERSONE, 0, cod);
   CacheService.getScriptCache().remove('ru|' + cod);
   svuotaCache();
