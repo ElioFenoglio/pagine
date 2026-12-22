@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.1 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.2 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -33,6 +33,9 @@
 //         al posto di Roberto, non cambia cifre e link dei contributi e non vede alimentazione e salute dei profili in archivio.
 //         "Email di chi organizza" (il proprietario) la cambia solo il proprietario. Nuova colonna "Delega" nel foglio Account.
 //         3.1 l'app si chiama "Il Tamtam dei ritiri": menu del foglio ed email con il nome nuovo.
+//         3.2 Passaggi: ogni passaggio è legato all'account di chi l'ha scritto (nuova colonna "Persona"), così lo cambia da
+//         qualunque telefono; chi sale può prendere più posti ("Anna x2"); offre, cerca e sale solo chi ha confermato la
+//         presenza, con il nome della sua iscrizione. I passaggi già scritti restano come sono.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -75,7 +78,7 @@
  *  - Dispensa    : cosa è rimasto in casa; NON si svuota tra un raduno e l'altro.
  *                  Si aggiorna dalla pagina (scheda Dispensa) con il "Codice organizzatori".
  *  - Passaggi    : chi offre posti in macchina e chi cerca un passaggio (scheda Passaggi della pagina).
- *                  Basta la parola d'accesso; ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
+ *                  Serve la chiave di chi ha confermato la presenza (o di chi organizza); ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
  */
 
 const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_MENU_ARCH = 'Menu dei ritiri', F_PASS_ARCH = 'Passaggi dei ritiri';
@@ -85,7 +88,7 @@ const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione'
   'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note', 'Email'];
 const INTEST_PART = ['ID ritiro', 'Ritiro', 'Dal', 'Codice persona', 'Nome', 'Persone', 'Pasti', 'Iscritto il', 'Codice iscrizione'];
 const F_RADUNO = 'Raduno', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
-const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email'];
+const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email', 'Persona'];
 const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
 const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
@@ -95,7 +98,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 10;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega
+const VERSIONE = 11;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -109,6 +112,7 @@ const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentaz
 /** Se un foglio già esistente non ha ancora l'ultima colonna (es. "Email", aggiunta nella 3.0), la aggiunge. */
 function colonnaIn(sh, intest) {
   if (!sh) return sh;
+  if (sh.getMaxColumns && sh.getMaxColumns() < intest.length) sh.insertColumnsAfter(sh.getMaxColumns(), intest.length - sh.getMaxColumns());
   const n = intest.length;
   if (String(sh.getRange(1, n).getValue()).trim() !== intest[n - 1]) sh.getRange(1, n).setValue(intest[n - 1]).setFontWeight('bold');
   return sh;
@@ -529,6 +533,9 @@ function d0a(e) { try { return JSON.parse(e.postData.contents || '{}').a; } catc
 
 let CHI = null;   // { org, iscritto } di chi fa la richiesta, deciso all'inizio di doGet/doPost
 function out(o) {
+  // "mio" = l'ha scritto chi fa la richiesta; il codice della persona non esce mai
+  [o, o && o.info].forEach(i => { if (i && Array.isArray(i.passaggi)) i.passaggi = i.passaggi.map(p => {
+    const q = Object.assign({}, p); delete q.persona; if (p.persona) q.mio = p.persona === (CHI && CHI.cod); return q; }); });
   if (CHI && !CHI.org) { if (o && o.totali) riservato(o); if (o && o.info && o.info.totali) riservato(o.info); }
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -1044,7 +1051,7 @@ function rigaMenu(m, tab, stato) {
     testoProposta(c), t(m.piatto, 100) ? stato : ''];
 }
 
-/** Un partecipante propone un piatto: va nel Menu "da approvare". Basta la parola d'accesso. */
+/** Un partecipante propone un piatto: va nel Menu "da approvare". Serve la chiave di chi ha confermato la presenza (o di chi organizza). */
 function proponi(d) {
   const R = leggiRaduno(), t = (s, n) => String(s || '').trim().slice(0, n);
   if (!R.pasti.includes(d.pasto)) return { ok: false, errore: 'Scegli un pasto.' };
@@ -1083,7 +1090,7 @@ function proponi(d) {
 }
 
 /** Un partecipante si segna (o si toglie) per portare qualcosa di "Da portare"; può anche aggiungere una voce nuova.
- *  Basta la parola d'accesso, senza approvazione: chi organizza può sempre correggere. */
+ *  Serve la chiave di chi ha confermato la presenza (o di chi organizza), senza approvazione: chi organizza può sempre correggere. */
 function porto(d) {
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const cosa = t(d.cosa, 80), nome = t(d.nome, 60).replace(/[,+]/g, ' ').trim();
@@ -1126,17 +1133,17 @@ const testoCella = v => v instanceof Date ? Utilities.formatDate(v, 'Europe/Rome
 /** Il codice di una riga: quello scritto, oppure (righe aggiunte a mano nel foglio) "r" + numero di riga. */
 const idPassaggio = (x, i) => testoCella(x[0]) || ('r' + (i + 1));
 const trattaDi = v => { const s = testoCella(v).toLowerCase(); return TRATTE.includes(s) ? s : (/^and/.test(s) ? 'andata' : /^rit/.test(s) ? 'ritorno' : 'andata e ritorno'); };
-/** "Anna, Luca (andata), Marta (ritorno)" → [{nome, tratta}] */
+/** "Anna, Luca (andata), Marta x2 (ritorno)" → [{nome, tratta, n}]; x2 = due posti */
 function leggiPasseggeri(s) {
   return testoCella(s).split(/\s*,\s*/).filter(Boolean).map(p => {
-    const m = /^(.*?)\s*\((andata|ritorno)\)$/i.exec(p);
-    return m ? { nome: m[1].trim(), tratta: m[2].toLowerCase() } : { nome: p, tratta: 'andata e ritorno' };
+    const m = /^(.*?)\s*\((andata|ritorno)\)$/i.exec(p), nome = m ? m[1].trim() : p, q = /^(.*\S)\s+x([1-9])$/.exec(nome);
+    return { nome: q ? q[1] : nome, tratta: m ? m[2].toLowerCase() : 'andata e ritorno', n: q ? Number(q[2]) : 1 };
   }).filter(p => p.nome);
 }
-const scriviPasseggeri = l => l.map(p => p.nome + (p.tratta === 'andata e ritorno' ? '' : ' (' + p.tratta + ')')).join(', ');
+const scriviPasseggeri = l => l.map(p => p.nome + (p.n > 1 ? ' x' + p.n : '') + (p.tratta === 'andata e ritorno' ? '' : ' (' + p.tratta + ')')).join(', ');
 const vaA = t => t !== 'ritorno', vaR = t => t !== 'andata';
 /** posti occupati all'andata e al ritorno */
-function occupati(l) { return { andata: l.filter(p => vaA(p.tratta)).length, ritorno: l.filter(p => vaR(p.tratta)).length }; }
+function occupati(l) { const c = f => l.filter(p => f(p.tratta)).reduce((t, p) => t + (p.n || 1), 0); return { andata: c(vaA), ritorno: c(vaR) }; }
 
 /** Per la pagina: tutto tranne la Chiave (serve a chi l'ha scritto per cambiarlo). */
 function leggiPassaggi() {
@@ -1146,16 +1153,27 @@ function leggiPassaggi() {
     .map(([x, i]) => ({ id: idPassaggio(x, i), tipo: /^cerc/i.test(testoCella(x[1])) ? 'cerco' : 'offro', nome: testoCella(x[2]),
       contatto: testoCella(x[3]), da: testoCella(x[4]), tratta: trattaDi(x[5]), andata: testoCella(x[6]), ritorno: testoCella(x[7]),
       posti: Math.min(9, Math.max(1, parseInt(x[8], 10) || 1)), note: testoCella(x[9]), passeggeri: leggiPasseggeri(x[10]),
-      mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '', email: testoCella(x[14]) }));
+      mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '', email: testoCella(x[14]), persona: testoCella(x[15]) }));
 }
 
 /** Chi l'ha scritto (con la sua chiave) o l'amministratore (password organizzatore) può cambiarlo o toglierlo. */
 function puoCambiare(riga, d) {
-  return (!!testoCella(riga[11]) && String(d.chiave || '') === testoCella(riga[11])) || codiceGiusto(d.codiceOrg);
+  const cod = testoCella(riga[15]);
+  if (cod && cod === (CHI && CHI.cod)) return true;                       // è suo, da qualunque telefono
+  return (!cod && !!testoCella(riga[11]) && String(d.chiave || '') === testoCella(riga[11])) || codiceGiusto(d.codiceOrg);
+}
+/** Offre, cerca e sale solo chi ha confermato la presenza (o chi organizza). */
+const SOLO_ISCRITTI = 'Prima conferma la tua presenza al ritiro.';
+/** Il nome con cui la persona è iscritta al ritiro in corso ('' se non lo è). */
+function nomeIscritto(cod) {
+  if (!cod) return '';
+  const r = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((x, k) => k > 0 && String(x[11]) === String(cod));
+  return r ? String(r[2]).trim() : '';
 }
 
-/** Offro / cerco un passaggio: nuovo, oppure modifica di uno già scritto. Basta la parola d'accesso. */
+/** Offro / cerco un passaggio: nuovo, oppure modifica di uno già scritto. Serve la chiave di chi ha confermato la presenza (o di chi organizza). */
 function salvaPassaggio(d) {
+  if (!CHI || !CHI.iscritto) return { ok: false, errore: SOLO_ISCRITTI };
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const tipo = d.tipo === 'cerco' ? 'cerco' : 'offro';
   const nome = t(d.nome, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email, da = t(d.da, 80);
@@ -1167,12 +1185,12 @@ function salvaPassaggio(d) {
   const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
   let i = d.id ? v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id)) : -1;
   if (d.id && i < 1) return { ok: false, errore: 'Questo passaggio non c\'è più: forse è stato tolto.', info: info() };
-  let id, chiave, pass = [];
+  let id, chiave, pass = [], persona = d.perAltri === true && CHI.org ? '' : CHI.cod;
   if (i > 0) {
-    if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi cambiare solo i passaggi scritti da te, da questo telefono.' };
-    id = idPassaggio(v[i], i); chiave = testoCella(v[i][11]) || Utilities.getUuid().slice(0, 12);
+    if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi cambiare solo i passaggi scritti da te.' };
+    id = idPassaggio(v[i], i); chiave = testoCella(v[i][11]) || Utilities.getUuid().slice(0, 12); persona = testoCella(v[i][15]);
     pass = tipo === 'offro' ? leggiPasseggeri(v[i][10]).filter(p => (tratta === 'andata e ritorno') || p.tratta === 'andata e ritorno' || p.tratta === tratta)
-      .map(p => tratta === 'andata e ritorno' ? p : { nome: p.nome, tratta: tratta }) : [];
+      .map(p => tratta === 'andata e ritorno' ? p : { nome: p.nome, tratta: tratta, n: p.n }) : [];
     const o = occupati(pass);
     if (tipo === 'offro' && Math.max(o.andata, o.ritorno) > posti)
       return { ok: false, errore: 'Hai già ' + Math.max(o.andata, o.ritorno) + ' persone a bordo: metti almeno ' + Math.max(o.andata, o.ritorno) + ' posti.' };
@@ -1182,7 +1200,7 @@ function salvaPassaggio(d) {
   }
   const riga = [id, tipo, nome, contatto, da, tratta, vaA(tratta) ? t(d.andata, 80) : '', vaR(tratta) ? t(d.ritorno, 80) : '',
     posti, t(d.note, 300), scriviPasseggeri(pass), chiave, new Date(),
-    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email];
+    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email, persona];
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
   else sh.appendRow(riga);
   return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
@@ -1192,7 +1210,7 @@ function togliPassaggio(d) {
   const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
   const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
   if (i < 1) return { ok: true, info: info() };
-  if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te, da questo telefono.' };
+  if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te.' };
   sh.deleteRow(i + 1);
   return { ok: true, info: info() };
 }
@@ -1203,17 +1221,19 @@ function sali(d) {
   const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
   if (i < 1) return { ok: false, errore: 'Questo passaggio non c\'è più: forse è stato tolto.', info: info() };
   if (/^cerc/i.test(testoCella(v[i][1]))) return { ok: false, errore: 'Questa è una richiesta, non un passaggio offerto.' };
-  const nome = String(d.nome || '').trim().slice(0, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!nome) return { ok: false, errore: 'Serve il tuo nome.' };
+  if (!CHI || !CHI.iscritto) return { ok: false, errore: SOLO_ISCRITTI };
+  const nome = String(nomeIscritto(CHI.cod) || (CHI.org ? d.nome : '') || '').trim().slice(0, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim();   // ognuno sale solo per sé
+  if (!nome) return { ok: false, errore: SOLO_ISCRITTI };
   const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const pass = leggiPasseggeri(v[i][10]).filter(p => norm(p.nome) !== norm(nome));
   if (!d.togli) {
     const offerta = trattaDi(v[i][5]);
     const tratta = offerta !== 'andata e ritorno' ? offerta : (TRATTE.includes(d.tratta) ? d.tratta : 'andata e ritorno');
-    const posti = Math.max(1, parseInt(v[i][8], 10) || 1), o = occupati(pass);
-    if (vaA(tratta) && o.andata >= posti) return { ok: false, errore: 'All\'andata non ci sono più posti liberi.', info: info() };
-    if (vaR(tratta) && o.ritorno >= posti) return { ok: false, errore: 'Al ritorno non ci sono più posti liberi.', info: info() };
-    pass.push({ nome: nome, tratta: tratta });
+    const posti = Math.max(1, parseInt(v[i][8], 10) || 1), o = occupati(pass), n = Math.min(9, Math.max(1, parseInt(d.persone, 10) || 1));
+    const no = (q, l) => ({ ok: false, errore: (l ? 'Al ritorno ' : 'All\'andata ') + (q > 0 ? (q === 1 ? 'c\'è un posto solo.' : 'ci sono solo ' + q + ' posti.') : 'non ci sono più posti liberi.'), info: info() });
+    if (vaA(tratta) && o.andata + n > posti) return no(posti - o.andata, 0);
+    if (vaR(tratta) && o.ritorno + n > posti) return no(posti - o.ritorno, 1);
+    pass.push({ nome: nome, tratta: tratta, n: n });
   }
   sh.getRange(i + 1, 11).setValue(scriviPasseggeri(pass));
   return { ok: true, info: info() };
@@ -1875,7 +1895,8 @@ const VOCE_GIORNI = 'Giorni dopo il ritiro per cancellare i dati', VOCE_MESI = '
 function numeroVoce(k, base) { const n = parseInt(String(voceRaduno(k) || ''), 10); return n > 0 ? n : base; }
 function chiChiede(parola, codiceOrg) {
   const org = passwordOrgGiusta(codiceOrg) || passwordOrgGiusta(parola);
-  return { org: org, iscritto: org || iscrittoOra(personaDaChiave(parola)) };
+  const cod = personaDaChiave(parola) || '';
+  return { org: org, cod: cod, iscritto: org || iscrittoOra(cod) };
 }
 function iscrittoOra(cod) {
   if (!cod) return false;
@@ -1919,7 +1940,7 @@ function pulisciDatiVecchi() {
 }
 /** Nei passaggi toglie tutto ciò che indica una persona (nome, contatti, note, mappa, passeggeri, chiave):
  *  restano solo offro/cerco, il paese, la tratta, le date e i posti, che servono alle statistiche. */
-const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email'];
+const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email', 'Persona'];
 function anonimizzaPassaggi(sh, scegli) {
   if (!sh || sh.getLastRow() < 2) return;
   const v = sh.getDataRange().getValues(), h = v[0].map(String), cols = PASS_PERSONALI.map(n => h.indexOf(n)).filter(i => i >= 0), iN = h.indexOf('Nome');
@@ -1949,7 +1970,7 @@ function eliminaAccount(cod) {
   if (email) {
     const pa = ss.getSheetByName(F_PASS);
     if (pa && pa.getLastRow() > 1) { const v = pa.getDataRange().getValues(), iE = v[0].map(String).indexOf('Email');
-      if (iE >= 0) for (let k = v.length - 1; k > 0; k--) if (String(v[k][iE]).trim().toLowerCase() === email) pa.deleteRow(k + 1); }
+      for (let k = v.length - 1; k > 0; k--) if (String(v[k][15] || '') === cod || (iE >= 0 && String(v[k][iE]).trim().toLowerCase() === email)) pa.deleteRow(k + 1); }
     const ar = ss.getSheetByName(F_PASS_ARCH);
     if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
       if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }

@@ -514,6 +514,22 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 .avviso-app{background:#1a2d23;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;display:flex;gap:10px;align-items:center}.avviso-app[hidden]{display:none}.avviso-app span{flex:1}.avviso-app button{border:0;background:none;color:#cfe0d4;font:inherit;font-weight:800;cursor:pointer}
 .del-riga{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}.del-riga+.del-riga{border-top:1px solid var(--line,#e3ddd0)}.del-riga>span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.del-riga small{display:block;color:var(--mute);font-size:13px}
 #del-dlg ul{margin:8px 0 12px;padding-left:20px;line-height:1.5}#del-dlg li{margin:4px 0}
+.r-due{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.r-due button{border:1.5px solid var(--board);background:#fff;border-radius:16px;padding:14px 10px;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.r-due span{display:block;font-size:28px;line-height:1.2}.r-due b{display:block;font-size:16px;margin-top:4px}.r-due small{color:var(--mute);font-size:13px}
+.r-due.piccoli button{padding:9px 8px}.r-due.piccoli span,.r-due.piccoli small{display:none}.r-due.piccoli b{margin:0;font-size:15px}
+#r-filtro{margin:4px 0 14px}#r-filtro .chip,.rq .chip{border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:700;padding:7px 13px;cursor:pointer;color:inherit}#r-filtro .chip[aria-pressed=true],.rq .chip[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.rq .chips{margin:0 0 8px;gap:6px}.rq input[type=time]{font:inherit;font-size:17px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;min-height:44px}.r-quando input[type=text][hidden]{display:none}
+#r-tratta{grid-template-columns:1.35fr 1fr 1fr;gap:6px}#r-tratta .opt{padding:9px 6px;justify-content:center;text-align:center;align-items:center;font-size:14.5px;line-height:1.2;font-weight:700}#r-tratta .opt input{position:absolute;opacity:0;width:1px;height:1px}#r-tratta .opt small{display:none}#r-tratta .opt:focus-within{outline:2px solid var(--board);outline-offset:2px}
+.r-nota{margin:0 0 16px}.r-nota summary{font-weight:800;cursor:pointer;padding:6px 0}.r-fondo{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+.pz{background:#fff;border:1px solid var(--line,#e3ddd0);border-radius:16px;padding:14px 16px;margin:0 0 12px}.pz .pt{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pz h4{margin:0;font-size:18px;line-height:1.2}
+.pz .pd{all:unset;cursor:pointer;color:var(--mute);font-size:14.5px}.pz .pd:focus-visible{outline:2px solid var(--board);border-radius:6px}.pz .vic{flex:none;font-size:12.5px;font-weight:800;background:#e5f3ea;color:#1f5a38;border-radius:999px;padding:3px 10px}.pz .vic.lon{background:#f0ede4;color:var(--mute)}
+.legs{margin:10px 0 0;border-top:1px solid var(--line)}.leg{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.leg b{font-size:13px;color:var(--mute)}.leg .cd{color:var(--mute)}
+.posti{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px;color:#1f5a38;white-space:nowrap}.posti.no{color:#8a2c14}.posti i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.6px solid currentColor;margin-left:3px;box-sizing:border-box}.posti i.occ{background:currentColor;opacity:.3;border-color:transparent}
+.pz .nt{font-size:14.5px;color:var(--mute);margin:8px 0 0}.pz .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.pz a.porto{display:inline-flex;align-items:center;text-decoration:none}.pz .porto{min-height:40px;padding:0 15px;font-size:15px}.pz .porto.pieno{background:#4f8a63;border-color:#4f8a63;color:#fff}
+.pz.mia{border:1.5px solid #4f8a63}.pz.mia .k{color:#4f8a63;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.pz .ok-box{background:#e5f3ea;color:#1f5a38;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}.pz .ok-box .porto{margin-top:8px;display:block}
+.pz .scegli{margin-top:12px;background:var(--bg);border-radius:12px;padding:12px}.pz .scegli .step button{width:38px;height:38px}.pz .scegli .riga{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.pz .scegli .acts{margin-top:8px}
+.r-sez{font-size:18px;margin:20px 0 10px}.r-sez small{color:var(--mute);font-weight:600}.r-alt{margin:16px 0 0}.r-alt>summary{font-weight:800;font-size:16.5px;cursor:pointer;padding:8px 0}
+.pz .rx{border:0;background:none;color:var(--warn);font-size:28px;line-height:1;cursor:pointer;padding:0 4px}.pz.via{opacity:.55}.pz.via h4{text-decoration:line-through}
 .ricorda:not([hidden]){display:flex;align-items:center;gap:14px;margin:26px 0 10px;padding:0 4px}.ricorda p{flex:1;margin:0;font-family:Caveat,cursive;font-weight:700;font-size:30px;line-height:1.05;color:var(--chestnut)}.ricorda .btn{flex:none}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
@@ -810,22 +826,22 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <section id="v-p" role="tabpanel" aria-labelledby="tab-p" hidden>
   <div class="ocard" id="p-chiuso" hidden><div class="k">Passaggi</div><h3>Prima conferma la tua presenza</h3><p>Qui chi ha posti in macchina li offre e chi cerca un passaggio lo scrive. Per vedere i passaggi e i contatti degli altri serve aver confermato la presenza al ritiro: ci vuole un minuto, poi torni qui.</p><button class="btn verde" type="button" id="p-conferma">Conferma la tua presenza</button></div>
   <h2>Passaggi auto</h2>
-  <p class="lead" id="r-lead">Per arrivare al ritiro e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
+  <p class="lead" id="r-lead"></p>
   <div id="r-view">
     <div class="msg" id="r-msg" role="status" style="margin:0 0 14px"></div>
-    <div class="tools"><button class="btn" id="r-offro">Offro un passaggio</button><button class="btn" id="r-cerco">Cerco un passaggio</button><button class="btn ghost" id="r-copy">Copia i passaggi per WhatsApp</button><button class="btn ghost adm-btn" id="r-adm" hidden>Modifica i passaggi</button></div>
-    <div class="adm-bar" id="r-adm-bar" hidden><p>Modifica dei passaggi: tocca la <b>×</b> rossa per togliere un passaggio, <b>Modifica</b> per cambiarlo. Poi <b>Salva</b>.</p>
+    <div class="adm-bar" id="r-adm-bar" hidden><p>Tocca la <b>×</b> per togliere un passaggio, <b>Modifica</b> per cambiarlo. Poi <b>Salva</b>.</p>
       <div class="tools" style="margin:8px 0 0"><button class="btn" type="button" id="r-adm-save">Salva</button><button class="btn ghost" type="button" id="r-adm-cancel">Annulla</button></div>
       <div class="msg" id="r-adm-msg" role="status"></div></div>
-    <h3 class="sec">Chi offre un passaggio</h3>
-    <div id="r-offerte"></div>
-    <h3 class="sec">Chi cerca un passaggio</h3>
-    <div id="r-cerche"></div>
-    <p class="priv">Nomi e contatti li vede solo chi entra con la parola d'accesso del ritiro. Quando inizia il ritiro successivo, l'elenco si svuota.</p>
+    <div id="r-mio"></div>
+    <div class="ocard" id="r-scelta"><div class="k" id="r-scelta-k">Il tuo viaggio</div><h3 id="r-scelta-t">Come arrivi al ritiro?</h3>
+      <div class="r-due"><button type="button" id="r-offro"><span>🚗</span><b>Ho posti in auto</b><small>Porto qualcuno con me</small></button><button type="button" id="r-cerco"><span>🙋</span><b>Cerco un passaggio</b><small>Salgo con qualcuno</small></button></div></div>
+    <div class="chips" id="r-filtro" role="group" aria-label="Quale viaggio"><button type="button" class="chip" data-rf="">Tutti i viaggi</button><button type="button" class="chip" data-rf="andata">Andata</button><button type="button" class="chip" data-rf="ritorno">Ritorno</button></div>
+    <div id="r-liste"></div>
+    <div class="r-fondo"><button class="btn ghost small" type="button" id="r-copy">Copia i passaggi per WhatsApp</button><button class="btn ghost small" type="button" id="r-adm" hidden>Modifica i passaggi</button></div>
+    <p class="priv">I contatti li vede solo chi ha confermato la presenza e chi organizza. Quando inizia il ritiro successivo l'elenco si svuota.</p>
   </div>
   <div id="r-form" hidden><form id="rf" novalidate>
     <h3 id="rf-t" style="margin:0 0 14px;font-size:20px">Offro un passaggio</h3>
-    <p class="r-chi" id="r-chi" hidden></p>
     <div class="two">
       <fieldset id="w-r-nome"><label class="lab" for="r-nome">Il tuo nome</label><input type="text" id="r-nome" autocomplete="name"><div class="err">Scrivi il tuo nome</div></fieldset>
       <fieldset id="w-r-contatto"><label class="lab" for="r-tel">Cellulare <span class="hint">(per farti scrivere)</span></label>
@@ -833,17 +849,16 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
         <label class="lab oppure" for="r-email">oppure email <span class="hint">(se non vuoi dare il cellulare)</span></label>
         <input type="email" id="r-email" autocomplete="email" inputmode="email" spellcheck="false"><input type="hidden" id="r-contatto"><div class="err">Serve un modo per contattarti</div></fieldset>
     </div>
-    <fieldset id="w-r-da"><label class="lab" for="r-da">Da dove parti</label><input type="search" id="r-da" autocomplete="off" placeholder="Es. Torino, Porta Susa"><div class="list sugg" id="r-da-ris" hidden></div><div class="hint" style="margin-top:6px">Mentre scrivi compaiono i posti: scegline uno, così gli altri ti trovano anche sulla mappa.</div><div class="err">Scrivi da dove parti</div></fieldset>
+    <fieldset id="w-r-da"><label class="lab" for="r-da">Da dove parti</label><input type="search" id="r-da" autocomplete="off" placeholder="Es. Torino, Porta Susa"><div class="list sugg" id="r-da-ris" hidden></div><div class="hint" style="margin-top:6px">Scegli un posto tra quelli che compaiono: così ti mostro chi parte vicino a te.</div><div class="err">Scrivi da dove parti</div></fieldset>
     <fieldset><legend>Quale viaggio</legend><div class="opts" id="r-tratta"></div></fieldset>
-    <div class="two">
-      <fieldset id="w-r-andata"><label class="lab" for="r-andata" id="r-andata-l">Andata: quando parti</label><input type="text" id="r-andata" placeholder="Es. venerdì verso le 17"></fieldset>
-      <fieldset id="w-r-ritorno"><label class="lab" for="r-ritorno" id="r-ritorno-l">Ritorno: quando riparti</label><input type="text" id="r-ritorno" placeholder="Es. domenica dopo pranzo"></fieldset>
-    </div>
+    <fieldset id="w-r-andata" class="r-quando"><legend id="r-andata-l">Andata</legend><div id="rq-andata"></div><input type="text" id="r-andata" aria-labelledby="r-andata-l" placeholder="Es. venerdì verso le 17"></fieldset>
+    <fieldset id="w-r-ritorno" class="r-quando"><legend id="r-ritorno-l">Ritorno</legend><div id="rq-ritorno"></div><input type="text" id="r-ritorno" aria-labelledby="r-ritorno-l" placeholder="Es. domenica dopo pranzo"></fieldset>
     <fieldset><legend id="r-posti-l">Posti liberi in macchina</legend>
       <div class="step"><button type="button" id="r-meno" aria-label="Meno">−</button><output id="r-posti">1</output><button type="button" id="r-piu" aria-label="Più">+</button></div></fieldset>
-    <fieldset><label class="lab" for="r-note">Note <span class="hint">(facoltativo)</span></label><textarea id="r-note"></textarea></fieldset>
+    <details class="r-nota" id="r-nota"><summary>Aggiungi una nota <span class="hint">(facoltativa)</span></summary><textarea id="r-note" aria-label="Nota"></textarea></details>
+    <p class="r-chi" id="r-chi" hidden></p>
     <div class="tools"><button class="btn" type="submit" id="r-send">Pubblica</button><button class="btn ghost" type="button" id="r-cancel">Annulla</button><button class="btn ghost del" type="button" id="r-del" hidden>Togli</button></div>
-    <p class="priv" style="margin-top:4px">Nome, cellulare e note li vede solo chi entra con la parola d'accesso del ritiro.</p>
+    <p class="priv" style="margin-top:4px">Nome, contatti e nota li vede solo chi ha confermato la presenza e chi organizza.</p>
     <div class="msg" id="r-fmsg" role="status"></div>
   </form></div>
 </section>
@@ -1361,7 +1376,7 @@ const DEMO={ok:true,iscritti:20,totali:{persone:22,vegetariani:7,vegani:2,senzaG
  conti:{"Venerdì sera":{persone:18,vegetariani:6,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:0,carne:12,conNote:2},"Sabato pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Sabato sera":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:15,conNote:2},"Domenica pranzo":{persone:22,vegetariani:7,vegani:2,senzaGlutine:2,celiaci:1,senzaLattosio:2,fruttaGuscio:1,carne:13,conNote:2}},
  menu:[{pasto:"Venerdì sera",portata:"Primo",piatto:"Risotto alla zucca",chi:"Silvia + Hilary",ingredienti:"riso, zucca, cipolla, parmigiano, burro",adatto:["V","GF"],stato:"approvato"},{pasto:"Venerdì sera",portata:"Secondo",piatto:"Pollo con pisellini",chi:"Tiziana",ingredienti:"pollo, piselli, cipolla, olio",adatto:["GF","SL","C"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Piatto unico",piatto:"Riso con curry di tofu e verdure",chi:"Jonah + Martina",ingredienti:"riso, tofu, verdure, curry, latte di cocco",adatto:["VG","V","GF","SL"],stato:"approvato"},{pasto:"Sabato pranzo",portata:"Dolce",piatto:"Crostata di more",chi:"Elena",ingredienti:"farina, burro, uova, zucchero, marmellata di more",adatto:["V"],stato:"da approvare"},{pasto:"Sabato sera",portata:"Primo",piatto:"Lenticchie con seitan e verza",chi:"Sonia",ingredienti:"lenticchie, seitan, verza, olio",adatto:["VG","V","SL"],stato:"approvato"},{pasto:"Sabato sera",portata:"Secondo",piatto:"Flan di verdure con fonduta",chi:"Franca",ingredienti:"verdure, uova, fonduta",adatto:["V","GF"],stato:"da approvare"},{pasto:"Domenica pranzo",portata:"Resti",piatto:"Si finisce quello che avanza",chi:"Tutti",ingredienti:"",adatto:[],stato:"approvato"}],
  dispensa:[{cosa:"Caffè",quantita:"1 pacco",scade:"",note:""},{cosa:"Cous cous integrale",quantita:"300 g",scade:"2027-03-31",note:""},{cosa:"Parmigiano",quantita:"200 g",scade:"2026-11-20",note:"in frigo"},{cosa:"Biscotti integrali",quantita:"2 pacchi",scade:"",note:""}],
- passaggi:[{id:"d1",tipo:"offro",nome:"Marco",contatto:"+39 333 123 4567",email:"marco@esempio.it",da:"Torino, Porta Susa",tratta:"andata e ritorno",andata:"venerdì verso le 16",ritorno:"domenica dopo pranzo",posti:3,note:"Passo da Asti. Benzina divisa.",passeggeri:[{nome:"Silvia",tratta:"andata e ritorno"},{nome:"Jonah",tratta:"andata"}]},{id:"d2",tipo:"offro",nome:"Francesca",contatto:"francesca@esempio.it",da:"Genova",tratta:"andata",andata:"venerdì alle 18",ritorno:"",posti:2,note:"",passeggeri:[]},{id:"d3",tipo:"cerco",nome:"Elena",contatto:"+39 347 765 4321",da:"Torino",tratta:"ritorno",andata:"",ritorno:"domenica pomeriggio",posti:1,note:"Ho una valigia grande.",passeggeri:[]},{id:"d4",tipo:"cerco",nome:"Claudio",contatto:"+39 340 111 2222",da:"Milano Centrale",tratta:"andata e ritorno",andata:"venerdì sera",ritorno:"domenica",posti:2,note:"Siamo in due.",passeggeri:[]}],
+ passaggi:[{id:"d1",tipo:"offro",nome:"Marco",contatto:"+39 333 123 4567",email:"marco@esempio.it",da:"Torino, Porta Susa",mappa:"https://www.google.com/maps/search/?api=1&query=45.0725%2C7.6654",tratta:"andata e ritorno",andata:"venerdì 6 novembre, ore 16:00",ritorno:"domenica 8 novembre, pomeriggio",posti:3,note:"Passo da Asti. Benzina divisa.",passeggeri:[{nome:"Silvia",tratta:"andata e ritorno"},{nome:"Jonah",tratta:"andata"}]},{id:"d2",tipo:"offro",nome:"Francesca",contatto:"francesca@esempio.it",da:"Genova",mappa:"https://www.google.com/maps/search/?api=1&query=44.4173%2C8.921",tratta:"andata",andata:"venerdì 6 novembre, ore 18:00",ritorno:"",posti:2,note:"",passeggeri:[]},{id:"d3",tipo:"cerco",nome:"Elena",contatto:"+39 347 765 4321",da:"Torino",mappa:"https://www.google.com/maps/search/?api=1&query=45.0703%2C7.6869",tratta:"ritorno",andata:"",ritorno:"domenica 8 novembre, pomeriggio",posti:1,note:"Ho una valigia grande.",passeggeri:[]},{id:"d4",tipo:"cerco",nome:"Claudio",contatto:"+39 340 111 2222",da:"Milano Centrale",mappa:"https://www.google.com/maps/search/?api=1&query=45.486%2C9.204",tratta:"andata e ritorno",andata:"venerdì sera",ritorno:"domenica",posti:2,note:"Siamo in due.",passeggeri:[]}],
  portare:[{cosa:"Caffè",chi:""},{cosa:"Latte vegetale",chi:"Roberto V."},{cosa:"Torta dolce",chi:""},{cosa:"Pane fresco",chi:"Francesca, Claudio"},{cosa:"Verdura da mangiare cruda",chi:"Marco"},{cosa:"Sale fino",chi:""}]};
 /* ---------- classificazione dei piatti dagli ingredienti ---------- */
 const ING_STOP = ['di','del','dello','della','dei','degli','delle','d','al','allo','alla','ai','agli','alle','a','in','da','e','con','il','lo','la','l','i','gli','le','un','una','uno','per','q','b','qb','g','gr','kg','ml','cl','l'];
@@ -1555,7 +1570,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=10;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=11;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -1994,11 +2009,11 @@ $("pf").addEventListener("submit",async e=>{e.preventDefault();
 /* ---------- passaggi in macchina ---------- */
 const TRATTE=[["andata e ritorno","Andata e ritorno"],["andata","Solo andata","verso il ritiro"],["ritorno","Solo ritorno","dal ritiro a casa"]];
 const vaA=t=>t!=="ritorno",vaR=t=>t!=="andata";
-const occ=l=>({andata:l.filter(p=>vaA(p.tratta)).length,ritorno:l.filter(p=>vaR(p.tratta)).length});
+const sommaN=l=>l.reduce((t,p)=>t+(p.n||1),0),occ=l=>({andata:sommaN(l.filter(p=>vaA(p.tratta))),ritorno:sommaN(l.filter(p=>vaR(p.tratta)))});
 const liberi=p=>{const o=occ(p.passeggeri);return {andata:vaA(p.tratta)?p.posti-o.andata:0,ritorno:vaR(p.tratta)?p.posti-o.ritorno:0}};
 const mieChiavi=()=>{try{return JSON.parse(mem.get("cerchio-passaggi"))||{}}catch(e){return {}}};
 const setChiave=(id,k)=>{const m=mieChiavi();if(k)m[id]=k;else delete m[id];mem.set("cerchio-passaggi",JSON.stringify(m))};
-const mioPass=p=>!!mieChiavi()[p.id];
+const mioPass=p=>p.mio===undefined?!!mieChiavi()[p.id]:!!p.mio;   // legato all'account; quelli vecchi si riconoscono dalla chiave nel telefono
 const puoiCambiare=p=>mioPass(p)||!!mem.get("cerchio-codice-org");
 const RSTOP=["via","viale","corso","piazza","piazzale","zona","stazione","centro","porta","del","della","dei","delle","per","con","fs","nord","sud","est","ovest","vicino","circa","casa","provincia"];
 const luoghi=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>2&&!RSTOP.includes(w));
@@ -2022,53 +2037,110 @@ function contattiTel(p){const s=String(p.contatto||"").trim();if(!s)return "";
   const cifre=n.replace(/\D/g,"");if(cifre.length<8)return `<span class="count">${esc(s)}</span>`;
   if(!waOn())return `<a class="porto" href="tel:${esc(n)}">Chiama ${esc(telBello(s))}</a>`;
   return `<a class="porto" href="https://wa.me/${cifre}?text=${encodeURIComponent(testo)}" target="_blank" rel="noopener">WhatsApp</a><a class="porto" href="tel:${esc(n)}">Chiama ${esc(telBello(s))}</a>`}
-function rideHtml(p){
-  const off=p.tipo==="offro",io=mioNome().toLowerCase(),mio=mioPass(p);
-  const aBordo=off&&!!io&&p.passeggeri.some(x=>x.nome.toLowerCase()===io);
-  const L=liberi(p),quando=[vaA(p.tratta)&&`<b>Andata</b> ${p.andata?esc(p.andata):'<span class="count">orario da decidere</span>'}`,vaR(p.tratta)&&`<b>Ritorno</b> ${p.ritorno?esc(p.ritorno):'<span class="count">orario da decidere</span>'}`].filter(Boolean).join("<br>");
-  let chips=`<span class="chip">${esc(rTratta[p.tratta])}</span>`;
-  if(off){const posto=n=>n>0?pl(n,"posto libero","posti liberi"):"pieno";
-    if(p.tratta==="andata e ritorno"&&L.andata!==L.ritorno)chips+=`<span class="chip ${L.andata>0?"ok":"ko"}">Andata: ${posto(L.andata)}</span><span class="chip ${L.ritorno>0?"ok":"ko"}">Ritorno: ${posto(L.ritorno)}</span>`;
-    else{const n=Math.max(L.andata,L.ritorno);chips+=`<span class="chip ${n>0?"ok":"ko"}">${n>0?pl(n,"posto libero","posti liberi"):"Pieno"}</span>`}}
-  else chips+=`<span class="chip">${pl(p.posti,"persona","persone")}</span>`;
-  if(mio)chips+=`<span class="tag">scritto da te</span>`;
-  const bordo=off&&p.passeggeri.length?`<div class="note"><b>A bordo:</b> ${esc(p.passeggeri.map(x=>x.nome+(p.tratta==="andata e ritorno"&&x.tratta!=="andata e ritorno"?` (solo ${x.tratta})`:"")).join(", "))}</div>`:"";
-  // chi potrebbe andare bene: stessa zona e stesso viaggio
-  const altri=(D.passaggi||[]).filter(q=>q.tipo!==p.tipo&&tratteOk(p.tratta,q.tratta)&&vicini(p.da,q.da)&&(q.tipo!=="offro"||Math.max(...Object.values(liberi(q)))>0));
-  const match=altri.length&&!(off&&Math.max(L.andata,L.ritorno)<=0)?`<div class="match">${off?"Cercano un passaggio da qui":"Forse va bene"}: ${esc(altri.map(q=>off?q.nome:`${q.nome} da ${q.da}`).join(", "))}</div>`:"";
-  const acts=[];
-  if(off&&!mio){if(aBordo)acts.push(`<button type="button" class="porto si" data-scendi="${esc(p.id)}">✓ Sei a bordo · scendi</button>`);
-    else if(L.andata>0||L.ritorno>0)acts.push(`<button type="button" class="porto" data-sali="${esc(p.id)}">Salgo anch'io</button>`)}
-  if(!mio)acts.push(contattiHtml(p));
-  if(rAdm){if(!rVia.has(p.id))acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica</button>`)}
-  else if(mio)acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica o togli</button>`);
-  const sc=off&&p.tratta==="andata e ritorno"?`<div class="scegli" id="sc-${esc(p.id)}" hidden>Per quale viaggio? ${[["andata e ritorno",L.andata>0&&L.ritorno>0],["andata",L.andata>0],["ritorno",L.ritorno>0]].filter(x=>x[1]).map(([t])=>`<button type="button" class="porto" data-sali2="${esc(p.id)}" data-t="${t}">${t==="andata e ritorno"?"Andata e ritorno":"Solo "+t}</button>`).join("")}</div>`:"";
-  const via=rAdm&&rVia.has(p.id);
-  return `<div class="meal ride${via?" via":""}">${rAdm?(via?`<button type="button" class="porto" data-rnon="${esc(p.id)}" style="float:right">Rimetti</button>`:`<button type="button" class="rx" data-rx="${esc(p.id)}" aria-label="Togli il passaggio di ${esc(p.nome)}">×</button>`):""}<div class="mh"><h3><button type="button" class="da-btn" data-mappa-id="${esc(p.id)}" aria-expanded="false">Da ${esc(p.da)} <span class="da-pin">📍 mappa ▾</span></button></h3><span class="count">${esc(p.nome)}</span></div>
-    <div class="mapbox" id="mb-${esc(p.id)}" hidden></div>
-    <div class="quando">${quando}</div><div class="chips">${chips}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:""}${bordo}${match}
-    <div class="acts">${acts.join("")}</div>${sc}</div>`;
-}
-function drawPassaggi(){
-  const P=D.passaggi||[],o=P.filter(p=>p.tipo==="offro"),c=P.filter(p=>p.tipo==="cerco");
-  $("r-lead").textContent=`Per arrivare a ${D.raduno.quando||"ritiro"} e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.`;
-  $("r-offerte").innerHTML=o.map(rideHtml).join("")||`<div class="vuoto">Nessuno ha ancora offerto un passaggio. Se vieni in macchina e hai posto, tocca <b>Offro un passaggio</b>.</div>`;
-  $("r-cerche").innerHTML=c.map(rideHtml).join("")||`<div class="vuoto">Nessuno cerca un passaggio, per ora.</div>`;
-}
+/* ---- quando: giorni e orari si scelgono; nel foglio restano parole ("venerdì 6 novembre, ore 17:00"). I testi liberi di prima restano com'erano ---- */
+const GSET=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MESI_N=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const FASCE=["mattina","pomeriggio","sera"];
+const giornoIt=iso=>{const d=new Date(iso+"T12:00");return `${GSET[d.getDay()]} ${d.getDate()} ${MESI_N[d.getMonth()]}`};
+/** i giorni tra cui scegliere: per l'andata dal giorno prima, per il ritorno fino al giorno dopo */
+function giorniViaggio(leg){const R=D&&D.raduno||{};if(!/^\d{4}-\d\d-\d\d$/.test(R.dal||""))return [];
+  const a=new Date(R.dal+"T12:00"),b=new Date((R.al||R.dal)+"T12:00"),L=[];if(leg==="andata")a.setDate(a.getDate()-1);else b.setDate(b.getDate()+1);
+  for(let d=new Date(a);d<=b&&L.length<40;d.setDate(d.getDate()+1))L.push(dataIsoDi(d));
+  return L.length<=5?L:leg==="andata"?L.slice(0,4):L.slice(-4)}
+function leggiQuando(s){const m=/^(\S+ \d{1,2} [a-z]+)(?:, (?:ore (\d\d:\d\d)|(mattina|pomeriggio|sera)))?$/.exec(String(s||"").trim());if(!m)return null;
+  const [,n,mese]=m[1].split(" "),k=MESI_N.indexOf(mese);if(k<0)return null;const R=D&&D.raduno||{},base=new Date((R.dal||dataIsoDi(new Date()))+"T12:00"),d=new Date(base.getFullYear(),k,Number(n),12);
+  if(d-base>200*864e5)d.setFullYear(d.getFullYear()-1);else if(base-d>200*864e5)d.setFullYear(d.getFullYear()+1);return {g:dataIsoDi(d),ora:m[2]||"",f:m[3]||""}}
+function quandoCorto(s){const q=leggiQuando(s);if(!q)return s?esc(s):'<span class="cd">orario da decidere</span>';const d=new Date(q.g+"T12:00");
+  return `${GSET[d.getDay()].slice(0,3)} ${d.getDate()}${q.ora?` · <strong>${q.ora}</strong>`:q.f?` · ${q.f}`:' <span class="cd">· ora da decidere</span>'}`}
+const ordineQuando=p=>{const q=leggiQuando(vaA(p.tratta)?p.andata:p.ritorno);return q?q.g+(q.ora||{mattina:"09:00",pomeriggio:"15:00",sera:"19:00"}[q.f]||"23:59"):"9"};
+/* ---- vicinanza: in linea d'aria se il posto è stato scelto sulla mappa, altrimenti dal nome ---- */
+const coordDi=u=>{const m=/query=(-?[\d.]+)(?:%2C|,)(-?[\d.]+)/i.exec(u||"");return m?[Number(m[1]),Number(m[2])]:null};
+const kmTra=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.sqrt(x*x+y*y)*6371};
+function vicinanza(io,p){if(!io)return {v:false,d:1e9,t:""};const a=coordDi(io.mappa),b=coordDi(p.mappa),r=coordDi(D.raduno.mappa),nome=vicini(io.da,p.da);
+  if(a&&b){const d=kmTra(a,b);if(d<=30)return {v:true,d,t:d<2?"vicino a te":`a circa ${Math.round(d)} km`};
+    if(r&&io.tipo!==p.tipo){const [auto,chi]=io.tipo==="offro"?[a,b]:[b,a];if(kmTra(auto,chi)+kmTra(chi,r)-kmTra(auto,r)<=25)return {v:true,d,t:"di strada"}}
+    return {v:nome,d,t:nome?"dalla tua zona":`a circa ${Math.round(d)} km`}}
+  return nome?{v:true,d:5,t:"dalla tua zona"}:{v:false,d:1e8,t:""}}
+/* ---- la situazione di chi guarda ---- */
+const mioNomeP=()=>mioNome().replace(/[,()]/g," ").replace(/\s+/g," ").trim().toLowerCase();
+const inOrg=()=>!!mem.get("cerchio-codice-org");
+const aBordoDi=p=>{const io=mioNomeP();return p.tipo==="offro"&&io?p.passeggeri.find(x=>x.nome.toLowerCase()===io):null};
+function mioViaggio(){const P=D.passaggi||[],mie=P.filter(mioPass),bordo=P.filter(p=>!mioPass(p)&&aBordoDi(p));
+  const ho=l=>bordo.some(p=>(l==="andata"?vaA:vaR)(aBordoDi(p).tratta))||mie.some(p=>p.tipo==="offro"&&(l==="andata"?vaA:vaR)(p.tratta));
+  return {mie,bordo,offro:mie.find(p=>p.tipo==="offro"),cerco:mie.find(p=>p.tipo==="cerco"),andata:ho("andata"),ritorno:ho("ritorno")}}
+const coperto=c=>{const n=c.nome.toLowerCase(),L=(D.passaggi||[]).filter(p=>p.tipo==="offro").map(p=>p.passeggeri.find(x=>x.nome.toLowerCase()===n)).filter(Boolean);
+  return (!vaA(c.tratta)||L.some(x=>vaA(x.tratta)))&&(!vaR(c.tratta)||L.some(x=>vaR(x.tratta)))};
+/* ---- schede ---- */
+function legHtml(p,solo){const L=liberi(p),o=occ(p.passeggeri),riga=l=>{const n=L[l],pieni=o[l];
+    return `<div class="leg"><b>${l==="andata"?"Andata":"Ritorno"}</b><span>${quandoCorto(p[l])}</span>${p.tipo==="offro"?`<span class="posti${n>0?"":" no"}">${n>0?pl(n,"posto","posti"):"pieno"}<span aria-hidden="true">${'<i class="occ"></i>'.repeat(Math.min(pieni,p.posti))+"<i></i>".repeat(Math.max(0,n))}</span></span>`:"<span></span>"}</div>`};
+  const t=solo||p.tratta;return `<div class="legs">${vaA(t)?riga("andata"):""}${vaR(t)?riga("ritorno"):""}</div>`}
+const bordoTxt=p=>p.passeggeri.map(x=>x.nome+((x.n||1)>1?` (${x.n} posti${p.tratta==="andata e ritorno"&&x.tratta!=="andata e ritorno"?", solo "+x.tratta:""})`:p.tratta==="andata e ritorno"&&x.tratta!=="andata e ritorno"?` (solo ${x.tratta})`:"")).join(", ");
+const daHtml=p=>`<button type="button" class="pd" data-mappa-id="${esc(p.id)}" aria-expanded="false">da ${esc(p.da)} <span class="da-pin">📍</span></button>`;
+/** un solo tasto grande per scrivere (WhatsApp, oppure email, oppure telefonata) e gli altri modi accanto */
+function contattiPz(p,primo,tutti){const d=document.createElement("div");d.innerHTML=contattiHtml(p);let A=[...d.querySelectorAll("a")];if(!A.length)return d.innerHTML;if(!tutti)A=A.slice(0,1);const n=esc(p.nome.split(" ")[0]);
+  return A.map((a,i)=>{const tel=/^tel:/.test(a.getAttribute("href"));if(i===0){a.className="porto"+(primo?" pieno":"");a.innerHTML=(tel?"Chiama ":"Scrivi a ")+n}else a.textContent=tel?"Chiama":"Email";return a.outerHTML}).join("")}
+function pzHtml(p,io,V){const off=p.tipo==="offro",L=liberi(p),z=vicinanza(io,p),via=rAdm&&rVia.has(p.id),org=inOrg(),n1=esc(p.nome.split(" ")[0]);
+  const lib=L.andata>0||L.ritorno>0,sale=off&&!org&&!mioPass(p)&&lib&&!aBordoDi(p),acts=[];
+  if(rAdm){if(!via)acts.push(`<button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica</button>`)}
+  else{acts.push(contattiPz(p,true));if(sale)acts.push(`<button type="button" class="porto" data-sali="${esc(p.id)}" aria-expanded="false">Prendo un posto</button>`)}
+  let sc="";if(sale){const t=[["andata e ritorno",L.andata>0&&L.ritorno>0&&!V.andata&&!V.ritorno,"Andata e ritorno"],["andata",L.andata>0&&!V.andata,"Solo andata"],["ritorno",L.ritorno>0&&!V.ritorno,"Solo ritorno"]].filter(x=>x[1]);
+    const T=t.length?t:[["andata e ritorno",L.andata>0&&L.ritorno>0,"Andata e ritorno"],["andata",L.andata>0,"Solo andata"],["ritorno",L.ritorno>0,"Solo ritorno"]].filter(x=>x[1]);
+    const pred=Math.min(Math.max(L.andata,L.ritorno),V.cerco?V.cerco.posti:Number((iscritto()||{}).persone)||1);
+    sc=`<div class="scegli" id="sc-${esc(p.id)}" hidden><div class="riga"><b>Quanti posti?</b><div class="step"><button type="button" data-sn="-1" aria-label="Meno">−</button><output>${pred}</output><button type="button" data-sn="1" data-max="${Math.max(L.andata,L.ritorno)}" aria-label="Più">+</button></div></div>
+      <div class="acts">${T.map(([k,,l])=>`<button type="button" class="porto pieno" data-sali2="${esc(p.id)}" data-t="${k}">${T.length>1?l:"Conferma: "+l.toLowerCase()}</button>`).join("")}</div></div>`}
+  return `<div class="pz ride${via?" via":""}" data-pid="${esc(p.id)}"><div class="pt"><div><h4>${esc(p.nome)}${off||p.posti<2?"":` <small class="hint">· ${p.posti} persone</small>`}</h4>${daHtml(p)}</div>${rAdm?(via?`<button type="button" class="porto" data-rnon="${esc(p.id)}">Rimetti</button>`:`<button type="button" class="rx" data-rx="${esc(p.id)}" aria-label="Togli il passaggio di ${esc(p.nome)}">×</button>`):z.t?`<span class="vic${z.v?"":" lon"}">${z.t}</span>`:""}</div>
+    <div class="mapbox" id="mb-${esc(p.id)}" hidden></div>${legHtml(p)}${p.note?`<p class="nt">${esc(p.note)}</p>`:""}${off&&p.passeggeri.length?`<p class="nt"><b>Con ${n1}:</b> ${esc(bordoTxt(p))}</p>`:""}
+    <div class="acts">${acts.join("")}</div>${sc}</div>`}
+/** in cima: il mio viaggio (la mia auto, la mia richiesta, il posto che ho preso) */
+function mioHtml(V){const H=[];
+  V.bordo.forEach(p=>{const b=aBordoDi(p),k=(b.n||1);H.push(`<div class="pz mia ride"><div class="k">Il tuo viaggio</div><div class="pt"><div><h4>Vai con ${esc(p.nome)}</h4>${daHtml(p)}</div><span class="vic">${pl(k,"posto preso","posti presi")}</span></div><div class="mapbox" id="mb-${esc(p.id)}" hidden></div>
+    <div class="legs">${["andata","ritorno"].filter(l=>(l==="andata"?vaA:vaR)(b.tratta)).map(l=>`<div class="leg"><b>${l==="andata"?"Andata":"Ritorno"}</b><span>${quandoCorto(p[l])}</span><span></span></div>`).join("")}</div>${p.note?`<p class="nt">${esc(p.note)}</p>`:""}
+    <div class="acts">${contattiPz(p,true,true)}<button type="button" class="porto" data-scendi="${esc(p.id)}">Lascia il posto</button></div></div>`)});
+  V.mie.forEach(p=>{const off=p.tipo==="offro",fatto=!off&&(!vaA(p.tratta)||V.andata)&&(!vaR(p.tratta)||V.ritorno);
+    H.push(`<div class="pz mia ride"><div class="k">${off?"La tua auto":"La tua richiesta"}</div><h4>${off?"Parti":"Cerchi un passaggio"} da ${esc(p.da)}${off||p.posti<2?"":` <small class="hint">· ${p.posti} persone</small>`}</h4>${legHtml(p)}${p.note?`<p class="nt">${esc(p.note)}</p>`:""}
+      ${off?`<p class="nt">${p.passeggeri.length?`<b>Con te:</b> ${esc(bordoTxt(p))}`:"Nessuno ha ancora preso posto."}</p>`:""}
+      ${fatto?`<div class="ok-box">Hai trovato posto per tutto il viaggio. Puoi togliere la richiesta, così nessuno ti cerca più.<button type="button" class="porto pieno" data-rtogli="${esc(p.id)}">Togli la richiesta</button></div>`:`<div class="acts"><button type="button" class="porto" data-rmod="${esc(p.id)}">Modifica o togli</button></div>`}</div>`)});
+  // manca una metà del viaggio
+  if(V.bordo.length&&!V.cerco&&V.andata!==V.ritorno){const m=V.andata?"ritorno":"andata";H.push(`<div class="pz"><h4>${m==="ritorno"?"E per il ritorno?":"E per l'andata?"}</h4><p class="nt">Non hai ancora un passaggio per ${m==="ritorno"?"tornare":"arrivare"}: guarda qui sotto, oppure scrivi che lo cerchi.</p><div class="acts"><button type="button" class="porto" data-rcerca="${m}">Cerco ${m==="ritorno"?"il ritorno":"l'andata"}</button></div></div>`)}
+  return H.join("")}
+var RFIL="";const RAPERTI=new Set();
+function drawPassaggi(){if(!API_URL)DEMO.passaggi=D.passaggi;if(!D)return;
+  const P=D.passaggi||[],org=inOrg(),V=org?{mie:[],bordo:[],andata:false,ritorno:false}:mioViaggio(),io=V.offro||V.cerco||V.bordo[0]||null;
+  $("r-mio").innerHTML=mioHtml(V);const niente=!V.mie.length&&!V.bordo.length;
+  $("r-scelta").hidden=rAdm||!(org||niente);$("r-scelta-k").textContent=org?"Per chi non usa l'app":"Il tuo viaggio";$("r-scelta-t").textContent=org?"Aggiungi tu un passaggio":"Come arrivi al ritiro?";$("r-scelta").querySelector(".r-due").classList.toggle("piccoli",org);
+  $("r-offro").querySelector("b").textContent=org?"Un'auto con posti":"Ho posti in auto";$("r-cerco").querySelector("b").textContent=org?"Chi cerca posto":"Cerco un passaggio";$("r-adm").hidden=rAdm||!org;$("r-copy").hidden=rAdm||!P.length;
+  const va=l=>l==="andata"?vaA:vaR,tr=p=>!RFIL||va(RFIL)(p.tratta),lib=p=>{const L=liberi(p);return RFIL?L[RFIL]>0:Math.max(L.andata,L.ritorno)>0};
+  const altri=P.filter(p=>org||!mioPass(p)&&!aBordoDi(p)).filter(tr);
+  // prima chi è vicino e serve al mio viaggio, poi per orario
+  const serve=p=>!io||tratteOk(io.tratta||"andata e ritorno",p.tratta)?0:1;
+  const ord=l=>l.map(p=>({p,z:vicinanza(io,p)})).sort((a,b)=>(b.z.v-a.z.v)||(serve(a.p)-serve(b.p))||(a.z.v?a.z.d-b.z.d:0)||ordineQuando(a.p).localeCompare(ordineQuando(b.p))||a.z.d-b.z.d);
+  const auto=ord(altri.filter(p=>p.tipo==="offro"&&lib(p))),piene=ord(altri.filter(p=>p.tipo==="offro"&&!lib(p))),chi=ord(altri.filter(p=>p.tipo==="cerco"&&(org||!coperto(p))));
+  const schede=l=>l.map(x=>pzHtml(x.p,io,V)).join(""),sez=(t,n)=>`<h3 class="r-sez">${t}${n?` <small>${n}</small>`:""}</h3>`;
+  const gruppi=(l,t,vuoto)=>{const v=l.filter(x=>x.z.v),a=l.filter(x=>!x.z.v);if(!l.length)return sez(t)+`<div class="vuoto">${vuoto}</div>`;
+    return v.length?sez(t+" vicino a te",v.length)+schede(v)+(a.length?sez("Da altre zone",a.length)+schede(a):""):sez(t,l.length)+(io&&!org?`<p class="hint" style="margin:-4px 0 10px">Nessuno dalla tua zona, per ora.</p>`:"")+schede(l)};
+  const piega=(k,t,l)=>l.length?`<details class="r-alt" data-ra="${k}"${RAPERTI.has(k)||rAdm?" open":""}><summary>${t} (${l.length})</summary>${schede(l)}</details>`:"";
+  const quale=RFIL?` per ${RFIL==="andata"?"l'andata":"il ritorno"}`:"",vAuto=`Nessuna auto con posti liberi${quale}, per ora.`,vChi=`Nessuno cerca un passaggio${quale}, per ora.`;
+  let h;if(org)h=gruppi(auto,"Auto con posti liberi",vAuto)+gruppi(chi,"Chi cerca un passaggio",vChi)+piega("piene","Auto complete",piene);
+  else if(V.offro)h=gruppi(chi,"Chi cerca un passaggio",vChi)+piega("auto","Le altre auto con posti",auto)+piega("piene","Auto complete",piene);
+  else{const pronto=V.andata&&V.ritorno;h=(pronto?piega("auto","Le altre auto con posti",auto):gruppi(auto,"Auto con posti liberi",vAuto))+piega("chi","Chi cerca un passaggio",chi)+piega("piene","Auto complete",piene)}
+  $("r-liste").innerHTML=h;$("r-filtro").hidden=!P.length;document.querySelectorAll("#r-filtro [data-rf]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rf===RFIL)));
+  const off=P.filter(p=>p.tipo==="offro"),tot=l=>off.reduce((t,p)=>t+Math.max(0,liberi(p)[l]),0),c=sommaN(P.filter(p=>p.tipo==="cerco"&&!coperto(p)).map(p=>({n:p.posti})));
+  $("r-lead").textContent=org?`${pl(off.length,"auto","auto")}. Posti liberi: ${tot("andata")} all'andata, ${tot("ritorno")} al ritorno. ${c===1?"1 persona cerca":c+" persone cercano"} ancora un passaggio.`:"Per arrivare al ritiro e tornare insieme."+(D.raduno.quando?" "+D.raduno.quando+".":"")}
+$("r-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(b){RFIL=b.dataset.rf;drawPassaggi()}});
+$("r-liste").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.ra;if(k&&!rAdm)RAPERTI[e.target.open?"add":"delete"](k)},true);
 function rMsg(t,ok){const m=$("r-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko");if(!ok)m.scrollIntoView({block:"center"})}
 const errTxt=err=>(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";
-async function sali(id,tratta,togli){
+async function sali(id,tratta,togli,persone){persone=persone||1;
   let nome=mioNome();
   if(!nome){nome=(prompt("Come ti chiami? (lo vedono tutti nell'elenco)")||"").trim();if(!nome){drawPassaggi();return}mem.set("cerchio-nome",nome)}
   $("r-msg").className="msg";
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,300));const p=D.passaggi.find(x=>x.id===id);
-      p.passeggeri=p.passeggeri.filter(x=>x.nome.toLowerCase()!==nome.toLowerCase());if(!togli)p.passeggeri.push({nome,tratta:p.tratta==="andata e ritorno"?tratta:p.tratta});r={ok:true}}
-    else r=await apiPost({a:"sali",id,nome,tratta,togli:!!togli});
+      p.passeggeri=p.passeggeri.filter(x=>x.nome.toLowerCase()!==nome.toLowerCase());if(!togli)p.passeggeri.push({nome,tratta:p.tratta==="andata e ritorno"?tratta:p.tratta,n:persone});r={ok:true}}
+    else r=await apiPost({a:"sali",id,nome,tratta,persone,togli:!!togli});
     if(r.info)D=r.info;
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
-    drawPassaggi();const p=(D.passaggi||[]).find(x=>x.id===id);
-    if(!togli&&p)rMsg(`Fatto, sei nell'elenco di ${p.nome}. Scrivigli per mettervi d'accordo su orario e punto d'incontro.`,true);
+    drawPassaggi();scrollTo(0,0);const p=(D.passaggi||[]).find(x=>x.id===id);
+    if(p)rMsg(togli?`Hai lasciato il posto nell'auto di ${p.nome}.`:`Fatto: hai ${pl(persone,"un posto","posti").replace("1 un","un")} con ${p.nome}. Scrivi per mettervi d'accordo sul punto d'incontro.`,true);
   }catch(err){drawPassaggi();rMsg(errTxt(err),false)}}
 /* toccando "Da …" si apre sotto la mappa di Google Maps con il punto di partenza */
 function mappaPassaggio(p){const m=/query=(-?[\d.]+)%2C(-?[\d.]+)/.exec(p.mappa||""),q=m?`${m[1]},${m[2]}`:p.da+", Italia";
@@ -2077,11 +2149,14 @@ function mappaPassaggio(p){const m=/query=(-?[\d.]+)%2C(-?[\d.]+)/.exec(p.mappa|
     <a class="porto" href="${esc(apri)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a>`}
 $("v-p").addEventListener("click",e=>{const g=e.target.closest("[data-mappa-id]");if(!g)return;e.stopPropagation();
   const id=g.dataset.mappaId,box=$("mb-"+id),p=(D.passaggi||[]).find(x=>x.id===id);if(!box||!p)return;
-  const apri=box.hidden;box.hidden=!apri;g.setAttribute("aria-expanded",apri);g.querySelector(".da-pin").textContent=apri?"📍 chiudi ▴":"📍 mappa ▾";
+  const apri=box.hidden;box.hidden=!apri;g.setAttribute("aria-expanded",apri);g.querySelector(".da-pin").textContent=apri?"📍 chiudi":"📍";
   if(apri&&!box.innerHTML)box.innerHTML=mappaPassaggio(p)},true);
 $("v-p").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.sali){const sc=$("sc-"+b.dataset.sali);if(sc){sc.hidden=!sc.hidden;return}b.disabled=true;sali(b.dataset.sali,"",false);return}
-  if(b.dataset.sali2){b.disabled=true;sali(b.dataset.sali2,b.dataset.t,false);return}
+  if(b.dataset.sali){const sc=$("sc-"+b.dataset.sali);sc.hidden=!sc.hidden;b.setAttribute("aria-expanded",String(!sc.hidden));return}
+  if(b.dataset.sn){const o=b.parentNode.querySelector("output"),mx=Number(b.parentNode.querySelector("[data-max]").dataset.max);o.textContent=Math.min(mx,Math.max(1,Number(o.textContent)+Number(b.dataset.sn)));return}
+  if(b.dataset.sali2){const n=Number(b.closest(".scegli").querySelector("output").textContent)||1;b.disabled=true;sali(b.dataset.sali2,b.dataset.t,false,n);return}
+  if(b.dataset.rcerca){rOpen("cerco",null,b.dataset.rcerca);return}
+  if(b.dataset.rtogli){b.disabled=true;togliMio(b.dataset.rtogli);return}
   if(b.dataset.scendi){b.disabled=true;sali(b.dataset.scendi,"",true);return}
   if(b.dataset.rx){rVia.add(b.dataset.rx);drawPassaggi();return}
   if(b.dataset.rnon){rVia.delete(b.dataset.rnon);drawPassaggi();return}
@@ -2089,7 +2164,7 @@ $("v-p").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 /* amministratore: "Modifica i passaggi", con la × rossa come nel menu */
 let rAdm=false;const rVia=new Set();
 function admPass(on){rAdm=on;rVia.clear();document.body.classList.toggle("radm",on);$("r-adm-bar").hidden=!on;$("r-adm-msg").className="msg";
-  ["r-offro","r-cerco","r-copy","r-adm"].forEach(k=>$(k).hidden=on||(k==="r-adm"&&!mem.get("cerchio-codice-org")));drawPassaggi()}
+  drawPassaggi()}
 $("r-adm").onclick=()=>admPass(true);
 $("r-adm-cancel").onclick=()=>admPass(false);
 $("r-adm-save").onclick=async()=>{const m=$("r-adm-msg"),ids=[...rVia];m.className="msg";
@@ -2109,35 +2184,49 @@ const rMode=m=>{$("r-view").hidden=m!=="view";$("r-form").hidden=m!=="form"};
 $("r-tratta").innerHTML=TRATTE.map(o=>opt("r-tratta","radio",o)).join("");
 const rTr=()=>(document.querySelector("input[name=r-tratta]:checked")||{}).value||"andata e ritorno";
 function rTratteShow(){const t=rTr();$("w-r-andata").hidden=!vaA(t);$("w-r-ritorno").hidden=!vaR(t)}
+/* giorno e ora da toccare; un testo scritto liberamente prima di oggi resta come scelta a parte finché non se ne tocca un'altra */
+const RQ={andata:{},ritorno:{}};
+function rqApri(leg,testo,nuovo){const q=leggiQuando(testo),G=giorniViaggio(leg);
+  RQ[leg]=q&&G.includes(q.g)?{g:q.g,f:q.ora?"ora":q.f,ora:q.ora||"",lib:""}:{g:nuovo&&!testo?(leg==="andata"?D.raduno.dal:D.raduno.al||D.raduno.dal)||"":"",f:"",ora:"",lib:testo||""};
+  $("r-"+leg).value=testo||"";rqDraw(leg)}
+function rqDraw(leg){const q=RQ[leg],G=giorniViaggio(leg),b=$("rq-"+leg),t=$("r-"+leg);t.hidden=!!G.length;if(!G.length){b.innerHTML="";return}
+  const chip=(k,v,l,on)=>`<button type="button" class="chip" data-q${k}="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`,gg=x=>{const d=new Date(x+"T12:00");return GSET[d.getDay()].slice(0,3)+" "+d.getDate()};
+  b.className="rq";b.innerHTML=`<div class="chips">${q.lib?chip("l","1","«"+q.lib+"»",!q.g):""}${G.map(x=>chip("g",x,gg(x),q.g===x)).join("")}</div>`+(q.g?`<div class="chips">${FASCE.map(f=>chip("f",f,f[0].toUpperCase()+f.slice(1),q.f===f)).join("")}${chip("f","ora","Ora precisa",q.f==="ora")}</div>${q.f==="ora"?`<input type="time" step="900" value="${esc(q.ora)}" aria-label="Ora">`:q.f?"":`<p class="hint" style="margin:0">Se non lo sai ancora, lascia così.</p>`}`:"");
+  t.value=q.g?giornoIt(q.g)+(q.f==="ora"?(q.ora?", ore "+q.ora:""):q.f?", "+q.f:""):q.lib}
+["andata","ritorno"].forEach(leg=>{const b=$("rq-"+leg);
+  b.addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const q=RQ[leg],x=c.dataset;if(x.ql)q.g=q.f="";else if(x.qg)q.g=x.qg;else if(x.qf){q.f=q.f===x.qf?"":x.qf;if(q.f==="ora"&&!q.ora)q.ora=leg==="andata"?"16:00":"15:00"}rqDraw(leg)});
+  b.addEventListener("input",e=>{if(e.target.type==="time"){RQ[leg].ora=e.target.value;$("r-"+leg).value=giornoIt(RQ[leg].g)+(e.target.value?", ore "+e.target.value:"")}})});
 $("r-tratta").addEventListener("change",rTratteShow);
 const rShowP=()=>$("r-posti").textContent=rPosti;
 $("r-meno").onclick=()=>{rPosti=Math.max(1,rPosti-1);rShowP()};
 $("r-piu").onclick=()=>{rPosti=Math.min(9,rPosti+1);rShowP()};
-function rOpen(tipo,p){
+function rOpen(tipo,p,tratta){
   rTipo=tipo;rEdit=p||null;rDelOk=false;const off=tipo==="offro";
   let me={};try{me=JSON.parse(mem.get("cerchio-dati"))||{}}catch(e){}
-  $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Offro un passaggio":"Cerco un passaggio");
+  $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Ho posti in auto":"Cerco un passaggio");
   const isc=iscritto(),dalIscr=!!isc&&!mem.get("cerchio-codice-org");
   if(dalIscr){$("r-nome").value=isc.nome;campiDaContatto("r",isc.contatto,isc.email);
     const ct=[telBello(isc.contatto),isc.email&&isc.email!==isc.contatto?isc.email:""].filter(Boolean).join(" · ");
-    $("r-chi").innerHTML=`Ti trovano con i dati della tua iscrizione: <b>${esc(isc.nome)}</b>${ct?" · "+esc(ct):""}<br><small>Per cambiarli modifica l'iscrizione.</small>`}
-  else{$("r-nome").value=p?p.nome:(mioNome()||me.nome||"");campiDaContatto("r",p?p.contatto:(me.contatto||mem.get("cerchio-tel")||""),p?p.email:me.email)}
+    $("r-chi").innerHTML=`Ti trovano con i dati della tua iscrizione: <b>${esc(isc.nome)}</b>${ct?" · "+esc(ct):""}`}
+  else{const io=inOrg()?{}:me;$("r-nome").value=p?p.nome:io.nome||"";campiDaContatto("r",p?p.contatto:io.contatto||"",p?p.email:io.email)}
   $("r-chi").hidden=!dalIscr;$("w-r-nome").hidden=dalIscr;$("w-r-contatto").hidden=dalIscr;
-  $("r-da").value=p?p.da:"";$("r-da").dataset.mappa=p&&p.mappa||"";$("r-da").dataset.scelto=p?p.da:"";$("r-da-ris").hidden=true;$("r-andata").value=p?p.andata:"";$("r-ritorno").value=p?p.ritorno:"";$("r-note").value=p?p.note:"";
-  document.querySelectorAll("input[name=r-tratta]").forEach(i=>i.checked=i.value===(p?p.tratta:"andata e ritorno"));rTratteShow();
-  rPosti=p?p.posti:(off?3:1);rShowP();
+  let pd={};if(!p&&!inOrg())try{pd=JSON.parse(mem.get("cerchio-passaggi-da"))||{}}catch(e){}   // l'ultimo posto di partenza scelto
+  const da=p||pd;$("r-da").value=da.da||"";$("r-da").dataset.mappa=da.mappa||"";$("r-da").dataset.scelto=da.da||"";$("r-da-ris").hidden=true;rqApri("andata",p?p.andata:"",!p);rqApri("ritorno",p?p.ritorno:"",!p);$("r-note").value=p?p.note:"";$("r-nota").open=!!(p&&p.note);
+  document.querySelectorAll("input[name=r-tratta]").forEach(i=>i.checked=i.value===(p?p.tratta:tratta||"andata e ritorno"));rTratteShow();
+  rPosti=p?p.posti:off?3:dalIscr?Math.min(9,Number(isc.persone)||1):1;rShowP();
   $("r-andata-l").textContent=off?"Andata: quando parti":"Andata: quando vorresti partire";
   $("r-ritorno-l").textContent=off?"Ritorno: quando riparti":"Ritorno: quando vorresti ripartire";
-  $("r-posti-l").textContent=off?"Posti liberi in macchina":"Quante persone siete";
+  $("r-posti-l").textContent=off?"Posti che offri":"Quante persone siete";
   $("r-note").placeholder=off?"Es. passo da Asti, c'è posto per i bagagli, dividiamo la benzina":"Es. posso arrivare in stazione a Ivrea, ho una valigia grande";
   $("r-send").textContent=p?"Salva":"Pubblica";
   $("r-del").hidden=!p;$("r-del").textContent=off?"Togli il passaggio":"Togli: ho trovato";
   ["w-r-nome","w-r-contatto","w-r-da"].forEach(k=>$(k).classList.remove("bad"));
-  $("r-fmsg").className="msg";$("r-msg").className="msg";rMode("form");scrollTo(0,0);(p?$("r-da"):$("r-nome").value?$("r-da"):$("r-nome")).focus()}
+  $("r-fmsg").className="msg";$("r-msg").className="msg";rMode("form");scrollTo(0,0)}
+async function togliMio(id){try{let r;if(!API_URL){D.passaggi=D.passaggi.filter(x=>x.id!==id);r={ok:true}}else r=await apiPost({a:"togliPassaggio",id,chiave:mieChiavi()[id]||""});if(!r.ok)throw new Error(r.errore);if(r.info)D=r.info;setChiave(id,"");drawPassaggi();rMsg("Fatto, la richiesta non c'è più. Buon viaggio!",true)}catch(err){drawPassaggi();rMsg(errTxt(err),false)}}
 $("r-offro").onclick=()=>rOpen("offro");$("r-cerco").onclick=()=>rOpen("cerco");
 $("r-cancel").onclick=()=>{rMode("view");drawPassaggi()};
 $("rf").addEventListener("submit",async e=>{e.preventDefault();
-  const v={a:"passaggio",id:rEdit?rEdit.id:"",chiave:rEdit?mieChiavi()[rEdit.id]||"":"",codiceOrg:mem.get("cerchio-codice-org")||"",tipo:rTipo,
+  const v={a:"passaggio",id:rEdit?rEdit.id:"",chiave:rEdit?mieChiavi()[rEdit.id]||"":"",codiceOrg:mem.get("cerchio-codice-org")||"",perAltri:inOrg(),tipo:rTipo,
     nome:$("r-nome").value.trim(),contatto:contattoDaCampi("r"),email:emailDaCampi("r"),da:$("r-da").value.trim(),mappa:$("r-da").dataset.mappa||"",tratta:rTr(),
     andata:$("r-andata").value.trim(),ritorno:$("r-ritorno").value.trim(),posti:rPosti,note:$("r-note").value.trim()};
   const bad={"w-r-nome":!v.nome,"w-r-contatto":segnaContatto("r","w-r-contatto"),"w-r-da":!v.da};
@@ -2146,14 +2235,14 @@ $("rf").addEventListener("submit",async e=>{e.preventDefault();
   const m=$("r-fmsg");m.className="msg";$("r-send").disabled=true;
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));
-      const riga={id:rEdit?rEdit.id:"p"+Date.now(),tipo:v.tipo,nome:v.nome,contatto:v.contatto,da:v.da,mappa:v.mappa,tratta:v.tratta,andata:vaA(v.tratta)?v.andata:"",ritorno:vaR(v.tratta)?v.ritorno:"",posti:v.posti,note:v.note,passeggeri:rEdit?rEdit.passeggeri:[]};
+      const riga={id:rEdit?rEdit.id:"p"+Date.now(),tipo:v.tipo,nome:v.nome,contatto:v.contatto,email:v.email,da:v.da,mappa:v.mappa,tratta:v.tratta,andata:vaA(v.tratta)?v.andata:"",ritorno:vaR(v.tratta)?v.ritorno:"",posti:v.posti,note:v.note,passeggeri:rEdit?rEdit.passeggeri:[]};
       if(rEdit)D.passaggi=D.passaggi.map(x=>x.id===rEdit.id?riga:x);else D.passaggi.push(riga);r={ok:true,id:riga.id,chiave:"prova",nuovo:!rEdit}}
     else r=await apiPost(v);
     if(r.info)D=r.info;
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
-    setChiave(r.id,r.chiave||mieChiavi()[r.id]);if(!mioNome())mem.set("cerchio-nome",v.nome);if(!/@/.test(v.contatto))mem.set("cerchio-tel",v.contatto);
+    if(!inOrg()){setChiave(r.id,r.chiave||mieChiavi()[r.id]);mem.set("cerchio-passaggi-da",JSON.stringify({da:v.da,mappa:v.mappa}));if(!mioNome())mem.set("cerchio-nome",v.nome)}
     rMode("view");drawPassaggi();scrollTo(0,0);
-    rMsg(!r.nuovo?"Fatto, ho aggiornato.":v.tipo==="offro"?"Grazie! Il tuo passaggio è nell'elenco: chi vuole salire ti scrive, oppure si segna con Salgo anch'io.":"Fatto, la tua richiesta è nell'elenco. Guarda anche chi offre un passaggio dalla tua zona e scrivigli.",true);
+    rMsg(!r.nuovo?"Fatto, ho aggiornato.":inOrg()?"Fatto, è nell'elenco.":v.tipo==="offro"?"Grazie! La tua auto è nell'elenco. Qui sotto c'è chi cerca un passaggio.":"Fatto, la tua richiesta è nell'elenco. Qui sotto ci sono le auto con posti liberi.",true);
   }catch(err){m.textContent=errTxt(err);m.className="msg ko"}
   finally{$("r-send").disabled=false}});
 $("r-del").onclick=async()=>{
@@ -2327,7 +2416,7 @@ function disegnaPassaggiSt(R){const B=$("st-pass"),L=passaggiTutti(R);
   if(!L.length){B.innerHTML='<p class="hint" style="margin:0">Ancora nessun passaggio.</p>';return}
   const norm=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," "),n=x=>Number(x)||0;
   const off=L.filter(x=>/^off/i.test(String(x["Offro o cerco"]))),cer=L.filter(x=>!/^off/i.test(String(x["Offro o cerco"])));
-  const saliti=[];off.forEach(x=>String(x.Passeggeri||"").split(",").map(q=>q.replace(/\(.*?\)/g,"").trim()).filter(Boolean).forEach(q=>saliti.push({x,q})));
+  const saliti=[];off.forEach(x=>String(x.Passeggeri||"").split(",").map(q=>q.replace(/\(.*?\)/g,"").trim().replace(/ x[1-9]$/,"")).filter(Boolean).forEach(q=>saliti.push({x,q})));
   const posti=off.reduce((s,x)=>s+n(x.Posti),0);
   const conta=(lista,chiave)=>{const c={};lista.forEach(v=>{const et=chiave(v);if(!et)return;const k=norm(et);(c[k]=c[k]||{n:0,et}).n++});return Object.values(c).sort((a,b)=>b.n-a.n||a.et.localeCompare(b.et))};
   const zona=v=>String(v["Da dove"]||"").split(/[,(–-]/)[0].trim().replace(/^./,c=>c.toUpperCase());
@@ -3173,8 +3262,8 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
 function esci(){migraDiario();const em=mem.get("cerchio-email")||"";
-  ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo"].forEach(k=>mem.set(k,""));
-  CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
+  ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
+  $("r-msg").className="msg";CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=esci;$("m-esci").onclick=esci;
 $("ruolo").addEventListener("click",()=>{tab("u");drawProfilo()});$("ruolo").title="Il tuo profilo";
 $("m-profilo").addEventListener("click",()=>{tab("u");drawProfilo()});
