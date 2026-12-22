@@ -1,7 +1,7 @@
 /* Il cerchio dei ritiri – service worker (fase 1 dell'app).
    La pagina si apre anche con poca rete: prima prova la rete, se non risponde usa l'ultima copia salvata.
    I dati (foglio Google) non passano da qui: li gestisce la pagina con la sua copia sul telefono. */
-const CASSA = 'cerchio-v19';
+const CASSA = 'cerchio-v20';
 const BASE = ['./', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maschera.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CASSA).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -479,6 +479,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .ev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;font:inherit;color:inherit;cursor:pointer}
 .ev:first-of-type{border-top:0}.ev .ic{font-size:22px}.ev span:nth-child(2){flex:1}.ev b{display:block}.ev small{color:var(--mute)}.ev i{color:var(--mute);font-style:normal}
 .cal-ev{display:flex;gap:14px;align-items:flex-start}.cal-g{min-width:44px;text-align:center;background:#eef3ee;border-radius:12px;padding:6px 4px}.cal-g b{display:block;font-size:22px;line-height:1.1}.cal-g small{color:var(--mute)}
+.rp-scelta{display:flex;gap:8px;overflow-x:auto;margin:0 -4px 14px;padding:2px 4px 6px;scrollbar-width:none}
+.rp-scelta button{flex:0 0 auto;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;font:inherit;cursor:pointer;color:inherit}
+.rp-scelta button b{display:block;font-size:15px}.rp-scelta button small{color:var(--mute);text-transform:capitalize}
+.rp-scelta button[aria-pressed=true]{background:#1a2d23;color:#fff;border-color:#1a2d23}.rp-scelta button[aria-pressed=true] small{color:#cfe0d4}
+.rp-testa{margin:4px 0 12px}.rp-testa h3{font-size:24px;margin:0}.rp-testa p{margin:2px 0 0}
 .temi{margin:10px 0 4px}.temi .tema{border-left:3px solid #c9a24a;padding:2px 0 2px 10px;margin:8px 0}.temi .tema b{display:block}
 .temi .tema p{margin:2px 0 0;color:var(--mute);font-size:15px}
 .btn.rosso-t{color:#b3261e;border-color:#b3261e}
@@ -672,9 +677,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <div class="msg o-msg" role="status"></div>
 <div>
   <h2>I ritiri passati</h2>
-  <p class="lead">Per ogni ritiro la cartolina con la frase di Roberto, il riassunto, i temi trattati e le musiche di quei giorni, da riascoltare.</p>
-  <div class="scrivi" id="rc-scrivi" hidden><h3>Ricordo di un ritiro</h3>
-    <fieldset><label class="lab" for="rc-rit">Ritiro</label><select id="rc-rit"></select></fieldset>
+  <p class="lead">Scegli un ritiro: la sua cartolina raccoglie la frase di Roberto, il riassunto, i temi trattati e le musiche di quei giorni.</p>
+  <div class="scrivi" id="rc-scrivi" hidden><h3>Aggiungi a «<span id="rc-dove"></span>»</h3><select id="rc-rit" hidden></select>
+    <p class="hint" style="margin:0 0 10px">Tutto va nella cartolina di questo ritiro: frase, riassunto e foto, temi trattati, musiche.</p><h3 style="font-size:16px;margin-top:6px">Frase, riassunto e foto</h3>
     <fieldset><label class="lab" for="rc-frase">La frase della cartolina</label><input type="text" id="rc-frase" maxlength="200"></fieldset>
     <fieldset><label class="lab" for="rc-testo">Il riassunto</label><textarea id="rc-testo" rows="4"></textarea></fieldset>
     <fieldset><label class="lab" for="rc-foto">Foto <span class="hint">(link a un'immagine, o all'album delle foto)</span></label><input type="url" id="rc-foto" placeholder="https://"></fieldset>
@@ -689,6 +694,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
     <fieldset><label class="lab" for="tm-testo">Due righe per ricordarlo <span class="hint">(facoltativo)</span></label><textarea id="tm-testo" rows="2"></textarea></fieldset>
     <fieldset><label class="lab" for="tm-link">Materiale <span class="hint">(facoltativo: un testo, una registrazione)</span></label><input type="url" id="tm-link" placeholder="https://"></fieldset>
     <div class="tools" style="margin:0"><button class="btn" type="button" id="tm-ok">Aggiungi il tema</button></div></div>
+  <div class="rp-scelta" id="rp-scelta" role="tablist" aria-label="Scegli il ritiro"></div>
   <div id="rc-lista"></div>
 </div>
 </div>
@@ -2456,7 +2462,7 @@ $("g-mail").addEventListener("submit",async e=>{e.preventDefault();$("g-mmsg").c
     lock(false);inCima();tab("m");start2()}
   catch(err){gmKo("Il foglio non risponde. Riprova tra poco.")}});
 $("cam-entra").onclick=()=>{mem.set("cerchio-parola","");lock(true);gPasso(1);setTimeout(()=>{$("g-mail").scrollIntoView({behavior:"smooth",block:"center"});$("g-email").focus()},50)};
-$("cam-lista").addEventListener("click",e=>{const b=e.target.closest("[data-cart]");if(!b)return;tab("i");paneRitiri("passati");setTimeout(()=>{const c=$("ric-"+b.dataset.cart);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},150)});
+$("cam-lista").addEventListener("click",e=>{const b=e.target.closest("[data-cart]");if(!b)return;RSEL=b.dataset.cart;tab("i");paneRitiri("passati");setTimeout(()=>{const c=$("ric-"+b.dataset.cart);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},150)});
 $("cam-esci").onclick=e=>{e.preventDefault();esci();return;mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");CAM=null;setOrg("");lock(true);inCima()};
 const DEMO_CAM={ok:true,persona:{nome:"Chiara Bianchi",contatto:"+39 347 123 4567",email:"chiara@esempio.it",tieni:true,alimentazione:"vegetariano",intolleranze:["lattosio"],gravita:"lieve",note:""},
   ritiri:[{id:"R-2027-03-19",titolo:"Alleanze Evolutive",argomento:"Il cerchio, il fuoco e la terra",dal:"2027-03-19",al:"2027-03-21",posto:"Pian della Castagna",stato:"in corso"},
@@ -2528,6 +2534,9 @@ const DEMO_CONT={ok:true,ora:"R-2027-03-19",
     {id:"d5",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Canto intorno al fuoco",testo:"il cerchio",link:"https://open.spotify.com/"},
     {id:"d8",tipo:"tema",ritiro:"R-2026-09-25",titolo:"L'equinozio: lasciare andare",testo:"Il rito delle foglie e il cerchio di chiusura sotto il castagno."},
     {id:"d9",tipo:"tema",ritiro:"R-2026-09-25",titolo:"Il tamburo come guida",testo:"Il battito che accompagna il viaggio interiore.",link:"https://example.org/tamburo"},
+    {id:"d17",tipo:"ricordo",ritiro:"R-2026-05-15",titolo:"Il bosco respira con noi.",testo:"Tre giorni di cammino in silenzio tra i faggi, il tamburo alla sorgente e il cerchio della sera.",link:""},
+    {id:"d18",tipo:"brano",ritiro:"R-2026-05-15",titolo:"Canto della sorgente",testo:"Roberto",link:"https://www.youtube.com/"},
+    {id:"d19",tipo:"tema",ritiro:"R-2026-05-15",titolo:"Gli alberi maestri",testo:"Ascoltare un albero e lasciarsi guidare."},
     {id:"d10",tipo:"tema",ritiro:"R-2026-05-15",titolo:"Il respiro del bosco",testo:"Camminare in silenzio, ascoltare gli alberi."},
     {id:"d11",tipo:"incontro",titolo:"Gli animali di potere",testo:"Che cosa sono, come si incontrano, come chiedere il loro aiuto. Portate un quaderno.",quando:isoLoc(new Date(Date.now()+5*864e5)).slice(0,11)+"21:00",durata:90,link:"https://meet.google.com/"},
     {id:"d12",tipo:"incontro",titolo:"Il viaggio sciamanico",testo:"Le tre dimensioni del viaggio e la preparazione al tamburo.",quando:"2026-11-12T21:00",durata:90,link:"https://meet.google.com/",materiali:"https://example.org/registrazione"},
@@ -2574,19 +2583,26 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
       ${x.testo?`<p>${esc(x.testo)}</p>`:""}<div class="tools"><button class="btn${vicina?"":" ghost"} small" type="button" data-medita="${esc(x.id)}">Medita ora</button><button class="btn ghost small" type="button" data-ics="${esc(x.id)}">📅 Aggiungi al calendario</button></div></div>`}).join("")
     :`<div class="vuoto">Nessuna meditazione in programma, per ora.</div>`;
   // ricordi: una cartolina per ritiro (frase, foto, riassunto, musiche)
-  const R=tipo("ricordo"),B=tipo("brano"),T=tipo("tema"),ids=[...new Set(Object.keys(CONT.ritiri||{}).filter(id=>id!==CONT.ora).concat(R.map(x=>x.ritiro),B.map(x=>x.ritiro),T.map(x=>x.ritiro)))].filter(Boolean);
-  const info=id=>(CONT.ritiri||{})[id]||{};
+  const R=tipo("ricordo"),B=tipo("brano"),T=tipo("tema"),info=id=>(CONT.ritiri||{})[id]||{},oggiI=isoLoc(new Date()).slice(0,10);
+  const finito=id=>id!==CONT.ora||!!(info(id).al||info(id).dal)&&String(info(id).al||info(id).dal)<oggiI;   // il ritiro in corso conta come passato quando è finito
+  const ids=[...new Set(Object.keys(CONT.ritiri||{}).filter(finito).concat(R.map(x=>x.ritiro),B.map(x=>x.ritiro),T.map(x=>x.ritiro)))].filter(id=>id&&finito(id));
   ids.sort((a,b)=>String(info(b).dal||b).localeCompare(String(info(a).dal||a)));
-  $("rc-lista").innerHTML=ids.length?ids.map(id=>{const r=R.find(x=>x.ritiro===id)||{},br=B.filter(x=>x.ritiro===id),I=info(id);
-    const img=linkOk(r.link)&&/\.(jpe?g|png|webp|gif)(\?|$)|googleusercontent\.com/i.test(r.link);
-    const tm=T.filter(x=>x.ritiro===id);
-    return `<div class="cartolina" id="ric-${esc(id)}"><div class="foto"${img?` style="background-image:url('${esc(r.link)}')"`:""}>${linkOk(r.link)&&!img?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Le foto ↗</a>`:""}</div>
-      <div class="in">${r.titolo?`<p class="frase">«${esc(r.titolo)}»</p>`:""}<p class="firma">Roberto · ${esc(I.titolo||"Ritiro")}${I.dal?" · "+esc(quandoEDove(I.dal,I.al,"")):""}</p>
-      ${r.testo?`<p class="riass">${esc(r.testo)}</p>`:""}
-      ${tm.length?`<p class="mus">I temi trattati</p><div class="temi">`+tm.map(t=>`<div class="tema">${sc?`<button class="togli" type="button" data-togli="${esc(t.id)}">✕</button>`:""}<b>${esc(t.titolo)}</b>${t.testo?`<p>${esc(t.testo)}</p>`:""}${linkOk(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Il materiale ↗</a></p>`:""}</div>`).join("")+`</div>`:""}
-      ${br.length?`<p class="mus">Le musiche del ritiro</p>`+br.map(b=>`<div style="display:flex;align-items:center;gap:6px"><a class="brano" style="flex:1" href="${linkOk(b.link)?esc(b.link):"#"}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(b.titolo)}</span><span class="chi">${esc(b.testo)}</span></a>${sc?`<button class="togli" type="button" data-togli="${esc(b.id)}" style="float:none">✕</button>`:""}</div>`).join(""):""}
-      <div class="tools"><button class="btn small" type="button" data-cartolina="${esc(id)}">↗ Condividi la cartolina</button>${sc&&r.id?`<button class="btn ghost small" type="button" data-modrc="${esc(id)}">Modifica</button><button class="btn ghost small" type="button" data-togli="${esc(r.id)}">Togli il ricordo</button>`:""}</div></div></div>`}).join("")
-    :`<div class="vuoto">Qui arriveranno i ritiri passati, con la loro cartolina.</div>`;
+  if(!ids.includes(RSEL))RSEL=ids[0]||"";   // all'inizio il più recente
+  $("rp-scelta").innerHTML=ids.map(id=>{const I=info(id),m=I.dal?new Date(I.dal+"T12:00").toLocaleDateString("it-IT",{month:"short",year:"numeric"}):"";
+    return `<button type="button" data-rp="${esc(id)}" aria-pressed="${id===RSEL}"><b>${esc(I.titolo||"Ritiro")}</b><small>${esc(m)}</small></button>`}).join("");
+  $("rp-scelta").hidden=ids.length<2;
+  if(sc&&RSEL)$("rc-rit").innerHTML=`<option value="${esc(RSEL)}">${esc(info(RSEL).titolo||RSEL)}</option>`;
+  $("rc-dove").textContent=RSEL?(info(RSEL).titolo||"questo ritiro"):"";
+  $("rc-lista").innerHTML=!RSEL?`<div class="vuoto">Qui arriveranno i ritiri passati, con la loro cartolina.</div>`:(()=>{const id=RSEL,r=R.find(x=>x.ritiro===id)||{},br=B.filter(x=>x.ritiro===id),I=info(id),tm=T.filter(x=>x.ritiro===id);
+    const ct=["audio","video","scritto"].flatMap(t=>tipo(t)).filter(x=>x.ritiro===id&&!inArrivo(x)).sort((a,b)=>uscita(a).localeCompare(uscita(b)));
+    const img=linkOk(r.link)&&/\.(jpe?g|png|webp|gif)(\?|$)|googleusercontent\.com/i.test(r.link),manca=t=>`<p class="hint" style="margin:4px 0 0">${t}</p>`;
+    return `<div class="rp-testa"><h3>${esc(I.titolo||"Ritiro")}</h3><p class="hint">${esc(quandoEDove(I.dal,I.al,I.posto||"")||"")}</p></div>
+    <div class="cartolina" id="ric-${esc(id)}"><div class="foto"${img?` style="background-image:url('${esc(r.link)}')"`:""}>${linkOk(r.link)&&!img?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Le foto ↗</a>`:""}</div>
+      <div class="in">${r.titolo?`<p class="frase">«${esc(r.titolo)}»</p><p class="firma">Roberto</p>`:""}${r.testo?`<p class="riass">${esc(r.testo)}</p>`:""}${!r.titolo&&!r.testo?manca("Roberto non ha ancora scritto la frase e il riassunto di questo ritiro."):""}
+      <p class="mus">I temi trattati</p>${tm.length?`<div class="temi">`+tm.map(t=>`<div class="tema">${sc?`<button class="togli" type="button" data-togli="${esc(t.id)}">✕</button>`:""}<b>${esc(t.titolo)}</b>${t.testo?`<p>${esc(t.testo)}</p>`:""}${linkOk(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Il materiale ↗</a></p>`:""}</div>`).join("")+`</div>`:manca("Nessun tema segnato, per ora.")}
+      <p class="mus">Le musiche del ritiro</p>${br.length?br.map(b=>`<div style="display:flex;align-items:center;gap:6px"><a class="brano" style="flex:1" href="${linkOk(b.link)?esc(b.link):"#"}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(b.titolo)}</span><span class="chi">${esc(b.testo)}</span></a>${sc?`<button class="togli" type="button" data-togli="${esc(b.id)}" style="float:none">✕</button>`:""}</div>`).join(""):manca("Nessuna musica segnata, per ora.")}
+      ${ct.length?`<p class="mus">Audio, video e scritti</p>`+ct.map(x=>`<p style="margin:8px 0 0">${({audio:"🎧",video:"🎬",scritto:"📜"})[x.tipo]} ${linkOk(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.titolo)} ↗</a>`:`<b>${esc(x.titolo)}</b>`}</p>`).join(""):""}
+      <div class="tools" style="margin-top:16px"><button class="btn small" type="button" data-cartolina="${esc(id)}">↗ Condividi la cartolina</button>${sc&&r.id?`<button class="btn ghost small" type="button" data-modrc="${esc(id)}">Modifica frase e riassunto</button>`:""}</div></div></div>`})();
   // contenuti: audio, video, scritti
   const ICO={audio:"🎧",video:"🎬",scritto:"📜"},NOMEC={audio:"Audio",video:"Video",scritto:"Scritto"};
   const tutti=["audio","video","scritto"].flatMap(t=>tipo(t)).filter(x=>!FIL||x.tipo===FIL);
@@ -2625,7 +2641,7 @@ $("rc-ok").onclick=()=>{const id=$("rc-rit").value,v=tipo("ricordo").find(x=>x.r
   pubblica({tipo:"ricordo",id:v?v.id:"",ritiro:id,titolo:$("rc-frase").value,testo:$("rc-testo").value,link:$("rc-foto").value.trim()},["rc-frase","rc-testo","rc-foto"],"Ricordo salvato: la cartolina è pronta.")};
 $("br-ok").onclick=()=>pubblica({tipo:"brano",ritiro:$("rc-rit").value,titolo:$("br-tit").value,testo:$("br-chi").value,link:$("br-link").value.trim()},["br-tit","br-chi","br-link"],"Musica aggiunta al ricordo del ritiro.");
 $("tm-ok").onclick=()=>{if(!$("tm-tit").value.trim())return oMsg("Scrivi il tema.");pubblica({tipo:"tema",ritiro:$("rc-rit").value,titolo:$("tm-tit").value,testo:$("tm-testo").value,link:$("tm-link").value.trim()},["tm-tit","tm-testo","tm-link"],"Tema aggiunto al ritiro.")};
-var FIL="",RILETTI=false;
+var FIL="",RILETTI=false,RSEL="";
 const uscita=x=>String(x.quando||x.scritto||"");
 const inArrivo=x=>["audio","video","scritto"].includes(x.tipo)&&!!x.quando&&daIsoLocale(x.quando)>new Date();
 document.querySelectorAll("input[name=ct2-esce]").forEach(i=>i.addEventListener("change",()=>{$("ct2-quando").hidden=document.querySelector("input[name=ct2-esce]:checked").value!=="data"}));
@@ -2637,6 +2653,8 @@ $("ct2-ok").onclick=async()=>{const t=$("ct2-tipo").value,l=$("ct2-link").value.
 $("ct2-annulla").onclick=()=>{["ct2-tit","ct2-testo","ct2-link"].forEach(k=>$(k).value="");ct2Pulisci()};
 function paneAscolta(k){$("v-a").dataset.pane=k;document.querySelectorAll("#a-seg [data-apane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.apane===k)));scrollTo(0,0)}
 $("a-seg").addEventListener("click",e=>{const b=e.target.closest("[data-apane]");if(b)paneAscolta(b.dataset.apane)});
+$("rc-lista").after($("rc-scrivi"));
+$("rp-scelta").addEventListener("click",e=>{const b=e.target.closest("[data-rp]");if(!b)return;RSEL=b.dataset.rp;drawContenuti();$("rp-scelta").scrollIntoView({block:"start"})});
 const dtPulisci=()=>{$("dt-id").value="";$("dt-h").textContent="Nuovo incontro";$("dt-ok").textContent="Pubblica l'incontro";$("dt-annulla").hidden=true};
 $("dt-ok").onclick=async()=>{const ok=await pubblica({tipo:"incontro",id:$("dt-id").value,titolo:$("dt-tit").value,quando:$("dt-quando").value,durata:$("dt-durata").value,testo:$("dt-testo").value,link:$("dt-link").value.trim(),materiali:$("dt-mat").value.trim()},
   ["dt-tit","dt-quando","dt-testo","dt-link","dt-mat"],$("dt-id").value?"Incontro aggiornato.":"Incontro pubblicato. Se vuoi, avvisa il gruppo WhatsApp con il pulsante sotto l'incontro.");if(ok)dtPulisci()};
@@ -2658,7 +2676,7 @@ const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],
   else if(b.dataset.ics){const x=trova(b.dataset.ics);if(x)scaricaIcs(x)}
   else if(b.dataset.medita){const x=trova(b.dataset.medita);if(x)apriMedita(x)}
   else if(b.dataset.cartolina){const id=b.dataset.cartolina,r=tipo("ricordo").find(x=>x.ritiro===id)||{},br=tipo("brano").filter(x=>x.ritiro===id);
-    condividi([nomeRitiro(id)?"Cartolina dal ritiro «"+nomeRitiro(id)+"»":"Cartolina dal ritiro",r.titolo?"«"+r.titolo+"» (Roberto)":"",br.length?"Le musiche del ritiro:\n"+br.map(x=>"♪ "+x.titolo+(x.testo?" – "+x.testo:"")+(linkOk(x.link)?" "+x.link:"")).join("\n"):""].filter(Boolean).join("\n\n"))}
+    condividi([nomeRitiro(id)?"Cartolina dal ritiro «"+nomeRitiro(id)+"»":"Cartolina dal ritiro",r.titolo?"«"+r.titolo+"» (Roberto)":"",tipo("tema").filter(x=>x.ritiro===id).length?"I temi trattati:\n"+tipo("tema").filter(x=>x.ritiro===id).map(x=>"• "+x.titolo).join("\n"):"",br.length?"Le musiche del ritiro:\n"+br.map(x=>"♪ "+x.titolo+(x.testo?" – "+x.testo:"")+(linkOk(x.link)?" "+x.link:"")).join("\n"):""].filter(Boolean).join("\n\n"))}
   else if(b.dataset.modrc){const id=b.dataset.modrc,r=tipo("ricordo").find(x=>x.ritiro===id)||{};$("rc-rit").value=id;$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||"";$("rc-scrivi").scrollIntoView({behavior:"smooth"})}
   else if(b.dataset.modct){const x=trova(b.dataset.modct);if(!x)return;$("ct2-id").value=x.id;$("ct2-tipo").value=x.tipo;$("ct2-rit").value=x.ritiro||"";$("ct2-tit").value=x.titolo||"";$("ct2-testo").value=x.testo||"";$("ct2-link").value=x.link||"";
     document.querySelector(`input[name=ct2-esce][value=${x.quando?"data":"ora"}]`).checked=true;$("ct2-quando").value=x.quando||"";$("ct2-quando").hidden=!x.quando;
