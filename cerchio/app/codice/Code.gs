@@ -19,6 +19,7 @@
 //         Dei passaggi restano solo i dati senza persona; i contributi già ricevuti non si cancellano con l'account.
 //         2.3 "Il mio cammino" solo con la spunta alla conferma della presenza; per creare l'account serve la spunta
 //         "Ho letto l'informativa e ho almeno 18 anni" (colonna "Informativa e 18 anni" nel foglio Account).
+//         Chi ha confermato si riconosce dal foglio Iscrizioni, non più da Partecipazioni.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -1474,9 +1475,10 @@ function ilMioCammino(chiave) {
     { titolo: String(x[1] || ''), argomento: String(x[2] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || ''), stato: String(x[6] || '') });
   const ora = String(voceRaduno('ID ritiro') || '').trim();
   let iscrizioneOra = '';   // se è già iscritta al ritiro in corso (magari da un altro telefono), il codice dell'iscrizione
+  const isc = ss.getSheetByName(F_ISCR), ri = isc ? isc.getDataRange().getValues().find((x, k) => k > 0 && String(x[11]) === cod) : null;
+  if (ri) iscrizioneOra = String(ri[1]);
   (pa ? pa.getDataRange().getValues().slice(1) : []).filter(x => String(x[3]) === cod).forEach(x => {
     const id = String(x[0]);
-    if (id === ora && x[8] && !iscrizioneOra) iscrizioneOra = String(x[8]);
     if (!id || visti[id]) return;
     visti[id] = 1;
     const R = ritiri[id] || {};
@@ -1798,8 +1800,8 @@ function chiChiede(parola, codiceOrg) {
 }
 function iscrittoOra(cod) {
   if (!cod) return false;
-  const pa = SpreadsheetApp.getActive().getSheetByName(F_PART), id = String(voceRaduno('ID ritiro') || '').trim();
-  return !!pa && pa.getDataRange().getValues().some((r, k) => k > 0 && String(r[0]) === id && String(r[3]) === String(cod));
+  const is = SpreadsheetApp.getActive().getSheetByName(F_ISCR);   // Iscrizioni = il ritiro in corso (Partecipazioni ha solo chi sceglie il cammino)
+  return !!is && is.getDataRange().getValues().some((r, k) => k > 0 && String(r[11]) === String(cod));
 }
 function riservato(i) {
   const togli = c => { if (c) ['senzaGlutine', 'celiaci', 'senzaLattosio', 'fruttaGuscio', 'conNote'].forEach(k => c[k] = 0); };
