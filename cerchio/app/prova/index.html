@@ -494,7 +494,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
     <label class="opt"><input type="radio" name="cf-tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
     <label class="opt"><input type="radio" name="cf-tutto" value="no"><span>No, salto qualche pasto</span></label></div>
     <div class="opts" id="cf-pasti" hidden style="margin-top:8px"></div></fieldset>
-  <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che quello che condivido sia usato solo per organizzare questo ritiro e cancellato dopo.</span></label>
+  <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che quello che condivido sia usato solo per organizzare questo ritiro e cancellato dopo<small>Serve solo se spunti qualcosa qui sopra. Puoi anche non condividere niente.</small></span></label>
   <div class="tools" style="margin-top:12px"><button class="btn verde" type="button" id="cf-ok">Conferma</button><button class="btn ghost" type="button" id="cf-annulla">Annulla</button></div>
   <div class="msg" id="cf-msg" role="status"></div>
 </div>
@@ -768,6 +768,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
     <fieldset id="u-grav-w" hidden><legend>Quanto è delicato?</legend><div class="opts" id="u-grav"></div></fieldset>
     <label class="lab" for="u-salute">Salute <span class="hint">(problemi fisici da sapere: schiena, ginocchia, allergie alle punture, farmaci…)</span></label><textarea id="u-salute" rows="3"></textarea>
     <label class="lab" for="u-note" style="margin-top:12px">Altro da sapere <span class="hint">(facoltativo)</span></label><textarea id="u-note" rows="2" placeholder="Es. niente cipolla cruda"></textarea>
+    <label class="opt" style="margin-top:12px"><input type="checkbox" id="u-cons"><span>Acconsento che il cerchio conservi nel mio profilo come mangio, le intolleranze, la salute e le note, per i prossimi ritiri<small>Senza questa spunta queste informazioni non vengono salvate: restano solo nome e contatti. Puoi toglierla quando vuoi, e i dati si cancellano.</small></span></label>
     <button class="btn largo" type="submit" style="margin-top:14px">Salva il profilo</button>
     <div class="msg" id="u-msg" role="status"></div>
   </form>
@@ -954,9 +955,9 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
 <dialog id="priv-dlg" aria-labelledby="priv-t"><div class="ir-in priv-testo">
   <h2 id="priv-t">Sicurezza e privacy dei tuoi dati</h2>
   <h4>Dove stanno i tuoi dati</h4>
-  <p>Il tuo profilo (nome, contatti, come mangi, intolleranze, salute, note) è salvato in un foglio Google di chi organizza il cerchio. Lì lo vede solo chi organizza: dall'app, nella Gestione, e chi ha accesso a quel foglio. Gli altri partecipanti e Roberto non vedono i tuoi dati di salute. Roberto li vede solo se ha anche il ruolo di organizzatore.</p>
+  <p>Il tuo profilo è salvato in un foglio Google di chi organizza il cerchio: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Lì lo vede solo chi organizza: dall'app, nella Gestione, e chi ha accesso a quel foglio. Gli altri partecipanti e Roberto non vedono i tuoi dati di salute. Roberto li vede solo se ha anche il ruolo di organizzatore.</p>
   <h4>Quando partecipi a un ritiro</h4>
-  <p>Al momento della conferma scegli tu cosa condividere. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Nella cambusa gli altri vedono solo i totali, mai i nomi. Quando si apre il ritiro successivo, l'elenco viene svuotato. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
+  <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Nella cambusa gli altri vedono solo i totali, mai i nomi. Quando si apre il ritiro successivo, l'elenco viene svuotato. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
   <h4>La tua password</h4>
   <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
   <h4>Questo telefono</h4>
@@ -2719,15 +2720,16 @@ async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aM
   document.querySelectorAll("input[name=u-alim]").forEach(i=>i.checked=i.value===(P.alimentazione||"tutto"));
   const it=(P.intolleranze&&P.intolleranze.length)?P.intolleranze:["nessuna"];document.querySelectorAll("input[name=u-intol]").forEach(i=>i.checked=it.includes(i.value));
   $("u-grav-w").hidden=it.includes("nessuna");document.querySelectorAll("input[name=u-grav]").forEach(i=>i.checked=i.value===P.gravita);
-  $("u-salute").value=P.salute||"";$("u-note").value=P.note||"";$("u-msg").className="msg"}
+  $("u-salute").value=P.salute||"";$("u-note").value=P.note||"";$("u-cons").checked=!!P.tieni;$("u-msg").className="msg"}
 $("u-f").addEventListener("submit",async e=>{e.preventDefault();
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
   const p={nome:$("u-nome").value.trim(),contatto:$("u-tel").value.trim(),alimentazione:ch("u-alim")[0]||"tutto",intolleranze:ch("u-intol").filter(x=>x!=="nessuna"),
-    gravita:ch("u-grav")[0]||"",salute:$("u-salute").value.trim(),note:$("u-note").value.trim()};
+    gravita:ch("u-grav")[0]||"",salute:$("u-salute").value.trim(),note:$("u-note").value.trim(),consensoSalute:$("u-cons").checked};
   if(!p.nome)return aMsg("u-msg","Scrivi il tuo nome.");
+  if(!p.consensoSalute){p.alimentazione="";p.intolleranze=[];p.gravita="";p.salute="";p.note=""}
   try{const r=!API_URL?{ok:true}:await apiPostRete({a:"profilo",...p});
     if(!r.ok)return aMsg("u-msg",r.errore||"Non sono riuscito a salvare.");
-    if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:true};aggiornaTesta();drawProfilo();aMsg("u-msg","Profilo salvato ✓",true)}
+    if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:p.consensoSalute};aggiornaTesta();drawProfilo();aMsg("u-msg",p.consensoSalute?"Profilo salvato ✓":"Salvati nome e contatti ✓ (senza consenso il resto non si conserva)",true)}
   catch(err){aMsg("u-msg","Il foglio non risponde. Riprova tra poco.")}});
 $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-pw-old").value,n=$("u-pw-new").value;
   if(n.length<8)return aMsg("u-pw-msg","La nuova password deve avere almeno 8 caratteri.");
@@ -2747,19 +2749,20 @@ async function apriConferma(){let P;try{P=await profilo()}catch(err){P={}}
   const isc=iscritto()||{},R=D.raduno||{},alim=ALIM_L[P.alimentazione]||"",intol=(P.intolleranze||[]).map(x=>INTOL_L[x]||x).join(", ");
   const voci=[["alim","Come mangi",alim],["intol","Intolleranze",intol+(intol&&P.gravita?" ("+(GRAV_L[P.gravita]||P.gravita)+")":"")],["salute","Salute",P.salute],["note","Altro da sapere",P.note]].filter(v=>v[2]);
   $("cf-tit").textContent=R.titolo||"Il ritiro";
-  $("cf-cond").innerHTML=voci.map(v=>`<label class="opt"><input type="checkbox" name="cf-cond" value="${v[0]}" checked><span>${esc(v[1])}<small>${esc(v[2])}</small></span></label>`).join("");
+  $("cf-cond").innerHTML=voci.map(v=>`<label class="opt"><input type="checkbox" name="cf-cond" value="${v[0]}"><span>${esc(v[1])}<small>${esc(v[2])}</small></span></label>`).join("");
   $("cf-vuoto").hidden=!!voci.length;
   cfN=Number(isc.persone)||1;cfMostraN();
   const pasti=R.pasti||[],sel=isc.pasti&&isc.pasti.length?isc.pasti:pasti,part=pasti.some(x=>!sel.includes(x));
   $("cf-pasti").innerHTML=pasti.map(x=>`<label class="opt"><input type="checkbox" name="cf-pasto" value="${esc(x)}"${sel.includes(x)?" checked":""}><span>${esc(x)}</span></label>`).join("");
   document.querySelector(`input[name=cf-tutto][value=${part?"no":"si"}]`).checked=true;$("cf-pasti").hidden=!part;
-  $("cf-cons").checked=!!iscritto();$("cf-msg").className="msg";
+  $("cf-cons").checked=false;$("cf-msg").className="msg";
   $("i-conferma").hidden=false;$("i-presenza").hidden=true;$("i-modulo").hidden=true;setTimeout(()=>$("i-conferma").scrollIntoView({behavior:"smooth",block:"start"}),30)}
 function chiudiConferma(){$("i-conferma").hidden=true;$("i-presenza").hidden=false}
 $("cf-annulla").onclick=chiudiConferma;
 $("cf-profilo2").onclick=()=>{chiudiConferma();tab("u");drawProfilo()};
-$("cf-ok").onclick=async()=>{if(!$("cf-cons").checked)return aMsg("cf-msg","Serve il consenso per usare quello che condividi.");
-  const P=await profilo().catch(()=>({})),c=[...document.querySelectorAll("input[name=cf-cond]:checked")].map(i=>i.value),R=D.raduno||{};
+$("cf-ok").onclick=async()=>{const c=[...document.querySelectorAll("input[name=cf-cond]:checked")].map(i=>i.value);
+  if(c.length&&!$("cf-cons").checked)return aMsg("cf-msg","Hai scelto di condividere qualcosa: serve il consenso qui sotto.");
+  const P=await profilo().catch(()=>({})),R=D.raduno||{};
   const tutto=document.querySelector("input[name=cf-tutto]:checked").value==="si",pasti=tutto?(R.pasti||[]):[...document.querySelectorAll("input[name=cf-pasto]:checked")].map(i=>i.value);
   if(!tutto&&!pasti.length&&(R.pasti||[]).length)return aMsg("cf-msg","Scegli almeno un pasto.");
   const note=[c.includes("salute")&&P.salute?"Salute: "+P.salute:"",c.includes("note")?P.note||"":""].filter(Boolean).join(" · ");

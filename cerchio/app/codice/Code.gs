@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.0 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.1 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -11,6 +11,8 @@
 //         intolleranze, salute) da cui si conferma la presenza scegliendo cosa condividere; ruoli
 //         (sciamano, organizzatore) nell'account, dati da chi organizza; niente più parola del ritiro
 //         né password di ruolo nel foglio.
+//         2.1 i dati su alimentazione e salute restano nel profilo solo con il consenso (con la data);
+//         si può confermare la presenza senza condividere niente sulla salute.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -648,7 +650,9 @@ function iscrivi(d) {
   if (!nome) return { ok: false, errore: 'Serve il nome.' };
   const errC = erroreContatto(d.contatto, d.email);
   if (errC) return { ok: false, errore: errC };
-  if (!d.consenso) return { ok: false, errore: 'Serve il consenso per usare questi dati.' };
+  // il consenso serve solo se si condivide qualcosa sull'alimentazione o sulla salute
+  const condivide = (d.alimentazione && d.alimentazione !== 'tutto') || (d.intolleranze || []).length || String(d.note || '').trim();
+  if (!d.consenso && condivide) return { ok: false, errore: 'Serve il consenso per usare questi dati.' };
   const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'];
   const INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
   const riga = [
@@ -1722,9 +1726,11 @@ function salvaProfilo(d) {
   const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
   if (i < 1) return { ok: false, errore: "Non ti trovo nell'archivio: chiedi a chi organizza." };
   sh.getRange(i + 1, 2, 1, 2).setValues([[nome, tel || String(v[i][2] || '')]]);
-  sh.getRange(i + 1, 7, 1, 5).setValues([['sì', ALIM.includes(d.alimentazione) ? d.alimentazione : 'tutto',
-    (d.intolleranze || []).filter(x => INT.includes(x)).join(', '), d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : ''), t(d.note, 500)]]);
-  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(t(d.salute, 500));
+  // alimentazione, intolleranze, salute e note restano nel profilo SOLO con il consenso esplicito (con la data)
+  const si = !!d.consensoSalute;
+  sh.getRange(i + 1, 7, 1, 5).setValues([[si ? 'sì, ' + oggiIso() : 'no', si && ALIM.includes(d.alimentazione) ? d.alimentazione : '',
+    si ? (d.intolleranze || []).filter(x => INT.includes(x)).join(', ') : '', si ? (d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : '')) : '', si ? t(d.note, 500) : '']]);
+  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(si ? t(d.salute, 500) : '');
   const a = rigaAccount(String(v[i][11] || ''));
   if (a.i > 0) a.sh.getRange(a.i + 1, 3).setValue(nome);
   return { ok: true };
