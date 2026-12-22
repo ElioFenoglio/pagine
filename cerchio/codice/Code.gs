@@ -1,9 +1,11 @@
-// Il cerchio dei ritiri – Code.gs – versione 3.0 (20/12/2026)
+// Il cerchio dei ritiri – Code.gs – versione 4.0 (22/12/2026)
 // Storia: 1.0 progetto multiritiro con archivio e Nuovo ritiro · 2.0 archivio dei passaggi ("Passaggi dei ritiri")
 //         · 2.1 scheda "Gestione ritiro", messaggio di Prepara il foglio
 //         · 3.0 cellulare ed email in due colonne: nuova colonna "Email" in Iscrizioni, Persone, Passaggi e
 //               Passaggi dei ritiri (si aggiunge da sola); "Contatto" resta il cellulare (o l'email se manca il cellulare);
 //               serve il cellulare o l'email, scritti giusti, anche quando iscrive l'amministratore
+//         · 4.0 accesso personale (fase 1 dell'app): email + codice di 6 cifre senza parola del ritiro,
+//               foglio "Accessi" (si crea da solo), "Il mio cammino" (a=cammino)
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -66,7 +68,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 3;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email
+const VERSIONE = 4;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -379,6 +381,7 @@ function elencoRitiri(codice) {
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.a) || 'info';
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
+  if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
   if (a === 'mia') return out(laMia(e.parameter.codice));
   if (a === 'iscritti') return out(elencoIscritti(e.parameter.codice));
@@ -395,12 +398,15 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents || '{}');
+    // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
+    if (d.a === 'chiediCodice') return out(chiediCodice(d));
+    if (d.a === 'entraCodice') return out(entraConCodice(d));
     if (!parolaGiusta(d.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
     // schede spente dall'amministratore: chi non è amministratore non può usarle
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
     if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
       return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
-    if (d.a !== 'codice') svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
+    if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
     if (d.a === 'dispensa') return out(salvaDispensa(d));
     if (d.a === 'menu') return out(salvaMenu(d));
@@ -421,7 +427,7 @@ function doPost(e) {
   } catch (err) {
     return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
   } finally {
-    if (d0a(e) !== 'codice') svuotaCache();
+    if (!SENZA_CAMBI.includes(d0a(e))) svuotaCache();
     lock.releaseLock();
   }
 }
@@ -646,7 +652,7 @@ function iscrivi(d) {
   if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
   idRitiro();   // il ritiro in corso è nell'archivio
   // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
-  riga[11] = registraPersona(nome, contatto, idx > 0 ? String(v[idx][11] || '') : '', !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
+  riga[11] = registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : '') || (admin ? '' : (personaDaChiave(d.parola) || '')), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
   if (idx > 0) {
     riga[1] = v[idx][1];
     sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
@@ -706,7 +712,7 @@ function voceRaduno(chiave) {
 
 function parolaGiusta(p) {
   const vera = accesso().parola;
-  return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p);
+  return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p) || !!personaDaChiave(p);
 }
 
 /* ------------------------- scheda Raduno (solo chi organizza) ------------------------- */
@@ -1351,3 +1357,93 @@ const INGREDIENTI_BASE = [
   ['Ragù', 'ragù di carne, bolognese', 'carne', 'controlla', 'no', 'quello pronto va letto in etichetta'],
   ['Brodo di carne', 'dado di carne, estratto di carne, strutto, gelatina', 'carne', 'controlla', 'no', '']
 ];
+
+/* ======================= Accesso personale (fase 1 dell'app) =======================
+   Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
+   del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
+   c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
+const SENZA_CAMBI = ['codice', 'chiediCodice', 'entraCodice'];
+const F_ACCESSI = 'Accessi';
+const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
+function foglioAccessi() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_ACCESSI);
+  if (!sh) { sh = ss.insertSheet(F_ACCESSI); sh.getRange(1, 1, 1, INTEST_ACCESSI.length).setValues([INTEST_ACCESSI]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function personaDaEmail(email) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PERSONE);
+  const e = normContatto(email);
+  if (!sh || !e) return null;
+  const r = sh.getDataRange().getValues().find((x, k) => k > 0 && x[0] && (normContatto(x[11]) === e || normContatto(x[2]) === e));
+  return r ? { cod: String(r[0]), nome: String(r[1]) } : null;
+}
+function chiediCodice(d) {
+  const email = emailPulita(d.email);
+  if (!email) return { ok: false, errore: "Scrivi un'email valida." };
+  const p = personaDaEmail(email);
+  if (!p) return { ok: false, sconosciuta: true, errore: "Questa email non è ancora nel cerchio. Entra con la parola del ritiro e iscriviti con questa email: la prossima volta potrai entrare così." };
+  const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), prima = c.get(k);
+  if (prima && JSON.parse(prima).t > Date.now() - 60000) return { ok: false, errore: 'Ti ho appena mandato un codice: controlla la posta (anche nello spam) o riprova tra un minuto.' };
+  const cod = String(Math.floor(100000 + Math.random() * 900000));
+  c.put(k, JSON.stringify({ h: impronta('acc|' + cod), p: p.cod, n: 0, t: Date.now() }), 900);
+  MailApp.sendEmail(email, 'Il cerchio dei ritiri – il tuo codice: ' + cod,
+    'Ciao ' + p.nome + ',\n\nil codice per entrare nel cerchio dei ritiri è:\n\n    ' + cod +
+    '\n\nVale 15 minuti. Se non l\'hai chiesto tu, puoi ignorare questa email.\n');
+  return { ok: true };
+}
+function entraConCodice(d) {
+  const email = emailPulita(d.email), cod = String(d.codiceEmail || '').replace(/\D/g, '');
+  const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), s = email ? c.get(k) : null;
+  if (!s) return { ok: false, errore: 'Il codice è scaduto: chiedine uno nuovo.' };
+  const x = JSON.parse(s);
+  if (impronta('acc|' + cod) !== x.h) {
+    x.n++;
+    if (x.n >= 5) { c.remove(k); return { ok: false, errore: 'Troppi tentativi: chiedi un codice nuovo.' }; }
+    c.put(k, JSON.stringify(x), 900);
+    return { ok: false, errore: "Il codice non è giusto: controlla l'ultima email ricevuta." };
+  }
+  c.remove(k);
+  const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), p = personaDaEmail(email), ora = new Date();
+  foglioAccessi().appendRow([impronta('chiave|' + chiave), x.p, p ? p.nome : '', email, ora, ora]);
+  return { ok: true, chiave: chiave, nome: p ? p.nome : '' };
+}
+/** Il codice persona di una chiave personale valida (o null). Tenuto pronto un'ora. */
+function personaDaChiave(chiave) {
+  chiave = String(chiave || '').trim();
+  if (!/^k-[0-9a-f]{32}$/.test(chiave)) return null;
+  const h = impronta('chiave|' + chiave), c = CacheService.getScriptCache(), s = c.get('ch|' + h);
+  if (s) return s === '-' ? null : s;
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
+  const v = sh ? sh.getDataRange().getValues() : [], i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
+  const cod = i > 0 ? String(v[i][1]) : '';
+  if (i > 0) try { sh.getRange(i + 1, 6).setValue(new Date()); } catch (err) { }
+  c.put('ch|' + h, cod || '-', 3600);
+  return cod || null;
+}
+/** "Il mio cammino": i dati della persona (quelli alimentari solo col suo consenso) e i ritiri a cui ha partecipato. */
+function ilMioCammino(chiave) {
+  const cod = personaDaChiave(chiave);
+  if (!cod) return { ok: false, errore: 'Entra con la tua email per vedere il tuo cammino.' };
+  const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE);
+  const r = sp ? sp.getDataRange().getValues().find((x, k) => k > 0 && String(x[0]) === cod) : null;
+  if (!r) return { ok: false, errore: "Non ti trovo più nell'archivio: chiedi a chi organizza." };
+  const ritiri = {}, rs = ss.getSheetByName(F_RITIRI), pa = ss.getSheetByName(F_PART), visti = {}, lista = [];
+  if (rs) rs.getDataRange().getValues().slice(1).forEach(x => ritiri[String(x[0])] =
+    { titolo: String(x[1] || ''), argomento: String(x[2] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || ''), stato: String(x[6] || '') });
+  const ora = String(voceRaduno('ID ritiro') || '').trim();
+  let iscrizioneOra = '';   // se è già iscritta al ritiro in corso (magari da un altro telefono), il codice dell'iscrizione
+  (pa ? pa.getDataRange().getValues().slice(1) : []).filter(x => String(x[3]) === cod).forEach(x => {
+    const id = String(x[0]);
+    if (id === ora && x[8] && !iscrizioneOra) iscrizioneOra = String(x[8]);
+    if (!id || visti[id]) return;
+    visti[id] = 1;
+    const R = ritiri[id] || {};
+    lista.push({ id: id, titolo: R.titolo || String(x[1] || ''), argomento: R.argomento || '', dal: R.dal || dataIso(x[2]), al: R.al || '', posto: R.posto || '', stato: R.stato || '' });
+  });
+  lista.sort((a, b) => String(b.dal).localeCompare(String(a.dal)));
+  const tieni = /^s/i.test(String(r[6] || ''));
+  return { ok: true, persona: { codice: cod, nome: String(r[1] || ''), contatto: String(r[2] || ''), email: String(r[11] || ''), tieni: tieni,
+    alimentazione: tieni ? String(r[7] || '') : '', intolleranze: tieni ? String(r[8] || '').split(',').map(t => t.trim()).filter(Boolean) : [],
+    gravita: tieni ? String(r[9] || '') : '', note: tieni ? String(r[10] || '') : '' }, ritiri: lista, iscrizioneOra: iscrizioneOra };
+}
