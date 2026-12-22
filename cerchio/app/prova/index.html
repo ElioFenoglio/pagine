@@ -357,7 +357,7 @@ header nav[role=tablist]{display:none!important}
 .voci .vi{font-size:24px;width:32px;text-align:center;flex:none}
 .voci span{flex:1}.voci b{display:block;font-size:17px}.voci small{color:var(--mute);font-size:13.5px}
 .voci i{font-style:normal;font-size:26px;color:var(--mute);flex:none}
-.voci button.chiusa{opacity:.5}
+.voci button.chiusa small{color:var(--chestnut)}
 #i-infobox.corto #i-info-c>*:nth-child(n+3){display:none}
 #i-presenza h3{margin:2px 0 4px}#i-presenza p{margin:0 0 10px}
 #i-modulo>h2{margin-top:4px}
@@ -366,6 +366,7 @@ body nav.sotto button.adm[aria-current=true]{color:#b3261e!important}
 #v-c>h2:first-of-type,#v-p>h2:first-of-type,#v-d>h2:first-of-type,#v-s>h2:first-of-type{display:none}
 body:not([data-g=oggi]) #demo{display:none!important}
 body:not(.admin) #m-edit{display:none}
+#v-p.bloccata>*:not(#p-chiuso):not(h2){display:none!important}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
 </head>
@@ -556,6 +557,7 @@ body:not(.admin) #m-edit{display:none}
   </div>
 </section>
 <section id="v-p" role="tabpanel" aria-labelledby="tab-p" hidden>
+  <div class="ocard" id="p-chiuso" hidden><div class="k">Passaggi</div><h3>Prima conferma la tua presenza</h3><p>Qui chi ha posti in macchina li offre e chi cerca un passaggio lo scrive. Per vedere i passaggi e i contatti degli altri serve aver confermato la presenza al ritiro: ci vuole un minuto, poi torni qui.</p><button class="btn verde" type="button" id="p-conferma">Conferma la tua presenza</button></div>
   <h2>Passaggi auto</h2>
   <p class="lead" id="r-lead">Per arrivare al ritiro e tornare insieme: chi ha posti in macchina li offre, chi cerca un passaggio lo scrive. Poi ci si mette d'accordo con un messaggio.</p>
   <div id="r-view">
@@ -2490,15 +2492,21 @@ function drawPresenza(){const b=$("i-presenza"),isc=iscritto(),aperto=!$("i-modu
   else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>I tuoi dati per i pasti sono salvati.</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":"Modifica i tuoi dati"}</button>`;
   else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti.</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
   const ok=passaggiAperti();$("i-voci").querySelector('[data-voce="p"]').classList.toggle("chiusa",!ok);
-  $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Si apre quando confermi la presenza"}
+  $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Prima serve confermare la presenza"}
 window.drawPresenza=drawPresenza;
 function apriModulo(on){$("i-modulo").hidden=!on;drawPresenza();if(on)setTimeout(()=>$("i-modulo").scrollIntoView({behavior:"smooth",block:"start"}),30)}
 $("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-pr]"))apriModulo($("i-modulo").hidden)});
 document.querySelectorAll(".voci [data-voce]").forEach(b=>b.addEventListener("click",()=>$("tab-"+b.dataset.voce).click()));
-passaggiChiusi=function(){tab("i");apriModulo(true);const m=$("msg");m.textContent="I passaggi si aprono quando hai confermato la presenza.";m.className="msg ko"};
+// Passaggi: la pagina si apre sempre; senza presenza confermata mostra solo la spiegazione e il pulsante
+let tornaPassaggi=false;
+function bloccaPassaggi(){const no=!passaggiAperti();$("v-p").classList.toggle("bloccata",no);$("p-chiuso").hidden=!no}
+passaggiChiusi=function(){tab("p");bloccaPassaggi()};
+aggiornaTabPassaggi=function(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));bloccaPassaggi()};
+$("tab-p").addEventListener("click",bloccaPassaggi);
+$("p-conferma").onclick=()=>{tornaPassaggi=true;tab("i");apriModulo(true)};
 $("og-ritiro").addEventListener("click",e=>{if(e.target.closest('[data-og="isc"]'))setTimeout(()=>apriModulo(true),80)});
 // dopo un invio riuscito il modulo si richiude e resta la scheda "Ci sarai"
-new MutationObserver(()=>{if($("msg").classList.contains("ok")&&!orgQui())setTimeout(()=>{apriModulo(false);scrollTo(0,0)},1400)}).observe($("msg"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(()=>{if($("msg").classList.contains("ok")&&!orgQui())setTimeout(()=>{apriModulo(false);scrollTo(0,0);if(tornaPassaggi&&passaggiAperti()){tornaPassaggi=false;$("tab-p").click()}},1400)}).observe($("msg"),{attributes:true,attributeFilter:["class"]});
 // le informazioni del ritiro: le prime righe, il resto con un tocco
 const ib=$("i-infobox"),tb=document.createElement("button");ib.classList.add("corto");tb.type="button";tb.className="btn ghost small tutte";tb.textContent="Tutte le informazioni";ib.appendChild(tb);
 const contaInfo=()=>{tb.hidden=$("i-info-c").children.length<=2};contaInfo();new MutationObserver(contaInfo).observe($("i-info-c"),{childList:true});
@@ -2508,7 +2516,7 @@ const al=document.createElement("div");al.className="altro";al.innerHTML='<p cla
 const ab=$("adm-btn");ab.textContent="Entra come organizzatore";ab.className="btn ghost small";
 const chiAl=()=>{al.hidden=orgQui()};chiAl();$("sotto").addEventListener("click",chiAl);
 // la scheda attuale, se la pagina si è aperta su una pagina interna
-const vis=Object.keys(TABS).find(k=>!$("v-"+k).hidden);if(vis&&SOTTO[vis])tab(vis);
+bloccaPassaggi();const vis=Object.keys(TABS).find(k=>!$("v-"+k).hidden);if(vis&&SOTTO[vis])tab(vis);
 drawPresenza();
 })();
 }
