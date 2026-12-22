@@ -466,6 +466,7 @@ body:not(.admin) #m-edit{display:none}
 #bio-lock .btn:not(.ghost){background:#4f8a63;color:#fff}#bio-lock .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
 body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hidden}
 .priv-testo{text-align:left;max-height:80vh;overflow:auto}.priv-testo h4{margin:16px 0 4px;font-size:15.5px}.priv-testo p{margin:0;font-size:14.5px;line-height:1.5}
+#a-n-inf-l{color:#2f6b47;font-weight:700}
 .btn.rosso-t{color:#b3261e;border-color:#b3261e}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
@@ -514,6 +515,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
       <div id="a-n-nome-w"><label class="lab" for="a-n-nome" style="margin-top:12px">Nome e cognome</label><input type="text" id="a-n-nome" autocomplete="name"></div>
       <label class="lab" for="a-n-pw" style="margin-top:12px"><span id="a-n-pw-l">Scegli una password</span> <span class="hint">(almeno 8 caratteri)</span></label>
       <div class="pw-riga"><input type="password" id="a-n-pw" autocomplete="new-password"><button type="button" class="pw-vedi" data-vedi="a-n-pw" aria-label="Mostra la password">👁</button></div>
+      <label class="opt" id="a-n-inf-w" style="margin-top:14px"><input type="checkbox" id="a-n-inf"><span>Ho letto l'<a href="#" id="a-n-inf-l">informativa sulla privacy</a> e ho almeno 18 anni</span></label>
       <button class="btn largo" type="submit" id="a-n-ok">Crea l'account</button></div>
     <div class="msg" id="a-n-msg" role="status"></div>
     <div class="g-link"><button type="button" class="link" id="a-n-indietro">‹ Torna a Entra</button></div>
@@ -575,6 +577,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
     <label class="opt"><input type="radio" name="cf-tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
     <label class="opt"><input type="radio" name="cf-tutto" value="no"><span>No, salto qualche pasto</span></label></div>
     <div class="opts" id="cf-pasti" hidden style="margin-top:8px"></div></fieldset>
+  <label class="opt"><input type="checkbox" id="cf-cammino"><span>Ricorda questo ritiro nel mio cammino<small>Facoltativo. Se lo spunti, il ritiro compare in Diario → Il mio cammino. Si può togliere confermando di nuovo senza la spunta.</small></span></label>
   <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che quello che condivido sia usato solo per organizzare questo ritiro e cancellato dopo<small>Serve solo se spunti qualcosa qui sopra. Puoi anche non condividere niente.</small></span></label>
   <div class="tools" style="margin-top:12px"><button class="btn verde" type="button" id="cf-ok">Conferma</button><button class="btn ghost" type="button" id="cf-annulla">Annulla</button></div>
   <div class="msg" id="cf-msg" role="status"></div>
@@ -606,6 +609,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
       <label class="opt"><input type="radio" name="tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
       <label class="opt"><input type="radio" name="tutto" value="no"><span>No, salto qualche pasto<small>arrivo tardi o riparto prima</small></span></label></div></fieldset>
     <fieldset id="w-pasti" hidden><legend>A quali pasti ci sei</legend><div class="opts" id="pasti"></div><div class="err">Scegli almeno un pasto</div></fieldset>
+    <input type="checkbox" id="cammino" hidden>
     <fieldset id="w-cons"><label class="opt"><input type="checkbox" id="consenso"><span>Acconsento che questi dati, anche quelli sulla salute, siano usati solo per organizzare i pasti di questo ritiro, visti solo da chi cucina e cancellati dopo.</span></label>
       <div class="err">Senza consenso non possiamo salvare i dati</div></fieldset>
     <fieldset id="w-tieni"><label class="opt"><input type="checkbox" id="tieni"><span>Facoltativo: tieni come mangio e le mie intolleranze anche per i prossimi ritiri<small>così la prossima volta non devo riscriverli. Senza questa spunta, nell'archivio restano solo nome e contatto, e dopo il ritiro questi dati si cancellano. Puoi toglierla quando vuoi.</small></span></label></fieldset>
@@ -1049,7 +1053,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
   <h4>Dove stanno i tuoi dati</h4>
   <p>Il tuo profilo è salvato in un foglio Google di chi organizza il cerchio: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Lì lo vede solo chi organizza: dall'app, nella Gestione, e chi ha accesso a quel foglio. Gli altri partecipanti e Roberto non vedono i tuoi dati di salute. Roberto li vede solo se ha anche il ruolo di organizzatore.</p>
   <h4>Quando partecipi a un ritiro</h4>
-  <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Gli altri partecipanti non vedono né i nomi né i conti su intolleranze e allergie: li vede solo chi organizza. I contatti dei passaggi li vede solo chi ha confermato la presenza. Nell'archivio resta solo che c'eri, con il numero di persone e i pasti, senza i dati di salute.</p>
+  <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Gli altri partecipanti non vedono né i nomi né i conti su intolleranze e allergie: li vede solo chi organizza. I contatti dei passaggi li vede solo chi ha confermato la presenza. Che c'eri resta nell'archivio, per il tuo cammino, solo se spunti «Ricorda questo ritiro nel mio cammino»: con il numero di persone e i pasti, senza i dati di salute. Altrimenti del ritiro restano solo i totali, senza nomi.</p>
   <h4>La tua password</h4>
   <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
   <h4>Questo telefono</h4>
@@ -1093,6 +1097,8 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
 {
 /* ======== DA CAMBIARE: incolla qui l'indirizzo dell'App web di Google ======== */
 const API_URL = "";
+// Indirizzo dell'informativa sulla privacy: è l'unico punto da cambiare. Vuoto = si apre la finestra "Sicurezza e privacy" dell'app.
+const INFORMATIVA_URL = "";
 /* ============================================================================ */
 
 const ALIM=[["tutto","Mangio tutto, carne compresa"],["carne_poco","Carne solo ogni tanto","o solo se di buona provenienza"],["vegetariano","Vegetariano","niente carne né pesce"],["vegano","Vegano","niente di origine animale"]];
@@ -1527,7 +1533,7 @@ function vals(){
   if(nascoste().includes("tutto"))document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
   return {a:"iscrivi",codice:mem.get("cerchio-codice")||"",nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),email:emailDaCampi("c"),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
-    note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked};
+    note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked,cammino:$("cammino").checked};
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
@@ -2756,7 +2762,7 @@ function aVai(m){aModo=m;$("a-entra").hidden=m!=="entra";$("a-crea").hidden=m!==
   $("a-msg").className="msg";$("a-n-msg").className="msg";
   if(m!=="entra"){$("a-n-t").textContent=m==="crea"?"Crea il tuo account":"Password dimenticata";
     $("a-n-spiega").textContent=m==="crea"?"Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.":"Scrivi la tua email: ti mandiamo un codice di 6 cifre e poi scegli una password nuova.";
-    $("a-n-1").hidden=false;$("a-n-2").hidden=true;$("a-n-nome-w").hidden=m!=="crea";$("a-n-pw-l").textContent=m==="crea"?"Scegli una password":"La nuova password";
+    $("a-n-1").hidden=false;$("a-n-2").hidden=true;$("a-n-nome-w").hidden=m!=="crea";$("a-n-inf-w").hidden=m!=="crea";$("a-n-inf").checked=false;$("a-n-pw-l").textContent=m==="crea"?"Scegli una password":"La nuova password";
     $("a-n-ok").textContent=m==="crea"?"Crea l'account":"Salva la nuova password";setTimeout(()=>$("a-n-email").focus(),50)}}
 $("a-crea").onclick=()=>aVai("crea");
 $("a-dimen").onclick=()=>{aVai("dimentica");$("a-n-email").value=$("a-email").value.trim()};
@@ -2792,8 +2798,9 @@ $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
   if(c.length!==6)return aMsg("a-n-msg","Il codice ha 6 cifre.");
   if(aModo==="crea"&&!nome)return aMsg("a-n-msg","Scrivi il tuo nome.");
   if(pw.length<8)return aMsg("a-n-msg","La password deve avere almeno 8 caratteri.");
+  if(aModo==="crea"&&!$("a-n-inf").checked)return aMsg("a-n-msg","Per creare l'account spunta la casella sull'informativa e sui 18 anni.");
   try{const r=!API_URL?(c==="123456"?{...demoAccedi(aEmail,pw),nome:nome||"Chiara Bianchi"}:{ok:false,errore:"Il codice non è giusto (nella prova è 123456)."})
-      :await apiPostRete({a:"impostaPassword",email:aEmail,codiceEmail:c,nome:aModo==="crea"?nome:"",password:pw});
+      :await apiPostRete({a:"impostaPassword",email:aEmail,codiceEmail:c,nome:aModo==="crea"?nome:"",password:pw,informativa:aModo==="crea"});
     if(!r.ok)return aMsg("a-n-msg",r.errore||"Non è andata: riprova.");
     if(!API_URL&&aModo==="crea"){DEMO_CAM.persona={...DEMO_CAM.persona,nome:nome,email:aEmail,tieni:false,alimentazione:"",intolleranze:[],gravita:"",note:"",salute:""};DEMO_CAM.ritiri=[]}
     const eraCrea=aModo==="crea";await dentro(r,aEmail);if(eraCrea)setTimeout(()=>{tab("u");drawProfilo()},300)}
@@ -2865,7 +2872,7 @@ $("cf-ok").onclick=async()=>{const c=[...document.querySelectorAll("input[name=c
   fill({nome:P.nome||mem.get("cerchio-email")||"",contatto:P.contatto||P.email||mem.get("cerchio-email")||"",email:P.email||mem.get("cerchio-email")||"",persone:cfN,
     alimentazione:c.includes("alim")?P.alimentazione:"tutto",intolleranze:c.includes("intol")?P.intolleranze:[],gravita:c.includes("intol")?P.gravita:"",note,pasti,tieni:false});
   if(!$("email").value&&!$("tel").value)$("email").value=mem.get("cerchio-email")||"";
-  $("consenso").checked=c.length>0&&$("cf-cons").checked;
+  $("consenso").checked=c.length>0&&$("cf-cons").checked;$("cammino").checked=$("cf-cammino").checked;
   $("cf-msg").className="msg";chiudiConferma();$("f").requestSubmit()};
 /* ---------- sblocco con impronta o volto (WebAuthn, autenticatore del telefono) ----------
    La verifica la fa il telefono: l'app chiede l'impronta (o il volto, o il PIN del telefono) prima di mostrarsi,
@@ -2912,6 +2919,8 @@ $("u-via-ok").onclick=async()=>{const pw=$("u-via-pw").value;if(!pw)return aMsg(
     ["cerchio-codice","cerchio-dati","cerchio-nome","cerchio-diario"].forEach(k=>mem.set(k,""));$("u-via-pw").value="";$("u-via-acc-2").hidden=true;
     $("u-esci").click();aMsg("a-msg","Il tuo account e i tuoi dati sono stati cancellati.",true)}
   catch(e){aMsg("u-via-a-msg","Il foglio non risponde. Riprova tra poco.")}};
+$("a-n-inf-l").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();apriInformativa()});
+function apriInformativa(){if(INFORMATIVA_URL)window.open(INFORMATIVA_URL,"_blank","noopener");else $("priv-dlg").showModal()}
 $("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")};
 $("priv-ok").onclick=()=>$("priv-dlg").close();
 /* ---------- Gestione: persone e ruoli ---------- */

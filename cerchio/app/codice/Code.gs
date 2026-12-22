@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.2 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.3 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -17,6 +17,8 @@
 //         dati del ritiro (alimentazione, salute, contatti dei passaggi) cancellati 30 giorni dopo la fine e account
 //         fermi cancellati dopo 24 mesi (tempi nel foglio Raduno); pulsanti per cancellare i dati sulla salute e l'account.
 //         Dei passaggi restano solo i dati senza persona; i contributi già ricevuti non si cancellano con l'account.
+//         2.3 "Il mio cammino" solo con la spunta alla conferma della presenza; per creare l'account serve la spunta
+//         "Ho letto l'informativa e ho almeno 18 anni" (colonna "Informativa e 18 anni" nel foglio Account).
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -698,7 +700,8 @@ function iscrivi(d) {
     riga[1] = Utilities.getUuid().slice(0, 8);
     sh.appendRow(riga);
   }
-  registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]);
+  // "Il mio cammino": la partecipazione si ricorda solo se la persona lo sceglie (2.3)
+  if (d.cammino && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]); else togliPartecipazione(riga[1]);
   aggiornaRitiro();
   return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
 }
@@ -1610,12 +1613,13 @@ function statoContributo(d) {
    Ruoli: studente (tutti), sciamano, organizzatore. Chi ha l'email della voce "Email di chi organizza"
    del foglio Raduno è sempre organizzatore; gli altri ruoli li dà chi organizza, dalla Gestione. */
 const F_ACCOUNT = 'Account';
-const INTEST_ACCOUNT = ['Email', 'Codice persona', 'Nome', 'Impronta della password', 'Ruoli', 'Creato il', 'Ultimo accesso'];
+const INTEST_ACCOUNT = ['Email', 'Codice persona', 'Nome', 'Impronta della password', 'Ruoli', 'Creato il', 'Ultimo accesso', 'Informativa e 18 anni'];
 const RUOLI = ['sciamano', 'organizzatore'];
 function foglioAccount() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_ACCOUNT);
   if (!sh) { sh = ss.insertSheet(F_ACCOUNT); sh.getRange(1, 1, 1, INTEST_ACCOUNT.length).setValues([INTEST_ACCOUNT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_ACCOUNT.length) sh.getRange(1, 1, 1, INTEST_ACCOUNT.length).setValues([INTEST_ACCOUNT]).setFontWeight('bold');
   return sh;
 }
 /** Impronta di una password: "sha:sale:esadecimale", SHA-256 ripetuto 200 volte su sale|password. */
@@ -1699,12 +1703,13 @@ function impostaPassword(d) {
     x.sh.getRange(x.i + 1, 7).setValue(ora);
     togliAccessi(cod);
   } else {         // account nuovo: la persona c'è già nell'archivio (ritiri passati) oppure si aggiunge
+    if (d.informativa !== true) return { ok: false, errore: "Per creare l'account spunta la casella sull'informativa e sui 18 anni." };
     nome = String(d.nome || '').trim().slice(0, 80);
     const p = personaDaEmail(email);
     if (!nome && !p) return { ok: false, errore: 'Scrivi il tuo nome.' };
     cod = p ? p.cod : registraPersona(nome, '', '', false, '', '', '', '', email);
     if (p && !nome) nome = p.nome;
-    x.sh.appendRow([email, cod, nome, pwSalvata(d.password), '', ora, ora]);
+    x.sh.appendRow([email, cod, nome, pwSalvata(d.password), '', ora, ora, 'sì, ' + oggiIso()]);
   }
   c.remove(k);
   return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
