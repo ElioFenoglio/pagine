@@ -342,6 +342,31 @@ main.wrap{padding-top:16px}
 .pensiero{background:#f1e4c8;border:1px solid #e6d3a8;border-radius:18px;padding:16px 18px;margin-bottom:14px}
 .pensiero p{margin:0;font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:1.15;color:var(--ink)}.pensiero small{color:var(--mute);font-size:14px}
 body[data-g] #sub{display:none}
+/* ===== Solo l'interfaccia nuova, da telefono ===== */
+header nav[role=tablist]{display:none!important}
+.szbar{display:none!important}
+#v-i .priv,#adm-in .adm-nota{display:none}
+.subbar{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
+.subbar[hidden]{display:none}
+.subbar button{border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;font-size:15px;border-radius:999px;padding:7px 14px 7px 10px;cursor:pointer}
+.subbar b{color:#fff;font-size:17px}
+.demo{font-size:12.5px;padding:6px 12px;border-radius:12px;margin:10px 0}
+.voci{background:#fff;border:1px solid var(--line,#e3ddd0);border-radius:18px;overflow:hidden;margin:0 0 16px}
+.voci button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;font:inherit;text-align:left;padding:14px 16px;cursor:pointer;color:var(--ink)}
+.voci button+button{border-top:1px solid var(--line,#e3ddd0)}
+.voci .vi{font-size:24px;width:32px;text-align:center;flex:none}
+.voci span{flex:1}.voci b{display:block;font-size:17px}.voci small{color:var(--mute);font-size:13.5px}
+.voci i{font-style:normal;font-size:26px;color:var(--mute);flex:none}
+.voci button.chiusa{opacity:.5}
+#i-infobox.corto #i-info-c>*:nth-child(n+3){display:none}
+#i-presenza h3{margin:2px 0 4px}#i-presenza p{margin:0 0 10px}
+#i-modulo>h2{margin-top:4px}
+body nav.sotto button[aria-current=true],body.admin nav.sotto button[aria-current=true]{color:var(--board)!important;font-weight:800}
+body nav.sotto button.adm[aria-current=true]{color:#b3261e!important}
+#v-c>h2:first-of-type,#v-p>h2:first-of-type,#v-d>h2:first-of-type,#v-s>h2:first-of-type{display:none}
+body:not([data-g=oggi]) #demo{display:none!important}
+body:not(.admin) #m-edit{display:none}
+#v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
 </head>
 <body>
@@ -349,6 +374,7 @@ body[data-g] #sub{display:none}
   <h1 class="chalk" id="t" hidden></h1>
   <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il cerchio dei ritiri</span><small id="saluto"></small></div><span class="ruolo" id="ruolo" hidden></span></div>
   <div class="sub" id="sub">Caricamento…</div>
+  <div class="subbar" id="subbar" hidden><button type="button" id="indietro" aria-label="Indietro">‹ <span id="ind-t">Il ritiro</span></button><b id="sub-t"></b></div>
   <nav role="tablist">
     <button role="tab" data-g="oggi" id="tab-g" aria-selected="false" aria-controls="v-g">Oggi</button>
     <button role="tab" data-g="ascolta" id="tab-a" aria-selected="false" aria-controls="v-a">Ascolta</button>
@@ -388,7 +414,7 @@ body[data-g] #sub{display:none}
       <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Entra</button><button class="btn ghost" type="button" id="g-indietro">Cambia email</button></div></div>
     <div class="msg" id="g-mmsg" role="status"></div>
   </form>
-  <p class="priv">Prima volta? <a href="https://eliofenoglio.github.io/pagine/cerchio/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
+  <p class="priv" id="g-guida" hidden>Prima volta? <a href="https://eliofenoglio.github.io/pagine/cerchio/guida/" target="_blank" rel="noopener">Leggi la guida con le figure</a>.</p>
   <p class="priv" id="g-demo" hidden>Pagina di prova: entra con <b>castagna</b> come partecipante o con <b>admin</b> come organizzatore. Con l'email: scrivine una qualsiasi, il codice è <b>123456</b>. Roberto entra con <b>roberto</b>.</p>
 </section>
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
@@ -404,7 +430,9 @@ body[data-g] #sub{display:none}
 </section>
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i" hidden>
 <div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">ℹ️ Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
+<div class="ocard" id="i-presenza"></div>
 <div class="sz" data-sz="Iscriviti">
+<div id="i-modulo" hidden>
   <h2>Le tue info</h2>
   <p class="lead" id="lead">Serve a chi organizza i pasti per far mangiare tutti tranquilli. Ci vuole un minuto e puoi tornare a cambiare quando vuoi.</p>
   <div class="adm-iscr" id="adm-iscr" hidden><strong>Modalità amministratore:</strong> ogni invio <strong>aggiunge una nuova iscrizione</strong>, anche con lo stesso cellulare o la stessa email (serve comunque un cellulare o un'email, scritti giusti). Dopo ogni invio il modulo si svuota per la persona successiva. <button type="button" class="btn ghost small" id="adm-vuoto">Svuota il modulo</button></div>
@@ -432,9 +460,10 @@ body[data-g] #sub{display:none}
     <fieldset id="w-cons"><label class="opt"><input type="checkbox" id="consenso"><span>Acconsento che questi dati, anche quelli sulla salute, siano usati solo per organizzare i pasti di questo ritiro, visti solo da chi cucina e cancellati dopo.</span></label>
       <div class="err">Senza consenso non possiamo salvare i dati</div></fieldset>
     <fieldset id="w-tieni"><label class="opt"><input type="checkbox" id="tieni"><span>Facoltativo: tieni come mangio e le mie intolleranze anche per i prossimi ritiri<small>così la prossima volta non devo riscriverli. Senza questa spunta, nell'archivio restano solo nome e contatto, e dopo il ritiro questi dati si cancellano. Puoi toglierla quando vuoi.</small></span></label></fieldset>
-    <button class="btn" id="invia" type="submit">Invia</button>
+    <button class="btn" id="invia" type="submit">Conferma la presenza</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
+</div>
   <div class="contr" id="ct-box" hidden>
     <h3>Il tuo contributo</h3>
     <p id="ct-cifre"></p>
@@ -443,6 +472,11 @@ body[data-g] #sub{display:none}
     <div class="tools" id="ct-versato-box" hidden style="margin:10px 0 0"><button class="btn" type="button" id="ct-versato">Ho versato</button><a class="btn ghost" id="ct-link" target="_blank" rel="noopener" href="#">Apri di nuovo il pagamento ↗</a></div>
     <div class="msg" id="ct-msg" role="status"></div>
   </div>
+</div>
+<div class="voci" id="i-voci">
+  <button type="button" data-voce="p"><span class="vi">🚗</span><span><b>Passaggi</b><small id="i-voce-p">Chi offre e chi cerca un posto in auto</small></span><i>›</i></button>
+  <button type="button" data-voce="c"><span class="vi">🍲</span><span><b>Cambusa</b><small>I pasti, il menu e cosa portare</small></span><i>›</i></button>
+  <button type="button" data-voce="d"><span class="vi">🧺</span><span><b>Dispensa</b><small>Quello che c'è già</small></span><i>›</i></button>
 </div>
 <div class="sz" data-sz="Iscritti" data-solo-admin>
   <section class="adm-elenco" id="adm-elenco" hidden>
@@ -477,7 +511,7 @@ body[data-g] #sub{display:none}
   <div id="c-view">
 <div class="sz" data-sz="Menu">
   <div class="msg" id="c-msg" role="status" style="margin:0 0 14px"></div>
-  <div class="tools"><button class="btn ghost" id="copy">Copia il riepilogo per WhatsApp</button><button class="btn" id="m-prop">Proponi un piatto</button><button class="btn ghost" id="m-edit">Modifica e approva il menu (chi organizza)</button></div>
+  <div class="tools"><button class="btn ghost" id="copy">Copia il riepilogo per WhatsApp</button><button class="btn" id="m-prop">Proponi un piatto</button><button class="btn ghost" id="m-edit">Modifica e approva il menu</button></div>
   <div class="legend">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce. Le sigle si calcolano dagli ingredienti; chi organizza le controlla e approva il piatto.</div>
   <div id="meals"></div>
   </div>
@@ -684,6 +718,7 @@ body[data-g] #sub{display:none}
   <div class="tools"><button class="btn ghost small" type="button" id="st-csv">Scarica l'elenco delle persone (CSV, si apre con Excel)</button><button class="btn ghost small" type="button" id="st-agg">Aggiorna</button></div>
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
+  <div class="voci" id="r-voci"><button type="button" data-voce="s"><span class="vi">📊</span><span><b>Statistiche</b><small>Numeri, cucina, passaggi, persone</small></span><i>›</i></button></div>
   <h2>Gestione ritiro</h2>
   <p class="lead">Questa scheda la vede solo chi organizza. Quello che scrivi qui va nel foglio Google. I partecipanti lo leggono nel riquadro Informazioni, in cima alla scheda Iscrizione: ritrovo, posto e mappa, accessibilità e le altre informazioni.</p>
   <form id="ra-f" novalidate>
@@ -2152,7 +2187,7 @@ async function drawCammino(forza){const dentro=conChiave();$("cam-fuori").hidden
     if(r.ok){mem.set("cerchio-codice",CAM.iscrizioneOra);mem.set("cerchio-dati",JSON.stringify(r.iscrizione));fill(r.iscrizione);aggiornaTabPassaggi();return}}catch(e){}}
   // non ancora iscritto al ritiro in corso: il modulo parte già compilato con i suoi dati
   if(!iscritto()&&!admIscr()&&!$("nome").value.trim()){fill({...p,persone:1,pasti:[]});
-    $("lead").textContent="Ti abbiamo riconosciuto: qui sotto ci sono i tuoi dati dell'ultima volta. Controllali e premi Invia per partecipare a questo ritiro.";$("invia").textContent="Invia"}}
+    $("lead").textContent="Ti abbiamo riconosciuto: qui sotto ci sono i tuoi dati dell'ultima volta. Controllali e premi «Conferma la presenza» per partecipare a questo ritiro.";$("invia").textContent="Invia"}}
 /* installazione come app: Android/Chrome con il pulsante, iPhone con le istruzioni */
 let installEvt=null;
 const installata=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -2442,6 +2477,40 @@ async function start2(){
   aggiornaTabPassaggi();mostraInstalla();drawContributo();aggiornaTesta();if(!$("v-g").hidden)drawOggi();if(!$("v-o").hidden)caricaContenuti();
   if(conChiave())drawCammino();   // carica il cammino e, se non è ancora iscritto, precompila il modulo
 }
+/* ===== Solo l'interfaccia nuova, da telefono: niente schede in alto, "Ritiri" e "Gestione" con voci che aprono una pagina con "‹ indietro" ===== */
+(function(){
+const SOTTO={p:["i","Passaggi"],c:["i","Cambusa"],d:["i","Dispensa"],s:["r","Statistiche"]},IND={i:"Il ritiro",r:"Gestione"};
+const orgQui=()=>!!mem.get("cerchio-codice-org");
+const tabPrima=tab;
+tab=function(w){tabPrima(w);const s=SOTTO[w];$("subbar").hidden=!s;
+  if(s){$("ind-t").textContent=IND[s[0]];$("sub-t").textContent=s[1];$("indietro").onclick=()=>$("tab-"+s[0]).click()}
+  ultimoRitiri="i";if(w==="i")drawPresenza()};
+function drawPresenza(){const b=$("i-presenza"),isc=iscritto(),aperto=!$("i-modulo").hidden;
+  if(orgQui())b.innerHTML=`<div class="k">Iscrizioni</div><h3>Iscrivi una persona</h3><p>Per chi non usa l'app: la aggiungi tu.</p><button class="btn" type="button" data-pr>${aperto?"Chiudi il modulo":"Apri il modulo"}</button>`;
+  else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>I tuoi dati per i pasti sono salvati.</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":"Modifica i tuoi dati"}</button>`;
+  else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti.</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
+  const ok=passaggiAperti();$("i-voci").querySelector('[data-voce="p"]').classList.toggle("chiusa",!ok);
+  $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Si apre quando confermi la presenza"}
+window.drawPresenza=drawPresenza;
+function apriModulo(on){$("i-modulo").hidden=!on;drawPresenza();if(on)setTimeout(()=>$("i-modulo").scrollIntoView({behavior:"smooth",block:"start"}),30)}
+$("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-pr]"))apriModulo($("i-modulo").hidden)});
+document.querySelectorAll(".voci [data-voce]").forEach(b=>b.addEventListener("click",()=>$("tab-"+b.dataset.voce).click()));
+passaggiChiusi=function(){tab("i");apriModulo(true);const m=$("msg");m.textContent="I passaggi si aprono quando hai confermato la presenza.";m.className="msg ko"};
+$("og-ritiro").addEventListener("click",e=>{if(e.target.closest('[data-og="isc"]'))setTimeout(()=>apriModulo(true),80)});
+// dopo un invio riuscito il modulo si richiude e resta la scheda "Ci sarai"
+new MutationObserver(()=>{if($("msg").classList.contains("ok")&&!orgQui())setTimeout(()=>{apriModulo(false);scrollTo(0,0)},1400)}).observe($("msg"),{attributes:true,attributeFilter:["class"]});
+// le informazioni del ritiro: le prime righe, il resto con un tocco
+const ib=$("i-infobox"),tb=document.createElement("button");ib.classList.add("corto");tb.type="button";tb.className="btn ghost small tutte";tb.textContent="Tutte le informazioni";ib.appendChild(tb);
+const contaInfo=()=>{tb.hidden=$("i-info-c").children.length<=2};contaInfo();new MutationObserver(contaInfo).observe($("i-info-c"),{childList:true});
+tb.onclick=()=>{const c=ib.classList.toggle("corto");tb.textContent=c?"Tutte le informazioni":"Meno informazioni"};
+// l'accesso di chi organizza va in fondo al Diario
+const al=document.createElement("div");al.className="altro";al.innerHTML='<p class="hint" style="margin:0 0 8px">Chi organizza</p>';al.appendChild($("adm-in"));$("v-m").appendChild(al);
+const ab=$("adm-btn");ab.textContent="Entra come organizzatore";ab.className="btn ghost small";
+const chiAl=()=>{al.hidden=orgQui()};chiAl();$("sotto").addEventListener("click",chiAl);
+// la scheda attuale, se la pagina si è aperta su una pagina interna
+const vis=Object.keys(TABS).find(k=>!$("v-"+k).hidden);if(vis&&SOTTO[vis])tab(vis);
+drawPresenza();
+})();
 }
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->
