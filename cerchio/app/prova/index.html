@@ -297,7 +297,7 @@ input[type=url],input[type=number],input[type=datetime-local],select{width:100%;
 /* ---- come nei mock-up ---- */
 #ct-scelta{flex-direction:column;gap:8px}
 .opz{display:block;width:100%;text-align:left;font:inherit;background:#f6f4ef;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
-.opz b{display:block;font-size:16px}.opz small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.opz b{display:block;font-size:16px}.opz .cifra{font-weight:800}.opz small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .opz:hover,.opz:focus-visible{border-color:#4f8a63;background:#eef5ef}
 .contr{border:1px solid var(--line);border-radius:18px}.contr h3{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4f8a63}
 .marchio .marchio-t span{font:800 20px/1.15 "Nunito Sans",system-ui,sans-serif}
@@ -439,7 +439,7 @@ body[data-g] #sub{display:none}
     <h3>Il tuo contributo</h3>
     <p id="ct-cifre"></p>
     <p class="hint" id="ct-stato"></p>
-    <div class="tools" id="ct-scelta" style="margin:10px 0 0"><button class="opz" type="button" id="ct-online"><b>Verso online</b><small>Carta, Apple Pay, Google Pay: si apre la pagina sicura di pagamento di Roberto.</small></button><button class="opz" type="button" id="ct-ritiro"><b>Verso tutto al ritiro</b><small>Lo consegni a Roberto quando arrivi.</small></button></div>
+    <div class="tools" id="ct-scelta" style="margin:10px 0 0"><button class="opz" type="button" id="ct-acconto"><b>Verso ora l'acconto<span class="cifra" id="ct-acc-c"></span></b><small>Carta, Apple Pay, Google Pay. Il resto al ritiro.</small></button><button class="opz" type="button" id="ct-online"><b>Verso ora tutto<span class="cifra" id="ct-tot-c"></span></b><small>Carta, Apple Pay, Google Pay: si apre la pagina sicura di pagamento di Roberto.</small></button><button class="opz" type="button" id="ct-ritiro"><b>Verso tutto al ritiro</b><small>Lo consegni a Roberto quando arrivi.</small></button></div>
     <div class="tools" id="ct-versato-box" hidden style="margin:10px 0 0"><button class="btn" type="button" id="ct-versato">Ho versato</button><a class="btn ghost" id="ct-link" target="_blank" rel="noopener" href="#">Apri di nuovo il pagamento ↗</a></div>
     <div class="msg" id="ct-msg" role="status"></div>
   </div>
@@ -764,7 +764,8 @@ body[data-g] #sub{display:none}
   <div class="list" style="padding:16px">
     <div class="two"><fieldset><label class="lab" for="ct-a-tot">Contributo</label><input type="text" id="ct-a-tot" placeholder="200 €"></fieldset>
       <fieldset><label class="lab" for="ct-a-acc">Acconto per tenere il posto <span class="hint">(facoltativo)</span></label><input type="text" id="ct-a-acc" placeholder="50 €"></fieldset></div>
-    <fieldset><label class="lab" for="ct-a-link">Link per contribuire online</label><input type="url" id="ct-a-link" placeholder="https://buy.stripe.com/…"></fieldset>
+    <fieldset><label class="lab" for="ct-a-link">Link per versare tutto online</label><input type="url" id="ct-a-link" placeholder="https://buy.stripe.com/…"></fieldset>
+    <fieldset><label class="lab" for="ct-a-linkacc">Link per versare l'acconto online <span class="hint">(facoltativo)</span></label><input type="url" id="ct-a-linkacc" placeholder="https://buy.stripe.com/…"></fieldset>
     <div class="tools" style="margin:0"><button class="btn" type="button" id="ct-a-ok">Salva</button></div>
     <div class="msg" id="ct-a-msg" role="status"></div>
   </div>
@@ -2296,44 +2297,47 @@ $("di-lista").addEventListener("click",e=>{const b=e.target.closest("[data-di]")
 const voceR=k=>String((D&&D.raduno&&D.raduno.tutto||{})[k]||"").trim();
 let CTR=null;
 async function drawContributo(){const box=$("ct-box"),i=iscritto(),cod=mem.get("cerchio-codice");
-  const tot=voceR("Contributo")||(!API_URL?"200 €":""),acc=voceR("Acconto")||(!API_URL?"50 €":""),link=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":"");
+  const tot=voceR("Contributo")||(!API_URL?"200 €":""),acc=voceR("Acconto")||(!API_URL?"50 €":""),link=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":""),linkAcc=voceR("Link acconto online")||(!API_URL?"https://buy.stripe.com/":"");
   if(!i||!cod||admIscr()||(!tot&&!link)){box.hidden=true;return}
   box.hidden=false;$("ct-cifre").textContent=[tot&&"Contributo: "+tot,acc&&"acconto per tenere il posto: "+acc].filter(Boolean).join(" · ")+". Lo riceve Roberto.";
-  $("ct-online").hidden=!linkOk(link);$("ct-link").href=linkOk(link)?link:"#";
+  $("ct-online").hidden=!linkOk(link);$("ct-acconto").hidden=!linkOk(linkAcc);
+  $("ct-tot-c").textContent=tot?" ("+tot+")":"";$("ct-acc-c").textContent=acc?" ("+acc+")":"";
   if(!API_URL){try{CTR=JSON.parse(mem.get("cerchio-contr-demo")||"null")}catch(e){CTR=null}}
   else try{silenzio=true;const q=apiGet("a=mioContributo&codice="+encodeURIComponent(cod));silenzio=false;const r=await q;CTR=r.ok?r.contributo:null}catch(e){silenzio=false}
-  const st=CTR&&CTR.stato||"";
-  $("ct-stato").textContent=!CTR?"Come preferisci contribuire?":st==="ricevuto"?"Ricevuto, grazie 🌿":st.startsWith("versato")?"Hai segnato che hai versato online: chi organizza lo controlla.":CTR.come==="online"?"Hai scelto di contribuire online. Quando hai versato, premi «Ho versato».":"Contribuirai al ritiro: lo consegni quando arrivi.";
+  const st=CTR&&CTR.stato||"",eAcc=CTR&&CTR.come==="acconto online";$("ct-link").href=eAcc?(linkOk(linkAcc)?linkAcc:"#"):(linkOk(link)?link:"#");
+  $("ct-stato").textContent=!CTR?"Come preferisci contribuire?":st==="ricevuto"?"Ricevuto, grazie 🌿":st.startsWith("acconto ricevuto")?"Acconto ricevuto, grazie. Il resto lo consegni al ritiro.":/versato,/.test(st)?(eAcc?"Hai segnato che hai versato l'acconto: chi organizza lo controlla. Il resto al ritiro.":"Hai segnato che hai versato online: chi organizza lo controlla."):CTR.come!=="al ritiro"?(eAcc?"Hai scelto di versare ora l'acconto. Quando hai versato, premi «Ho versato».":"Hai scelto di versare tutto online. Quando hai versato, premi «Ho versato»."):"Contribuirai al ritiro: lo consegni quando arrivi.";
   if(!$("v-g").hidden)setTimeout(drawOggi,0);
-  $("ct-scelta").hidden=st==="ricevuto"||st.startsWith("versato");$("ct-versato-box").hidden=!(CTR&&CTR.come==="online"&&!st.startsWith("versato")&&st!=="ricevuto")}
+  const chiuso=/versato,|ricevuto/.test(st);$("ct-scelta").hidden=chiuso;$("ct-versato-box").hidden=!(CTR&&CTR.come!=="al ritiro"&&!chiuso)}
 async function sceltaContributo(come,versato){const m=$("ct-msg");m.className="msg";const cod=mem.get("cerchio-codice");
-  try{const r=!API_URL?{ok:true,contributo:{come:come==="online"?"online":"al ritiro",stato:come==="online"?(versato?"versato online, da controllare":"online, non ancora versato"):"da ricevere al ritiro"}}
+  try{const r=!API_URL?{ok:true,contributo:{come:{online:"online",acconto:"acconto online",ritiro:"al ritiro"}[come],stato:come==="ritiro"?"da ricevere al ritiro":come==="acconto"?(versato?"acconto versato, da controllare":"acconto online, non ancora versato"):(versato?"versato online, da controllare":"online, non ancora versato")}}
       :await apiPostRete({a:"contributo",codice:cod,come,versato:!!versato});
     if(!r.ok){m.textContent=r.errore||"Non sono riuscito a salvare.";m.className="msg ko";return}
     if(!API_URL)mem.set("cerchio-contr-demo",JSON.stringify(r.contributo));drawContributo()}catch(e){m.textContent="Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}}
-$("ct-online").onclick=()=>{const l=$("ct-link").href;if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("online")};
+$("ct-online").onclick=()=>{const l=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("online")};
+$("ct-acconto").onclick=()=>{const l=voceR("Link acconto online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("acconto")};
 $("ct-ritiro").onclick=()=>sceltaContributo("ritiro");
-$("ct-versato").onclick=()=>sceltaContributo("online",true);
+$("ct-versato").onclick=()=>sceltaContributo(CTR&&CTR.come==="acconto online"?"acconto":"online",true);
 /* chi organizza: cifre, link e chi ha contribuito; password di Roberto */
 async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
-  $("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");
+  $("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
   const L=$("ct-a-lista");let isc=[],righe=[];
-  try{if(!API_URL){isc=DEMO_ISCR;righe=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"]]}
+  try{if(!API_URL){isc=DEMO_ISCR;righe=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"],["R-demo",DEMO_ISCR[2].codice,DEMO_ISCR[2].nome,"acconto online","acconto versato, da controllare"]]}
     else{const c=encodeURIComponent(mem.get("cerchio-codice-org"));silenzio=true;const q1=apiGet("a=iscrittiAdmin&codice="+c),q2=apiGet("a=foglio&codice="+c+"&nome=Contributi");silenzio=false;
       const [a,b]=await Promise.all([q1,q2]);isc=a.ok?a.iscritti:[];righe=b.ok?b.righe.filter(r=>String(r[0])===String(D.ritiro||"")):[]}}
   catch(e){silenzio=false;L.innerHTML=`<p class="hint">Non riesco a leggere i contributi.</p>`;return}
   const per={};righe.forEach(r=>per[String(r[1])]={come:String(r[3]),stato:String(r[4])});
   const ric=isc.filter(x=>(per[x.codice]||{}).stato==="ricevuto").length;$("ct-a-conti").textContent=isc.length?`(${ric} ricevuti su ${isc.length})`:"";
   L.innerHTML=isc.length?isc.map(x=>{const p=per[x.codice]||{},ok=p.stato==="ricevuto";
-    return `<div class="ct-riga"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span><button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto"}</button></div>`}).join("")
+    const acc=p.come==="acconto online"&&!ok&&p.stato!=="acconto ricevuto, resto al ritiro";
+    return `<div class="ct-riga"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span>${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div>`}).join("")
     :`<p class="hint">Ancora nessuno ha confermato la presenza.</p>`}
 $("ct-a-lista").addEventListener("click",async e=>{const b=e.target.closest("[data-ric]");if(!b)return;
-  if(!API_URL){b.closest(".ct-riga").querySelector(".st").textContent=b.dataset.v?"ricevuto ✓":"da ricevere al ritiro";return}
-  try{const r=await apiPost({a:"contributoStato",codiceOrg:mem.get("cerchio-codice-org"),codiceIscr:b.dataset.ric,ricevuto:!!b.dataset.v});if(r.ok)caricaContributiAdmin()}catch(err){}});
-$("ct-a-ok").onclick=async()=>{const m=$("ct-a-msg");m.className="msg";const link=$("ct-a-link").value.trim();
-  if(link&&!linkOk(link)){m.textContent="Il link deve cominciare con https://";m.className="msg ko";return}
+  if(!API_URL){b.closest(".ct-riga").querySelector(".st").textContent=b.dataset.acc?"acconto ricevuto, resto al ritiro":b.dataset.v?"ricevuto ✓":"da ricevere al ritiro";if(b.dataset.acc)b.remove();return}
+  try{const r=await apiPost({a:"contributoStato",codiceOrg:mem.get("cerchio-codice-org"),codiceIscr:b.dataset.ric,ricevuto:!!b.dataset.v,soloAcconto:!!b.dataset.acc});if(r.ok)caricaContributiAdmin()}catch(err){}});
+$("ct-a-ok").onclick=async()=>{const m=$("ct-a-msg");m.className="msg";const link=$("ct-a-link").value.trim(),linkAcc=$("ct-a-linkacc").value.trim();
+  if((link&&!linkOk(link))||(linkAcc&&!linkOk(linkAcc))){m.textContent="Il link deve cominciare con https://";m.className="msg ko";return}
   if(!API_URL){m.textContent="Nella pagina di prova non si salva.";m.className="msg ok";return}
-  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link]]){r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v});if(!r.ok)throw new Error(r.errore)}
+  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link],["Link acconto online",linkAcc]]){r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v});if(!r.ok)throw new Error(r.errore)}
     if(r&&r.info)D=r.info;m.textContent="Salvato ✓";m.className="msg ok"}catch(e){m.textContent=e.message||"Non sono riuscito a salvare.";m.className="msg ko"}};
 $("sc-ok").onclick=async()=>{const m=$("sc-msg");m.className="msg";
   if(!API_URL){m.textContent="Nella pagina di prova Roberto entra con la password roberto.";m.className="msg ok";return}
@@ -2369,7 +2373,7 @@ async function drawOggi(){aggiornaTesta();if(!D)return;if(!CONT){caricaContenuti
   $("og-medita").onclick=e=>{const b=e.target.closest("[data-om]");if(!b)return;if(b.dataset.om==="medita")apriMedita(M[0]);else scaricaIcs(M[0])};
   // il prossimo ritiro
   const quando=quandoEDove(R.dal,R.al,R.posto)||R.quando||"",st=CTR&&CTR.stato||"";
-  const chipC=!isc?"":st==="ricevuto"?`<span class="chip oro">Contributo ricevuto</span>`:st.startsWith("versato")?`<span class="chip oro">Contributo versato</span>`:CTR&&CTR.come==="al ritiro"?`<span class="chip oro">Contributo al ritiro</span>`:"";
+  const chipC=!isc?"":st==="ricevuto"?`<span class="chip oro">Contributo ricevuto</span>`:st.startsWith("acconto ricevuto")?`<span class="chip oro">Acconto ricevuto · resto al ritiro</span>`:/versato,/.test(st)?`<span class="chip oro">${CTR.come==="acconto online"?"Acconto versato":"Contributo versato"}</span>`:CTR&&CTR.come==="al ritiro"?`<span class="chip oro">Contributo al ritiro</span>`:"";
   $("og-ritiro").innerHTML=`<div class="k">${isc?"Il tuo prossimo ritiro":"Il prossimo ritiro"}</div><h3>${esc(R.titolo||"Ritiro")}</h3>${quando?`<p>${esc(quando)}</p>`:""}
     <div class="chips">${isc?`<span class="chip verde">Ci sarai</span>`:""}${chipC}</div>
     <div class="due">${isc?`<button class="btn" type="button" data-og="i">Informazioni</button><button class="btn ghost" type="button" data-og="c">Cambusa</button>`

@@ -1,8 +1,11 @@
-// L'app dei ritiri – Code.gs – versione 1.0 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 1.1 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
-//         gruppi WhatsApp: foglio "Contenuti"), password di Roberto (sciamano), contributi (foglio "Contributi").
+//         gruppi WhatsApp: foglio "Contenuti"), password di Roberto (sciamano), contributi (foglio "Contributi":
+//         acconto online, tutto online o tutto al ritiro).
+//         1.1 contributo con tre scelte: verso ora l'acconto, verso ora tutto, verso tutto al ritiro;
+//         l'organizzatore può segnare "acconto ricevuto, resto al ritiro".
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -1542,11 +1545,13 @@ function mioContributo(codIscr) {
 function scegliContributo(d) {
   const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codice || ''));
   if (!iscr) return { ok: false, errore: 'Prima conferma la tua presenza al ritiro.' };
-  const come = ({ online: 'online', ritiro: 'al ritiro' })[d.come];
-  if (!come) return { ok: false, errore: 'Scegli online o al ritiro.' };
+  const come = ({ online: 'online', acconto: 'acconto online', ritiro: 'al ritiro' })[d.come];
+  if (!come) return { ok: false, errore: 'Scegli come contribuire.' };
   const x = rigaContributo(d.codice);
-  if (x.i > 0 && String(x.v[x.i][4]) === 'ricevuto') return { ok: true, contributo: { come: String(x.v[x.i][3]), stato: 'ricevuto' } };
-  const stato = come === 'online' ? (d.versato ? 'versato online, da controllare' : 'online, non ancora versato') : 'da ricevere al ritiro';
+  if (x.i > 0 && /ricevuto/.test(String(x.v[x.i][4]))) return { ok: true, contributo: { come: String(x.v[x.i][3]), stato: String(x.v[x.i][4]) } };
+  const stato = come === 'al ritiro' ? 'da ricevere al ritiro' : come === 'acconto online'
+    ? (d.versato ? 'acconto versato, da controllare' : 'acconto online, non ancora versato')
+    : (d.versato ? 'versato online, da controllare' : 'online, non ancora versato');
   const riga = [x.id, String(d.codice), String(iscr[2]), come, stato, new Date()];
   if (x.i > 0) x.sh.getRange(x.i + 1, 1, 1, riga.length).setValues([riga]); else x.sh.appendRow(riga);
   return { ok: true, contributo: { come, stato } };
@@ -1554,7 +1559,9 @@ function scegliContributo(d) {
 function statoContributo(d) {
   if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const x = rigaContributo(d.codiceIscr);
-  const stato = d.ricevuto ? 'ricevuto' : (x.i > 0 && String(x.v[x.i][3]) === 'online' ? 'versato online, da controllare' : 'da ricevere al ritiro');
+  const c0 = x.i > 0 ? String(x.v[x.i][3]) : '';
+  const stato = d.ricevuto ? (c0 === 'acconto online' && d.soloAcconto ? 'acconto ricevuto, resto al ritiro' : 'ricevuto')
+    : (c0 === 'online' ? 'versato online, da controllare' : c0 === 'acconto online' ? 'acconto versato, da controllare' : 'da ricevere al ritiro');
   if (x.i > 0) x.sh.getRange(x.i + 1, 5, 1, 2).setValues([[stato, new Date()]]);
   else {
     const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codiceIscr || ''));
