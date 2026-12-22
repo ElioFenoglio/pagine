@@ -1135,6 +1135,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 const API_URL = "";
 // Indirizzo dell'informativa sulla privacy: è l'unico punto da cambiare. Vuoto = si apre la finestra "Sicurezza e privacy" dell'app.
 const INFORMATIVA_URL = "";
+// Password a ogni apertura (per chi non usa impronta o volto): pronta ma spenta, Elio la vuole nella fase finale.
+const LOGIN_A_OGNI_APERTURA = false;
 /* ============================================================================ */
 
 const ALIM=[["tutto","Mangio tutto, carne compresa"],["carne_poco","Carne solo ogni tanto","o solo se di buona provenienza"],["vegetariano","Vegetariano","niente carne né pesce"],["vegano","Vegano","niente di origine animale"]];
@@ -2466,7 +2468,12 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;mostr
 addEventListener("appinstalled",()=>{installEvt=null;mostraInstalla()});
 $("installa-b").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;mostraInstalla()};
 $("installa-x").onclick=()=>{mem.set("cerchio-no-installa","1");mostraInstalla()};
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  const giaControllata=!!navigator.serviceWorker.controller;let ricaricata=false;
+  // quando arriva una versione nuova dell'app, la pagina si ricarica da sola (una volta)
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(giaControllata&&!ricaricata){ricaricata=true;if(conChiave()&&$("gate").hidden)try{sessionStorage.setItem("cerchio-agg","1")}catch(e){}location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 
 
 /* ======================= Fase 2: Roberto, contenuti del cerchio, meditazioni, ricordi, diario, contributi ======================= */
@@ -2749,6 +2756,8 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
   catch(err){gateKo("Il foglio non risponde. Riprova tra poco; se il foglio è stato spostato, chi organizza può incollare qui sopra il nuovo indirizzo.");if(API_URL)$("g-url-box").hidden=false}});
 (async()=>{
   try{
+    let agg=false;try{agg=sessionStorage.getItem("cerchio-agg")==="1";sessionStorage.removeItem("cerchio-agg")}catch(e){}   // ricaricata da sola per una versione nuova: si resta dentro
+    if(LOGIN_A_OGNI_APERTURA&&conChiave()&&!mem.get("cerchio-bio")&&!agg){richiediLogin();if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false}return}   // a ogni apertura si rientra
     if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false;const w=parola();
       if(!conChiave()){lock(true);$("sub").textContent="";return}
       D=demoInfo()}
@@ -2846,10 +2855,16 @@ async function dentro(r,em){
   if(!i.ok)throw new Error("Sei dentro, ma il foglio non risponde: riprova tra poco.");
   D=i;salvaCopia(r.chiave,i);applicaRuoli();$("a-pw").value="";$("a-n-pw").value="";aVai("entra");
   lock(false);inCima();if(D.org){tab("r");apriRaduno()}else if(D.sciamano){tab("o");caricaContenuti(true)}else tab("g");start2()}
+/* Chiede di rientrare: la schermata d'accesso con l'email già scritta; prima non si vede nessun contenuto. */
+function richiediLogin(){lock(true);aVai("entra");$("sub").textContent="";const em=mem.get("cerchio-email")||"";$("a-email").value=em;$("a-pw").value="";
+  if(em)aMsg("a-msg","Bentornato: scrivi la password per entrare.",true);setTimeout(()=>(em?$("a-pw"):$("a-email")).focus(),60)}
+let fuoriDa=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.hidden){fuoriDa=Date.now();return}
+  if(LOGIN_A_OGNI_APERTURA&&Date.now()-fuoriDa>5*60000&&conChiave()&&!bioId()&&$("gate").hidden)richiediLogin()});
 $("a-entra").addEventListener("submit",async e=>{e.preventDefault();const em=$("a-email").value.trim(),pw=$("a-pw").value;
   if(!EMAIL_RE.test(em))return aMsg("a-msg","Scrivi la tua email per intero, per esempio nome@gmail.com.");
   if(!pw)return aMsg("a-msg","Scrivi la password.");
-  try{const r=!API_URL?demoAccedi(em,pw):await apiPostRete({a:"accedi",email:em,password:pw});
+  try{const r=!API_URL?demoAccedi(em,pw):await apiPostRete({a:"accedi",email:em,password:pw,vecchia:chiave()||""});
     if(!r.ok)return aMsg("a-msg",r.errore||"Non sono riuscito a farti entrare.");await dentro(r,em)}
   catch(err){aMsg("a-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
 $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
@@ -2970,7 +2985,7 @@ async function sbloccaBio(){try{
     document.body.classList.remove("bio-chiusa");$("bio-lock").hidden=true;bioVisto=Date.now()}
   catch(e){aMsg("bl-msg",e&&e.name==="NotAllowedError"?"Non riconosciuto o annullato: riprova, oppure entra con la password.":"Il telefono non risponde: entra con la password.")}}
 $("bl-sblocca").onclick=sbloccaBio;
-$("bl-pw").onclick=()=>{document.body.classList.remove("bio-chiusa");$("bio-lock").hidden=true;$("u-esci").click()};
+$("bl-pw").onclick=()=>{document.body.classList.remove("bio-chiusa");$("bio-lock").hidden=true;richiediLogin()};
 let bioVisto=Date.now();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)bioVisto=Date.now();else if(Date.now()-bioVisto>5*60000)bloccaBio()});
 bloccaBio();

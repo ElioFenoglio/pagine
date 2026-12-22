@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.4 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.5 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -22,6 +22,8 @@
 //         Chi ha confermato si riconosce dal foglio Iscrizioni, non più da Partecipazioni.
 //         2.4 Ritiri con storico e didattica: nel foglio Contenuti i tipi "tema" (temi trattati in un ritiro) e "incontro"
 //         (incontri su Meet di Roberto), più la colonna "Materiali".
+//         2.5 a ogni apertura dell'app si rientra con la password (o impronta/volto): rientrando dallo stesso telefono
+//         la chiave vecchia viene tolta dal foglio Accessi, così non si accumulano righe.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -1670,6 +1672,11 @@ function nuovaChiave(cod, nome, email) {
   foglioAccessi().appendRow([impronta('chiave|' + chiave), cod, nome, email, ora, ora]);
   return chiave;
 }
+function togliChiave(chiave) {
+  const h = impronta('chiave|' + String(chiave).trim()), sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
+  if (sh) { const v = sh.getDataRange().getValues(); for (let i = v.length - 1; i > 0; i--) if (String(v[i][0]) === h) sh.deleteRow(i + 1); }
+  CacheService.getScriptCache().remove('ch|' + h);
+}
 function rispostaAccesso(chiave, cod, nome) {
   return { ok: true, chiave: chiave, nome: nome, ruoli: ruoliDi(chiave) };
 }
@@ -1688,6 +1695,7 @@ function accedi(d) {
   c.remove(k);
   const r = x.v[x.i], cod = String(r[1]), nome = String(r[2] || '');
   x.sh.getRange(x.i + 1, 7).setValue(new Date());
+  if (d.vecchia && personaDaChiave(d.vecchia) === cod) togliChiave(d.vecchia);   // rientro dallo stesso telefono: la chiave vecchia non serve più
   return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
 }
 /** Nuovo account o password dimenticata: col codice arrivato per email si sceglie la password. */
