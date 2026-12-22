@@ -1437,7 +1437,7 @@ function vals(){
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
-  const bad={"w-nome":!v.nome,"w-contatto":segnaContatto("c","w-contatto"),"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso};
+  const bad={"w-nome":!v.nome,"w-contatto":segnaContatto("c","w-contatto"),"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso&&(v.alimentazione!=="tutto"||v.intolleranze.length>0||!!v.note)};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
   const m=$("msg");m.className="msg";$("invia").disabled=true;
@@ -2769,7 +2769,7 @@ $("cf-ok").onclick=async()=>{const c=[...document.querySelectorAll("input[name=c
   fill({nome:P.nome||mem.get("cerchio-email")||"",contatto:P.contatto||P.email||mem.get("cerchio-email")||"",email:P.email||mem.get("cerchio-email")||"",persone:cfN,
     alimentazione:c.includes("alim")?P.alimentazione:"tutto",intolleranze:c.includes("intol")?P.intolleranze:[],gravita:c.includes("intol")?P.gravita:"",note,pasti,tieni:false});
   if(!$("email").value&&!$("tel").value)$("email").value=mem.get("cerchio-email")||"";
-  $("consenso").checked=true;
+  $("consenso").checked=c.length>0&&$("cf-cons").checked;
   $("cf-msg").className="msg";chiudiConferma();$("f").requestSubmit()};
 /* ---------- sblocco con impronta o volto (WebAuthn, autenticatore del telefono) ----------
    La verifica la fa il telefono: l'app chiede l'impronta (o il volto, o il PIN del telefono) prima di mostrarsi,

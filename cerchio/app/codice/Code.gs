@@ -12,7 +12,7 @@
 //         (sciamano, organizzatore) nell'account, dati da chi organizza; niente più parola del ritiro
 //         né password di ruolo nel foglio.
 //         2.1 i dati su alimentazione e salute restano nel profilo solo con il consenso (con la data);
-//         si può confermare la presenza senza condividere niente sulla salute.
+//         si può confermare la presenza senza condividere niente sulla salute (colonna Consenso: "sì, data" o "no").
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -663,7 +663,7 @@ function iscrivi(d) {
     d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : ''),
     t(d.note, 500),
     (d.pasti || []).filter(p => R.pasti.includes(p)).join('|'),
-    'sì', '', d.tieni ? 'sì' : 'no', email
+    d.consenso ? 'sì, ' + oggi : 'no', '', d.tieni ? 'sì' : 'no', email
   ];
   const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR);
   const v = sh.getDataRange().getValues();
