@@ -1,0 +1,1565 @@
+// L'app dei ritiri – Code.gs – versione 1.0 (22/12/2026)
+// Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
+//         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
+//         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
+//         gruppi WhatsApp: foglio "Contenuti"), password di Roberto (sciamano), contributi (foglio "Contributi").
+/**
+ * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
+ * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
+ * "Tam tam del ritiro" (che resta com'è): stessa pagina e stessi sistemi, più l'archivio e la
+ * funzione "Nuovo ritiro" (dal menu del foglio o dalla pagina, scheda Gestione ritiro).
+ * Si incolla in: Foglio Google > Estensioni > Apps Script.
+ * Poi: menu "Cerchio" > "Prepara il foglio", e Pubblica come App web.
+ *
+ * Archivio (non si svuota mai):
+ *  - Ritiri          : un ritiro per riga (ID, titolo, date, posto, stato, e i soli NUMERI degli iscritti:
+ *                      quanti, vegetariani, vegani, senza glutine, senza lattosio). Nessun nome, nessun dato sanitario.
+ *  - Persone         : una riga per persona, anche se torna a più ritiri (riconosciuta dal contatto).
+ *                      Come mangia e le intolleranze restano qui SOLO se la persona ha dato il consenso
+ *                      esplicito a tenerle per i prossimi ritiri (spunta nel modulo); senza, solo nome e contatto.
+ *  - Partecipazioni  : chi ha partecipato a quale ritiro (ID ritiro, persona, pasti), senza dati sanitari.
+ *  - Menu dei ritiri : il menu di ogni ritiro concluso, con l'ID del ritiro.
+ *  - Passaggi dei ritiri : i passaggi auto di ogni ritiro concluso (offerte, richieste, chi è salito).
+ * Il ritiro in corso usa i fogli di sempre (Raduno, Iscrizioni, Menu, Passaggi…): "Nuovo ritiro"
+ * chiude quello in corso nell'archivio, svuota i fogli del ritiro e apre il nuovo con titolo e data.
+ *
+ * Automatico (una volta al giorno, verso le 7):
+ *  - (le iscrizioni sono sempre aperte: chi riceve la password è già stato accettato da chi guida il ritiro;
+ *     il riepilogo per email si manda dal menu Cerchio → Manda ora il riepilogo per email);
+ *  - cancella i fogli "Archivio …" (dati sulla salute) più vecchi di 30 giorni.
+ * La pagina chiede la "Parola d'accesso" del foglio Raduno: senza, non mostra né salva nulla.
+ * Chi organizza entra con la "Password organizzatore" (all'inizio: admin), valida sempre, anche
+ * quando la parola d'accesso cambia da un raduno all'altro: con quella vede la scheda "Raduno"
+ * della pagina, dove cambia i dati del raduno, la parola d'accesso e la sua stessa password.
+ *
+ * Fogli usati:
+ *  - Raduno      : impostazioni (titolo, date, posto, ritrovo, accessibilità, pasti, iscrizioni,
+ *                  parola d'accesso, password organizzatore). Si cambia anche dalla scheda Raduno della pagina.
+ *  - Iscrizioni  : una riga per persona (dati riservati, NON escono mai dalla pagina)
+ *  - Menu        : pasto, portata, piatto, chi, adatto a, ingredienti, proposta automatica, stato.
+ *                  I partecipanti propongono i piatti dalla pagina (stato "da approvare"),
+ *                  chi organizza li approva dalla pagina con il "Codice organizzatori".
+ *  - Ingredienti : la tabella che classifica i piatti (vegano, vegetariano, pesce, carne;
+ *                  glutine e lattosio: sì, no o controlla). Si arricchisce col tempo.
+ *  - Da portare  : lo compila chi organizza: cosa, chi
+ *  - Dispensa    : cosa è rimasto in casa; NON si svuota tra un raduno e l'altro.
+ *                  Si aggiorna dalla pagina (scheda Dispensa) con il "Codice organizzatori".
+ *  - Passaggi    : chi offre posti in macchina e chi cerca un passaggio (scheda Passaggi della pagina).
+ *                  Basta la parola d'accesso; ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
+ */
+
+const F_RITIRI = 'Ritiri', F_PERSONE = 'Persone', F_PART = 'Partecipazioni', F_MENU_ARCH = 'Menu dei ritiri', F_PASS_ARCH = 'Passaggi dei ritiri';
+const INTEST_RITIRI = ['ID ritiro', 'Titolo', 'Argomento', 'Dal', 'Al', 'Posto', 'Stato', 'Iscrizioni', 'Persone ai pasti',
+  'Vegetariani', 'Vegani', 'Senza glutine', 'Senza lattosio', 'Creato il', 'Concluso il'];
+const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione', 'Ultima iscrizione', 'Ritiri',
+  'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note', 'Email'];
+const INTEST_PART = ['ID ritiro', 'Ritiro', 'Dal', 'Codice persona', 'Nome', 'Persone', 'Pasti', 'Iscritto il', 'Codice iscrizione'];
+const F_RADUNO = 'Raduno', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
+const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email'];
+const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
+const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
+const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
+const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
+// Versione del backend. La pagina sa qual è la versione minima che le serve: se questo numero è
+// più basso, mostra all'amministratore l'avviso "incolla il nuovo Code.gs". Grazie alle funzioni
+// generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
+// parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
+// lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
+const VERSIONE = 5;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi
+// Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
+const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
+// voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
+const RADUNO_FISSE = /^ID ritiro$/;
+const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
+  'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso', 'Persona', 'Tenere i dati alimentari', 'Email'];
+/** Se un foglio già esistente non ha ancora l'ultima colonna (es. "Email", aggiunta nella 3.0), la aggiunge. */
+function colonnaIn(sh, intest) {
+  if (!sh) return sh;
+  const n = intest.length;
+  if (String(sh.getRange(1, n).getValue()).trim() !== intest[n - 1]) sh.getRange(1, n).setValue(intest[n - 1]).setFontWeight('bold');
+  return sh;
+}
+/** Email pulita (o vuota se non sembra un'email). */
+/** Serve il cellulare o l'email, e quello che c'è deve essere scritto giusto (anche quando iscrive l'amministratore).
+ *  Torna '' se va bene, altrimenti il motivo. */
+function erroreContatto(contatto, email) {
+  const c = String(contatto || '').trim(), e = String(email || '').trim();
+  if (!c && !e) return 'Serve un cellulare o un\'email.';
+  if (e && !emailPulita(e)) return 'L\'email non sembra giusta.';
+  if (c && /@/.test(c)) return emailPulita(c) ? '' : 'L\'email non sembra giusta.';
+  const cifre = c.replace(/\D/g, '');
+  if (c && (/[^\d\s+().\/-]/.test(c) || cifre.length < 6 || cifre.length > 15)) return 'Il numero di cellulare non sembra giusto.';
+  return '';
+}
+const emailPulita = s => { s = String(s || '').trim().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ''; };
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Cerchio')
+    .addItem('Prepara il foglio', 'prepara')
+    .addItem('Nuovo ritiro (con titolo e data)', 'nuovoRaduno')
+    .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
+    .addItem('Ricalcola le classificazioni dei piatti', 'ricalcolaMenu')
+    .addToUi();
+}
+
+function prepara() {
+  const ss = SpreadsheetApp.getActive();
+  const crea = (nome, righe) => {
+    let sh = ss.getSheetByName(nome);
+    if (!sh) {
+      sh = ss.insertSheet(nome);
+      sh.getRange(1, 1, righe.length, righe[0].length).setValues(righe);
+      sh.getRange(1, 1, 1, righe[0].length).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+    return sh;
+  };
+  crea(F_RADUNO, [
+    ['Voce', 'Valore'],
+    ['Titolo', 'Alleanze Evolutive'],
+    ['Quando e dove', '6–8 novembre, Pian della Castagna'],
+    ['Dal', ''],
+    ['Al', ''],
+    ['Ritrovo', ''],
+    ['Posto', ''],
+    ['Link mappa', ''],
+    ['Indirizzo e come arrivare', ''],
+    ['Accessibilità', ''],
+    ['Note per chi partecipa', ''],
+    ['Pasti', 'Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo'],
+    ['Spesa a testa', SPESA_INIZIALE],
+    ["Parola d'accesso", 'castagna'],
+    ['Email di chi organizza', Session.getActiveUser().getEmail() || ''],
+    ['Password organizzatore', PASSWORD_ORG_INIZIALE],
+    ['Dispensa aggiornata il', '']
+  ]);
+  // fogli preparati con una versione precedente: aggiunge le voci che mancano
+  const rad = ss.getSheetByName(F_RADUNO), chiavi = rad.getRange(1, 1, rad.getLastRow(), 1).getValues().map(r => r[0]);
+  // la password organizzatore (fissa) prende il posto del vecchio "Codice organizzatori", che resta valido finché c'è
+  if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
+  if (!chiavi.includes('Password organizzatore')) rad.appendRow(['Password organizzatore', PASSWORD_ORG_INIZIALE]);
+  ['Schede disattivate', 'Argomento del seminario', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa', 'Cosa portare']
+    .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
+  if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
+  if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
+  if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
+  if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", 'castagna']);
+  if (!chiavi.includes('Email di chi organizza')) rad.appendRow(['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
+  if (!chiavi.includes('ID ritiro')) rad.appendRow(['ID ritiro', '']);
+  installaTimer();
+  crea(F_RITIRI, [INTEST_RITIRI]).getRange('A:A').setNumberFormat('@');
+  crea(F_PERSONE, [INTEST_PERSONE]).getRange('A:C').setNumberFormat('@');
+  crea(F_PART, [INTEST_PART]).getRange('A:A').setNumberFormat('@');
+  crea(F_MENU_ARCH, [['ID ritiro', 'Ritiro'].concat(INTEST_MENU)]);
+  foglioPassaggiArchivio();
+  crea(F_DISP, [
+    ['Cosa', 'Quantità', 'Scade il', 'Note'],
+    ['Caffè', '1 pacco', '', ''],
+    ['Cous cous integrale', '300 g', '', '']
+  ]).getRange('C:C').setNumberFormat('@');
+  const isc = crea(F_ISCR, [INTEST_ISCR]);
+  isc.getRange('B:D').setNumberFormat('@');
+  isc.getRange(1, 1, 1, INTEST_ISCR.length).setValues([INTEST_ISCR]).setFontWeight('bold');
+  const menu = crea(F_MENU, [INTEST_MENU].concat(scheletroMenu(leggiRaduno().pasti)));
+  // menu preparato con una versione precedente: aggiunge le colonne nuove
+  menu.getRange(1, 1, 1, INTEST_MENU.length).setValues([INTEST_MENU]).setFontWeight('bold');
+  // tolte le vecchie colonne Approva/Reset (l'approvazione si fa solo dalla pagina)
+  if (menu.getLastColumn() > INTEST_MENU.length && /Approva|Reset/.test(String(menu.getRange(1, 9).getValue())))
+    menu.getRange(1, 9, menu.getLastRow(), 2).clearContent();
+  formattaMenu(menu);
+  crea(F_ING, INGREDIENTI_BASE);
+  foglioPassaggi();
+  crea(F_PORTARE, [
+    ['Cosa', 'Chi'],
+    ['Caffè', ''], ['Latte vaccino', ''], ['Latte vegetale', ''], ['Yogurt bianco', ''],
+    ['Torta dolce', ''], ['Frutta di stagione', ''], ['Verdura da mangiare cruda', ''],
+    ['20 uova', ''], ['Pane fresco', ''], ['Sale fino', ''], ['Vino', '']
+  ]);
+  const s1 = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
+  if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
+  svuotaCache();
+  idRitiro();   // il ritiro in corso entra subito nell'archivio dei ritiri
+  SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Gestione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
+}
+
+/** Menu Cerchio → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
+function nuovoRaduno() {
+  const ui = SpreadsheetApp.getUi();
+  const chiedi = (t, m) => { const r = ui.prompt ? ui.prompt(t, m, ui.ButtonSet.OK_CANCEL) : null;
+    if (r && r.getSelectedButton() !== ui.Button.OK) return null; return r ? String(r.getResponseText() || '').trim() : ''; };
+  const titolo = chiedi('Nuovo ritiro', 'Titolo del nuovo ritiro:');
+  if (titolo === null) return;
+  const dal = chiedi('Nuovo ritiro', 'Primo giorno (gg/mm/aaaa):');
+  if (dal === null) return;
+  const al = chiedi('Nuovo ritiro', 'Ultimo giorno (gg/mm/aaaa, vuoto = stesso giorno):');
+  if (al === null) return;
+  const r = creaNuovoRitiro({ titolo: titolo, dal: dataIso(dal), al: dataIso(al) });
+  ui.alert(r.ok ? 'Fatto. Il ritiro precedente è nell\'archivio (fogli Ritiri, Partecipazioni, Menu dei ritiri); ora è in corso "' + r.titolo + '" (' + r.id + '). Completa i dati dalla scheda Gestione ritiro della pagina.' : r.errore);
+}
+
+/* ------------------------- archivio dei ritiri ------------------------- */
+
+const oggiIso = () => Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
+const normContatto = s => String(s || '').toLowerCase().replace(/[\s.+()-]/g, '').replace(/^0039|^39(?=3\d{8,9}$)/, '');
+
+/** L'ID del ritiro in corso (voce "ID ritiro" del Raduno). Se manca, lo crea e mette il ritiro nell'archivio. */
+function idRitiro() {
+  let id = String(voceRaduno('ID ritiro') || '').trim();
+  if (id) return id;
+  const R = leggiRaduno();
+  id = nuovoIdRitiro(R.dal);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'ID ritiro', id);
+  aggiornaRitiro('in corso');
+  return id;
+}
+/** ID leggibile e unico: R-2027-03-12 (dalla data di inizio), con -2, -3… se ce n'è già uno. */
+function nuovoIdRitiro(dal) {
+  const base = 'R-' + (dataIso(dal) || oggiIso());
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_RITIRI);
+  const ids = sh ? sh.getDataRange().getValues().slice(1).map(r => String(r[0])) : [];
+  let id = base, n = 2;
+  while (ids.includes(id)) id = base + '-' + (n++);
+  return id;
+}
+/** Scrive (o aggiorna) la riga del ritiro in corso nel foglio Ritiri: dati dal Raduno, numeri dalle Iscrizioni. */
+function aggiornaRitiro(stato) {
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_RITIRI);
+  if (!sh) return;
+  _rad = null;
+  const id = String(voceRaduno('ID ritiro') || '').trim();
+  if (!id) return;
+  const R = leggiRaduno(), I = info(), T = I.totali;
+  const v = sh.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
+  const vecchia = i > 0 ? v[i] : null;
+  const riga = [id, R.titolo, R.argomento, R.dal, R.al, R.posto, stato || (vecchia ? String(vecchia[6] || 'in corso') : 'in corso'),
+    I.iscritti, T.persone, T.vegetariani, T.vegani, T.senzaGlutine, T.senzaLattosio,
+    vecchia ? vecchia[13] : oggiIso(), stato === 'concluso' ? oggiIso() : (vecchia ? vecchia[14] : '')];
+  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+}
+/** Una persona nell'archivio Persone: la ritrova dal contatto (o dal codice persona), altrimenti la aggiunge.
+ *  I dati alimentari e le intolleranze restano SOLO con il consenso esplicito (tieni = true). */
+function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, note, email) {
+  const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_PERSONE), INTEST_PERSONE);
+  if (!sh) return '';
+  const v = sh.getDataRange().getValues(), oggi = oggiIso(), c = normContatto(contatto);
+  let i = codPersona ? v.findIndex((r, k) => k > 0 && String(r[0]) === String(codPersona)) : -1;
+  if (i < 0 && c) i = v.findIndex((r, k) => k > 0 && normContatto(r[2]) === c);
+  if (i < 0 && email) i = v.findIndex((r, k) => k > 0 && (normContatto(r[2]) === normContatto(email) || normContatto(r[11]) === normContatto(email)));
+  const salute = tieni ? ['sì', alim, intol, grav, note] : ['no', '', '', '', ''];
+  if (i > 0) {
+    const r = v[i];
+    sh.getRange(i + 1, 2, 1, 2).setValues([[nome, contatto || String(r[2] || '')]]);
+    sh.getRange(i + 1, 5).setValue(oggi);
+    sh.getRange(i + 1, 7, 1, 5).setValues([salute]);
+    if (email) sh.getRange(i + 1, INTEST_PERSONE.length).setValue(email);
+    return String(r[0]);
+  }
+  const cod = 'P-' + Utilities.getUuid().slice(0, 8);
+  sh.appendRow([cod, nome, contatto, oggi, oggi, 0].concat(salute, [email || '']));
+  return cod;
+}
+/** Conta in quanti ritiri è stata ogni persona (colonna "Ritiri" del foglio Persone). */
+function contaRitiriPersona(cod) {
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_PERSONE), pa = ss.getSheetByName(F_PART);
+  if (!sh || !pa || !cod) return;
+  const ritiri = {};
+  pa.getDataRange().getValues().slice(1).filter(r => String(r[3]) === String(cod)).forEach(r => ritiri[String(r[0])] = 1);
+  const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(cod));
+  if (i > 0) sh.getRange(i + 1, 6).setValue(Object.keys(ritiri).length);
+}
+/** La partecipazione di una persona al ritiro in corso (una riga per iscrizione), senza dati sanitari. */
+function registraPartecipazione(codIscr, codPersona, nome, persone, pasti) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PART);
+  if (!sh) return;
+  const id = idRitiro(), R = leggiRaduno();
+  const v = sh.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[8]) === String(codIscr));
+  const riga = [id, R.titolo, R.dal, codPersona, nome, persone, pasti, i > 0 ? v[i][7] : oggiIso(), codIscr];
+  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+  contaRitiriPersona(codPersona);
+}
+function togliPartecipazione(codIscr) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PART);
+  if (!sh) return;
+  const id = String(voceRaduno('ID ritiro') || '').trim(), v = sh.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[8]) === String(codIscr));
+  if (i > 0) { const cod = v[i][3]; sh.deleteRow(i + 1); contaRitiriPersona(cod); }
+}
+
+/** Chiude il ritiro in corso nell'archivio e ne apre uno nuovo con titolo e date.
+ *  Archivio: riga del foglio Ritiri (stato concluso, solo numeri), Menu dei ritiri; Persone e
+ *  Partecipazioni sono già aggiornate a ogni iscrizione. Poi svuota Iscrizioni (dati sanitari del
+ *  ritiro: via), Menu, Da portare e Passaggi come prima. La Dispensa e gli altri dati del Raduno restano. */
+function creaNuovoRitiro(x) {
+  const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
+  const titolo = t(x.titolo, 200), dal = t(x.dal, 10), al = t(x.al, 10) || dal;
+  if (!titolo) return { ok: false, errore: 'Scrivi il titolo del nuovo ritiro.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dal)) return { ok: false, errore: 'Serve la data di inizio del nuovo ritiro.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(al) || al < dal) return { ok: false, errore: 'La data di fine non è valida.' };
+  const ss = SpreadsheetApp.getActive();
+  // 1. il ritiro in corso va nell'archivio
+  const vecchio = idRitiro(), Rv = leggiRaduno();
+  aggiornaRitiro('concluso');
+  const m = ss.getSheetByName(F_MENU), ma = ss.getSheetByName(F_MENU_ARCH);
+  if (ma && m.getLastRow() > 1) {
+    const righe = m.getRange(2, 1, m.getLastRow() - 1, INTEST_MENU.length).getValues().filter(r => String(r[2]).trim());
+    if (righe.length) ma.getRange(ma.getLastRow() + 1, 1, righe.length, INTEST_MENU.length + 2)
+      .setValues(righe.map(r => [vecchio, Rv.titolo].concat(r)));
+  }
+  // anche i passaggi (senza la chiave del telefono di chi li ha scritti)
+  const pa0 = ss.getSheetByName(F_PASS), paA = foglioPassaggiArchivio();
+  if (pa0 && pa0.getLastRow() > 1) {
+    const v = pa0.getRange(2, 1, pa0.getLastRow() - 1, INTEST_PASS.length).getValues().filter(r => String(r[2]).trim());
+    const iCh = INTEST_PASS.indexOf('Chiave');
+    if (v.length) paA.getRange(paA.getLastRow() + 1, 1, v.length, INTEST_PASS.length + 1)
+      .setValues(v.map(r => [vecchio, Rv.titolo].concat(r.filter((x, k) => k !== iCh))));
+  }
+  // 2. si svuotano i fogli del ritiro
+  const sh = ss.getSheetByName(F_ISCR);
+  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  if (m.getLastRow() > 1) m.deleteRows(2, m.getLastRow() - 1);
+  const p = ss.getSheetByName(F_PORTARE);
+  if (p.getLastRow() > 1) p.getRange(2, 2, p.getLastRow() - 1, 1).clearContent();
+  const pa = ss.getSheetByName(F_PASS);
+  if (pa && pa.getLastRow() > 1) pa.deleteRows(2, pa.getLastRow() - 1);
+  // 3. il nuovo ritiro
+  const rad = ss.getSheetByName(F_RADUNO), id = nuovoIdRitiro(dal);
+  scriviVoce(rad, 'Titolo', titolo);
+  scriviVoce(rad, 'Argomento del seminario', t(x.argomento, 1000));
+  scriviVoce(rad, 'Dal', dal);
+  scriviVoce(rad, 'Al', al);
+  if (x.posto != null && t(x.posto, 200)) scriviVoce(rad, 'Posto', t(x.posto, 200));
+  const q = quandoEDove({ 'Dal': dal, 'Al': al, 'Posto': voceRaduno('Posto') });
+  if (q) scriviVoce(rad, 'Quando e dove', q);
+  scriviVoce(rad, 'ID ritiro', id);
+  _rad = null;
+  const sch = scheletroMenu(leggiRaduno().pasti);
+  if (sch.length) m.getRange(2, 1, sch.length, INTEST_MENU.length).setValues(sch);
+  formattaMenu(m);
+  aggiornaRitiro('in corso');
+  svuotaCache();
+  return { ok: true, id: id, titolo: titolo, precedente: vecchio };
+}
+/** Il foglio d'archivio dei passaggi (lo crea se manca: così basta reincollare il codice). */
+function foglioPassaggiArchivio() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_PASS_ARCH);
+  if (!sh) {
+    const int = ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave'));
+    sh = ss.insertSheet(F_PASS_ARCH);
+    sh.getRange(1, 1, 1, int.length).setValues([int]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return colonnaIn(sh, ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave')));
+}
+/** Dalla pagina (scheda Gestione ritiro): solo con la password organizzatore. */
+function nuovoRitiroDallaPagina(d) {
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const r = creaNuovoRitiro(d.dati || {});
+  if (!r.ok) return r;
+  r.info = info(); r.dati = datiRaduno(d.codice).dati;
+  return r;
+}
+/** L'archivio dei ritiri per la pagina (solo amministratore): un ritiro per riga, con i numeri. */
+function elencoRitiri(codice) {
+  if (!passwordOrgGiusta(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_RITIRI);
+  if (!sh) return { ok: true, ritiri: [], persone: 0 };
+  const ps = ss.getSheetByName(F_PERSONE);
+  const ritiri = sh.getDataRange().getValues().slice(1).filter(r => String(r[0]).trim()).map(r => ({
+    id: String(r[0]), titolo: String(r[1] || ''), dal: dataIso(r[3]), al: dataIso(r[4]), posto: String(r[5] || ''),
+    stato: String(r[6] || ''), iscrizioni: Number(r[7]) || 0, persone: Number(r[8]) || 0 }));
+  return { ok: true, ritiri: ritiri.reverse(), persone: ps ? Math.max(0, ps.getLastRow() - 1) : 0, inCorso: String(voceRaduno('ID ritiro') || '') };
+}
+
+/* ------------------------- servizio web ------------------------- */
+
+function doGet(e) {
+  const a = (e && e.parameter && e.parameter.a) || 'info';
+  if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
+  if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
+  if (a === 'contenuti') return out(leggiContenuti());
+  if (a === 'mioContributo') return out(mioContributo(e.parameter.codice));
+  if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
+  if (a === 'mia') return out(laMia(e.parameter.codice));
+  if (a === 'iscritti') return out(elencoIscritti(e.parameter.codice));
+  if (a === 'iscrittiAdmin') return out(elencoIscrittiAdmin(e.parameter.codice));
+  if (a === 'foglio') return out(adminFoglio(e.parameter.codice, e.parameter.nome));   // lettura generica (solo admin)
+  if (a === 'ritiri') return out(elencoRitiri(e.parameter.codice));                      // archivio dei ritiri (solo admin)
+  const i = infoVeloce();
+  if (passwordOrgGiusta(e.parameter.parola)) i.org = true;   // è entrato con la password organizzatore
+  else if (passwordSciamanoGiusta(e.parameter.parola)) i.sciamano = true;   // è entrato Roberto
+  return out(i);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents || '{}');
+    // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
+    if (d.a === 'chiediCodice') return out(chiediCodice(d));
+    if (d.a === 'entraCodice') return out(entraConCodice(d));
+    if (!parolaGiusta(d.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
+    // schede spente dall'amministratore: chi non è amministratore non può usarle
+    const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
+    if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
+      return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
+    if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
+    if (d.a === 'iscrivi') return out(iscrivi(d));
+    if (d.a === 'dispensa') return out(salvaDispensa(d));
+    if (d.a === 'menu') return out(salvaMenu(d));
+    if (d.a === 'proponi') return out(proponi(d));
+    if (d.a === 'porto') return out(porto(d));
+    if (d.a === 'passaggio') return out(salvaPassaggio(d));
+    if (d.a === 'togliPassaggio') return out(togliPassaggio(d));
+    if (d.a === 'sali') return out(sali(d));
+    if (d.a === 'codice') return out({ ok: d.soloAdmin ? passwordOrgGiusta(d.codice) : codiceGiusto(d.codice) });
+    if (d.a === 'raduno') return out(salvaRaduno(d));
+    if (d.a === 'nuovoRitiro') return out(nuovoRitiroDallaPagina(d));
+    if (d.a === 'passwordOrg') return out(cambiaPasswordOrg(d));
+    if (d.a === 'sezioni') return out(salvaSezioni(d));
+    if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
+    if (d.a === 'cancellaRiga') return out(cancellaRiga(d));     // cancellazione generica di una riga (solo admin)
+    if (d.a === 'imposta') return out(impostaVoce(d));
+    if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
+    if (d.a === 'togliContenuto') return out(togliContenuto(d));
+    if (d.a === 'passwordSciamano') return out(cambiaPasswordSciamano(d));
+    if (d.a === 'contributo') return out(scegliContributo(d));            // chi partecipa: online o al ritiro
+    if (d.a === 'contributoStato') return out(statoContributo(d));        // chi organizza: ricevuto           // scrive una voce del Raduno (solo admin, non le segrete)
+    return out({ ok: false, errore: 'Richiesta sconosciuta' });
+  } catch (err) {
+    return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' });
+  } finally {
+    if (!SENZA_CAMBI.includes(d0a(e))) svuotaCache();
+    lock.releaseLock();
+  }
+}
+
+/* ---------- velocità: il foglio Raduno si legge una volta sola per richiesta,
+   e i dati della pagina restano pronti in CacheService finché qualcuno non cambia qualcosa ---------- */
+let _rad = null;
+function valoriRaduno() {
+  if (!_rad) _rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO).getDataRange().getValues();
+  return _rad;
+}
+/** Da chiamare dopo ogni modifica: la prossima lettura riprende i dati dal foglio. */
+function svuotaCache() {
+  _rad = null;
+  try {
+    const c = CacheService.getScriptCache();
+    c.removeAll(['info', 'accesso']);
+    c.put('versione', String(Date.now()) + Math.random(), 21600);   // chi stava leggendo i dati vecchi non li mette in cache
+  } catch (err) { }
+}
+/** Parola del raduno e password organizzatore, tenute pronte per 5 minuti. */
+function accesso() {
+  const c = CacheService.getScriptCache(), s = c.get('accesso');
+  if (s) return JSON.parse(s);
+  const v0 = c.get('versione');
+  const v = valoriRaduno(), voce = k => { const r = v.find(x => String(x[0]).trim() === k); return r ? String(r[1]).trim() : null; };
+  const org = voce('Password organizzatore');
+  const a = { parola: String(voce("Parola d'accesso") || '').toLowerCase(), org: org === null ? PASSWORD_ORG_INIZIALE : org };
+  if (c.get('versione') === v0) c.put('accesso', JSON.stringify(a), 300);
+  return a;
+}
+/** I dati della pagina (info), tenuti pronti per 2 minuti o finché qualcuno non scrive. */
+function infoVeloce() {
+  const c = CacheService.getScriptCache(), s = c.get('info');
+  if (s) return JSON.parse(s);
+  const v0 = c.get('versione');
+  const i = info();
+  try { if (c.get('versione') === v0) c.put('info', JSON.stringify(i), 120); } catch (err) { }   // oltre 100 KB non si tiene: pazienza
+  return i;
+}
+
+function d0a(e) { try { return JSON.parse(e.postData.contents || '{}').a; } catch (err) { return ''; } }
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function leggiRaduno() {
+  const v = valoriRaduno().filter(x => !RADUNO_SEGRETE.test(String(x[0]).trim()));
+  const r = {};
+  v.slice(1).forEach(x => r[String(x[0]).trim()] = x[1] instanceof Date
+    ? Utilities.formatDate(x[1], 'Europe/Rome', 'yyyy-MM-dd') : String(x[1]).trim());
+  return {
+    // tutte le voci del foglio Raduno (tranne le segrete), così la pagina può leggere
+    // una voce nuova senza che questo codice debba conoscerla:
+    tutto: r,
+    dispensaAggiornata: r['Dispensa aggiornata il'] || '',
+    titolo: r['Titolo'] || '', argomento: r['Argomento del seminario'] || '',
+    quando: quandoEDove(r) || r['Quando e dove'] || '',
+    dal: dataIso(r['Dal']), al: dataIso(r['Al']),
+    ritrovo: r['Ritrovo'] || '', posto: r['Posto'] || '', mappa: /^https:\/\//.test(r['Link mappa'] || '') ? r['Link mappa'] : '', indirizzo: r['Indirizzo e come arrivare'] || '',
+    accessibilita: r['Accessibilità'] || '', note: r['Note per chi partecipa'] || '', cosaPortare: r['Cosa portare'] || '',
+    pasti: (r['Pasti'] || '').split(',').map(s => s.trim()).filter(Boolean),
+    quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
+    whatsapp: !/^no/i.test(r['WhatsApp'] || 'sì'),
+    nascoste: leggiSezioni(r['Sezioni nascoste']),
+    spente: leggiSpente(r['Schede disattivate'])
+  };
+}
+
+/** Delle iscrizioni escono solo i conteggi: nessun nome e nessun dato sulla salute.
+ *  Escono invece i nomi di "Da portare" e i passaggi (nome e contatto li ha scritti chi si propone, per farsi trovare). */
+function info() {
+  const ss = SpreadsheetApp.getActive();
+  const R = leggiRaduno();
+  const righe = ss.getSheetByName(F_ISCR).getDataRange().getValues().slice(1).filter(x => x[2]);
+  const vuoto = () => ({ persone: 0, vegetariani: 0, vegani: 0, senzaGlutine: 0, celiaci: 0,
+    senzaLattosio: 0, fruttaGuscio: 0, carne: 0, conNote: 0 });
+  const conti = {}, totali = vuoto();
+  R.pasti.forEach(p => conti[p] = vuoto());
+  righe.forEach(x => {
+    const n = Math.max(1, Number(x[4]) || 1);
+    const alim = String(x[5]), intol = String(x[6]).split(',').map(s => s.trim());
+    const pasti = String(x[9]).split('|').map(s => s.trim());
+    pasti.concat(['__tot']).forEach(p => {
+      const c = p === '__tot' ? totali : conti[p]; if (!c) return;
+      c.persone += n;
+      if (alim === 'vegano') { c.vegani += n; c.vegetariani += n; }
+      else if (alim === 'vegetariano') c.vegetariani += n;
+      else c.carne += n;
+      if (intol.includes('celiachia')) { c.senzaGlutine += n; c.celiaci += n; }
+      else if (intol.includes('glutine')) c.senzaGlutine += n;
+      if (intol.includes('lattosio')) c.senzaLattosio += n;
+      if (intol.includes('frutta_guscio')) c.fruttaGuscio += n;
+      if (intol.includes('altro') || String(x[8]).trim()) c.conNote += 1;
+    });
+  });
+  const tab = leggiIngredienti();
+  const menu = ss.getSheetByName(F_MENU).getDataRange().getValues().slice(1)
+    .filter(x => x[0]).map(x => {
+      const ingr = String(x[5] || '').trim();
+      let adatto = String(x[4]).toUpperCase().split(/[\s,]+/).filter(s => SIGLE.includes(s));
+      // ingredienti scritti a mano nel foglio senza sigle: vale la proposta automatica
+      if (!adatto.length && ingr) { const c = classifica(ingr, tab); if (c) adatto = c.sig; }
+      return { pasto: String(x[0]).trim(), portata: String(x[1]), piatto: String(x[2]), chi: String(x[3]), adatto: adatto,
+        ingredienti: ingr, stato: /^da/i.test(String(x[7] || '').trim()) ? 'da approvare' : 'approvato' };
+    });
+  const portare = ss.getSheetByName(F_PORTARE).getDataRange().getValues().slice(1)
+    .filter(x => x[0]).map(x => ({ cosa: String(x[0]), chi: String(x[1]) }));
+  return { ok: true, v: VERSIONE, ritiro: String(voceRaduno('ID ritiro') || ''), raduno: R, iscritti: righe.length, totali: totali, conti: conti, menu: menu, portare: portare,
+    dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi() };
+}
+
+/** Elenco completo degli iscritti con tutti i dati: solo per l'amministratore. */
+function elencoIscrittiAdmin(codice) {
+  if (!codiceGiusto(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const v = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues();
+  const iscritti = v.slice(1).filter(r => String(r[2]).trim()).map(r => ({
+    codice: String(r[1]), data: r[0] instanceof Date ? Utilities.formatDate(r[0], 'Europe/Rome', 'dd/MM/yyyy') : String(r[0] || ''),
+    nome: String(r[2]).trim(), contatto: String(r[3] || '').trim(), persone: r[4] || 1, alimentazione: String(r[5] || '').trim(),
+    intolleranze: String(r[6] || '').split(',').map(s => s.trim()).filter(Boolean), gravita: String(r[7] || '').trim(),
+    note: String(r[8] || '').trim(), pasti: String(r[9] || '').split('|').filter(Boolean), email: String(r[13] || '').trim()
+  }));
+  return { ok: true, iscritti: iscritti };
+}
+
+/** Cancella un iscritto (una riga del foglio Iscrizioni) dal suo codice: solo per l'amministratore. */
+function cancellaIscritto(d) {
+  if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const cod = String(d.cod || '').trim();
+  if (!cod) return { ok: false, errore: 'Manca il codice della persona.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ISCR);
+  const v = sh.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
+  if (i < 0) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
+  sh.deleteRow(i + 1);
+  togliPartecipazione(cod);
+  aggiornaRitiro();
+  return { ok: true, info: info() };
+}
+
+/* ---- strumenti generici per l'amministratore: leggere un foglio, cancellare una riga, scrivere
+   una voce del Raduno. Servono a far evolvere la pagina senza dover reincollare questo codice. ---- */
+
+/** Legge un foglio qualsiasi e lo restituisce come intestazioni + righe (solo amministratore). */
+function adminFoglio(codice, nome) {
+  if (!passwordOrgGiusta(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(String(nome || ''));
+  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  const v = sh.getDataRange().getValues();
+  const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd') : String(x == null ? '' : x);
+  return { ok: true, intestazioni: (v[0] || []).map(String), righe: v.slice(1).map(r => r.map(iso)) };
+}
+
+/** Cancella la riga di un foglio in cui la colonna <colonna> vale <valore> (solo amministratore).
+ *  <colonna> è il nome dell'intestazione, oppure un numero (0 = prima colonna). */
+function cancellaRiga(d) {
+  if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(String(d.nome || ''));
+  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  const v = sh.getDataRange().getValues();
+  let col = d.colonna;
+  if (typeof col !== 'number') col = (v[0] || []).findIndex(h => String(h).trim() === String(col).trim());
+  if (col < 0) return { ok: false, errore: 'Colonna non trovata.' };
+  const val = String(d.valore == null ? '' : d.valore).trim();
+  const i = v.findIndex((r, k) => k > 0 && String(r[col]).trim() === val);
+  if (i < 0) return { ok: false, errore: 'Riga non trovata.' };
+  sh.deleteRow(i + 1);
+  return { ok: true, info: info() };
+}
+
+/** Scrive una voce (chiave/valore) nel foglio Raduno (solo amministratore). Non tocca le voci segrete:
+ *  password e parola d'accesso passano dalle loro funzioni dedicate (con i controlli del caso). */
+function impostaVoce(d) {
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const chiave = String(d.chiave || '').trim();
+  if (!chiave || RADUNO_SEGRETE.test(chiave) || RADUNO_FISSE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
+  return { ok: true, info: info() };
+}
+
+function laMia(codice) {
+  if (!codice) return { ok: false };
+  const v = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues();
+  const x = v.find((r, i) => i > 0 && String(r[1]) === String(codice));
+  if (!x) return { ok: false };
+  return { ok: true, iscrizione: { codice: x[1], nome: x[2], contatto: x[3], persone: x[4], alimentazione: x[5],
+    intolleranze: String(x[6]).split(',').map(s => s.trim()).filter(Boolean), gravita: x[7], note: x[8],
+    pasti: String(x[9]).split('|').filter(Boolean), tieni: /^s/i.test(String(x[12] || '')), email: String(x[13] || '') } };
+}
+
+function iscrivi(d) {
+  const R = leggiRaduno();
+  const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
+  // iscrizioni sempre aperte (voluto da Elio): chi ha la password ha già il permesso di chi guida il ritiro.
+  // l'amministratore iscrive quante persone vuole: sempre una riga nuova (il contatto serve anche a lui)
+  const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  const nome = t(d.nome, 80), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email;
+  if (!nome) return { ok: false, errore: 'Serve il nome.' };
+  const errC = erroreContatto(d.contatto, d.email);
+  if (errC) return { ok: false, errore: errC };
+  if (!d.consenso) return { ok: false, errore: 'Serve il consenso per usare questi dati.' };
+  const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'];
+  const INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
+  const riga = [
+    new Date(), '', nome, contatto,
+    Math.min(10, Math.max(1, parseInt(d.persone, 10) || 1)),
+    ALIM.includes(d.alimentazione) ? d.alimentazione : 'tutto',
+    (d.intolleranze || []).filter(x => INT.includes(x)).join(', '),
+    d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : ''),
+    t(d.note, 500),
+    (d.pasti || []).filter(p => R.pasti.includes(p)).join('|'),
+    'sì', '', d.tieni ? 'sì' : 'no', email
+  ];
+  const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR);
+  const v = sh.getDataRange().getValues();
+  const norm = s => String(s).toLowerCase().replace(/[\s.+-]/g, '');
+  let idx = -1;
+  if (admin) idx = -1;
+  else if (d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice));
+  if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
+  idRitiro();   // il ritiro in corso è nell'archivio
+  // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
+  riga[11] = registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : '') || (admin ? '' : (personaDaChiave(d.parola) || '')), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
+  if (idx > 0) {
+    riga[1] = v[idx][1];
+    sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
+  } else {
+    riga[1] = Utilities.getUuid().slice(0, 8);
+    sh.appendRow(riga);
+  }
+  registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]);
+  aggiornaRitiro();
+  return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
+}
+
+/* ------------------------- dispensa ------------------------- */
+
+function leggiDispensa() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_DISP);
+  if (!sh) return [];
+  const iso = v => v instanceof Date ? Utilities.formatDate(v, 'Europe/Rome', 'yyyy-MM-dd') : String(v || '').trim();
+  return sh.getDataRange().getValues().slice(1).filter(x => String(x[0]).trim())
+    .map(x => ({ cosa: String(x[0]), quantita: String(x[1]), scade: iso(x[2]), note: String(x[3]) }));
+}
+
+function codiceGiusto(c) {
+  if (passwordOrgGiusta(c)) return true;
+  // il vecchio "Codice organizzatori", se è ancora nel foglio, vale ancora
+  const v = valoriRaduno();
+  const riga = v.find(r => /^Codice (organizzatori|cambusa)$/.test(String(r[0]).trim()));
+  const vero = riga ? String(riga[1]).trim() : '';
+  return !!vero && String(c || '').trim() === vero;
+}
+
+/** Sostituisce l'intera dispensa con l'elenco ricevuto dalla pagina. */
+function salvaDispensa(d) {
+  // la dispensa la aggiorna solo l'amministratore (password organizzatore, non il vecchio codice)
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  const voci = (d.voci || []).slice(0, 200).map(v => [t(v.cosa, 80), t(v.quantita, 40),
+    /^\d{4}-\d{2}-\d{2}$/.test(v.scade || '') ? v.scade : '', t(v.note, 120)]).filter(r => r[0]);
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_DISP);
+  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  if (voci.length) sh.getRange(2, 1, voci.length, 4).setValues(voci);
+  const rad = ss.getSheetByName(F_RADUNO), v = rad.getDataRange().getValues();
+  const i = v.findIndex(r => String(r[0]).trim() === 'Dispensa aggiornata il');
+  const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
+  if (i >= 0) rad.getRange(i + 1, 2).setValue(oggi); else rad.appendRow(['Dispensa aggiornata il', oggi]);
+  _rad = null;
+  return { ok: true, info: info() };
+}
+
+/* ------------------------- accesso e automatismi ------------------------- */
+
+function voceRaduno(chiave) {
+  const v = valoriRaduno();
+  const r = v.find(x => String(x[0]).trim() === chiave);
+  return r ? r[1] : '';
+}
+
+function parolaGiusta(p) {
+  const vera = accesso().parola;
+  return !vera || String(p || '').trim().toLowerCase() === vera || passwordOrgGiusta(p) || passwordSciamanoGiusta(p) || !!personaDaChiave(p);
+}
+
+/* ------------------------- scheda Raduno (solo chi organizza) ------------------------- */
+
+/** La password organizzatore: quella del foglio Raduno; se la riga non c'è ancora, "admin". */
+function passwordOrg() {
+  const v = valoriRaduno();
+  const r = v.find(x => String(x[0]).trim() === 'Password organizzatore');
+  return r ? String(r[1]).trim() : PASSWORD_ORG_INIZIALE;
+}
+// Password amministratore di servizio, sempre valida, per il proprietario del foglio:
+// dà l'accesso admin anche se la "Password organizzatore" è stata cambiata o dimenticata.
+// Non è scritta da nessuna parte in chiaro: nelle proprietà dello script (Impostazioni progetto →
+// Proprietà script) c'è solo la sua impronta SHA-256, alla voce PW_ADMIN_SERVIZIO_SHA.
+// Se non è impostata, questa password semplicemente non esiste.
+function impronta(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'tamtam|' + String(s), Utilities.Charset.UTF_8)
+    .map(b => (b < 0 ? b + 256 : b).toString(16).padStart(2, '0')).join('');
+}
+/** Password di servizio: vale se la sua impronta (SHA-256 di "tamtam|"+password) è in
+ *  IMPRONTA_SERVIZIO, scritta in un SECONDO file dello script (es. "Servizio.gs", una sola riga:
+ *  const IMPRONTA_SERVIZIO = '...';), oppure nella proprietà dello script PW_ADMIN_SERVIZIO_SHA.
+ *  Quel file non è su GitHub, non si vede nel foglio, resta quando reincolli Code.gs e si copia
+ *  insieme al foglio. La password in chiaro non è scritta da nessuna parte. */
+function passwordServizioGiusta(p) {
+  const x = String(p || '').trim();
+  if (!x) return false;
+  const imp = [];
+  try { if (typeof IMPRONTA_SERVIZIO !== 'undefined') imp.push(String(IMPRONTA_SERVIZIO)); } catch (e) {}
+  try { imp.push(String(PropertiesService.getScriptProperties().getProperty('PW_ADMIN_SERVIZIO_SHA') || '')); } catch (e) {}
+  const buone = imp.map(h => h.trim().toLowerCase()).filter(h => /^[0-9a-f]{64}$/.test(h));
+  if (!buone.length) return false;
+  return buone.indexOf(impronta(x)) >= 0;
+}
+function passwordOrgGiusta(p) {
+  if (passwordServizioGiusta(p)) return true;
+  const vera = accesso().org;
+  return !!vera && String(p || '').trim() === vera;
+}
+
+/** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
+const CAMPI_RADUNO = [['titolo', 'Titolo'], ['argomento', 'Argomento del seminario'], ['dal', 'Dal'], ['al', 'Al'], ['ritrovo', 'Ritrovo'], ['posto', 'Posto'], ['mappa', 'Link mappa'],
+  ['indirizzo', 'Indirizzo e come arrivare'], ['accessibilita', 'Accessibilità'], ['note', 'Note per chi partecipa'], ['cosaportare', 'Cosa portare'],
+  ['pasti', 'Pasti'], ['quota', 'Spesa a testa'],
+  ['parola', "Parola d'accesso"], ['email', 'Email di chi organizza'], ['whatsapp', 'WhatsApp']];
+const CAMPI_DATA = ['dal', 'al'];
+
+function datiRaduno(codice) {
+  if (!codiceGiusto(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const d = {};
+  CAMPI_RADUNO.forEach(([k, riga]) => {
+    const x = voceRaduno(riga);
+    d[k] = CAMPI_DATA.includes(k) ? dataIso(x) : String(x == null ? '' : x).trim();
+  });
+  d.whatsapp = /^no/i.test(d.whatsapp) ? 'no' : 'sì';
+  d.spente = schedeSpente();
+  if (!valoriRaduno().some(r => String(r[0]).trim() === 'Spesa a testa')) d.quota = SPESA_INIZIALE;
+  // tutte le voci del foglio (tranne le segrete): la pagina può leggere una voce nuova da qui
+  d.id = String(voceRaduno('ID ritiro') || '');
+  d.tutto = {};
+  valoriRaduno().slice(1).forEach(x => { const k = String(x[0]).trim(); if (k && !RADUNO_SEGRETE.test(k))
+    d.tutto[k] = x[1] instanceof Date ? dataIso(x[1]) : String(x[1] == null ? '' : x[1]).trim(); });
+  return { ok: true, v: VERSIONE, dati: d };
+}
+
+function scriviVoce(rad, chiave, valore) {
+  _rad = null;
+  const v = rad.getDataRange().getValues();
+  const i = v.findIndex(r => String(r[0]).trim() === chiave);
+  if (i >= 0) rad.getRange(i + 1, 2).setValue(valore); else rad.appendRow([chiave, valore]);
+}
+
+function salvaRaduno(d) {
+  if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const x = d.dati || {}, t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
+  const parola = t(x.parola, 60);
+  if (!parola) return { ok: false, errore: "Serve una parola d'accesso per il ritiro: senza, la pagina sarebbe aperta a tutti." };
+  if (parola === passwordOrg()) return { ok: false, errore: "La parola d'accesso del ritiro deve essere diversa dalla password organizzatore." };
+  for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
+  if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
+  if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
+  const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO);
+  CAMPI_RADUNO.forEach(([k, riga]) => {
+    let val = (k === 'aperte' || k === 'whatsapp') ? (/^no/i.test(String(x[k] || '')) ? 'no' : 'sì')
+      : k === 'parola' ? parola : t(x[k], /indirizzo|accessibilita|note|mappa|cosaportare|argomento/.test(k) ? 1000 : 200);
+    if (k === 'pasti') val = val.split(',').map(s => s.trim()).filter(Boolean).join(', ');
+    scriviVoce(rad, riga, val);
+  });
+  const spente = SCHEDE.filter(([k]) => (x.spente || []).includes(k));
+  scriviVoce(rad, 'Schede disattivate', spente.map(z => z[1]).join(', '));
+  const q = quandoEDove({ 'Dal': x.dal, 'Al': x.al, 'Posto': x.posto });
+  if (q) scriviVoce(rad, 'Quando e dove', q);
+  // voci aggiuntive che la pagina manda in dati.tutto e che qui non sono elencate: si scrivono
+  // comunque (tranne le segrete), così un campo nuovo non obbliga a reincollare questo codice.
+  const note = CAMPI_RADUNO.map(z => z[1]).concat(['Schede disattivate', 'Quando e dove', 'Sezioni nascoste']);
+  if (x.tutto) Object.keys(x.tutto).forEach(k => { k = String(k).trim();
+    if (k && !RADUNO_SEGRETE.test(k) && !RADUNO_FISSE.test(k) && note.indexOf(k) < 0) scriviVoce(rad, k, String(x.tutto[k] == null ? '' : x.tutto[k]).slice(0, 2000)); });
+  idRitiro(); aggiornaRitiro();
+  return { ok: true, v: VERSIONE, dati: datiRaduno(d.codice).dati, info: info() };
+}
+
+/** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
+const SCHEDE = [['i', 'Iscrizione e informazioni'], ['p', 'Passaggi auto'], ['c', 'La cambusa'], ['d', 'Dispensa'], ['r', 'Gestione ritiro']];
+function leggiSpente(testo) {
+  const t = String(testo || '').toLowerCase().replace(/raduno/g, 'ritiro');   // vecchi nomi: Raduno, Organizzazione raduno
+  return SCHEDE.filter(([k, nome]) => t.split(',').some(x => { x = x.trim(); return x.length >= 4 && (nome.toLowerCase().includes(x) || x.includes(nome.toLowerCase())); })).map(x => x[0]);
+}
+/** Sezioni del modulo d'iscrizione che l'amministratore può nascondere. Nel foglio: "Come mangi, Altro da sapere". */
+const SEZIONI = [['persone', 'Ai pasti siete in'], ['alim', 'Come mangi'], ['intol', 'Intolleranze o allergie'], ['note', 'Altro da sapere'], ['tutto', 'Ci sei per tutto il seminario']];
+function leggiSezioni(testo) {
+  const t = String(testo || '').toLowerCase().split(',').map(x => x.trim()).filter(x => x.length >= 4);
+  return SEZIONI.filter(([k, nome]) => t.includes(nome.toLowerCase())).map(x => x[0]);   // nomi esatti: "Come mangi" non deve prendere anche il titolo
+}
+function salvaSezioni(d) {
+  if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const n = SEZIONI.filter(([k]) => (d.nascoste || []).includes(k)).map(x => x[1]);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Sezioni nascoste', n.join(', '));
+  return { ok: true };
+}
+function schedeSpente() { return leggiSpente(voceRaduno('Schede disattivate')); }
+
+/** Cambio della password organizzatore: serve quella attuale. */
+function cambiaPasswordOrg(d) {
+  if (!passwordOrgGiusta(d.vecchia)) return { ok: false, errore: 'La password attuale non è giusta.' };
+  const nuova = String(d.nuova || '').trim();
+  if (nuova.length < 5) return { ok: false, errore: 'La nuova password deve avere almeno 5 caratteri.' };
+  if (nuova.toLowerCase() === String(voceRaduno("Parola d'accesso")).trim().toLowerCase())
+    return { ok: false, errore: "La password organizzatore deve essere diversa dalla parola d'accesso del ritiro." };
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password organizzatore', nuova);
+  return { ok: true };
+}
+
+/** "6–8 novembre 2026, Pian della Castagna" dalle voci Dal, Al e Posto (vuoto se mancano). */
+function quandoEDove(r) {
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const a = dataIso(r['Dal']), b = dataIso(r['Al']) || a, posto = String(r['Posto'] || '').trim();
+  if (!a && !posto) return '';
+  let quando = '';
+  if (a) {
+    const [y1, m1, g1] = a.split('-').map(Number), [y2, m2, g2] = b.split('-').map(Number);
+    if (a === b) quando = g1 + ' ' + MESI[m1 - 1] + ' ' + y1;
+    else if (y1 === y2 && m1 === m2) quando = g1 + '–' + g2 + ' ' + MESI[m1 - 1] + ' ' + y1;
+    else if (y1 === y2) quando = g1 + ' ' + MESI[m1 - 1] + ' – ' + g2 + ' ' + MESI[m2 - 1] + ' ' + y1;
+    else quando = g1 + ' ' + MESI[m1 - 1] + ' ' + y1 + ' – ' + g2 + ' ' + MESI[m2 - 1] + ' ' + y2;
+  }
+  return [quando, posto].filter(Boolean).join(', ');
+}
+
+/** Date dal foglio (oggetto Date o testo gg/mm/aaaa) in formato aaaa-mm-gg. */
+function dataIso(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Europe/Rome', 'yyyy-MM-dd');
+  const s = String(v || '').trim(), m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/.exec(s);
+  if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+function installaTimer() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'controlloGiornaliero')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('controlloGiornaliero').timeBased().everyDays(1).atHour(7).inTimezone('Europe/Rome').create();
+}
+
+/** Gira da solo ogni mattina. */
+function controlloGiornaliero() {
+  const ss = SpreadsheetApp.getActive(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
+  // archivi con dati sulla salute: via dopo 30 giorni
+  const limite = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
+  ss.getSheets().forEach(sh => {
+    const m = /^Archivio (\d{4}-\d{2}-\d{2})/.exec(sh.getName());
+    if (m && m[1] < limite && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
+}
+
+/** Email a chi organizza: totali, pasti scoperti, persone da sentire in privato. */
+function mandaRiepilogo() {
+  const a = String(voceRaduno('Email di chi organizza')).trim();
+  if (!a) return;
+  const I = info(), T = I.totali, R = I.raduno;
+  const righe = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().slice(1).filter(x => x[2]);
+  const delicati = righe.filter(x => /celiachia/.test(x[6]) || x[7] === 'tracce' || /altro/.test(x[6]) || String(x[8]).trim())
+    .map(x => '- ' + x[2] + ' (' + x[3] + '): ' + [x[6], x[7] === 'tracce' ? 'attenzione alle tracce' : '', String(x[8]).trim()]
+      .filter(Boolean).join(' · '));
+  const parziali = righe.filter(x => String(x[9]).split('|').filter(Boolean).length < R.pasti.length)
+    .map(x => '- ' + x[2] + ': solo ' + String(x[9]).split('|').join(', '));
+  const testo = [
+    'Riepilogo delle iscrizioni per ' + (R.titolo ? '"' + R.titolo + '"' : 'il ritiro') + ' (' + R.quando + ').', '',
+    'Iscrizioni: ' + I.iscritti + ' · Persone: ' + T.persone,
+    'Vegani ' + T.vegani + ' · Vegetariani ' + (T.vegetariani - T.vegani) + ' · Senza glutine ' + T.senzaGlutine +
+      ' (celiaci ' + T.celiaci + ') · Senza lattosio ' + T.senzaLattosio + ' · Frutta a guscio ' + T.fruttaGuscio +
+      ' · Carne ' + T.carne, '',
+    'DA SENTIRE IN PRIVATO', delicati.length ? delicati.join('\n') : '- nessuno', '',
+    'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
+    'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
+  ].join('\n');
+  MailApp.sendEmail(a, 'Il cerchio dei ritiri – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
+}
+
+/* ------------------------- menu dalla pagina ------------------------- */
+
+/** Uno schema di partenza: primo e secondo per ogni pasto, l'ultimo pasto con i resti. */
+function scheletroMenu(pasti) {
+  const r = [];
+  pasti.forEach((p, i) => {
+    if (i === pasti.length - 1 && pasti.length > 2) r.push([p, 'Resti', 'Si finisce quello che avanza', 'Tutti', '', '', '', 'approvato']);
+    else { r.push([p, 'Primo', '', '', '', '', '', '']); r.push([p, 'Secondo', '', '', '', '', '', '']); }
+  });
+  return r;
+}
+
+/* ------------------------- iscritti per le tendine ------------------------- */
+
+const normNome = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/** Solo per chi ha il Codice organizzatori: i nomi degli iscritti, per scegliere chi porta cosa e chi prepara i piatti. */
+function elencoIscritti(codice) {
+  if (!codiceGiusto(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const nomi = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().slice(1)
+    .map(r => String(r[2]).trim()).filter(Boolean);
+  return { ok: true, nomi: nomi.filter((n, i) => nomi.findIndex(m => normNome(m) === normNome(n)) === i).sort() };
+}
+
+/** Sostituisce Menu e Da portare con quanto arriva dalla pagina (solo con il Codice organizzatori).
+ *  Qui chi organizza approva i piatti proposti e aggiunge alla tabella gli ingredienti nuovi. */
+function salvaMenu(d) {
+  if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  aggiungiIngredienti(d.nuovi);
+  const tab = leggiIngredienti();
+  const menu = (d.menu || []).slice(0, 150).map(m => rigaMenu(m, tab, m.stato === 'da approvare' ? 'da approvare' : 'approvato'))
+    .filter(r => r[0]);
+  const portare = (d.portare || []).slice(0, 150).map(v => [t(v.cosa, 80), t(v.chi, 60)]).filter(r => r[0]);
+  const ss = SpreadsheetApp.getActive();
+  [[F_MENU, menu, INTEST_MENU.length], [F_PORTARE, portare, 2]].forEach(([nome, righe, col]) => {
+    const sh = ss.getSheetByName(nome);
+    if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+    if (righe.length) sh.getRange(2, 1, righe.length, col).setValues(righe);
+  });
+  formattaMenu(ss.getSheetByName(F_MENU));
+  return { ok: true, info: info() };
+}
+
+/** Una riga del foglio Menu, con la proposta automatica calcolata qui. */
+function rigaMenu(m, tab, stato) {
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  const ingr = t(m.ingredienti, 400), c = ingr ? classifica(ingr, tab) : null;
+  return [t(m.pasto, 60), t(m.portata, 40), t(m.piatto, 100), t(m.chi, 60),
+    (m.adatto || []).filter(x => SIGLE.includes(x)).join(' '), ingr,
+    testoProposta(c), t(m.piatto, 100) ? stato : ''];
+}
+
+/** Un partecipante propone un piatto: va nel Menu "da approvare". Basta la parola d'accesso. */
+function proponi(d) {
+  const R = leggiRaduno(), t = (s, n) => String(s || '').trim().slice(0, n);
+  if (!R.pasti.includes(d.pasto)) return { ok: false, errore: 'Scegli un pasto.' };
+  if (!t(d.piatto, 100) || !t(d.chi, 60)) return { ok: false, errore: 'Servono il piatto e chi lo prepara.' };
+  if (!t(d.ingredienti, 400) && !(d.adatto || []).length) return { ok: false, errore: 'Scrivi gli ingredienti, o almeno segna le sigle.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_MENU), v = sh.getDataRange().getValues();
+  if (v.filter(x => /^da/i.test(String(x[7] || ''))).length >= 60) return { ok: false, errore: 'Troppe proposte in attesa: scrivi a chi organizza.' };
+  const riga = rigaMenu(d, leggiIngredienti(), 'da approvare');
+  // lo stesso piatto per lo stesso pasto non entra due volte (doppio invio, pagina rimasta indietro…)
+  const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const gia = v.findIndex((x, k) => k > 0 && String(x[0]).trim() === d.pasto && norm(x[2]) === norm(riga[2]));
+  if (gia > 0) {
+    const inAttesa = /^da/i.test(String(v[gia][7] || ''));
+    if (inAttesa) { riga[1] = v[gia][1]; sh.getRange(gia + 1, 1, 1, riga.length).setValues([riga]); }
+    return { ok: true, gia: inAttesa ? 'aggiornato' : 'approvato', info: info() };
+  }
+  const port = String(d.portata || '').trim().toLowerCase();
+  // prima prova a riempire un posto libero dello stesso pasto e della stessa portata
+  let i = v.findIndex((x, k) => k > 0 && String(x[0]).trim() === d.pasto && !String(x[2]).trim() && String(x[1]).trim().toLowerCase() === port);
+  if (i > 0) { riga[1] = v[i][1]; sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); }
+  else {
+    let ultima = -1; v.forEach((x, k) => { if (k > 0 && String(x[0]).trim() === d.pasto) ultima = k; });
+    if (!riga[1]) riga[1] = 'Piatto';
+    if (ultima > 0) { sh.insertRowAfter(ultima + 1); sh.getRange(ultima + 2, 1, 1, riga.length).setValues([riga]); }
+    else sh.appendRow(riga);
+  }
+  formattaMenu(sh);
+  const a = String(voceRaduno('Email di chi organizza')).trim();
+  if (a) try {
+    MailApp.sendEmail(a, 'Cambusa – piatto da approvare: ' + riga[2],
+      riga[3] + ' propone "' + riga[2] + '" per ' + riga[0] + '.\nIngredienti: ' + (riga[5] || '-') +
+      '\nSigle indicate: ' + (riga[4] || '-') + '\nProposta automatica: ' + (riga[6] || '-') +
+      '\n\nPer approvarlo: Il cerchio dei ritiri → La cambusa → Modifica e approva il menu.');
+  } catch (e) {}
+  return { ok: true, info: info() };
+}
+
+/** Un partecipante si segna (o si toglie) per portare qualcosa di "Da portare"; può anche aggiungere una voce nuova.
+ *  Basta la parola d'accesso, senza approvazione: chi organizza può sempre correggere. */
+function porto(d) {
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  const cosa = t(d.cosa, 80), nome = t(d.nome, 60).replace(/[,+]/g, ' ').trim();
+  if (!cosa || !nome) return { ok: false, errore: 'Servono la cosa da portare e il tuo nome.' };
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PORTARE), v = sh.getDataRange().getValues();
+  const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const parti = x => String(x || '').split(/\s*(?:,|\+)\s*/).map(s => s.trim()).filter(Boolean);
+  const i = v.findIndex((r, k) => k > 0 && norm(r[0]) === norm(cosa));
+  if (i < 0) {
+    if (d.togli) return { ok: true, info: info() };
+    if (v.length > 150) return { ok: false, errore: "L'elenco è già lungo: scrivi a chi organizza." };
+    sh.appendRow([cosa, nome]);
+  } else {
+    const chi = parti(v[i][1]).filter(x => norm(x) !== norm(nome));
+    if (!d.togli) chi.push(nome);
+    sh.getRange(i + 1, 2).setValue(chi.join(', '));
+  }
+  return { ok: true, info: info() };
+}
+
+/* ------------------------- passaggi in macchina ------------------------- */
+
+/** Il foglio Passaggi: se manca (foglio preparato con una versione precedente) lo crea. */
+function foglioPassaggi() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_PASS);
+  if (!sh) {
+    sh = ss.insertSheet(F_PASS);
+    sh.getRange(1, 1, 1, INTEST_PASS.length).setValues([INTEST_PASS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A:K').setNumberFormat('@'); // i numeri di telefono restano testo (lo 0 e il + non spariscono)
+  } else {
+    if (String(sh.getRange(1, 14).getValue()).trim() !== 'Mappa') sh.getRange(1, 14).setValue('Mappa').setFontWeight('bold');   // colonna aggiunta il 18/12/2026
+    colonnaIn(sh, INTEST_PASS);   // colonna Email (3.0)
+  }
+  return sh;
+}
+
+const testoCella = v => v instanceof Date ? Utilities.formatDate(v, 'Europe/Rome', 'dd/MM HH:mm') : String(v == null ? '' : v).trim();
+/** Il codice di una riga: quello scritto, oppure (righe aggiunte a mano nel foglio) "r" + numero di riga. */
+const idPassaggio = (x, i) => testoCella(x[0]) || ('r' + (i + 1));
+const trattaDi = v => { const s = testoCella(v).toLowerCase(); return TRATTE.includes(s) ? s : (/^and/.test(s) ? 'andata' : /^rit/.test(s) ? 'ritorno' : 'andata e ritorno'); };
+/** "Anna, Luca (andata), Marta (ritorno)" → [{nome, tratta}] */
+function leggiPasseggeri(s) {
+  return testoCella(s).split(/\s*,\s*/).filter(Boolean).map(p => {
+    const m = /^(.*?)\s*\((andata|ritorno)\)$/i.exec(p);
+    return m ? { nome: m[1].trim(), tratta: m[2].toLowerCase() } : { nome: p, tratta: 'andata e ritorno' };
+  }).filter(p => p.nome);
+}
+const scriviPasseggeri = l => l.map(p => p.nome + (p.tratta === 'andata e ritorno' ? '' : ' (' + p.tratta + ')')).join(', ');
+const vaA = t => t !== 'ritorno', vaR = t => t !== 'andata';
+/** posti occupati all'andata e al ritorno */
+function occupati(l) { return { andata: l.filter(p => vaA(p.tratta)).length, ritorno: l.filter(p => vaR(p.tratta)).length }; }
+
+/** Per la pagina: tutto tranne la Chiave (serve a chi l'ha scritto per cambiarlo). */
+function leggiPassaggi() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PASS);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().map((x, i) => [x, i]).slice(1).filter(([x]) => testoCella(x[2]))
+    .map(([x, i]) => ({ id: idPassaggio(x, i), tipo: /^cerc/i.test(testoCella(x[1])) ? 'cerco' : 'offro', nome: testoCella(x[2]),
+      contatto: testoCella(x[3]), da: testoCella(x[4]), tratta: trattaDi(x[5]), andata: testoCella(x[6]), ritorno: testoCella(x[7]),
+      posti: Math.min(9, Math.max(1, parseInt(x[8], 10) || 1)), note: testoCella(x[9]), passeggeri: leggiPasseggeri(x[10]),
+      mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '', email: testoCella(x[14]) }));
+}
+
+/** Chi l'ha scritto (con la sua chiave) o l'amministratore (password organizzatore) può cambiarlo o toglierlo. */
+function puoCambiare(riga, d) {
+  return (!!testoCella(riga[11]) && String(d.chiave || '') === testoCella(riga[11])) || codiceGiusto(d.codiceOrg);
+}
+
+/** Offro / cerco un passaggio: nuovo, oppure modifica di uno già scritto. Basta la parola d'accesso. */
+function salvaPassaggio(d) {
+  const t = (s, n) => String(s || '').trim().slice(0, n);
+  const tipo = d.tipo === 'cerco' ? 'cerco' : 'offro';
+  const nome = t(d.nome, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email, da = t(d.da, 80);
+  if (!nome || !da) return { ok: false, errore: 'Servono il nome e da dove parti.' };
+  const errC = erroreContatto(d.contatto, d.email);
+  if (errC) return { ok: false, errore: errC };
+  const tratta = TRATTE.includes(d.tratta) ? d.tratta : 'andata e ritorno';
+  const posti = Math.min(9, Math.max(1, parseInt(d.posti, 10) || 1));
+  const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
+  let i = d.id ? v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id)) : -1;
+  if (d.id && i < 1) return { ok: false, errore: 'Questo passaggio non c\'è più: forse è stato tolto.', info: info() };
+  let id, chiave, pass = [];
+  if (i > 0) {
+    if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi cambiare solo i passaggi scritti da te, da questo telefono.' };
+    id = idPassaggio(v[i], i); chiave = testoCella(v[i][11]) || Utilities.getUuid().slice(0, 12);
+    pass = tipo === 'offro' ? leggiPasseggeri(v[i][10]).filter(p => (tratta === 'andata e ritorno') || p.tratta === 'andata e ritorno' || p.tratta === tratta)
+      .map(p => tratta === 'andata e ritorno' ? p : { nome: p.nome, tratta: tratta }) : [];
+    const o = occupati(pass);
+    if (tipo === 'offro' && Math.max(o.andata, o.ritorno) > posti)
+      return { ok: false, errore: 'Hai già ' + Math.max(o.andata, o.ritorno) + ' persone a bordo: metti almeno ' + Math.max(o.andata, o.ritorno) + ' posti.' };
+  } else {
+    if (v.length > 150) return { ok: false, errore: "L'elenco dei passaggi è già lungo: scrivi a chi organizza." };
+    id = Utilities.getUuid().slice(0, 8); chiave = Utilities.getUuid().slice(0, 12);
+  }
+  const riga = [id, tipo, nome, contatto, da, tratta, vaA(tratta) ? t(d.andata, 80) : '', vaR(tratta) ? t(d.ritorno, 80) : '',
+    posti, t(d.note, 300), scriviPasseggeri(pass), chiave, new Date(),
+    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email];
+  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
+  else sh.appendRow(riga);
+  return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
+}
+
+function togliPassaggio(d) {
+  const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
+  const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
+  if (i < 1) return { ok: true, info: info() };
+  if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te, da questo telefono.' };
+  sh.deleteRow(i + 1);
+  return { ok: true, info: info() };
+}
+
+/** Salgo (o scendo) su un passaggio offerto. Come "Lo porto io": basta il nome. */
+function sali(d) {
+  const sh = foglioPassaggi(), v = sh.getDataRange().getValues();
+  const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
+  if (i < 1) return { ok: false, errore: 'Questo passaggio non c\'è più: forse è stato tolto.', info: info() };
+  if (/^cerc/i.test(testoCella(v[i][1]))) return { ok: false, errore: 'Questa è una richiesta, non un passaggio offerto.' };
+  const nome = String(d.nome || '').trim().slice(0, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!nome) return { ok: false, errore: 'Serve il tuo nome.' };
+  const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const pass = leggiPasseggeri(v[i][10]).filter(p => norm(p.nome) !== norm(nome));
+  if (!d.togli) {
+    const offerta = trattaDi(v[i][5]);
+    const tratta = offerta !== 'andata e ritorno' ? offerta : (TRATTE.includes(d.tratta) ? d.tratta : 'andata e ritorno');
+    const posti = Math.max(1, parseInt(v[i][8], 10) || 1), o = occupati(pass);
+    if (vaA(tratta) && o.andata >= posti) return { ok: false, errore: 'All\'andata non ci sono più posti liberi.', info: info() };
+    if (vaR(tratta) && o.ritorno >= posti) return { ok: false, errore: 'Al ritorno non ci sono più posti liberi.', info: info() };
+    pass.push({ nome: nome, tratta: tratta });
+  }
+  sh.getRange(i + 1, 11).setValue(scriviPasseggeri(pass));
+  return { ok: true, info: info() };
+}
+
+/* ------------------------- ingredienti ------------------------- */
+
+function testoProposta(c) {
+  if (!c) return '';
+  return (c.sig.join(' ') || 'nessuna sigla') + (c.ignoti.length ? ' · non riconosciuti: ' + c.ignoti.join(', ') : '') +
+    (c.dubbi.length ? ' · da controllare: ' + c.dubbi.join(', ') : '');
+}
+
+function leggiIngredienti() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ING);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(x => String(x[0]).trim())
+    .map(x => ({ nome: String(x[0]).trim(), altri: String(x[1]), tipo: String(x[2]).trim().toLowerCase(),
+      glutine: ingSiNo(x[3]), lattosio: ingSiNo(x[4]) }));
+}
+
+/** Ingredienti nuovi classificati da chi organizza (dalla pagina): finiscono in fondo alla tabella. */
+function aggiungiIngredienti(nuovi) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ING);
+  if (!sh || !nuovi || !nuovi.length) return;
+  const gia = leggiIngredienti().map(x => ingTok(x.nome).join(' '));
+  const TIPI = ['vegano', 'vegetariano', 'caglio animale', 'pesce', 'carne'];
+  nuovi.slice(0, 50).forEach(n => {
+    const nome = String(n.nome || '').trim().slice(0, 60), k = ingTok(nome).join(' ');
+    if (!k || gia.includes(k) || !TIPI.includes(n.tipo)) return;
+    sh.appendRow([nome, '', n.tipo, ingSiNo(n.glutine), ingSiNo(n.lattosio), 'aggiunto dalla pagina']);
+    gia.push(k);
+  });
+}
+
+/** Su Google: Stato colorato (verde approvato, giallo da approvare). */
+function formattaMenu(sh) {
+  try {
+    const n = Math.max(sh.getMaxRows() - 1, 1);
+    const r = sh.getRange(2, 8, n, 1);
+    sh.setConditionalFormatRules([
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('approvato').setBackground('#d9ead3').setFontColor('#1a2d23').setRanges([r]).build(),
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('da approvare').setBackground('#fff2cc').setFontColor('#6b4a00').setRanges([r]).build()
+    ]);
+  } catch (e) { /* nel foglio locale queste cose non ci sono */ }
+}
+
+/** Ricalcola la colonna "Proposta automatica" (anche da sola, quando cambi ingredienti o tabella). */
+function ricalcolaMenu() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_MENU);
+  if (!sh || sh.getLastRow() < 2) return;
+  const tab = leggiIngredienti(), v = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues();
+  sh.getRange(2, 7, v.length, 1).setValues(v.map(x => {
+    const c = String(x[0]).trim() ? classifica(x[0], tab) : null;
+    return [testoProposta(c)];
+  }));
+}
+
+function onEdit(e) {
+  svuotaCache();   // modifica a mano nel foglio: la pagina deve vederla subito
+  const n = e && e.range && e.range.getSheet().getName();
+  if (n === F_ING || (n === F_MENU && e.range.getColumn() <= 6 && e.range.getLastColumn() >= 6)) ricalcolaMenu();
+}
+
+/* ---------- classificazione dei piatti dagli ingredienti ---------- */
+const ING_STOP = ['di','del','dello','della','dei','degli','delle','d','al','allo','alla','ai','agli','alle','a','in','da','e','con','il','lo','la','l','i','gli','le','un','una','uno','per','q','b','qb','g','gr','kg','ml','cl','l'];
+function ingTok(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/)
+    .filter(w => w && ING_STOP.indexOf(w) < 0 && !/^\d+$/.test(w)).map(w => w.length > 3 ? w.replace(/[aeiou]$/, '') : w);
+}
+function ingSiNo(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (/^(s|x|y)/.test(s)) return 'sì';
+  if (/^(c|\?|forse|dip)/.test(s)) return 'controlla';
+  return 'no';
+}
+/** Dal testo degli ingredienti e dalla tabella Ingredienti: sigle proposte, cosa le esclude, ingredienti sconosciuti. */
+function classifica(testo, tabella) {
+  const RANGO = { vegano: 0, vegetariano: 1, 'caglio animale': 1, pesce: 2, carne: 3 };
+  const voci = [];
+  (tabella || []).forEach(t => {
+    if (!(String(t.tipo).trim().toLowerCase() in RANGO)) return;
+    [t.nome].concat(String(t.altri || '').split(',')).forEach(n => { const k = ingTok(n); if (k.length) voci.push({ k: k, t: t }); });
+  });
+  voci.sort((a, b) => b.k.length - a.k.length);
+  const pezzi = String(testo || '').split(/[,;\n+\/]|\s+e\s+|\s+con\s+/i).map(s => s.trim()).filter(Boolean);
+  const trovati = [], ignoti = [];
+  pezzi.forEach(p => {
+    const tk = ingTok(p); if (!tk.length) return;
+    const usato = tk.map(() => false); let ok = false;
+    voci.forEach(v => {
+      for (let i = 0; i + v.k.length <= tk.length; i++) {
+        if (v.k.every((w, j) => tk[i + j] === w && !usato[i + j])) { v.k.forEach((_, j) => usato[i + j] = true); trovati.push({ t: v.t, p: p }); ok = true; }
+      }
+    });
+    if (!ok) ignoti.push(p);
+  });
+  if (!trovati.length && !ignoti.length) return null;
+  const via = { VG: [], V: [], GF: [], SL: [] }, forse = { GF: [], SL: [] }, dubbi = [];
+  let carne = false, pesce = false;
+  const metti = (k, n) => { if (via[k].indexOf(n) < 0) via[k].push(n); };
+  trovati.forEach(x => {
+    const t = x.t, n = x.p, r = RANGO[String(t.tipo).trim().toLowerCase()];
+    if (r >= 1) metti('VG', n);
+    if (String(t.tipo).trim().toLowerCase() === 'caglio animale' && dubbi.indexOf(n + ' (caglio animale)') < 0) dubbi.push(n + ' (caglio animale)');
+    if (r >= 2) metti('V', n);
+    if (r === 2) pesce = true;
+    if (r === 3) carne = true;
+    const g = ingSiNo(t.glutine), l = ingSiNo(t.lattosio);
+    if (g !== 'no') { metti('GF', n); if (g === 'controlla' && forse.GF.indexOf(n) < 0) forse.GF.push(n);
+      if (g === 'controlla' && dubbi.indexOf(n + ' (glutine)') < 0) dubbi.push(n + ' (glutine)'); }
+    if (l !== 'no') { metti('SL', n); if (l === 'controlla' && forse.SL.indexOf(n) < 0) forse.SL.push(n);
+      if (l === 'controlla' && dubbi.indexOf(n + ' (lattosio)') < 0) dubbi.push(n + ' (lattosio)'); }
+  });
+  const sig = [];
+  ['VG', 'V', 'GF', 'SL'].forEach(k => { if (!ignoti.length && !via[k].length) sig.push(k); });
+  if (carne) sig.push('C');
+  if (pesce) sig.push('P');
+  // "certi": esclusi da un ingrediente sicuro, non da uno da controllare sull'etichetta
+  const certi = {};
+  Object.keys(via).forEach(k => certi[k] = via[k].filter(n => !(forse[k] || []).includes(n) ||
+    trovati.some(x => x.p === n && ingSiNo(k === 'GF' ? x.t.glutine : x.t.lattosio) === 'sì')));
+  return { sig: sig, via: via, certi: certi, ignoti: ignoti, dubbi: dubbi };
+}
+/* Tabella di partenza. Fonti: AIC e ASL (alimenti permessi / a rischio / vietati per celiaci), Reg. UE 1169/2011 all. II,
+   disciplinari DOP per il caglio. "controlla" = dipende dal prodotto: leggere l'etichetta (per il glutine: "senza glutine" o Spiga Barrata). */
+const INGREDIENTI_BASE = [
+  ['Ingrediente', 'Altri nomi', 'Tipo', 'Glutine', 'Lattosio', 'Note'],
+  // cereali e farine
+  ['Riso', 'riso integrale, riso basmati, riso arborio, riso carnaroli, riso venere', 'vegano', 'no', 'no', ''],
+  ['Pasta', 'spaghetti, penne, fusilli, rigatoni, tagliatelle, lasagne, orecchiette, maccheroni, pasta integrale', 'vegano', 'sì', 'no', 'quella all\'uovo è vegetariana: scrivi "pasta all\'uovo"'],
+  ['Pasta all\'uovo', 'tagliatelle all\'uovo, pappardelle, tortellini, ravioli', 'vegetariano', 'sì', 'controlla', 'la pasta ripiena ha spesso formaggio o carne: scrivi anche il ripieno'],
+  ['Pasta senza glutine', 'pasta di riso, pasta di mais, pasta di legumi, pasta di grano saraceno, pasta di quinoa', 'vegano', 'controlla', 'no', 'idonea solo con la scritta "senza glutine" (AIC)'],
+  ['Farina', 'farina 00, farina 0, farina integrale, farina di grano, farina di frumento, semola, semola rimacinata, farina di farro', 'vegano', 'sì', 'no', ''],
+  ['Farina di riso', 'farina di mais, farina di ceci, farina di grano saraceno, farina di castagne, maizena, amido di mais', 'vegano', 'no', 'no', 'farine di cereali senza glutine (AIC); attenzione alle contaminazioni nei mulini'],
+  ['Fecola', 'fecola di patate, amido, tapioca', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  ['Pane', 'pane integrale, pangrattato, crostini, grissini, crackers, piadina, focaccia, fette biscottate, pizza, impasto per pizza', 'vegano', 'sì', 'no', 'alcuni pani hanno latte o strutto'],
+  ['Pane senza glutine', 'crackers senza glutine, grissini senza glutine', 'vegano', 'no', 'controlla', ''],
+  ['Gallette', 'gallette di riso, gallette di mais, fiocchi di mais, cornflakes, popcorn', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  ['Cous cous', 'couscous, bulgur, frik', 'vegano', 'sì', 'no', ''],
+  ['Farro', 'orzo, segale, kamut, spelta, triticale, frumento, grano duro, grano tenero', 'vegano', 'sì', 'no', ''],
+  ['Malto', 'malto d\'orzo, estratto di malto, orzo solubile', 'vegano', 'sì', 'no', ''],
+  ['Avena', 'fiocchi d\'avena, crusca d\'avena', 'vegano', 'controlla', 'no', 'per AIC va bene solo se in etichetta c\'è "senza glutine"'],
+  ['Seitan', '', 'vegano', 'sì', 'no', 'è glutine di frumento'],
+  ['Grano saraceno', 'quinoa, miglio, amaranto, teff, sorgo', 'vegano', 'no', 'no', 'permessi per AIC'],
+  ['Mais', 'polenta, farina di polenta', 'vegano', 'no', 'no', 'la polenta pronta è a rischio'],
+  ['Patate', 'patata, patate dolci, manioca', 'vegano', 'no', 'no', 'surgelate, prefritte o purè istantaneo sono a rischio'],
+  ['Patatine', 'patatine fritte, chips, purè istantaneo, purè in fiocchi', 'vegano', 'controlla', 'controlla', ''],
+  ['Gnocchi', 'gnocchi di patate', 'vegetariano', 'sì', 'no', 'spesso con uovo'],
+  // verdure, legumi, frutta
+  ['Verdure', 'verdura, ortaggi, insalata, verdure di stagione, minestrone', 'vegano', 'no', 'no', 'minestrone surgelato o pronto: controlla'],
+  ['Zucca', 'zucchine, zucchina, melanzane, peperoni, carote, sedano, finocchi, broccoli, cavolfiore, cavolo, verza, cavolo nero, spinaci, bietole, porri, carciofi, rape, radicchio, pomodorini, cetrioli, asparagi, fagiolini, rucola, lattuga', 'vegano', 'no', 'no', 'il sedano è un allergene (Reg. UE 1169/2011)'],
+  ['Cipolla', 'cipolle, scalogno, aglio, cipollotto', 'vegano', 'no', 'no', ''],
+  ['Pomodoro', 'pomodori, passata, passata di pomodoro, pelati, polpa di pomodoro, concentrato di pomodoro, sugo di pomodoro', 'vegano', 'no', 'no', ''],
+  ['Funghi', 'fungo, champignon, porcini, funghi secchi', 'vegano', 'no', 'no', ''],
+  ['Olive', 'capperi, olive nere, olive verdi', 'vegano', 'no', 'no', ''],
+  ['Legumi', 'fagioli, ceci, lenticchie, piselli, pisellini, fave, cicerchie, edamame, fagioli borlotti, fagioli cannellini, fagioli neri', 'vegano', 'no', 'no', 'permessi tal quali; zuppe pronte a rischio'],
+  ['Lupini', 'farina di lupini', 'vegano', 'no', 'no', 'allergene (Reg. UE 1169/2011)'],
+  ['Tofu', 'tempeh', 'vegano', 'controlla', 'no', 'a rischio per AIC, soprattutto se aromatizzato'],
+  ['Salsa di soia', 'shoyu', 'vegano', 'sì', 'no', 'la salsa di soia classica contiene frumento'],
+  ['Tamari', 'salsa tamari, miso', 'vegano', 'controlla', 'no', 'spesso senza glutine, ma va letta l\'etichetta'],
+  ['Frutta', 'mele, pere, arance, mandarini, banane, kiwi, frutti di bosco, uva, uvetta, datteri, fichi secchi, castagne, limoni', 'vegano', 'no', 'no', ''],
+  ['Marmellata', 'confettura, composta di frutta', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  ['Frutta secca', 'noci, mandorle, nocciole, pinoli, anacardi, pistacchi, noci pecan, noci brasiliane, noci di macadamia', 'vegano', 'no', 'no', 'frutta a guscio: allergene'],
+  ['Arachidi', 'noccioline, burro di arachidi', 'vegano', 'no', 'no', 'allergene (Reg. UE 1169/2011)'],
+  ['Semi', 'semi di girasole, semi di zucca, semi di lino, semi di chia, semi di papavero', 'vegano', 'no', 'no', ''],
+  ['Sesamo', 'tahina, semi di sesamo, gomasio', 'vegano', 'no', 'no', 'allergene (Reg. UE 1169/2011)'],
+  ['Hummus', '', 'vegano', 'controlla', 'no', 'quello comprato va letto in etichetta'],
+  // sostituti vegetali
+  ['Latte vegetale', 'latte di soia, latte di riso, latte di mandorla, bevanda vegetale, bevanda di soia, bevanda di riso', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  ['Latte di avena', 'bevanda di avena', 'vegano', 'controlla', 'no', ''],
+  ['Latte di cocco', 'cocco, panna di cocco, cocco rapé', 'vegano', 'no', 'no', ''],
+  ['Panna vegetale', 'panna di soia, crema vegetale', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  ['Formaggio vegano', 'formaggio vegetale', 'vegano', 'controlla', 'no', ''],
+  ['Margarina', '', 'vegetariano', 'controlla', 'controlla', 'a rischio per AIC; alcune contengono siero di latte'],
+  // condimenti
+  ['Olio', 'olio d\'oliva, olio extravergine, olio evo, olio di semi, olio di girasole', 'vegano', 'no', 'no', ''],
+  ['Sale', 'pepe, cannella, curcuma, paprika, cumino, zenzero, peperoncino, noce moscata, chiodi di garofano, zafferano, vaniglia', 'vegano', 'no', 'no', 'spezie singole permesse (AIC)'],
+  ['Curry', 'miscela di spezie, garam masala, insaporitore, preparato per arrosti', 'vegano', 'controlla', 'no', 'le miscele di spezie sono a rischio (AIC)'],
+  ['Erbe aromatiche', 'prezzemolo, basilico, rosmarino, salvia, timo, origano, menta, alloro, erba cipollina, maggiorana, aneto', 'vegano', 'no', 'no', ''],
+  ['Aceto', 'aceto di vino, succo di limone', 'vegano', 'no', 'no', 'aceto di vino permesso (AIC)'],
+  ['Aceto balsamico', 'aceto di mele, aceto di riso, aceto di malto', 'vegano', 'controlla', 'no', 'aceti di frutta e cereali sono a rischio (AIC)'],
+  ['Senape', 'mostarda', 'vegano', 'controlla', 'no', 'allergene (Reg. UE 1169/2011); a rischio per AIC'],
+  ['Ketchup', 'salsa barbecue', 'vegano', 'controlla', 'no', ''],
+  ['Maionese', '', 'vegetariano', 'controlla', 'no', 'quella fatta in casa con ingredienti permessi va bene'],
+  ['Brodo vegetale', 'dado vegetale, dado, estratto vegetale, granulare', 'vegano', 'controlla', 'controlla', 'a rischio per AIC; alcuni dadi hanno latte o carne'],
+  ['Lievito di birra', 'lievito fresco, lievito secco', 'vegano', 'no', 'no', ''],
+  ['Lievito madre', 'pasta madre, li.co.li', 'vegano', 'sì', 'no', 'è fatto con farina di frumento'],
+  ['Lievito per dolci', 'lievito chimico, bicarbonato, cremor tartaro', 'vegano', 'controlla', 'no', 'a rischio per AIC'],
+  // dolci e bevande
+  ['Zucchero', 'zucchero di canna, zucchero bianco, sciroppo d\'acero, malto di riso, sciroppo d\'agave', 'vegano', 'no', 'no', 'zucchero permesso (AIC)'],
+  ['Miele', '', 'vegetariano', 'no', 'no', 'non è vegano'],
+  ['Cioccolato', 'cacao, cacao amaro, cioccolato fondente, gocce di cioccolato', 'vegano', 'controlla', 'controlla', 'a rischio per AIC; il fondente spesso è vegano: leggi l\'etichetta'],
+  ['Cioccolato al latte', 'cioccolato bianco, crema spalmabile, crema alla nocciola, nutella', 'vegetariano', 'controlla', 'sì', ''],
+  ['Biscotti', 'torta, crostata, brioche, merendine, savoiardi, pan di spagna, frolla, pasta sfoglia', 'vegetariano', 'sì', 'controlla', ''],
+  ['Gelato', 'sorbetto', 'vegetariano', 'controlla', 'controlla', 'a rischio per AIC'],
+  ['Caffè', 'tè, tisana, orzo in tazza', 'vegano', 'no', 'no', 'l\'orzo contiene glutine: scrivilo come "orzo"'],
+  ['Birra', '', 'vegano', 'sì', 'no', 'le birre di malto d\'orzo o frumento sono vietate (AIC)'],
+  ['Vino', 'vino bianco, vino rosso, spumante, marsala, grappa, rum', 'vegano', 'no', 'no', 'alcuni vini sono chiarificati con albume, caseina o colla di pesce: per i vegani stretti serve un vino certificato vegano'],
+  // derivati animali
+  ['Uova', 'uovo, tuorlo, albume', 'vegetariano', 'no', 'no', 'allergene (Reg. UE 1169/2011)'],
+  ['Latte', 'latte intero, latte parzialmente scremato, latte vaccino, latte di capra', 'vegetariano', 'no', 'sì', 'latte aromatizzato o in polvere: a rischio glutine'],
+  ['Latte senza lattosio', 'latte delattosato, yogurt senza lattosio', 'vegetariano', 'no', 'no', ''],
+  ['Burro', 'burro chiarificato, ghee', 'vegetariano', 'no', 'sì', ''],
+  ['Panna', 'panna da cucina, panna fresca, panna da montare', 'vegetariano', 'controlla', 'sì', 'panna fresca permessa; panna da cucina condita a rischio (AIC)'],
+  ['Yogurt', 'yogurt bianco, yogurt greco, kefir', 'vegetariano', 'no', 'sì', 'yogurt alla frutta o ai cereali: a rischio glutine'],
+  ['Ricotta', 'mascarpone, robiola, stracchino, crescenza, fiocchi di latte', 'vegetariano', 'no', 'sì', ''],
+  ['Formaggio', 'mozzarella, fontina, scamorza, provola, feta, burrata, caprino, asiago, taleggio, emmental, brie, fonduta', 'vegetariano', 'no', 'sì', 'molti formaggi usano caglio animale: chi è vegetariano stretto va sentito'],
+  ['Formaggio spalmabile', 'formaggio fuso, sottilette, formaggio a fette, philadelphia', 'vegetariano', 'controlla', 'sì', 'a rischio per AIC'],
+  ['Parmigiano', 'parmigiano reggiano, grana, grana padano, pecorino, pecorino romano, gorgonzola', 'caglio animale', 'no', 'no', 'il disciplinare DOP impone caglio di vitello; stagionato, è naturalmente senza lattosio'],
+  ['Besciamella', '', 'vegetariano', 'sì', 'sì', ''],
+  ['Pesto', 'pesto alla genovese', 'caglio animale', 'no', 'controlla', 'contiene parmigiano e pecorino'],
+  // pesce e carne
+  ['Pesce', 'tonno, salmone, merluzzo, baccalà, acciughe, alici, sgombro, orata, branzino, trota, sardine, colla di pesce', 'pesce', 'no', 'no', 'allergene (Reg. UE 1169/2011)'],
+  ['Pesce impanato', 'bastoncini di pesce, surimi, pesce in scatola condito', 'pesce', 'controlla', 'controlla', 'impanato vietato, surimi a rischio (AIC)'],
+  ['Frutti di mare', 'gamberi, gamberetti, scampi, cozze, vongole, calamari, seppie, polpo', 'pesce', 'no', 'no', 'crostacei e molluschi: allergeni'],
+  ['Carne', 'macinato, carne macinata, spezzatino, bistecca, arrosto', 'carne', 'no', 'no', 'carne tal quale permessa (AIC)'],
+  ['Pollo', 'tacchino, petto di pollo, cosce di pollo, coniglio, anatra', 'carne', 'no', 'no', ''],
+  ['Manzo', 'vitello, maiale, agnello, capretto', 'carne', 'no', 'no', ''],
+  ['Polpette', 'salsiccia, hamburger, cotoletta, carne impanata', 'carne', 'controlla', 'controlla', 'spesso con pane o latte; impanati vietati (AIC)'],
+  ['Prosciutto crudo', 'crudo', 'carne', 'no', 'no', 'permesso (AIC)'],
+  ['Salumi', 'prosciutto, prosciutto cotto, salame, pancetta, speck, guanciale, bresaola, mortadella, wurstel, lardo, cotechino', 'carne', 'controlla', 'controlla', 'a rischio per AIC'],
+  ['Ragù', 'ragù di carne, bolognese', 'carne', 'controlla', 'no', 'quello pronto va letto in etichetta'],
+  ['Brodo di carne', 'dado di carne, estratto di carne, strutto, gelatina', 'carne', 'controlla', 'no', '']
+];
+
+/* ======================= Accesso personale (fase 1 dell'app) =======================
+   Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
+   del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
+   c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
+const SENZA_CAMBI = ['codice', 'chiediCodice', 'entraCodice', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const F_ACCESSI = 'Accessi';
+const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
+function foglioAccessi() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_ACCESSI);
+  if (!sh) { sh = ss.insertSheet(F_ACCESSI); sh.getRange(1, 1, 1, INTEST_ACCESSI.length).setValues([INTEST_ACCESSI]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function personaDaEmail(email) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_PERSONE);
+  const e = normContatto(email);
+  if (!sh || !e) return null;
+  const r = sh.getDataRange().getValues().find((x, k) => k > 0 && x[0] && (normContatto(x[11]) === e || normContatto(x[2]) === e));
+  return r ? { cod: String(r[0]), nome: String(r[1]) } : null;
+}
+function chiediCodice(d) {
+  const email = emailPulita(d.email);
+  if (!email) return { ok: false, errore: "Scrivi un'email valida." };
+  const p = personaDaEmail(email);
+  if (!p) return { ok: false, sconosciuta: true, errore: "Questa email non è ancora nel cerchio. Entra con la parola del ritiro e iscriviti con questa email: la prossima volta potrai entrare così." };
+  const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), prima = c.get(k);
+  if (prima && JSON.parse(prima).t > Date.now() - 60000) return { ok: false, errore: 'Ti ho appena mandato un codice: controlla la posta (anche nello spam) o riprova tra un minuto.' };
+  const cod = String(Math.floor(100000 + Math.random() * 900000));
+  c.put(k, JSON.stringify({ h: impronta('acc|' + cod), p: p.cod, n: 0, t: Date.now() }), 900);
+  MailApp.sendEmail(email, 'Il cerchio dei ritiri – il tuo codice: ' + cod,
+    'Ciao ' + p.nome + ',\n\nil codice per entrare nel cerchio dei ritiri è:\n\n    ' + cod +
+    '\n\nVale 15 minuti. Se non l\'hai chiesto tu, puoi ignorare questa email.\n');
+  return { ok: true };
+}
+function entraConCodice(d) {
+  const email = emailPulita(d.email), cod = String(d.codiceEmail || '').replace(/\D/g, '');
+  const c = CacheService.getScriptCache(), k = 'acc|' + normContatto(email), s = email ? c.get(k) : null;
+  if (!s) return { ok: false, errore: 'Il codice è scaduto: chiedine uno nuovo.' };
+  const x = JSON.parse(s);
+  if (impronta('acc|' + cod) !== x.h) {
+    x.n++;
+    if (x.n >= 5) { c.remove(k); return { ok: false, errore: 'Troppi tentativi: chiedi un codice nuovo.' }; }
+    c.put(k, JSON.stringify(x), 900);
+    return { ok: false, errore: "Il codice non è giusto: controlla l'ultima email ricevuta." };
+  }
+  c.remove(k);
+  const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), p = personaDaEmail(email), ora = new Date();
+  foglioAccessi().appendRow([impronta('chiave|' + chiave), x.p, p ? p.nome : '', email, ora, ora]);
+  return { ok: true, chiave: chiave, nome: p ? p.nome : '' };
+}
+/** Il codice persona di una chiave personale valida (o null). Tenuto pronto un'ora. */
+function personaDaChiave(chiave) {
+  chiave = String(chiave || '').trim();
+  if (!/^k-[0-9a-f]{32}$/.test(chiave)) return null;
+  const h = impronta('chiave|' + chiave), c = CacheService.getScriptCache(), s = c.get('ch|' + h);
+  if (s) return s === '-' ? null : s;
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
+  const v = sh ? sh.getDataRange().getValues() : [], i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
+  const cod = i > 0 ? String(v[i][1]) : '';
+  if (i > 0) try { sh.getRange(i + 1, 6).setValue(new Date()); } catch (err) { }
+  c.put('ch|' + h, cod || '-', 3600);
+  return cod || null;
+}
+/** "Il mio cammino": i dati della persona (quelli alimentari solo col suo consenso) e i ritiri a cui ha partecipato. */
+function ilMioCammino(chiave) {
+  const cod = personaDaChiave(chiave);
+  if (!cod) return { ok: false, errore: 'Entra con la tua email per vedere il tuo cammino.' };
+  const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE);
+  const r = sp ? sp.getDataRange().getValues().find((x, k) => k > 0 && String(x[0]) === cod) : null;
+  if (!r) return { ok: false, errore: "Non ti trovo più nell'archivio: chiedi a chi organizza." };
+  const ritiri = {}, rs = ss.getSheetByName(F_RITIRI), pa = ss.getSheetByName(F_PART), visti = {}, lista = [];
+  if (rs) rs.getDataRange().getValues().slice(1).forEach(x => ritiri[String(x[0])] =
+    { titolo: String(x[1] || ''), argomento: String(x[2] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || ''), stato: String(x[6] || '') });
+  const ora = String(voceRaduno('ID ritiro') || '').trim();
+  let iscrizioneOra = '';   // se è già iscritta al ritiro in corso (magari da un altro telefono), il codice dell'iscrizione
+  (pa ? pa.getDataRange().getValues().slice(1) : []).filter(x => String(x[3]) === cod).forEach(x => {
+    const id = String(x[0]);
+    if (id === ora && x[8] && !iscrizioneOra) iscrizioneOra = String(x[8]);
+    if (!id || visti[id]) return;
+    visti[id] = 1;
+    const R = ritiri[id] || {};
+    lista.push({ id: id, titolo: R.titolo || String(x[1] || ''), argomento: R.argomento || '', dal: R.dal || dataIso(x[2]), al: R.al || '', posto: R.posto || '', stato: R.stato || '' });
+  });
+  lista.sort((a, b) => String(b.dal).localeCompare(String(a.dal)));
+  const tieni = /^s/i.test(String(r[6] || ''));
+  return { ok: true, persona: { codice: cod, nome: String(r[1] || ''), contatto: String(r[2] || ''), email: String(r[11] || ''), tieni: tieni,
+    alimentazione: tieni ? String(r[7] || '') : '', intolleranze: tieni ? String(r[8] || '').split(',').map(t => t.trim()).filter(Boolean) : [],
+    gravita: tieni ? String(r[9] || '') : '', note: tieni ? String(r[10] || '') : '' }, ritiri: lista, iscrizioneOra: iscrizioneOra };
+}
+
+/* ======================= Roberto (sciamano) =======================
+   Ha una sua password (voce segreta "Password sciamano" del foglio Raduno, la mette chi organizza):
+   entra come chi partecipa e in più scrive messaggi, meditazioni e ricordi dei ritiri. */
+function passwordSciamanoGiusta(p) {
+  const v = String(voceRaduno('Password sciamano') || '').trim();
+  return !!v && String(p || '').trim() === v;
+}
+const puoScrivere = c => passwordOrgGiusta(c) || passwordSciamanoGiusta(c);
+function cambiaPasswordSciamano(d) {
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const nuova = String(d.nuova || '').trim();
+  if (nuova && nuova.length < 5) return { ok: false, errore: 'La password di Roberto deve avere almeno 5 caratteri.' };
+  if (nuova && (nuova === passwordOrg() || nuova.toLowerCase() === String(voceRaduno("Parola d'accesso") || '').trim().toLowerCase()))
+    return { ok: false, errore: "Deve essere diversa dalla password organizzatore e dalla parola d'accesso." };
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Password sciamano', nuova);
+  return { ok: true };
+}
+
+/* ======================= Contenuti del cerchio =======================
+   Un solo foglio "Contenuti", una riga per cosa: messaggio di Roberto, meditazione a distanza,
+   ricordo di un ritiro (frase della cartolina, riassunto, foto), brano delle musiche del ritiro, gruppo WhatsApp. */
+const F_CONT = 'Contenuti';
+const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il'];
+const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo'];
+function foglioContenuti() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_CONT);
+  if (!sh) { sh = ss.insertSheet(F_CONT); sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function leggiContenuti() {
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {};
+  const rs = ss.getSheetByName(F_RITIRI);
+  if (rs) rs.getDataRange().getValues().slice(1).forEach(x => titoli[String(x[0])] = { titolo: String(x[1] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || '') });
+  const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd HH:mm').replace(' ', 'T') : String(x == null ? '' : x);
+  const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1]))).map(r => ({
+    id: String(r[0]), tipo: String(r[1]), ritiro: String(r[2] || ''), titolo: String(r[3] || ''), testo: String(r[4] || ''), link: String(r[5] || ''),
+    quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]) })) : [];
+  return { ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro() };
+}
+function salvaContenuto(d) {
+  if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto o chi organizza può scrivere qui.' };
+  const t = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
+  const tipo = t(d.tipo, 20);
+  if (!TIPI_CONT.includes(tipo)) return { ok: false, errore: 'Tipo sconosciuto.' };
+  const link = t(d.link, 500);
+  if (link && !/^https:\/\//.test(link)) return { ok: false, errore: 'Il link deve cominciare con https://' };
+  if (tipo === 'gruppo' && !link) return { ok: false, errore: 'Serve il link di invito del gruppo WhatsApp.' };
+  if (tipo === 'meditazione' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: 'Serve giorno e ora della meditazione.' };
+  if (!t(d.titolo, 200) && !t(d.testo, 5000)) return { ok: false, errore: 'Scrivi almeno il titolo o il testo.' };
+  const sh = foglioContenuti(), v = sh.getDataRange().getValues();
+  const id = t(d.id, 40) || ('C-' + Utilities.getUuid().slice(0, 8));
+  const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date()];
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
+  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+  return leggiContenuti();
+}
+function togliContenuto(d) {
+  if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto o chi organizza può togliere i contenuti.' };
+  const sh = foglioContenuti(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
+  if (i > 0) sh.deleteRow(i + 1);
+  return leggiContenuti();
+}
+
+/* ======================= Contributi =======================
+   Chi partecipa sceglie se contribuire online (link di pagamento di Roberto, voce "Link contributo online")
+   o al ritiro. Chi organizza segna quando l'ha ricevuto. Il pagamento online non arriva da solo nel foglio:
+   chi versa preme "Ho versato" e chi organizza controlla. */
+const F_CONTR = 'Contributi';
+const INTEST_CONTR = ['ID ritiro', 'Codice iscrizione', 'Nome', 'Come', 'Stato', 'Aggiornato il'];
+function foglioContributi() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_CONTR);
+  if (!sh) { sh = ss.insertSheet(F_CONTR); sh.getRange(1, 1, 1, INTEST_CONTR.length).setValues([INTEST_CONTR]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function rigaContributo(codIscr) {
+  const sh = foglioContributi(), v = sh.getDataRange().getValues(), id = idRitiro();
+  const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[1]) === String(codIscr));
+  return { sh, v, i, id };
+}
+function mioContributo(codIscr) {
+  if (!codIscr) return { ok: false };
+  const x = rigaContributo(codIscr);
+  return { ok: true, contributo: x.i > 0 ? { come: String(x.v[x.i][3]), stato: String(x.v[x.i][4]) } : null };
+}
+function scegliContributo(d) {
+  const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codice || ''));
+  if (!iscr) return { ok: false, errore: 'Prima conferma la tua presenza al ritiro.' };
+  const come = ({ online: 'online', ritiro: 'al ritiro' })[d.come];
+  if (!come) return { ok: false, errore: 'Scegli online o al ritiro.' };
+  const x = rigaContributo(d.codice);
+  if (x.i > 0 && String(x.v[x.i][4]) === 'ricevuto') return { ok: true, contributo: { come: String(x.v[x.i][3]), stato: 'ricevuto' } };
+  const stato = come === 'online' ? (d.versato ? 'versato online, da controllare' : 'online, non ancora versato') : 'da ricevere al ritiro';
+  const riga = [x.id, String(d.codice), String(iscr[2]), come, stato, new Date()];
+  if (x.i > 0) x.sh.getRange(x.i + 1, 1, 1, riga.length).setValues([riga]); else x.sh.appendRow(riga);
+  return { ok: true, contributo: { come, stato } };
+}
+function statoContributo(d) {
+  if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  const x = rigaContributo(d.codiceIscr);
+  const stato = d.ricevuto ? 'ricevuto' : (x.i > 0 && String(x.v[x.i][3]) === 'online' ? 'versato online, da controllare' : 'da ricevere al ritiro');
+  if (x.i > 0) x.sh.getRange(x.i + 1, 5, 1, 2).setValues([[stato, new Date()]]);
+  else {
+    const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codiceIscr || ''));
+    if (!iscr) return { ok: false, errore: 'Iscrizione non trovata.' };
+    x.sh.appendRow([x.id, String(d.codiceIscr), String(iscr[2]), 'al ritiro', stato, new Date()]);
+  }
+  return { ok: true };
+}
