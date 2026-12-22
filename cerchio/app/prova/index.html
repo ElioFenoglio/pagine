@@ -472,8 +472,13 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
 .seg button[aria-selected=true]{background:#1a2d23;color:#fff}
 #v-i:not([data-pane=corso])>*:not(#i-seg):not(#i-passati):not(#i-dida){display:none!important}
 #v-i:not([data-pane=passati])>#i-passati,#v-i:not([data-pane=dida])>#i-dida{display:none}
+#v-a[data-pane=med]>#a-cont,#v-a[data-pane=cont]>#a-med{display:none!important}
+#ct2-filtro button{cursor:pointer;border:0;font:inherit}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .temi a{color:#2f6b47;font-weight:700}
+.ev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;font:inherit;color:inherit;cursor:pointer}
+.ev:first-of-type{border-top:0}.ev .ic{font-size:22px}.ev span:nth-child(2){flex:1}.ev b{display:block}.ev small{color:var(--mute)}.ev i{color:var(--mute);font-style:normal}
+.cal-ev{display:flex;gap:14px;align-items:flex-start}.cal-g{min-width:44px;text-align:center;background:#eef3ee;border-radius:12px;padding:6px 4px}.cal-g b{display:block;font-size:22px;line-height:1.1}.cal-g small{color:var(--mute)}
 .temi{margin:10px 0 4px}.temi .tema{border-left:3px solid #c9a24a;padding:2px 0 2px 10px;margin:8px 0}.temi .tema b{display:block}
 .temi .tema p{margin:2px 0 0;color:var(--mute);font-size:15px}
 .btn.rosso-t{color:#b3261e;border-color:#b3261e}
@@ -496,6 +501,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
     <button role="tab" data-g="cerchio" id="tab-o" aria-selected="false" aria-controls="v-o">Il cerchio</button>
     <button role="tab" data-g="diario" id="tab-m" aria-selected="false" aria-controls="v-m">Il mio cammino</button>
     <button role="tab" data-g="diario" id="tab-u" aria-selected="false" aria-controls="v-u">Profilo</button>
+    <button role="tab" data-g="oggi" id="tab-k" aria-selected="false" aria-controls="v-k" hidden>Calendario</button>
     <button role="tab" data-g="gestione" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Gestione ritiro</button>
     <button role="tab" data-g="gestione" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Statistiche</button>
   </nav>
@@ -838,8 +844,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <div id="gr-lista"></div>
 </div>
 </section>
-<section id="v-a" role="tabpanel" aria-labelledby="tab-a" hidden>
-<div class="sz" data-sz="Meditazioni">
+<section id="v-a" role="tabpanel" aria-labelledby="tab-a" data-pane="med" hidden>
+<div class="seg" id="a-seg" role="tablist" aria-label="Ascolta"><button type="button" data-apane="med" aria-selected="true">Meditazioni</button><button type="button" data-apane="cont" aria-selected="false">Contenuti</button></div>
+<div class="sz" data-sz="Meditazioni" id="a-med">
   <h2>Meditare insieme, a distanza</h2>
   <p class="lead">Ognuno a casa propria, alla stessa ora. Aggiungi la meditazione al calendario del telefono: ti avvisa il giorno prima e dieci minuti prima.</p>
   <div class="scrivi" id="md-scrivi" hidden><h3>Nuova meditazione</h3>
@@ -853,6 +860,20 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <div id="md-lista"></div>
 </div>
   <div class="msg o-msg" role="status"></div>
+<div id="a-cont">
+  <h2>Contenuti</h2>
+  <p class="lead">Audio, video e scritti di Roberto da riascoltare e rileggere quando vuoi, anche quelli non legati a un ritiro.</p>
+  <div class="msg o-msg" role="status"></div>
+  <div class="scrivi" id="ct2-scrivi" hidden><h3 id="ct2-h">Nuovo contenuto</h3><input type="hidden" id="ct2-id">
+    <div class="two"><fieldset><label class="lab" for="ct2-tipo">Che cos'è</label><select id="ct2-tipo"><option value="audio">Audio</option><option value="video">Video</option><option value="scritto">Scritto</option></select></fieldset>
+      <fieldset><label class="lab" for="ct2-rit">Legato a un ritiro <span class="hint">(facoltativo)</span></label><select id="ct2-rit"></select></fieldset></div>
+    <fieldset><label class="lab" for="ct2-tit">Titolo</label><input type="text" id="ct2-tit" maxlength="200"></fieldset>
+    <fieldset><label class="lab" for="ct2-testo">Due righe per presentarlo <span class="hint">(per uno scritto breve, anche il testo intero)</span></label><textarea id="ct2-testo" rows="3"></textarea></fieldset>
+    <fieldset><label class="lab" for="ct2-link">Link <span class="hint">(Google Drive, YouTube, Spotify…)</span></label><input type="url" id="ct2-link" placeholder="https://"></fieldset>
+    <div class="tools" style="margin:0"><button class="btn" type="button" id="ct2-ok">Pubblica il contenuto</button><button class="btn ghost" type="button" id="ct2-annulla" hidden>Annulla</button></div></div>
+  <div class="chips" id="ct2-filtro" style="margin:0 0 14px"><button type="button" class="chip verde" data-fil="">Tutti</button><button type="button" class="chip" data-fil="audio">🎧 Audio</button><button type="button" class="chip" data-fil="video">🎬 Video</button><button type="button" class="chip" data-fil="scritto">📜 Scritti</button></div>
+  <div id="ct2-lista"></div>
+</div>
 </section>
 <section id="v-m" role="tabpanel" aria-labelledby="tab-m" hidden>
 <h2>Il tuo diario</h2>
@@ -877,6 +898,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <h2 style="margin-top:34px">Proposte del cerchio</h2>
   <div class="vuoto" id="proposte-vuoto">Qui arriveranno i workshop, gli incontri a tema e le altre iniziative del cerchio. Per ora non c'è niente in programma.</div>
 </div>
+</section>
+<section id="v-k" role="tabpanel" aria-labelledby="tab-k" hidden>
+  <h2>Il calendario</h2>
+  <p class="lead">Tutti gli appuntamenti in ordine di data: 🔥 ritiri dal vivo, 💻 incontri su Meet, 🧘 meditazioni a distanza.</p>
+  <div id="cal-lista"></div>
 </section>
 <section id="v-u" role="tabpanel" aria-labelledby="tab-u" hidden>
   <p class="lead">Qui restano le tue informazioni fondamentali, anche per i prossimi ritiri. Quando confermi la presenza a un ritiro scegli tu cosa condividere con chi organizza i pasti.</p>
@@ -1392,7 +1418,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=7;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=8;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -2397,7 +2423,7 @@ const TABS={g:"oggi",i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",o:"cer
 function tab(w){document.body.dataset.g=$("tab-"+w).dataset.g;document.querySelectorAll("#sotto [data-vai]").forEach(b=>b.setAttribute("aria-current",String(GRUPPO[b.dataset.vai]===document.body.dataset.g)));scrollTo(0,0);Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
 Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{if(k==="p"&&!passaggiAperti()){passaggiChiusi();return}tab(k);if(k==="p"&&D)drawPassaggi();if(k==="m"){drawCammino();drawDiario()}if(k==="o"||k==="a")caricaContenuti();if(k==="g")drawOggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
-setTimeout(()=>{if(!$("gate").hidden)return;const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg())&&(k!=="p"||passaggiAperti()));if(h){tab(h);if(h==="s")caricaStorico();if(h==="u")drawProfilo()}},0);
+setTimeout(()=>{if(!$("gate").hidden)return;const h=Object.keys(TABS).find(k=>"#"+TABS[k]===location.hash&&(k!=="r"&&k!=="s"||isOrg())&&(k!=="p"||passaggiAperti()));if(h){tab(h);if(h==="s")caricaStorico();if(h==="u")drawProfilo();if(h==="k")apriCalendario()}},0);
 
 
 /* ======================= App (fase 1): accesso personale, Il mio cammino, installazione ======================= */
@@ -2502,6 +2528,9 @@ const DEMO_CONT={ok:true,ora:"R-2027-03-19",
     {id:"d10",tipo:"tema",ritiro:"R-2026-05-15",titolo:"Il respiro del bosco",testo:"Camminare in silenzio, ascoltare gli alberi."},
     {id:"d11",tipo:"incontro",titolo:"Gli animali di potere",testo:"Che cosa sono, come si incontrano, come chiedere il loro aiuto. Portate un quaderno.",quando:isoLoc(new Date(Date.now()+5*864e5)).slice(0,11)+"21:00",durata:90,link:"https://meet.google.com/"},
     {id:"d12",tipo:"incontro",titolo:"Il viaggio sciamanico",testo:"Le tre dimensioni del viaggio e la preparazione al tamburo.",quando:"2026-11-12T21:00",durata:90,link:"https://meet.google.com/",materiali:"https://example.org/registrazione"},
+    {id:"d13",tipo:"audio",titolo:"Il canto del mattino",testo:"Un canto breve per aprire la giornata, registrato al fuoco di settembre.",link:"https://drive.google.com/",scritto:"2026-12-10T10:00"},
+    {id:"d14",tipo:"video",titolo:"Come si costruisce il tamburo",testo:"Roberto mostra le fasi, dal cerchio di legno alla pelle.",link:"https://www.youtube.com/",scritto:"2026-11-28T18:00"},
+    {id:"d15",tipo:"scritto",titolo:"Lettera d'inverno",testo:"Nei giorni più corti l'energia si raccoglie: è il tempo di ascoltare più che di fare. Prendetevi ogni sera qualche minuto di silenzio.",scritto:"2026-12-21T08:30"},
     {id:"d6",tipo:"gruppo",titolo:"Annunci del cerchio",link:"https://chat.whatsapp.com/"},
     {id:"d7",tipo:"gruppo",titolo:"Ritiro di marzo",link:"https://chat.whatsapp.com/"}]};
 function demoCont(d){const L=DEMO_CONT.contenuti;
@@ -2523,7 +2552,7 @@ function prossima(x){let d=daIsoLocale(x.quando);if(!d)return null;const fine=t=
   if(x.ripeti){let n=0;while(fine(d)<new Date()&&n++<600){d=new Date(d);if(x.ripeti==="settimana")d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}}
   return d}
 function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").forEach(x=>x.className="msg o-msg");const sc=!!codScrive();
-  ["ms","md","rc","gr","dt"].forEach(k=>$(k+"-scrivi").hidden=!sc);
+  ["ms","md","rc","gr","dt","ct2"].forEach(k=>$(k+"-scrivi").hidden=!sc);
   const togli=x=>sc?`<button class="togli" type="button" data-togli="${esc(x.id)}">Togli</button>`:"";
   // messaggi
   const M=tipo("messaggio").sort((a,b)=>String(b.scritto).localeCompare(String(a.scritto)));
@@ -2552,6 +2581,14 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
       ${br.length?`<p class="mus">Le musiche del ritiro</p>`+br.map(b=>`<div style="display:flex;align-items:center;gap:6px"><a class="brano" style="flex:1" href="${linkOk(b.link)?esc(b.link):"#"}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(b.titolo)}</span><span class="chi">${esc(b.testo)}</span></a>${sc?`<button class="togli" type="button" data-togli="${esc(b.id)}" style="float:none">✕</button>`:""}</div>`).join(""):""}
       <div class="tools"><button class="btn small" type="button" data-cartolina="${esc(id)}">↗ Condividi la cartolina</button>${sc&&r.id?`<button class="btn ghost small" type="button" data-modrc="${esc(id)}">Modifica</button><button class="btn ghost small" type="button" data-togli="${esc(r.id)}">Togli il ricordo</button>`:""}</div></div></div>`}).join("")
     :`<div class="vuoto">Qui arriveranno i ritiri passati, con la loro cartolina.</div>`;
+  // contenuti: audio, video, scritti
+  const ICO={audio:"🎧",video:"🎬",scritto:"📜"},NOMEC={audio:"Audio",video:"Video",scritto:"Scritto"};
+  const CC=["audio","video","scritto"].flatMap(t=>tipo(t)).filter(x=>!FIL||x.tipo===FIL).sort((a,b)=>String(b.scritto).localeCompare(String(a.scritto)));
+  $("ct2-lista").innerHTML=CC.length?CC.map(x=>`<div class="cont">${togli(x)}<p class="quando">${ICO[x.tipo]} ${NOMEC[x.tipo]} · ${esc(dataCorta(x.scritto))}${x.ritiro&&nomeRitiro(x.ritiro)?" · "+esc(nomeRitiro(x.ritiro)):""}</p><h4>${esc(x.titolo||NOMEC[x.tipo])}</h4>
+      ${x.testo?`<p style="white-space:pre-line">${esc(x.testo)}</p>`:""}<div class="tools">${linkOk(x.link)?`<a class="btn small" href="${esc(x.link)}" target="_blank" rel="noopener">${x.tipo==="audio"?"▶ Ascolta":x.tipo==="video"?"▶ Guarda":"Leggi"} ↗</a>`:""}${sc?`<button class="btn ghost small" type="button" data-modct="${esc(x.id)}">Modifica</button><button class="btn ghost small" type="button" data-wa="${esc(x.id)}">↗ Invia al gruppo WhatsApp</button>`:""}</div></div>`).join("")
+    :`<div class="vuoto">${FIL?"Niente di questo tipo, per ora.":"Qui arriveranno audio, video e scritti di Roberto."}</div>`;
+  if(sc){const v=$("ct2-rit").value,ri=Object.entries(CONT.ritiri||{}).sort((a,b)=>String(b[1].dal).localeCompare(String(a[1].dal)));
+    $("ct2-rit").innerHTML=`<option value="">Nessuno</option>`+ri.map(([id,x])=>`<option value="${esc(id)}">${esc(x.titolo||id)}${x.dal?" · "+esc(dataCorta(x.dal)):""}</option>`).join("");$("ct2-rit").value=v}
   // didattica: gli incontri su Meet di Roberto
   const I=tipo("incontro").map(x=>({...x,inizio:daIsoLocale(x.quando)})).filter(x=>x.inizio),fineI=x=>new Date(x.inizio.getTime()+(x.durata||90)*60000);
   const cardI=(x,futuro)=>{const vicino=futuro&&ora>=new Date(x.inizio.getTime()-15*60000)&&ora<=fineI(x),giorno=x.inizio.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:futuro?undefined:"numeric"});
@@ -2569,7 +2606,7 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
   if(sc){const v=$("rc-rit").value,ri=Object.entries(CONT.ritiri||{}).sort((a,b)=>String(b[1].dal).localeCompare(String(a[1].dal)));
     $("rc-rit").innerHTML=ri.map(([id,x])=>`<option value="${esc(id)}">${esc(x.titolo||id)}${x.dal?" · "+esc(dataCorta(x.dal)):""}</option>`).join("");if(v)$("rc-rit").value=v}
   if(!$("v-m").hidden)drawCammino();if(!$("v-g").hidden)drawOggi()}
-const oMsg=(t,ok)=>{const m=[...document.querySelectorAll(".o-msg")].find(x=>x.parentElement.offsetParent)||$("o-msg");m.textContent=t;m.className="msg o-msg "+(ok?"ok":"ko");m.scrollIntoView({block:"nearest"})};
+const oMsg=(t,ok)=>{const m=[...document.querySelectorAll(".o-msg")].filter(x=>x.parentElement.offsetParent).pop()||$("o-msg");m.textContent=t;m.className="msg o-msg "+(ok?"ok":"ko");m.scrollIntoView({block:"nearest"})};
 async function pubblica(d,campi,fatto){try{const r=await contPost({a:"contenuto",...d});if(!r.ok)return oMsg(r.errore||"Non sono riuscito a salvare.");
     CONT=r;campi.forEach(k=>$(k).value="");drawContenuti();oMsg(fatto,true);return true}catch(e){oMsg("Il foglio non risponde. Riprova tra poco.")}}
 $("ms-ok").onclick=()=>pubblica({tipo:"messaggio",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},["ms-tit","ms-testo","ms-link"],"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo con il pulsante qui sotto.");
@@ -2578,6 +2615,14 @@ $("rc-ok").onclick=()=>{const id=$("rc-rit").value,v=tipo("ricordo").find(x=>x.r
   pubblica({tipo:"ricordo",id:v?v.id:"",ritiro:id,titolo:$("rc-frase").value,testo:$("rc-testo").value,link:$("rc-foto").value.trim()},["rc-frase","rc-testo","rc-foto"],"Ricordo salvato: la cartolina è pronta.")};
 $("br-ok").onclick=()=>pubblica({tipo:"brano",ritiro:$("rc-rit").value,titolo:$("br-tit").value,testo:$("br-chi").value,link:$("br-link").value.trim()},["br-tit","br-chi","br-link"],"Musica aggiunta al ricordo del ritiro.");
 $("tm-ok").onclick=()=>{if(!$("tm-tit").value.trim())return oMsg("Scrivi il tema.");pubblica({tipo:"tema",ritiro:$("rc-rit").value,titolo:$("tm-tit").value,testo:$("tm-testo").value,link:$("tm-link").value.trim()},["tm-tit","tm-testo","tm-link"],"Tema aggiunto al ritiro.")};
+var FIL="";
+$("ct2-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-fil]");if(!b)return;FIL=b.dataset.fil;document.querySelectorAll("#ct2-filtro [data-fil]").forEach(x=>x.className="chip"+(x===b?" verde":""));drawContenuti()});
+const ct2Pulisci=()=>{$("ct2-id").value="";$("ct2-h").textContent="Nuovo contenuto";$("ct2-ok").textContent="Pubblica il contenuto";$("ct2-annulla").hidden=true};
+$("ct2-ok").onclick=async()=>{const t=$("ct2-tipo").value,l=$("ct2-link").value.trim();if(t!=="scritto"&&!l)return oMsg("Serve il link dove si ascolta o si guarda.");
+  const ok=await pubblica({tipo:t,id:$("ct2-id").value,ritiro:$("ct2-rit").value,titolo:$("ct2-tit").value,testo:$("ct2-testo").value,link:l},["ct2-tit","ct2-testo","ct2-link"],$("ct2-id").value?"Contenuto aggiornato.":"Contenuto pubblicato.");if(ok)ct2Pulisci()};
+$("ct2-annulla").onclick=()=>{["ct2-tit","ct2-testo","ct2-link"].forEach(k=>$(k).value="");ct2Pulisci()};
+function paneAscolta(k){$("v-a").dataset.pane=k;document.querySelectorAll("#a-seg [data-apane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.apane===k)));scrollTo(0,0)}
+$("a-seg").addEventListener("click",e=>{const b=e.target.closest("[data-apane]");if(b)paneAscolta(b.dataset.apane)});
 const dtPulisci=()=>{$("dt-id").value="";$("dt-h").textContent="Nuovo incontro";$("dt-ok").textContent="Pubblica l'incontro";$("dt-annulla").hidden=true};
 $("dt-ok").onclick=async()=>{const ok=await pubblica({tipo:"incontro",id:$("dt-id").value,titolo:$("dt-tit").value,quando:$("dt-quando").value,durata:$("dt-durata").value,testo:$("dt-testo").value,link:$("dt-link").value.trim(),materiali:$("dt-mat").value.trim()},
   ["dt-tit","dt-quando","dt-testo","dt-link","dt-mat"],$("dt-id").value?"Incontro aggiornato.":"Incontro pubblicato. Se vuoi, avvisa il gruppo WhatsApp con il pulsante sotto l'incontro.");if(ok)dtPulisci()};
@@ -2592,7 +2637,7 @@ function scaricaIcs(x){const d=daIsoLocale(x.quando);if(!d)return;const f=t=>t.t
 async function condividi(testo){const url=location.href.split("#")[0];
   try{if(navigator.share){await navigator.share({title:"Il cerchio dei ritiri",text:testo,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   open("https://wa.me/?text="+encodeURIComponent(testo+"\n\n"+url),"_blank","noopener")}
-const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],[data-ics],[data-medita],[data-cartolina],[data-modrc],[data-moddt]");if(!b)return;
+const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],[data-ics],[data-medita],[data-cartolina],[data-modrc],[data-moddt],[data-modct]");if(!b)return;
   const trova=id=>(CONT.contenuti||[]).find(x=>x.id===id);
   if(b.dataset.togli){if(!confirm("Tolgo questo contenuto dall'app?"))return;try{const r=await contPost({a:"togliContenuto",id:b.dataset.togli});if(r.ok){CONT=r;drawContenuti()}else oMsg(r.errore||"Non sono riuscito a toglierlo.")}catch(err){oMsg("Il foglio non risponde.")}}
   else if(b.dataset.wa){const x=trova(b.dataset.wa);if(x)open("https://wa.me/?text="+encodeURIComponent([x.tipo==="incontro"?"Incontro con Roberto: "+x.titolo+(daIsoLocale(x.quando)?" · "+daIsoLocale(x.quando).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+" alle "+oraDi(daIsoLocale(x.quando)):""):x.titolo,x.testo,linkOk(x.link)?(x.tipo==="incontro"?"Meet: ":"")+x.link:"","Nell'app: "+location.href.split("#")[0]+"#cerchio"].filter(Boolean).join("\n\n")),"_blank","noopener")}
@@ -2601,6 +2646,8 @@ const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],
   else if(b.dataset.cartolina){const id=b.dataset.cartolina,r=tipo("ricordo").find(x=>x.ritiro===id)||{},br=tipo("brano").filter(x=>x.ritiro===id);
     condividi([nomeRitiro(id)?"Cartolina dal ritiro «"+nomeRitiro(id)+"»":"Cartolina dal ritiro",r.titolo?"«"+r.titolo+"» (Roberto)":"",br.length?"Le musiche del ritiro:\n"+br.map(x=>"♪ "+x.titolo+(x.testo?" – "+x.testo:"")+(linkOk(x.link)?" "+x.link:"")).join("\n"):""].filter(Boolean).join("\n\n"))}
   else if(b.dataset.modrc){const id=b.dataset.modrc,r=tipo("ricordo").find(x=>x.ritiro===id)||{};$("rc-rit").value=id;$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||"";$("rc-scrivi").scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.modct){const x=trova(b.dataset.modct);if(!x)return;$("ct2-id").value=x.id;$("ct2-tipo").value=x.tipo;$("ct2-rit").value=x.ritiro||"";$("ct2-tit").value=x.titolo||"";$("ct2-testo").value=x.testo||"";$("ct2-link").value=x.link||"";
+    $("ct2-h").textContent="Modifica il contenuto";$("ct2-ok").textContent="Salva le modifiche";$("ct2-annulla").hidden=false;$("ct2-scrivi").scrollIntoView({behavior:"smooth"})}
   else if(b.dataset.moddt){const x=trova(b.dataset.moddt);if(!x)return;$("dt-id").value=x.id;$("dt-tit").value=x.titolo||"";$("dt-quando").value=x.quando||"";$("dt-durata").value=x.durata||90;$("dt-testo").value=x.testo||"";$("dt-link").value=x.link||"";$("dt-mat").value=x.materiali||"";
     $("dt-h").textContent="Modifica l'incontro";$("dt-ok").textContent="Salva le modifiche";$("dt-annulla").hidden=false;$("dt-scrivi").scrollIntoView({behavior:"smooth"})}};
 $("v-o").addEventListener("click",clickContenuti);$("v-a").addEventListener("click",clickContenuti);$("i-passati").addEventListener("click",clickContenuti);$("i-dida").addEventListener("click",clickContenuti);
@@ -2693,21 +2740,45 @@ function aggiornaTesta(){const org=!!mem.get("cerchio-codice-org"),sci=!!sciaman
   const r=$("ruolo");r.hidden=!$("gate").hidden;r.textContent=org?"Organizzatore":sci?"Sciamano":"Studente";r.classList.toggle("org",org);
   $("sotto").querySelector('[data-vai="r"]').hidden=!org}
 function testoMinuti(t){const n=String(t||"").split(/\s+/).filter(Boolean).length;return Math.max(1,Math.round(n/200))+" min"}
+/* ---------- calendario: ritiri, incontri su Meet, meditazioni a distanza ---------- */
+const TIPO_EV={ritiro:{ico:"🔥",nome:"Ritiro dal vivo"},meet:{ico:"💻",nome:"Incontro su Meet"},meditazione:{ico:"🧘",nome:"Meditazione a distanza"}};
+function eventi(giorni){const ora=Date.now(),fino=ora+giorni*864e5,L=[];
+  const R=D&&D.raduno||{},dal=R.dal&&new Date(R.dal+"T00:00"),al=R.al?new Date(R.al+"T23:59"):dal&&new Date(R.dal+"T23:59");
+  if(dal&&!isNaN(dal)&&al>=ora&&dal<=fino)L.push({tipo:"ritiro",id:"ritiro",titolo:R.titolo||"Ritiro",inizio:dal,fine:al,tutto:true,posto:R.posto||""});
+  if(CONT){tipo("incontro").forEach(x=>{const d=daIsoLocale(x.quando);if(!d)return;const f=new Date(d.getTime()+(x.durata||90)*60000);if(f>=ora&&d<=fino)L.push({tipo:"meet",id:x.id,titolo:x.titolo||"Incontro con Roberto",inizio:d,fine:f,x})});
+    tipo("meditazione").forEach(x=>{let d=prossima(x),n=0;while(d&&d<=fino&&n++<12){const f=new Date(d.getTime()+(x.durata||20)*60000);if(f>=ora)L.push({tipo:"meditazione",id:x.id,titolo:x.titolo||"Meditazione",inizio:d,fine:f,x});
+      if(!x.ripeti)break;d=new Date(d);if(x.ripeti==="settimana")d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}})}
+  return L.sort((a,b)=>a.inizio-b.inizio)}
+function quandoEv(e){return e.tutto?quandoEDove(dataIsoDi(e.inizio),dataIsoDi(e.fine),""):quandoMedita(e.inizio)}
+const dataIsoDi=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function azioniEv(e){const vicino=Date.now()>=e.inizio-15*60000&&Date.now()<=e.fine;
+  if(e.tipo==="ritiro")return `<button class="btn small" type="button" data-ev="ritiro">Il ritiro</button>`;
+  if(e.tipo==="meet")return (linkOk(e.x.link)?`<a class="btn${vicino?"":" ghost"} small" href="${esc(e.x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:"")+`<button class="btn ghost small" type="button" data-ev="ics" data-id="${esc(e.id)}">📅 Al calendario</button><button class="btn ghost small" type="button" data-ev="dida">Didattica</button>`;
+  return `<button class="btn${vicino?"":" ghost"} small" type="button" data-ev="medita" data-id="${esc(e.id)}">Medita ora</button><button class="btn ghost small" type="button" data-ev="ics" data-id="${esc(e.id)}">📅 Al calendario</button>`}
+function rigaEv(e){return `<button type="button" class="ev ev-${e.tipo}" data-ev="${e.tipo==="ritiro"?"ritiro":e.tipo==="meet"?"dida":"med"}" data-id="${esc(e.id)}"><span class="ic">${TIPO_EV[e.tipo].ico}</span><span><b>${esc(e.titolo)}</b><small>${TIPO_EV[e.tipo].nome} · ${esc(quandoEv(e))}</small></span><i>›</i></button>`}
+function clickEv(ev){const b=ev.target.closest("[data-ev],[data-cal]");if(!b)return;if(b.hasAttribute("data-cal")){apriCalendario();return}
+  const k=b.dataset.ev,x=(CONT&&CONT.contenuti||[]).find(y=>y.id===b.dataset.id);
+  if(k==="ritiro"){tab("i");paneRitiri("corso")}else if(k==="dida"){tab("i");paneRitiri("dida")}else if(k==="med"){tab("a");paneAscolta("med")}
+  else if(k==="medita"&&x)apriMedita(x);else if(k==="ics"&&x)scaricaIcs(x)}
+function drawCalendario(){const L=eventi(183);let mese="";
+  $("cal-lista").innerHTML=L.length?L.map(e=>{const m=e.inizio.toLocaleDateString("it-IT",{month:"long",year:"numeric"}),h=m!==mese?`<h3 class="grp" style="margin-top:22px;text-transform:capitalize">${esc(m)}</h3>`:"";mese=m;
+    return h+`<div class="cont cal-ev"><div class="cal-g"><b>${e.inizio.getDate()}</b><small>${esc(e.inizio.toLocaleDateString("it-IT",{weekday:"short"}))}</small></div><div style="flex:1;min-width:0">
+      <p class="quando">${TIPO_EV[e.tipo].ico} ${TIPO_EV[e.tipo].nome}${e.tutto?"":" · ore "+oraDi(e.inizio)}</p><h4>${esc(e.titolo)}</h4>${e.tutto?`<p class="hint">${esc(quandoEDove(dataIsoDi(e.inizio),dataIsoDi(e.fine),e.posto))}</p>`:""}<div class="tools">${azioniEv(e)}</div></div></div>`}).join("")
+    :`<div class="vuoto">Nessun appuntamento in programma, per ora.</div>`}
+function apriCalendario(){tab("k");if(!CONT)caricaContenuti().then(drawCalendario);else drawCalendario();scrollTo(0,0)}
 function quandoMedita(d){const oggi=new Date();oggi.setHours(0,0,0,0);const g=new Date(d);g.setHours(0,0,0,0);const n=Math.round((g-oggi)/864e5);
   const ora="ore "+oraDi(d);if(n===0)return(d.getHours()>=18?"Stasera":"Oggi")+" · "+ora;if(n===1)return"Domani · "+ora;
   return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric"})+" · "+ora}
 async function drawOggi(){aggiornaTesta();if(!D)return;if(!CONT){caricaContenuti().then(drawOggi);}
   const R=D.raduno||{},isc=iscritto();
-  // la prossima meditazione a distanza (entro due settimane)
-  const M=CONT?tipo("meditazione").map(x=>({...x,inizio:prossima(x)})).filter(x=>x.inizio&&x.inizio.getTime()+(x.durata||20)*60000>Date.now()&&x.inizio-Date.now()<14*864e5).sort((a,b)=>a.inizio-b.inizio):[];
-  $("og-medita").innerHTML=M.length?`<div class="ocard oro"><div class="k">${esc(quandoMedita(M[0].inizio))}</div><h3>${esc(M[0].titolo||"Meditazione")}</h3>
-    <p>A distanza, con Roberto. ${M[0].inizio-Date.now()<20*60000?"Sta per cominciare.":"Aggiungila al calendario: ti avvisa dieci minuti prima."}</p>
-    <div class="tools"><button class="btn small" type="button" data-om="medita">Medita ora</button><button class="btn ghost small" type="button" data-om="ics">📅 Al calendario</button></div></div>`:"";
-  // il prossimo incontro di didattica (entro una settimana)
-  const In=CONT?tipo("incontro").map(x=>({...x,inizio:daIsoLocale(x.quando)})).filter(x=>x.inizio&&x.inizio.getTime()+(x.durata||90)*60000>Date.now()&&x.inizio-Date.now()<7*864e5).sort((a,b)=>a.inizio-b.inizio):[];
-  if(In.length)$("og-medita").innerHTML+=`<div class="ocard"><div class="k">Didattica · ${esc(quandoMedita(In[0].inizio))}</div><h3>${esc(In[0].titolo||"Incontro con Roberto")}</h3><p>Su Meet, con Roberto.</p>
-    <div class="tools">${linkOk(In[0].link)?`<a class="btn small" href="${esc(In[0].link)}" target="_blank" rel="noopener">Entra su Meet</a>`:""}<button class="btn ghost small" type="button" data-om="dida">Vedi la didattica</button></div></div>`;
-  $("og-medita").onclick=e=>{const b=e.target.closest("[data-om]");if(!b)return;if(b.dataset.om==="dida"){tab("i");paneRitiri("dida");return}if(b.dataset.om==="medita")apriMedita(M[0]);else scaricaIcs(M[0])};
+  // cruscotto: la prossima attività (meditazione a distanza o incontro su Meet) e quelle in arrivo
+  const EV=CONT?eventi(60).filter(e=>e.tipo!=="ritiro"):[],P0=EV[0],altri=EV.slice(1,4);
+  $("og-medita").innerHTML=(P0?`<div class="ocard oro"><div class="k">La prossima attività · ${esc(quandoMedita(P0.inizio))}</div><h3>${TIPO_EV[P0.tipo].ico} ${esc(P0.titolo)}</h3>
+    <p>${TIPO_EV[P0.tipo].nome}, con Roberto. ${P0.inizio-Date.now()<20*60000&&P0.inizio>Date.now()-60*60000?"Sta per cominciare.":"Aggiungila al calendario: ti avvisa dieci minuti prima."}</p>
+    <div class="tools">${azioniEv(P0)}</div></div>`:"")
+    +`<div class="ocard"><div class="k">In arrivo</div>${altri.length?altri.map(rigaEv).join(""):`<p class="hint" style="margin:4px 0 0">${P0?"Nient'altro nelle prossime settimane.":"Nessuna attività in programma nelle prossime settimane."}</p>`}
+    <div class="tools" style="margin-top:12px"><button class="btn ghost small" type="button" data-cal>📅 Il calendario completo</button></div></div>`;
+  $("og-medita").onclick=clickEv;
   // il prossimo ritiro
   const quando=quandoEDove(R.dal,R.al,R.posto)||R.quando||"",st=CTR&&CTR.stato||"";
   const chipC=!isc?"":st==="ricevuto"?`<span class="chip oro">Contributo ricevuto</span>`:st.startsWith("acconto ricevuto")?`<span class="chip oro">Acconto ricevuto · resto al ritiro</span>`:/versato,/.test(st)?`<span class="chip oro">${CTR.come==="acconto online"?"Acconto versato":"Contributo versato"}</span>`:CTR&&CTR.come==="al ritiro"?`<span class="chip oro">Contributo al ritiro</span>`:"";
@@ -2718,7 +2789,7 @@ async function drawOggi(){aggiornaTesta();if(!D)return;if(!CONT){caricaContenuti
   $("og-ritiro").onclick=e=>{const b=e.target.closest("[data-og]");if(!b)return;const k=b.dataset.og;
     if(k==="isc"){$("tab-i").click();setTimeout(()=>vaiSezione($("v-i"),"Iscriviti"),60)}else $("tab-"+k).click()};
   // il nuovo da Roberto: gli ultimi messaggi e le ultime musiche
-  const N=CONT?tipo("messaggio").concat(tipo("brano")).sort((a,b)=>String(b.scritto).localeCompare(String(a.scritto))).slice(0,3):[];
+  const N=CONT?tipo("messaggio").concat(tipo("brano"),tipo("audio"),tipo("video"),tipo("scritto")).sort((a,b)=>String(b.scritto).localeCompare(String(a.scritto))).slice(0,3):[];
   $("og-nuovo").hidden=!N.length;
   $("og-nuovo").innerHTML=`<div class="k">Nuovo da Roberto</div>`+N.map(x=>{const audio=linkOk(x.link);
     return `<button type="button" class="nuovo" data-on="${esc(x.id)}"><span class="ic ${audio?"play":"penna"}">${audio?"▶":"✎"}</span><span><b>${esc(x.titolo||"Messaggio")}</b><small>${x.tipo==="brano"?"Musica"+(x.ritiro&&nomeRitiro(x.ritiro)?" · "+esc(nomeRitiro(x.ritiro)):""):audio?"Audio":"Testo · "+testoMinuti(x.testo)}</small></span></button>`}).join("");
@@ -2785,8 +2856,8 @@ async function start2(){
 }
 /* ===== Solo l'interfaccia nuova, da telefono: niente schede in alto, "Ritiri" e "Gestione" con voci che aprono una pagina con "‹ indietro" ===== */
 (function(){
-TABS.u="profilo";panels.push("v-u");
-const SOTTO={p:["i","Passaggi"],c:["i","Cambusa"],d:["i","Dispensa"],s:["r","Statistiche"],u:["m","I miei dati"]},IND={i:"Il ritiro",r:"Gestione",m:"Diario"};
+TABS.u="profilo";panels.push("v-u");TABS.k="calendario";panels.push("v-k");$("v-k").addEventListener("click",clickEv);
+const SOTTO={p:["i","Passaggi"],c:["i","Cambusa"],d:["i","Dispensa"],s:["r","Statistiche"],u:["m","I miei dati"],k:["g","Calendario"]},IND={i:"Il ritiro",r:"Gestione",m:"Diario",g:"Oggi"};
 const orgQui=()=>!!mem.get("cerchio-codice-org");
 const tabPrima=tab;
 tab=function(w){tabPrima(w);const s=SOTTO[w];$("subbar").hidden=!s;

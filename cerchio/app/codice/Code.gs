@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.5 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.6 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -24,6 +24,7 @@
 //         (incontri su Meet di Roberto), più la colonna "Materiali".
 //         2.5 a ogni apertura dell'app si rientra con la password (o impronta/volto): rientrando dallo stesso telefono
 //         la chiave vecchia viene tolta dal foglio Accessi, così non si accumulano righe.
+//         2.6 contenuti di Roberto (tipi "audio", "video", "scritto" nel foglio Contenuti), anche senza ritiro.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -86,7 +87,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 7;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica
+const VERSIONE = 8;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -1519,7 +1520,7 @@ function cambiaPasswordSciamano(d) {
    ricordo di un ritiro (frase della cartolina, riassunto, foto), brano delle musiche del ritiro, gruppo WhatsApp. */
 const F_CONT = 'Contenuti';
 const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il', 'Materiali'];
-const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo', 'tema', 'incontro'];   // tema = tema trattato in un ritiro; incontro = didattica su Meet
+const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo', 'tema', 'incontro', 'audio', 'video', 'scritto'];   // tema = tema trattato in un ritiro; incontro = didattica su Meet; audio/video/scritto = contenuti (Ascolta)
 function foglioContenuti() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_CONT);
@@ -1548,6 +1549,7 @@ function salvaContenuto(d) {
   if (tipo === 'meditazione' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: 'Serve giorno e ora della meditazione.' };
   if (tipo === 'incontro' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: "Serve giorno e ora dell'incontro." };
   if (tipo === 'tema' && !t(d.ritiro, 40)) return { ok: false, errore: 'Scegli il ritiro del tema.' };
+  if ((tipo === 'audio' || tipo === 'video') && !link) return { ok: false, errore: 'Serve il link dove si ascolta o si guarda.' };
   const materiali = t(d.materiali, 500);
   if (materiali && !/^https:\/\//.test(materiali)) return { ok: false, errore: 'Il link dei materiali deve cominciare con https://' };
   if (!t(d.titolo, 200) && !t(d.testo, 5000)) return { ok: false, errore: 'Scrivi almeno il titolo o il testo.' };
