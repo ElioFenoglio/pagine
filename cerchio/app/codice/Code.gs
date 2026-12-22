@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.3 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.4 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -20,6 +20,8 @@
 //         2.3 "Il mio cammino" solo con la spunta alla conferma della presenza; per creare l'account serve la spunta
 //         "Ho letto l'informativa e ho almeno 18 anni" (colonna "Informativa e 18 anni" nel foglio Account).
 //         Chi ha confermato si riconosce dal foglio Iscrizioni, non più da Partecipazioni.
+//         2.4 Ritiri con storico e didattica: nel foglio Contenuti i tipi "tema" (temi trattati in un ritiro) e "incontro"
+//         (incontri su Meet di Roberto), più la colonna "Materiali".
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -82,7 +84,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 6;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli
+const VERSIONE = 7;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -1514,12 +1516,13 @@ function cambiaPasswordSciamano(d) {
    Un solo foglio "Contenuti", una riga per cosa: messaggio di Roberto, meditazione a distanza,
    ricordo di un ritiro (frase della cartolina, riassunto, foto), brano delle musiche del ritiro, gruppo WhatsApp. */
 const F_CONT = 'Contenuti';
-const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il'];
-const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo'];
+const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il', 'Materiali'];
+const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo', 'tema', 'incontro'];   // tema = tema trattato in un ritiro; incontro = didattica su Meet
 function foglioContenuti() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_CONT);
   if (!sh) { sh = ss.insertSheet(F_CONT); sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_CONT.length) sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold');
   return sh;
 }
 function leggiContenuti() {
@@ -1529,7 +1532,7 @@ function leggiContenuti() {
   const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd HH:mm').replace(' ', 'T') : String(x == null ? '' : x);
   const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1]))).map(r => ({
     id: String(r[0]), tipo: String(r[1]), ritiro: String(r[2] || ''), titolo: String(r[3] || ''), testo: String(r[4] || ''), link: String(r[5] || ''),
-    quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]) })) : [];
+    quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]), materiali: String(r[10] || '') })) : [];
   return { ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro() };
 }
 function salvaContenuto(d) {
@@ -1541,10 +1544,14 @@ function salvaContenuto(d) {
   if (link && !/^https:\/\//.test(link)) return { ok: false, errore: 'Il link deve cominciare con https://' };
   if (tipo === 'gruppo' && !link) return { ok: false, errore: 'Serve il link di invito del gruppo WhatsApp.' };
   if (tipo === 'meditazione' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: 'Serve giorno e ora della meditazione.' };
+  if (tipo === 'incontro' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: "Serve giorno e ora dell'incontro." };
+  if (tipo === 'tema' && !t(d.ritiro, 40)) return { ok: false, errore: 'Scegli il ritiro del tema.' };
+  const materiali = t(d.materiali, 500);
+  if (materiali && !/^https:\/\//.test(materiali)) return { ok: false, errore: 'Il link dei materiali deve cominciare con https://' };
   if (!t(d.titolo, 200) && !t(d.testo, 5000)) return { ok: false, errore: 'Scrivi almeno il titolo o il testo.' };
   const sh = foglioContenuti(), v = sh.getDataRange().getValues();
   const id = t(d.id, 40) || ('C-' + Utilities.getUuid().slice(0, 8));
-  const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date()];
+  const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date(), materiali];
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
   return leggiContenuti();
