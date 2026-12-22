@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 2.6 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 2.7 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -25,6 +25,7 @@
 //         2.5 a ogni apertura dell'app si rientra con la password (o impronta/volto): rientrando dallo stesso telefono
 //         la chiave vecchia viene tolta dal foglio Accessi, così non si accumulano righe.
 //         2.6 contenuti di Roberto (tipi "audio", "video", "scritto" nel foglio Contenuti), anche senza ritiro.
+//         2.7 contenuti programmati (colonna Quando): prima dell'uscita i partecipanti ricevono solo titolo e data, non il link.
 /**
  * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -404,7 +405,7 @@ function doGet(e) {
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
-  if (a === 'contenuti') return out(leggiContenuti());
+  if (a === 'contenuti') return out(leggiContenuti(puoScrivere(e.parameter.parola)));
   if (a === 'mioContributo') return out(mioContributo(e.parameter.codice));
   if (a === 'raduno') return out(datiRaduno(e.parameter.codice));
   if (a === 'mia') return out(laMia(e.parameter.codice));
@@ -1528,7 +1529,8 @@ function foglioContenuti() {
   else if (sh.getLastColumn() < INTEST_CONT.length) sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold');
   return sh;
 }
-function leggiContenuti() {
+/** scrive = Roberto o chi organizza: vede anche testo e link dei contenuti programmati prima che escano. */
+function leggiContenuti(scrive) {
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {};
   const rs = ss.getSheetByName(F_RITIRI);
   if (rs) rs.getDataRange().getValues().slice(1).forEach(x => titoli[String(x[0])] = { titolo: String(x[1] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || '') });
@@ -1536,6 +1538,9 @@ function leggiContenuti() {
   const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1]))).map(r => ({
     id: String(r[0]), tipo: String(r[1]), ritiro: String(r[2] || ''), titolo: String(r[3] || ''), testo: String(r[4] || ''), link: String(r[5] || ''),
     quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]), materiali: String(r[10] || '') })) : [];
+  // contenuti programmati (audio, video, scritti con giorno e ora): prima dell'uscita gli altri vedono solo titolo e data
+  const adesso = Utilities.formatDate(new Date(), 'Europe/Rome', "yyyy-MM-dd'T'HH:mm");
+  lista.forEach(x => { if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando > adesso) { x.programmato = true; if (!scrive) { x.link = ''; x.testo = ''; x.materiali = ''; } } });
   return { ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro() };
 }
 function salvaContenuto(d) {
@@ -1549,6 +1554,7 @@ function salvaContenuto(d) {
   if (tipo === 'meditazione' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: 'Serve giorno e ora della meditazione.' };
   if (tipo === 'incontro' && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: "Serve giorno e ora dell'incontro." };
   if (tipo === 'tema' && !t(d.ritiro, 40)) return { ok: false, errore: 'Scegli il ritiro del tema.' };
+  if (['audio', 'video', 'scritto'].includes(tipo) && t(d.quando, 16) && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t(d.quando, 16))) return { ok: false, errore: "Il giorno e l'ora dell'uscita non sono validi." };
   if ((tipo === 'audio' || tipo === 'video') && !link) return { ok: false, errore: 'Serve il link dove si ascolta o si guarda.' };
   const materiali = t(d.materiali, 500);
   if (materiali && !/^https:\/\//.test(materiali)) return { ok: false, errore: 'Il link dei materiali deve cominciare con https://' };
@@ -1558,13 +1564,13 @@ function salvaContenuto(d) {
   const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date(), materiali];
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
-  return leggiContenuti();
+  return leggiContenuti(true);
 }
 function togliContenuto(d) {
   if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto o chi organizza può togliere i contenuti.' };
   const sh = foglioContenuti(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
   if (i > 0) sh.deleteRow(i + 1);
-  return leggiContenuti();
+  return leggiContenuti(true);
 }
 
 /* ======================= Contributi =======================
