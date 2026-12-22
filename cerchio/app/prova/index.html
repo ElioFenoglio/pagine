@@ -2759,6 +2759,7 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
       if(!D.ok)throw 0}
   }catch(e){$("sub").textContent="Non riesco a collegarmi. Ricarica la pagina tra poco.";return}
   if(conChiave()){const k=chiave();mem.set("cerchio-codice-sci",D.sciamano?k:"");mem.set("cerchio-codice-org",D.org?k:"")}   // i ruoli dell'account (start2 apre la Gestione)
+  $("gate").hidden=true;document.querySelector("nav").hidden=false;$("sotto").hidden=false;   // già dentro: barra in basso visibile
   start2();
 })();
 async function start2(){
