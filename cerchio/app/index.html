@@ -880,6 +880,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 <section id="v-m" role="tabpanel" aria-labelledby="tab-m" hidden>
 <h2>Il tuo diario</h2>
 <div class="ocard"><div class="k">Il tuo profilo</div><h3 id="u-chi"></h3><p class="hint" id="u-mail"></p><div class="chips" id="u-ruoli"></div></div>
+<div class="tools" style="margin:-4px 0 16px"><button class="btn ghost" type="button" id="m-esci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Esci</button></div>
 <div class="voci" id="m-voci"><button type="button" id="m-profilo"><span class="vi">🌿</span><span><b>I miei dati</b><small>Contatti, come mangi, salute, password, privacy</small></span><i>›</i></button></div>
 <div class="sz" data-sz="I miei ritiri">
   <h2>Il mio cammino</h2>
@@ -2456,7 +2457,7 @@ $("g-mail").addEventListener("submit",async e=>{e.preventDefault();$("g-mmsg").c
   catch(err){gmKo("Il foglio non risponde. Riprova tra poco.")}});
 $("cam-entra").onclick=()=>{mem.set("cerchio-parola","");lock(true);gPasso(1);setTimeout(()=>{$("g-mail").scrollIntoView({behavior:"smooth",block:"center"});$("g-email").focus()},50)};
 $("cam-lista").addEventListener("click",e=>{const b=e.target.closest("[data-cart]");if(!b)return;tab("i");paneRitiri("passati");setTimeout(()=>{const c=$("ric-"+b.dataset.cart);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},150)});
-$("cam-esci").onclick=e=>{e.preventDefault();mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");CAM=null;setOrg("");lock(true);inCima()};
+$("cam-esci").onclick=e=>{e.preventDefault();esci();return;mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");CAM=null;setOrg("");lock(true);inCima()};
 const DEMO_CAM={ok:true,persona:{nome:"Chiara Bianchi",contatto:"+39 347 123 4567",email:"chiara@esempio.it",tieni:true,alimentazione:"vegetariano",intolleranze:["lattosio"],gravita:"lieve",note:""},
   ritiri:[{id:"R-2027-03-19",titolo:"Alleanze Evolutive",argomento:"Il cerchio, il fuoco e la terra",dal:"2027-03-19",al:"2027-03-21",posto:"Pian della Castagna",stato:"in corso"},
     {id:"R-2026-09-25",titolo:"Le porte dell'autunno",argomento:"Equinozio: lasciare andare",dal:"2026-09-25",al:"2026-09-27",posto:"Casa al Giogo",stato:"concluso"},
@@ -2682,11 +2683,13 @@ $("me-chiudi").onclick=()=>{clearInterval(meT);$("medita").close()};
 $("medita").addEventListener("cancel",()=>clearInterval(meT));
 $("me-salva").onclick=()=>{const t=$("me-sento").value.trim();if(t)scriviDiario("Dopo «"+(meX&&meX.titolo||"la meditazione")+"»: "+t);clearInterval(meT);$("medita").close()};
 /* il diario: solo su questo telefono */
-const diario=()=>{try{return JSON.parse(mem.get("cerchio-diario")||"[]")}catch(e){return []}};
-function scriviDiario(t){const L=diario();L.unshift({d:isoLoc(new Date()),t:String(t).slice(0,4000)});mem.set("cerchio-diario",JSON.stringify(L.slice(0,500)));drawDiario()}
+const kDiario=()=>"cerchio-diario|"+String(mem.get("cerchio-email")||"").trim().toLowerCase();
+function migraDiario(){const v=mem.get("cerchio-diario");if(v&&mem.get("cerchio-email")&&!mem.get(kDiario())){mem.set(kDiario(),v);mem.set("cerchio-diario","")}}   // il diario di prima va a chi è dentro adesso
+const diario=()=>{migraDiario();try{return JSON.parse(mem.get(kDiario())||"[]")}catch(e){return []}};
+function scriviDiario(t){const L=diario();L.unshift({d:isoLoc(new Date()),t:String(t).slice(0,4000)});mem.set(kDiario(),JSON.stringify(L.slice(0,500)));drawDiario()}
 function drawDiario(){const L=diario();$("di-lista").innerHTML=L.length?L.map((x,i)=>`<div class="diario"><button type="button" data-di="${i}" aria-label="Cancella">✕</button><div class="d">${esc(dataCorta(x.d))} · ${esc(String(x.d).slice(11,16))}</div><p>${esc(x.t)}</p></div>`).join(""):`<p class="hint">Ancora nessuna pagina.</p>`}
 $("di-ok").onclick=()=>{const t=$("di-testo").value.trim();if(!t)return;scriviDiario(t);$("di-testo").value=""};
-$("di-lista").addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b||!confirm("Cancello questa pagina del diario?"))return;const L=diario();L.splice(Number(b.dataset.di),1);mem.set("cerchio-diario",JSON.stringify(L));drawDiario()});
+$("di-lista").addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b||!confirm("Cancello questa pagina del diario?"))return;const L=diario();L.splice(Number(b.dataset.di),1);mem.set(kDiario(),JSON.stringify(L));drawDiario()});
 /* contributi: chi partecipa sceglie online (link di Roberto) o al ritiro */
 const voceR=k=>String((D&&D.raduno&&D.raduno.tutto||{})[k]||"").trim();
 let CTR=null;
@@ -3012,8 +3015,11 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
   try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cambiaPassword",vecchia:v,nuova:n});
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
-$("u-esci").onclick=()=>{mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");mem.set("cerchio-ruoli-demo","");mem.set("cerchio-bio","");
-  mem.set("cerchio-codice-sci","");CAM=null;setOrg("");lock(true);inCima()};
+/* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
+function esci(){migraDiario();const em=mem.get("cerchio-email")||"";
+  ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo"].forEach(k=>mem.set(k,""));
+  CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
+$("u-esci").onclick=esci;$("m-esci").onclick=esci;
 $("ruolo").addEventListener("click",()=>{tab("u");drawProfilo()});$("ruolo").title="Il tuo profilo";
 $("m-profilo").addEventListener("click",()=>{tab("u");drawProfilo()});
 /* ---------- conferma della presenza dal profilo ---------- */
@@ -3089,7 +3095,7 @@ $("u-via-no").onclick=()=>{$("u-via-acc-2").hidden=true;$("u-via-pw").value=""};
 $("u-via-ok").onclick=async()=>{const pw=$("u-via-pw").value;if(!pw)return aMsg("u-via-a-msg","Scrivi la password.");
   try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cancellaAccount",password:pw});
     if(!r.ok)return aMsg("u-via-a-msg",r.errore||"Non è andata.");
-    ["cerchio-codice","cerchio-dati","cerchio-nome","cerchio-diario"].forEach(k=>mem.set(k,""));$("u-via-pw").value="";$("u-via-acc-2").hidden=true;
+    mem.set(kDiario(),"");["cerchio-codice","cerchio-dati","cerchio-nome"].forEach(k=>mem.set(k,""));$("u-via-pw").value="";$("u-via-acc-2").hidden=true;
     $("u-esci").click();aMsg("a-msg","Il tuo account e i tuoi dati sono stati cancellati.",true)}
   catch(e){aMsg("u-via-a-msg","Il foglio non risponde. Riprova tra poco.")}};
 $("a-n-inf-l").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();apriInformativa()});
