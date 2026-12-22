@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Il cerchio">
-<title>Il cerchio dei ritiri</title>
+<meta name="apple-mobile-web-app-title" content="Tamtam">
+<title>Il Tamtam dei ritiri</title>
 <style>
 /* caratteri Caveat e Nunito Sans (SIL Open Font License), serviti dal sito stesso: niente richieste a Google Fonts */
 /* latin-ext */
@@ -521,7 +521,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <body>
 <header><div class="wrap">
   <h1 class="chalk" id="t" hidden></h1>
-  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il cerchio dei ritiri</span><small id="saluto"></small></div><span class="ruolo" id="ruolo" hidden></span></div>
+  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il Tamtam dei ritiri</span><small id="saluto"></small></div><span class="ruolo" id="ruolo" hidden></span></div>
   <div class="sub" id="sub">Caricamento…</div>
   <div class="subbar" id="subbar" hidden><button type="button" id="indietro" aria-label="Indietro">‹ <span id="ind-t">Il ritiro</span></button><b id="sub-t"></b></div>
   <nav role="tablist">
@@ -531,7 +531,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
     <button role="tab" data-g="ritiri" id="tab-p" aria-selected="false" aria-controls="v-p">Passaggi</button>
     <button role="tab" data-g="ritiri" id="tab-c" aria-selected="false" aria-controls="v-c">Cambusa</button>
     <button role="tab" data-g="ritiri" id="tab-d" aria-selected="false" aria-controls="v-d">Dispensa</button>
-    <button role="tab" data-g="cerchio" id="tab-o" aria-selected="false" aria-controls="v-o">Il cerchio</button>
+    <button role="tab" data-g="cerchio" id="tab-o" aria-selected="false" aria-controls="v-o">Tamtam</button>
     <button role="tab" data-g="diario" id="tab-m" aria-selected="false" aria-controls="v-m">Il mio cammino</button>
     <button role="tab" data-g="diario" id="tab-u" aria-selected="false" aria-controls="v-u">Profilo</button>
     <button role="tab" data-g="oggi" id="tab-k" aria-selected="false" aria-controls="v-k" hidden>Calendario</button>
@@ -546,7 +546,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 </div></header>
 <main class="wrap">
 <section id="gate" hidden>
-  <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il cerchio dei ritiri</h2><p class="lead">Entra con il tuo account.</p></div>
+  <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il Tamtam dei ritiri</h2><p class="lead">Entra con il tuo account.</p></div>
   <form id="a-entra" class="list g-card" novalidate>
     <label class="lab" for="a-email">Email</label>
     <input type="email" id="a-email" autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none">
@@ -608,7 +608,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
 <div class="vecchio" id="vecchio" hidden role="alert"><strong>Il codice del foglio Google non è aggiornato.</strong> Alcune funzioni nuove potrebbero non salvarsi. Apri il foglio → Estensioni → Apps Script, incolla il nuovo codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
-<div class="installa" id="installa" hidden><img src="icona-192.png" alt=""><p id="installa-t">Tieni il cerchio sul telefono come un'app: si apre con un tocco dalla schermata Home.</p><button class="btn" type="button" id="installa-b">Installa</button><button class="x" type="button" id="installa-x" aria-label="Non ora">×</button></div>
+<div class="installa" id="installa" hidden><img src="icona-192.png" alt=""><p id="installa-t">Tieni il Tamtam sul telefono come un'app: si apre con un tocco dalla schermata Home.</p><button class="btn" type="button" id="installa-b">Installa</button><button class="x" type="button" id="installa-x" aria-label="Non ora">×</button></div>
 
 <div class="avviso-app" id="avviso-app" role="status" hidden><span id="avviso-app-t"></span><button type="button" id="avviso-app-x" aria-label="Chiudi">✕</button></div>
 <section id="v-g" role="tabpanel" aria-labelledby="tab-g" hidden>
@@ -635,7 +635,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
     <label class="opt"><input type="radio" name="cf-tutto" value="no"><span>No, salto qualche pasto</span></label></div>
     <div class="opts" id="cf-pasti" hidden style="margin-top:8px"></div></fieldset>
   <label class="opt"><input type="checkbox" id="cf-cammino"><span>Ricorda questo ritiro nel mio cammino<small>Facoltativo. Se lo spunti, il ritiro compare in Diario → Il mio cammino. Si può togliere confermando di nuovo senza la spunta.</small></span></label>
-  <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che quello che condivido sia usato solo per organizzare questo ritiro e cancellato dopo<small>Serve solo se spunti qualcosa qui sopra. Puoi anche non condividere niente.</small></span></label>
+  <label class="opt"><input type="checkbox" id="cf-cons"><span>Acconsento che i dati che ho scelto qui sopra siano usati da Roberto, da chi organizza (anche uno studente con la sua delega) e da chi cucina, solo per questo ritiro, e cancellati entro 30 giorni dalla fine<small>Serve solo se spunti qualcosa qui sopra. Puoi anche non condividere niente.</small></span></label>
   <div class="tools" style="margin-top:12px"><button class="btn verde" type="button" id="cf-ok">Conferma</button><button class="btn ghost" type="button" id="cf-annulla">Annulla</button></div>
   <div class="msg" id="cf-msg" role="status"></div>
 </div>
@@ -688,7 +688,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <button type="button" data-voce="c"><span class="vi">🍲</span><span><b>Cambusa</b><small>I pasti, il menu e cosa portare</small></span><i>›</i></button>
   <button type="button" data-voce="d"><span class="vi">🧺</span><span><b>Dispensa</b><small>Quello che c'è già</small></span><i>›</i></button>
 </div>
-<div class="ricorda" id="i-ricorda" hidden><p>E per ricordare i ritiri precedenti..</p><button class="btn" type="button" id="i-ricorda-b">Guarda qui!</button></div>
+<div class="ricorda" id="i-ricorda"><p>E per ricordare i ritiri precedenti..</p><button class="btn" type="button" id="i-ricorda-b">Guarda qui!</button></div>
 <div class="sz" data-sz="Iscritti" data-solo-admin>
   <section class="adm-elenco" id="adm-elenco" hidden>
     <h3>Iscritti <span class="count" id="adm-el-n"></span></h3>
@@ -889,7 +889,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 </section>
 <section id="v-a" role="tabpanel" aria-labelledby="tab-a" data-pane="rit" hidden>
 <h2>Cosa hai imparato</h2>
-<p class="lead">L'archivio del cerchio: i ritiri passati, gli incontri su Meet, i contenuti di Roberto e le meditazioni.</p>
+<p class="lead">L'archivio del Tamtam: i ritiri passati, gli incontri su Meet, i contenuti di Roberto e le meditazioni.</p>
 <input type="search" id="x-cerca" class="cerca" placeholder="Cerca un tema, un titolo, una parola">
 <div class="seg seg4" id="a-seg" role="tablist" aria-label="Archivio"><button type="button" data-apane="rit" aria-selected="true">Ritiri</button><button type="button" data-apane="meet" aria-selected="false">Meet</button><button type="button" data-apane="cont" aria-selected="false">Contenuti</button><button type="button" data-apane="med" aria-selected="false">Meditazioni</button></div>
 <div id="x-ris"></div>
@@ -945,8 +945,8 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <div id="di-lista" style="margin-top:14px"></div>
 </div>
 <div class="sz" data-sz="Proposte">
-  <h2 style="margin-top:34px">Proposte del cerchio</h2>
-  <div class="vuoto" id="proposte-vuoto">Qui arriveranno i workshop, gli incontri a tema e le altre iniziative del cerchio. Per ora non c'è niente in programma.</div>
+  <h2 style="margin-top:34px">Proposte del Tamtam</h2>
+  <div class="vuoto" id="proposte-vuoto">Qui arriveranno i workshop, gli incontri a tema e le altre iniziative del Tamtam. Per ora non c'è niente in programma.</div>
 </div>
 </section>
 <section id="v-k" role="tabpanel" aria-labelledby="tab-k" hidden>
@@ -965,7 +965,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
     <fieldset id="u-grav-w" hidden><legend>Quanto è delicato?</legend><div class="opts" id="u-grav"></div></fieldset>
     <label class="lab" for="u-salute">Salute <span class="hint">(problemi fisici da sapere: schiena, ginocchia, allergie alle punture, farmaci…)</span></label><textarea id="u-salute" rows="3"></textarea>
     <label class="lab" for="u-note" style="margin-top:12px">Altro da sapere <span class="hint">(facoltativo)</span></label><textarea id="u-note" rows="2" placeholder="Es. niente cipolla cruda"></textarea>
-    <label class="opt" style="margin-top:12px"><input type="checkbox" id="u-cons"><span>Acconsento che il cerchio conservi nel mio profilo come mangio, le intolleranze, la salute e le note, per i prossimi ritiri<small>Senza questa spunta queste informazioni non vengono salvate: restano solo nome e contatti. Puoi toglierla quando vuoi, e i dati si cancellano.</small></span></label>
+    <label class="opt" style="margin-top:12px"><input type="checkbox" id="u-cons"><span>Acconsento che come mangio, le intolleranze, la salute e le note che scrivo qui siano conservati nel mio profilo, dove li vedono Roberto e chi gestisce il foglio, per riutilizzarli quando decido io<small>Senza questa spunta queste informazioni non vengono salvate: restano solo nome e contatti. Puoi toglierla quando vuoi, e i dati si cancellano.</small></span></label>
     <button class="btn largo" type="submit" style="margin-top:14px">Salva il profilo</button>
     <div class="msg" id="u-msg" role="status"></div>
   </form>
@@ -1162,7 +1162,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
 </main>
-<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il cerchio dei ritiri</h2>
+<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam dei ritiri</h2>
   <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
   <button class="btn largo" type="button" id="bl-sblocca">🔓 Sblocca con impronta o volto</button>
   <button class="btn ghost largo" type="button" id="bl-pw">Entra con la password</button><div class="msg" id="bl-msg" role="status"></div></div></div>
@@ -1177,7 +1177,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <h2>Pubblica</h2>
   <div id="pb-scelte"><p class="lead">Che cosa vuoi pubblicare? Arriva nell'app di chi partecipa.</p><div class="pb-scelte">
     <button type="button" data-forma="ct2"><span class="ic">🎧</span><span><b>Un contenuto</b><small>Audio, video o scritto: subito, a sorpresa, o in un giorno stabilito</small></span></button>
-    <button type="button" data-forma="ms"><span class="ic">✉️</span><span><b>Un messaggio al cerchio</b><small>Le tue parole, con un audio se vuoi</small></span></button>
+    <button type="button" data-forma="ms"><span class="ic">✉️</span><span><b>Un messaggio nel Tamtam</b><small>Le tue parole, con un audio se vuoi</small></span></button>
     <button type="button" data-forma="md"><span class="ic">🧘</span><span><b>Una meditazione a distanza</b><small>Giorno, ora e durata; anche ogni settimana o ogni mese</small></span></button>
     <button type="button" data-forma="dt"><span class="ic">💻</span><span><b>Un incontro su Meet</b><small>Il tema e il link; dopo, la registrazione</small></span></button>
     <button type="button" data-forma="rt"><span class="ic">🔥</span><span><b>Le date di un ritiro</b><small>Compaiono nel calendario di tutti</small></span></button>
@@ -1220,7 +1220,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <nav class="sotto" id="sotto" aria-label="Sezioni dell'app" hidden>
   <button type="button" data-vai="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Oggi</button>
   <button type="button" data-vai="i"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>Ritiro</button>
-  <button type="button" data-vai="o"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Cerchio</button>
+  <button type="button" data-vai="o"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Tamtam</button>
   <button type="button" data-vai="a"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>Archivio</button>
   <button type="button" data-vai="m"><svg viewBox="0 0 24 24"><circle cx="9.5" cy="7" r="3.6"/><path d="M2.5 21c0-4.3 3.1-7.2 7-7.2 1.2 0 2.3.3 3.2.8"/><path d="M15 13.5h5.2a.8.8 0 01.8.8V21h-5.2a.8.8 0 01-.8-.8z"/><path d="M17 16.5h2M17 18.5h2"/></svg>Diario</button>
   <button type="button" data-vai="r" class="adm" hidden><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
@@ -1241,10 +1241,10 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <dialog id="priv-dlg" aria-labelledby="priv-t"><div class="ir-in priv-testo">
   <h2 id="priv-t">Sicurezza e privacy dei tuoi dati</h2>
   <h4>Dove stanno i tuoi dati</h4>
-  <p>Il tuo profilo è salvato nel foglio Google del cerchio: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Gli altri partecipanti non lo vedono.</p>
+  <p>Il tuo profilo è salvato nel foglio Google dell'app: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Gli altri partecipanti non lo vedono.</p>
   <h4>Chi vede i tuoi dati</h4>
   <p><b>Roberto</b>, che guida i ritiri, e <b>chi gestisce il foglio Google</b>: vedono il profilo e quello che condividi per un ritiro, salute compresa.</p>
-  <p style="margin-top:6px"><b>Chi organizza con la delega di Roberto.</b> Roberto può affidare l'organizzazione a uno studente. Finché la delega è attiva, quella persona vede nomi, contatti, contributi, passaggi e quello che hai condiviso per il ritiro in corso, salute compresa. Non vede come mangi e la salute scritti nel tuo profilo. Prima di dare la delega Roberto conferma di averlo letto, e può toglierla in ogni momento: da quel momento l'app non le mostra più niente.</p>
+  <p style="margin-top:6px"><b>Chi organizza con la delega di Roberto.</b> Roberto può affidare l'organizzazione a uno studente. Finché la delega è attiva, quella persona vede nomi e contatti, anche di chi è nell'archivio dei ritiri passati, contributi, passaggi e quello che hai condiviso per il ritiro in corso, salute compresa. Non vede come mangi e la salute scritti nel tuo profilo. Prima di dare la delega Roberto conferma di averlo letto, e può toglierla in ogni momento: da quel momento l'app non le mostra più niente.</p>
   <h4>Quando partecipi a un ritiro</h4>
   <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Gli altri partecipanti non vedono né i nomi né i conti su intolleranze e allergie: li vedono solo Roberto e chi organizza. I contatti dei passaggi li vedono anche gli altri che hanno confermato la presenza. Che c'eri resta nell'archivio, per il tuo cammino, solo se spunti «Ricorda questo ritiro nel mio cammino»: con il numero di persone e i pasti, senza i dati di salute. Altrimenti del ritiro restano solo i totali, senza nomi.</p>
   <h4>La tua password</h4>
@@ -2015,7 +2015,7 @@ function contattiHtml(p){const em=String(p.email||"").trim(),c=String(p.contatto
   const base=contattiTel(p);if(!em||em===c||/@/.test(c))return base;
   return base+`<a class="porto" href="mailto:${esc(em)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}">Scrivi una email</a>`}
 function contattiTel(p){const s=String(p.contatto||"").trim();if(!s)return "";
-  const testo=`Ciao ${p.nome}, ho visto nel Cerchio dei ritiri ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
+  const testo=`Ciao ${p.nome}, ho visto nel Tamtam dei ritiri ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
   if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
@@ -2172,7 +2172,7 @@ function waPassaggi(){
     return `• ${p.nome} da ${p.da} (${rTratta[p.tratta]})${q?" – "+q:""} – ${p.tipo==="offro"?(Math.max(L2.andata,L2.ritorno)>0?pl(Math.max(L2.andata,L2.ritorno),"posto libero","posti liberi"):"pieno"):pl(p.posti,"persona","persone")}`};
   L.push("*OFFRONO UN PASSAGGIO*");P.filter(p=>p.tipo==="offro").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="offro"))L.push("• nessuno, per ora");
   L.push("","*CERCANO UN PASSAGGIO*");P.filter(p=>p.tipo==="cerco").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="cerco"))L.push("• nessuno, per ora");
-  L.push("","Per offrire, cercare o salire: Il cerchio dei ritiri → Passaggi");
+  L.push("","Per offrire, cercare o salire: Il Tamtam dei ritiri → Passaggi");
   return L.join("\n")}
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 
@@ -2294,7 +2294,7 @@ async function caricaStorico(forza){const m=$("st-msg");m.className="msg";if(pre
   if(!ST){m.textContent="Carico le statistiche…";}
   try{const nomi=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"],F={};
     const rr=!API_URL?nomi.map(n=>DEMO_STORICO[n]?{ok:true,...DEMO_STORICO[n]}:n==="Passaggi"?{ok:true,intestazioni:["Codice","Offro o cerco","Nome","Contatto","Da dove","Tratta","Andata","Ritorno","Posti","Note","Passeggeri"],righe:(D.passaggi||[]).map(x=>[x.id,x.tipo,x.nome,"",x.da,x.tratta,"","",x.posti,"",(x.passeggeri||[]).map(q=>q.nome||q).join(", ")])}:{ok:true,intestazioni:["Pasto","Portata","Piatto","Chi","Adatto a (VG V GF SL C P)","Ingredienti","Proposta automatica","Stato"],righe:(D.menu||[]).map(m=>[m.pasto,m.portata,m.piatto,m.chi,(m.adatto||[]).join(" "),m.ingredienti,"",m.stato])}):await Promise.all(nomi.map(n=>apiGet("a=foglio&nome="+encodeURIComponent(n)+"&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""))));
-    rr.forEach((r,i)=>{if(!r.ok&&i>=3){r={ok:true,intestazioni:[],righe:[]}}if(!r.ok)throw new Error(/password/i.test(r.errore||"")?r.errore:"Non trovo il foglio "+nomi[i]+": nel foglio Google scegli Cerchio → Prepara il foglio.");
+    rr.forEach((r,i)=>{if(!r.ok&&i>=3){r={ok:true,intestazioni:[],righe:[]}}if(!r.ok)throw new Error(/password/i.test(r.errore||"")?r.errore:"Non trovo il foglio "+nomi[i]+": nel foglio Google scegli Tamtam → Prepara il foglio.");
       F[nomi[i]]=(r.righe||[]).map(x=>Object.fromEntries(r.intestazioni.map((h,j)=>[h,x[j]??""])))});
     ST=F;m.textContent="";disegnaStorico();
   }catch(e){m.textContent=e.message||"Non riesco a leggere le statistiche. Riprova.";m.className="msg ko"}}
@@ -2391,7 +2391,7 @@ $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,p.Email||"",(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
   const blob=new Blob(["\ufeff"+[H].concat(righe).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-cerchio-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-tamtam-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
 /* ---- sezioni delle schede lunghe: la scheda scorre tutta, una sezione dopo l'altra; la barra verde
    resta in alto e i pulsanti portano alla sezione; mentre scorri si accende quello della sezione in cui sei ---- */
 function initSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(panel=>{
@@ -2466,7 +2466,7 @@ disegnaUrl();
 $("ra-esci").onclick=()=>{const org=mem.get("cerchio-codice-org");setOrg("");
   if(parola()===org){mem.set("cerchio-parola","");lock(true)}else tab("i")};
 /* schede spente dall'amministratore: spariscono per i partecipanti, l'amministratore le vede barrate */
-const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",o:"Il cerchio",m:"Il mio cammino"};
+const NOMI_SCHEDE={i:"Iscrizione e informazioni",p:"Passaggi auto",c:"La cambusa",d:"Dispensa",o:"Tamtam",m:"Il mio cammino"};
 function disegnaSchedeOn(spente){
   $("ra-schede").innerHTML=Object.keys(NOMI_SCHEDE).map(k=>`<label class="opt"><input type="checkbox" data-sk="${k}" ${spente.includes(k)?"":"checked"}><span>${NOMI_SCHEDE[k]}</span></label>`).join("")
 }
@@ -2607,7 +2607,7 @@ async function drawCammino(forza){const dentro=conChiave();$("cam-fuori").hidden
   const p=CAM.persona||{},L=CAM.ritiri||[];
   $("cam-ciao").textContent="Ciao "+(String(p.nome||"").trim().split(/\s+/)[0]||"");
   const em=mem.get("cerchio-email")||p.email||"";$("cam-mail").textContent=em?" ("+em+")":"";
-  $("cam-lead").textContent=!L.length?"Il tuo cammino nel cerchio comincia dal prossimo ritiro.":L.length===1?"Il primo passo del tuo cammino nel cerchio.":`${L.length} ritiri nel tuo cammino nel cerchio.`;
+  $("cam-lead").textContent=!L.length?"Il tuo cammino nel Tamtam comincia dal prossimo ritiro.":L.length===1?"Il primo passo del tuo cammino nel Tamtam.":`${L.length} ritiri nel tuo cammino nel Tamtam.`;
   $("cam-lista").innerHTML=L.map(x=>{const corso=/corso/i.test(x.stato||"");const q=quandoEDove(x.dal,x.al,x.posto);
     const cart=CONT&&(CONT.contenuti||[]).some(c=>(c.tipo==="ricordo"||c.tipo==="brano")&&c.ritiro===x.id);
     return `<div class="cam-rit${corso?" corso":""}"><span class="pall"></span><div><h4>${esc(x.titolo||"Ritiro")}</h4>${x.argomento?`<p>${esc(x.argomento)}</p>`:""}${q||corso?`<p>${esc(q)}${corso?(q?" · ":"")+"ritiro in corso":""}</p>`:""}${cart?`<button class="btn ghost small" type="button" data-cart="${esc(x.id)}" style="margin-top:8px">💌 La cartolina e le musiche</button>`:""}</div></div>`}).join("");
@@ -2624,7 +2624,7 @@ const installata=()=>matchMedia("(display-mode: standalone)").matches||navigator
 const suIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function mostraInstalla(){const b=$("installa");if(!b)return;
   if(installata()||mem.get("cerchio-no-installa")||!$("gate").hidden){b.hidden=true;return}
-  if(installEvt){$("installa-b").hidden=false;$("installa-t").textContent="Tieni il cerchio sul telefono come un'app: si apre con un tocco dalla schermata Home.";b.hidden=false}
+  if(installEvt){$("installa-b").hidden=false;$("installa-t").textContent="Tieni il Tamtam sul telefono come un'app: si apre con un tocco dalla schermata Home.";b.hidden=false}
   else if(suIOS){$("installa-b").hidden=true;$("installa-t").innerHTML="Per averlo come app: tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.";b.hidden=false}
   else b.hidden=true}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;mostraInstalla()});
@@ -2673,7 +2673,7 @@ const DEMO_CONT={ok:true,ora:"R-2027-03-19",
     {id:"d16",tipo:"audio",titolo:"Canto per il solstizio",testo:"Il canto che Roberto ha preparato per la notte più lunga.",link:"https://drive.google.com/",quando:isoLoc(new Date(Date.now()+3*864e5)).slice(0,11)+"07:00",scritto:"2026-12-22T09:00"},
     {id:"d15",tipo:"scritto",titolo:"Lettera d'inverno",testo:"Nei giorni più corti l'energia si raccoglie: è il tempo di ascoltare più che di fare. Prendetevi ogni sera qualche minuto di silenzio.",scritto:"2026-12-21T08:30"},
     {id:"d20",tipo:"ritiro",titolo:"La luce di giugno",quando:"2027-06-11T00:00",durata:3*1440,testo:"Casa al Giogo",scritto:"2026-12-18T10:00"},
-    {id:"d6",tipo:"gruppo",titolo:"Annunci del cerchio",link:"https://chat.whatsapp.com/"},
+    {id:"d6",tipo:"gruppo",titolo:"Annunci del Tamtam",link:"https://chat.whatsapp.com/"},
     {id:"d7",tipo:"gruppo",titolo:"Ritiro di marzo",link:"https://chat.whatsapp.com/"}]};
 function demoCont(d){const L=DEMO_CONT.contenuti;
   if(d.a==="togliContenuto"){const i=L.findIndex(x=>x.id===d.id);if(i>=0)L.splice(i,1)}
@@ -2687,7 +2687,7 @@ async function caricaContenuti(forza){
   if(!CONT||forza){
     if(!API_URL)CONT=demoNascondi({...DEMO_CONT,contenuti:DEMO_CONT.contenuti.slice()});
     else try{silenzio=true;const q=apiGet("a=contenuti");silenzio=false;const r=await q;if(r.ok)CONT=r;else throw 0}
-      catch(e){silenzio=false;const m=$("o-msg");m.textContent="Non riesco a leggere i contenuti del cerchio. Riprova tra poco.";m.className="msg o-msg ko";return}}
+      catch(e){silenzio=false;const m=$("o-msg");m.textContent="Non riesco a leggere i contenuti del Tamtam. Riprova tra poco.";m.className="msg o-msg ko";return}}
   drawContenuti()}
 const tipo=t=>(CONT&&CONT.contenuti||[]).filter(x=>x.tipo===t);
 const nomeRitiro=id=>{const R=CONT&&CONT.ritiri&&CONT.ritiri[id];return R?R.titolo:""};
@@ -2792,12 +2792,12 @@ $("dt-annulla").onclick=()=>{["dt-tit","dt-quando","dt-testo","dt-link","dt-mat"
 $("gr-ok").onclick=()=>pubblica({tipo:"gruppo",titolo:$("gr-tit").value,link:$("gr-link").value.trim()},["gr-tit","gr-link"],"Gruppo aggiunto.");
 function scaricaIcs(x){const d=daIsoLocale(x.quando);if(!d)return;const f=t=>t.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
   const fine=new Date(d.getTime()+(x.durata||(x.tipo==="incontro"?90:20))*60000),t=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,m=>"\\"+m);
-  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Il cerchio dei ritiri//IT","BEGIN:VEVENT","UID:"+x.id+"@cerchio-dei-ritiri","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(fine),
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Il Tamtam dei ritiri//IT","BEGIN:VEVENT","UID:"+x.id+"@cerchio-dei-ritiri","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(fine),
     x.ripeti==="settimana"?"RRULE:FREQ=WEEKLY":x.ripeti==="mese"?"RRULE:FREQ=MONTHLY":"","SUMMARY:"+t(x.titolo||(x.tipo==="incontro"?"Incontro con Roberto":"Meditazione")),"DESCRIPTION:"+t((x.testo?x.testo+"\n\n":"")+(x.tipo==="incontro"&&linkOk(x.link)?"Meet: "+x.link+"\n\n":"")+location.href.split("#")[0]+(x.tipo==="incontro"?"#iscrizione":"#cerchio")),
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(x.titolo||"Meditazione"),"TRIGGER:-P1D","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(x.titolo||"Meditazione"),"TRIGGER:-PT10M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download=x.tipo==="incontro"?"incontro.ics":"meditazione.ics";document.body.appendChild(a);a.click();a.remove()}
 async function condividi(testo){const url=location.href.split("#")[0];
-  try{if(navigator.share){await navigator.share({title:"Il cerchio dei ritiri",text:testo,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{if(navigator.share){await navigator.share({title:"Il Tamtam dei ritiri",text:testo,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   open("https://wa.me/?text="+encodeURIComponent(testo+"\n\n"+url),"_blank","noopener")}
 const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],[data-ics],[data-medita],[data-cartolina],[data-modrc],[data-moddt],[data-modct]");if(!b)return;
   const trova=id=>(CONT.contenuti||[]).find(x=>x.id===id);
@@ -2967,7 +2967,7 @@ async function drawOggi(){aggiornaTesta();if(!D)return;if(!CONT){caricaContenuti
   $("og-nuovo").onclick=e=>{const b=e.target.closest("[data-on]");if(!b)return;const x=(CONT.contenuti||[]).find(y=>y.id===b.dataset.on);if(!x)return;
     if(linkOk(x.link))open(x.link,"_blank","noopener");else $("tab-o").click()};
   // il pensiero del giorno: una frase delle cartoline, che cambia ogni giorno
-  const F=CONT?tipo("ricordo").map(x=>x.titolo).filter(Boolean):[],P=F.length?F:["Il cerchio continua anche quando il ritiro finisce."];
+  const F=CONT?tipo("ricordo").map(x=>x.titolo).filter(Boolean):[],P=F.length?F:["Il Tamtam continua anche quando il ritiro finisce."];
   const g=Math.floor(Date.now()/864e5);$("og-pensiero").innerHTML=`<p>“${esc(P[g%P.length])}”</p><small>Pensiero del giorno</small>`}
 
 /* ---------- avvio ---------- */
@@ -3224,7 +3224,7 @@ async function drawBio(){const ok=await bioPossibile(),on=!!bioId();
   $("bio-on").hidden=!ok||on;$("bio-off").hidden=!on}
 $("bio-on").onclick=async()=>{try{
     const P=CAM&&CAM.persona||{},em=mem.get("cerchio-email")||P.email||"persona";
-    const c=await navigator.credentials.create({publicKey:{challenge:casuale(32),rp:{name:"Il cerchio dei ritiri"},
+    const c=await navigator.credentials.create({publicKey:{challenge:casuale(32),rp:{name:"Il Tamtam dei ritiri"},
       user:{id:casuale(16),name:em,displayName:P.nome||em},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
     mem.set("cerchio-bio",b64(c.rawId));aMsg("bio-msg","Fatto: da ora l'app si apre con la tua impronta o il volto ✓",true);drawBio()}
@@ -3288,7 +3288,7 @@ async function mandaRuolo(a,chi,attiva,confermo){
 var delFai=null;
 function chiediDelega(p,sciam){const n=esc(p.nome||p.email);
   $("del-t").textContent=sciam?`${p.nome||p.email} guida i ritiri?`:`Abilitare ${p.nome||p.email}?`;
-  $("del-testo").innerHTML=`<p>Nella sua app compare «Organizza». Da lì ${n} vede e gestisce:</p><ul><li>nomi, cellulari ed email di chi partecipa;</li><li>contributi, passaggi, cambusa e impostazioni del ritiro;</li>
+  $("del-testo").innerHTML=`<p>Nella sua app compare «Organizza». Da lì ${n} vede e gestisce:</p><ul><li>nomi, cellulari ed email di chi partecipa e di chi è nell'archivio;</li><li>contributi, passaggi, cambusa e impostazioni del ritiro;</li>
     <li><b>come mangiano, le intolleranze e la salute</b> di chi le ha condivise per il ritiro${sciam?", e anche quelle scritte nei profili":""}.</li></ul>
     <p>${sciam?"Può anche pubblicare e dare la delega ad altri.":"Non può pubblicare al posto tuo, cambiare le cifre dei contributi o dare la delega ad altri. Puoi toglierla quando vuoi: vale subito."}</p>
     <p style="margin:8px 0 12px">I dati sulla salute sono delicati: scegli una persona di fiducia e dille di usarli solo per preparare il ritiro.</p>`;
@@ -3413,7 +3413,7 @@ function drawQuadro(){if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=is
   if(!EV.some(e=>e.tipo==="meditazione"))M.push({t:"Nessuna meditazione a distanza nelle prossime tre settimane",b:"Programma",a:'data-pubblica="md"'});
   tipo("incontro").forEach(x=>{const d=daIsoLocale(x.quando);if(!d)return;if(d>ora&&!linkOk(x.link))M.push({t:`Meet «${x.titolo}»: manca il link`,b:"Aggiungi",a:`data-q="${esc(x.id)}"`});
     if(d<ora&&ora-d<60*864e5&&!linkOk(x.materiali))M.push({t:`Meet «${x.titolo}»: manca la registrazione`,b:"Aggiungi",a:`data-q="${esc(x.id)}"`})});
-  const ult=tipo("messaggio").map(x=>String(x.scritto||"")).sort().pop();if(!ult||new Date(ult)<new Date(Date.now()-30*864e5))M.push({t:"Nessun messaggio al cerchio da più di un mese",b:"Scrivi",a:'data-pubblica="ms"'});
+  const ult=tipo("messaggio").map(x=>String(x.scritto||"")).sort().pop();if(!ult||new Date(ult)<new Date(Date.now()-30*864e5))M.push({t:"Nessun messaggio nel Tamtam da più di un mese",b:"Scrivi",a:'data-pubblica="ms"'});
   $("q-manca").innerHTML=`<div class="ocard"><div class="k">Da completare</div>${M.length?M.map(m=>`<div class="manca"><span>${esc(m.t)}</span><button class="btn ghost small" type="button" ${m.a}>${m.b}</button></div>`).join(""):`<p class="hint" style="margin:4px 0 0">Tutto in ordine ✓</p>`}</div>`;
   const n=t=>tipo(t).length;
   $("q-numeri").innerHTML=`<div class="ocard"><div class="k">Quello che hai pubblicato</div><div class="numeri">${[[n("audio")+n("video")+n("scritto"),"contenuti"],[n("messaggio"),"messaggi"],[n("tema"),"temi"],[n("incontro"),"Meet"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>

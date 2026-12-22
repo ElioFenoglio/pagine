@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.0 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.1 (22/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -32,13 +32,14 @@
 //         conferma), e togliergliela con effetto immediato. Il delegato vede il ritiro in corso, ma non dà ruoli, non pubblica
 //         al posto di Roberto, non cambia cifre e link dei contributi e non vede alimentazione e salute dei profili in archivio.
 //         "Email di chi organizza" (il proprietario) la cambia solo il proprietario. Nuova colonna "Delega" nel foglio Account.
+//         3.1 l'app si chiama "Il Tamtam dei ritiri": menu del foglio ed email con il nome nuovo.
 /**
- * IL CERCHIO DEI RITIRI – il tam tam per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
+ * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
  * "Tam tam del ritiro" (che resta com'è): stessa pagina e stessi sistemi, più l'archivio e la
  * funzione "Nuovo ritiro" (dal menu del foglio o dalla pagina, scheda Gestione ritiro).
  * Si incolla in: Foglio Google > Estensioni > Apps Script.
- * Poi: menu "Cerchio" > "Prepara il foglio", e Pubblica come App web.
+ * Poi: menu "Tamtam" > "Prepara il foglio", e Pubblica come App web.
  *
  * Archivio (non si svuota mai):
  *  - Ritiri          : un ritiro per riga (ID, titolo, date, posto, stato, e i soli NUMERI degli iscritti:
@@ -54,7 +55,7 @@
  *
  * Automatico (una volta al giorno, verso le 7):
  *  - (le iscrizioni sono sempre aperte: chi riceve la password è già stato accettato da chi guida il ritiro;
- *     il riepilogo per email si manda dal menu Cerchio → Manda ora il riepilogo per email);
+ *     il riepilogo per email si manda dal menu Tamtam → Manda ora il riepilogo per email);
  *  - cancella i fogli "Archivio …" (dati sulla salute) più vecchi di 30 giorni.
  * La pagina chiede la "Parola d'accesso" del foglio Raduno: senza, non mostra né salva nulla.
  * Chi organizza entra con la "Password organizzatore" (all'inizio: admin), valida sempre, anche
@@ -127,7 +128,7 @@ function erroreContatto(contatto, email) {
 const emailPulita = s => { s = String(s || '').trim().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ''; };
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Cerchio')
+  SpreadsheetApp.getUi().createMenu('Tamtam')
     .addItem('Prepara il foglio', 'prepara')
     .addItem('Nuovo ritiro (con titolo e data)', 'nuovoRaduno')
     .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
@@ -216,7 +217,7 @@ function prepara() {
   SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Gestione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
 }
 
-/** Menu Cerchio → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
+/** Menu Tamtam → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
 function nuovoRaduno() {
   const ui = SpreadsheetApp.getUi();
   const chiedi = (t, m) => { const r = ui.prompt ? ui.prompt(t, m, ui.ButtonSet.OK_CANCEL) : null;
@@ -988,7 +989,7 @@ function mandaRiepilogo() {
     'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
     'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
-  MailApp.sendEmail(a, 'Il cerchio dei ritiri – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
+  MailApp.sendEmail(a, 'Il Tamtam dei ritiri – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
 }
 
 /* ------------------------- menu dalla pagina ------------------------- */
@@ -1076,7 +1077,7 @@ function proponi(d) {
     MailApp.sendEmail(a, 'Cambusa – piatto da approvare: ' + riga[2],
       riga[3] + ' propone "' + riga[2] + '" per ' + riga[0] + '.\nIngredienti: ' + (riga[5] || '-') +
       '\nSigle indicate: ' + (riga[4] || '-') + '\nProposta automatica: ' + (riga[6] || '-') +
-      '\n\nPer approvarlo: Il cerchio dei ritiri → La cambusa → Modifica e approva il menu.');
+      '\n\nPer approvarlo: Il Tamtam dei ritiri → La cambusa → Modifica e approva il menu.');
   } catch (e) {}
   return { ok: true, info: info() };
 }
@@ -1467,8 +1468,8 @@ function chiediCodice(d) {
   if (prima && JSON.parse(prima).t > Date.now() - 60000) return { ok: false, errore: 'Ti ho appena mandato un codice: controlla la posta (anche nello spam) o riprova tra un minuto.' };
   const cod = String(Math.floor(100000 + Math.random() * 900000));
   c.put(k, JSON.stringify({ h: impronta('acc|' + cod), p: p.cod, n: 0, t: Date.now() }), 900);
-  MailApp.sendEmail(email, 'Il cerchio dei ritiri – il tuo codice: ' + cod,
-    'Ciao' + (p.nome ? ' ' + p.nome : '') + ',\n\nil codice per il cerchio dei ritiri è:\n\n    ' + cod +
+  MailApp.sendEmail(email, 'Il Tamtam dei ritiri – il tuo codice: ' + cod,
+    'Ciao' + (p.nome ? ' ' + p.nome : '') + ',\n\nil codice per il Tamtam dei ritiri è:\n\n    ' + cod +
     '\n\nVale 15 minuti. Se non l\'hai chiesto tu, puoi ignorare questa email.\n');
   return { ok: true };
 }
