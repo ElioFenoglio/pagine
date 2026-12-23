@@ -173,6 +173,7 @@ textarea{min-height:80px}
 .small{min-height:40px;padding:0 14px;font-size:15px}
 .upd{font-size:13px;color:var(--mute);margin:-8px 0 14px}
 @media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.mrow .r1{grid-column:1/3}.mrow .sig{grid-column:1/3}.mrow .x,.mrow .rimetti{grid-row:1/4;grid-column:3}}
+body.fermo [id^="v-"]{display:none!important}
 .msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none}
 .msg.ok{display:block;background:#e5f3ea;color:#1f5a38}.msg.ko{display:block;background:#fbe6df;color:#8a2c14}
 .err{color:var(--warn);font-size:14px;margin-top:4px;display:none}
@@ -561,6 +562,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   </nav>
 </div></header>
 <main class="wrap">
+<section id="fermo" class="card" style="margin-top:28px" hidden><h2 style="margin-top:0">Non riesco a caricare i dati</h2><p>Può essere la rete del telefono, oppure il foglio non risponde in questo momento.</p><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="fermo-ri">Riprova</button><button class="btn ghost" type="button" id="fermo-es">Torna all'accesso</button></div></section>
 <section id="gate" hidden>
   <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il Tamtam dei ritiri</h2><p class="lead">Entra con il tuo account.</p></div>
   <form id="a-entra" class="list g-card" novalidate>
@@ -3085,7 +3087,11 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
     return}
   try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w==="roberto"?{...DEMO,sciamano:true}:w===(mem.get("cerchio-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla quella che ti ha dato chi organizza.")}
   catch(err){gateKo("Il foglio non risponde. Riprova tra poco; se il foglio è stato spostato, chi organizza può incollare qui sopra il nuovo indirizzo.");if(API_URL)$("g-url-box").hidden=false}});
+/* l'app non riesce a partire: mai una pagina vuota, sempre una spiegazione e un pulsante */
+function fermo(){panels.forEach(id=>$(id).hidden=true);$("sub").textContent="";$("fermo").hidden=false;document.body.classList.add("fermo")}
+$("fermo-ri").onclick=()=>location.reload();$("fermo-es").onclick=()=>{$("fermo").hidden=true;document.body.classList.remove("fermo");esci()};
 (async()=>{
+  await 0;   // prima finisce di leggersi tutto lo script: qui sotto servono funzioni e dati definiti più avanti
   try{
     let agg=false;try{agg=sessionStorage.getItem("cerchio-agg")==="1";sessionStorage.removeItem("cerchio-agg")}catch(e){}   // ricaricata da sola per una versione nuova: si resta dentro
     if(LOGIN_A_OGNI_APERTURA&&conChiave()&&!mem.get("cerchio-bio")&&!agg){richiediLogin();if(!API_URL){$("demo").hidden=false;$("g-demo").hidden=false}return}   // a ogni apertura si rientra
@@ -3096,8 +3102,10 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
       if(!parola()){lock(true);$("sub").textContent="";return}
       D=await apiGet("a=info");
       if(D.accesso===false){if(conChiave()){mem.set("cerchio-chiave","");mem.set("cerchio-parola","")}lock(true);$("sub").textContent="";return}
-      if(!D.ok)throw 0}
-  }catch(e){$("sub").textContent="Non riesco a collegarmi. Ricarica la pagina tra poco.";return}
+      if(!D.ok)throw 0;
+      salvaCopia(parola(),D)}
+  }catch(e){console.error(e);D=await leggiCopia(parola());   // il foglio non risponde: gli ultimi dati visti su questo telefono
+    if(!D){fermo();return}}
   if(conChiave()){const k=chiave();mem.set("cerchio-codice-sci",D.sciamano?k:"");mem.set("cerchio-codice-org","");leggiRuoli(D)}   // i ruoli dell'account
   $("gate").hidden=true;document.querySelector("nav").hidden=false;$("sotto").hidden=false;   // già dentro: barra in basso visibile
   start2();
