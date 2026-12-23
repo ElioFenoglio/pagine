@@ -575,7 +575,7 @@ main.wrap>section{padding-top:14px}
 .f-msg{display:flex;gap:10px;align-items:flex-end;margin:0 0 18px}.f-msg .avatar{width:38px;height:38px;border-radius:50%;background:var(--board);color:#e8c76a;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .f-msg .bolla{flex:1;background:var(--ft);border-radius:20px 20px 20px 4px;padding:14px 16px}.f-msg h4{margin:0 0 2px;font-size:17px}.f-msg p{margin:4px 0 0;white-space:pre-line}.f-msg .chi{color:var(--f);font-size:14px;font-weight:800;margin:0 0 6px}.f-msg .chi span{font-weight:600;color:#5c5450}.f-msg .tools{margin:10px 0 0}
 .ocard+.blocco{margin-top:26px}
-.pubb .tools{gap:4px 18px}.pubb .tools button{border:0;background:none;padding:6px 0;min-height:36px;font:inherit;font-size:15px;font-weight:800;color:var(--f);cursor:pointer}.pubb .tools button[data-togli]{color:var(--warn);margin-left:auto}
+.pubb .tools,#ca-lista .tools{gap:4px 18px}.pubb .tools button,#ca-lista .tools button{border:0;background:none;padding:6px 0;min-height:36px;font:inherit;font-size:15px;font-weight:800;color:var(--f);cursor:pointer}.pubb .tools button[data-togli],#ca-lista .tools button[data-togli]{color:var(--warn);margin-left:auto}
 /* didattica: una scheda di studio, con la costa colorata */
 .f-did{display:flex;background:var(--card);border:1px solid var(--line);border-radius:6px 16px 16px 6px;overflow:hidden;margin:0 0 12px}.f-did .costa svg{height:26px}.f-did .costa{flex:none;width:52px;background:var(--f);color:#fff;font-size:26px;display:flex;justify-content:center;padding-top:14px}
 .f-did .in{flex:1;padding:12px 16px 14px}.f-did h4{margin:2px 0 0;font-size:18px;line-height:1.25}.f-did p{margin:6px 0 0;white-space:pre-line}.f-did .quando{color:var(--mute);font-size:14px;margin:2px 0 0}.f-did .tools{margin:12px 0 0}
@@ -602,7 +602,8 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
 .cf{border:0;font:inherit;font-size:14.5px;font-weight:800;padding:8px 14px;background:var(--ft);color:var(--f);cursor:pointer}
 .gf{margin:22px 0 8px;font-size:18px;color:var(--f)}.gf small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}.gf+.pb-scelte{margin:0}
 .voci .vi{font-size:26px;width:32px;color:var(--board);display:flex;justify-content:center}
-/* calendario e archivio di Roberto */
+/* calendario di Roberto: «In programma» e «Pubblicati» */
+#ap-filtro{position:static}   /* qui restano fermi solo i due tab: con i filtri sotto coprirebbero troppo schermo */
 .cal-ev .cal-g{background:var(--f);color:#fff}.cal-ev .cal-g small{color:#fff}.cal-ev.rip{padding:8px 16px 8px 14px;align-items:center}.cal-ev.rip .cal-g{background:var(--ft);color:var(--f);padding:3px 4px}.cal-ev.rip .cal-g small{color:var(--f)}.cal-ev.rip .cal-g b{font-size:18px}
 .pubb{display:flex;gap:12px;align-items:flex-start}.pubb .in{flex:1}.pubb h4{line-height:1.25}.pubb p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:15px;margin:3px 0 0}
 .numeri .fi{margin:0 auto 6px}.numeri>button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
@@ -683,7 +684,7 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
     <button role="tab" data-g="quadro" id="tab-q" aria-selected="false" aria-controls="v-q" hidden>Quadro</button>
     <button role="tab" data-g="pubblica" id="tab-pb" aria-selected="false" aria-controls="v-pb" hidden>Pubblica</button>
     <button role="tab" data-g="agenda" id="tab-ca" aria-selected="false" aria-controls="v-ca" hidden>Calendario</button>
-    <button role="tab" data-g="pubblicati" id="tab-ar" aria-selected="false" aria-controls="v-ar" hidden>Archivio</button>
+    <button role="tab" data-g="pubblicati" id="tab-ar" aria-selected="false" aria-controls="v-ar" hidden>Pubblicati</button>
     <button role="tab" data-g="profsc" id="tab-pr" aria-selected="false" aria-controls="v-pr" hidden>Profilo</button>
   </nav>
 </div></header>
@@ -1352,17 +1353,19 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
     </div></div>
 </section>
 <section id="v-ca" role="tabpanel" aria-labelledby="tab-ca" hidden>
-  <h2>Calendario</h2>
-  <p class="lead">Tutto quello che è in programma. Con «Modifica» cambi o sposti una data.</p>
+  <div class="seg" id="ca-seg" role="tablist" aria-label="Calendario"><button type="button" role="tab" data-vsc2="ca" aria-selected="true">In programma</button><button type="button" role="tab" data-vsc2="ar" aria-selected="false">Pubblicati</button></div>
+  <p class="lead">Quello che deve ancora arrivare.</p>
   <div class="chips" style="margin:0 0 16px"><button type="button" class="chip cf" data-fam="meditazioni" data-pubblica="md">＋ Meditazione</button><button type="button" class="chip cf" data-fam="didattica" data-pubblica="dt">＋ Meet</button><button type="button" class="chip cf" data-fam="didattica" data-pubblica="ct2">＋ Audio, video, scritto</button><button type="button" class="chip cf" data-fam="ritiri" data-pubblica="rt">＋ Ritiro</button></div>
   <div class="msg o-msg" role="status"></div>
   <div id="ca-lista"></div>
 </section>
 <section id="v-ar" role="tabpanel" aria-labelledby="tab-ar" hidden>
-  <h2>Quello che hai pubblicato</h2>
+  <div class="seg" id="ar-seg" role="tablist" aria-label="Calendario"><button type="button" role="tab" data-vsc2="ca" aria-selected="false">In programma</button><button type="button" role="tab" data-vsc2="ar" aria-selected="true">Pubblicati</button></div>
+  <p class="lead">Quello che è già uscito, dal più recente.</p>
   <input type="search" id="ap-cerca" class="cerca" placeholder="Cerca per titolo, parola o ritiro">
   <div class="chips filtri" id="ap-filtro"><button type="button" class="chip verde" data-af="">Tutto</button><button type="button" class="chip" data-af="messaggi">Messaggi</button><button type="button" class="chip" data-af="didattica">Didattica</button><button type="button" class="chip" data-af="meditazioni">Meditazioni</button><button type="button" class="chip" data-af="ritiri">Ritiri</button><button type="button" class="chip" data-af="gruppi">Gruppi</button></div>
   <p class="hint" id="ap-conta" style="margin:0 0 8px"></p>
+  <p class="hint" id="ap-prog" style="margin:0 0 10px" hidden></p>
   <div class="msg o-msg" role="status"></div>
   <div id="ap-lista"></div>
 </section>
@@ -1397,7 +1400,6 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
   <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Quadro</button>
   <button type="button" data-vsc="pb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pubblica</button>
   <button type="button" data-vsc="ca"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
-  <button type="button" data-vsc="ar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>Archivio</button>
   <button type="button" data-vsc="r"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
   <button type="button" data-vsc="pr"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profilo</button>
 </nav>
@@ -1734,7 +1736,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_VERSIONE=36;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_VERSIONE=37;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3810,7 +3812,7 @@ $("v-r").addEventListener("click",async e=>{const b=e.target.closest("[data-deld
   catch(err){b.disabled=false;aMsg("ru-msg",/fetch|JSON/i.test(err.message)?"Il foglio non risponde: la delega non è stata tolta. Riprova tra poco.":err.message)}});
 $("ru-sci").addEventListener("change",e=>{if(e.target.id!=="ru-sci-chi"||!e.target.value)return;const p=ACC.find(x=>x.codice===e.target.value);e.target.value="";if(p)chiediDelega(p,true)});
 
-/* ======================= Due app in una: gli strumenti di Roberto (Quadro, Pubblica, Calendario, Archivio, Profilo) e la vista di chi partecipa ======================= */
+/* ======================= Due app in una: gli strumenti di Roberto (Quadro, Pubblica, Calendario, Organizza, Profilo) e la vista di chi partecipa ======================= */
 var MODO="st";
 TABS.q="quadro";TABS.pb="pubblica";TABS.ca="agenda";TABS.ar="pubblicati";TABS.pr="profilo-roberto";TABS.a="archivio";
 ["v-q","v-pb","v-ca","v-ar","v-pr"].forEach(x=>panels.push(x));
@@ -3821,7 +3823,7 @@ const pubblicaLui=()=>!!sciamano()||!!RUO.proprietario;   // Roberto, o il propr
 function modiDisp(){return pubblicaLui()?["sc","st"]:["st"]}
 function modoIniziale(reset){const M=modiDisp();let m=reset?"":mem.get("cerchio-modo");if(!M.includes(m))m=sciamano()?"sc":"st";mem.set("cerchio-modo",m);return m}
 const NOME_MODO=()=>({sc:sciamano()?"Sciamano":"Pubblicazione",st:"Studente"});
-const DESC_MODO={sc:"Pubblica, calendario, archivio, organizza",st:"L'app come la vedono i partecipanti"};
+const DESC_MODO={sc:"Pubblica, calendario, organizza",st:"L'app come la vedono i partecipanti"};
 let PRIMA_MODO="sc";
 function applicaModo(){document.body.dataset.modo=MODO;if(MODO!=="st")PRIMA_MODO=MODO;aggiornaTesta();
   const sb=$("u-salute-box");if(sb)sb.open=MODO!=="sc";
@@ -3851,7 +3853,7 @@ aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;if
 $("i-ricorda-b").onclick=()=>{paneRitiri("passati");scrollTo(0,0)};   // "E per ricordare i ritiri precedenti.." → i ritiri passati
 // la barra di Roberto
 const tabSc=tab;
-tab=function(w){tabSc(w);document.querySelectorAll("#sotto-sc [data-vsc]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vsc===w||(w==="u"&&b.dataset.vsc==="pr"))));
+tab=function(w){tabSc(w);document.querySelectorAll("#sotto-sc [data-vsc]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vsc===(w==="ar"?"ca":w)||(w==="u"&&b.dataset.vsc==="pr"))));
   if(MODO==="sc"&&w==="u"){$("ind-t").textContent="Profilo";$("indietro").onclick=()=>apriSc("pr")}};
 function apriSc(k){tab(k);rinfresca();if(!CONT)caricaContenuti(true);if(k==="q")drawQuadro();else if(k==="pb")mostraScelte();else if(k==="ca")drawCalSc();else if(k==="ar")drawArch();else if(k==="pr")drawPr()}
 $("sotto-sc").addEventListener("click",e=>{const b=e.target.closest("[data-vsc]");if(!b)return;if(b.dataset.vsc==="r")apriOrg("");else{chiudiArea();apriSc(b.dataset.vsc)}});
@@ -3874,7 +3876,7 @@ $("rc-rit").addEventListener("change",riempiRc);
 $("pb-scelte").addEventListener("click",e=>{const b=e.target.closest("[data-forma]");if(b)nuovaForma(b.dataset.forma)});
 $("pb-torna").onclick=()=>{mostraScelte();scrollTo(0,0)};
 const fatto=(k,ok)=>{if(ok)setEdit(k,"")};
-$("ms-ok").onclick=async()=>fatto("ms",await pubblica({tipo:"messaggio",id:EDIT.ms||"",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},CAMPI.ms,EDIT.ms?"Messaggio aggiornato.":"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo WhatsApp dall'Archivio."));
+$("ms-ok").onclick=async()=>fatto("ms",await pubblica({tipo:"messaggio",id:EDIT.ms||"",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},CAMPI.ms,EDIT.ms?"Messaggio aggiornato.":"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo WhatsApp da Calendario → Pubblicati."));
 $("md-ok").onclick=async()=>{if(!$("md-quando").value)return oMsg("Scegli il giorno e l'ora della meditazione.");
   fatto("md",await pubblica({tipo:"meditazione",id:EDIT.md||"",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim()},CAMPI.md,EDIT.md?"Meditazione aggiornata.":"Meditazione pubblicata: è nel calendario di tutti."))};
 $("br-ok").onclick=async()=>fatto("br",await pubblica({tipo:"brano",id:EDIT.br||"",ritiro:$("rc-rit").value,titolo:$("br-tit").value,testo:$("br-chi").value,link:$("br-link").value.trim()},CAMPI.br,EDIT.br?"Musica aggiornata.":"Musica aggiunta alla cartolina del ritiro."));
@@ -3934,17 +3936,20 @@ function drawQuadro(){leggiAttese();if(!CONT)return;const EV=eventi(21),ora=new 
     if(d<ora&&ora-d<60*864e5&&!linkOk(x.materiali))M.push({t:`Meet «${x.titolo}»: manca la registrazione`,b:"Aggiungi",a:`data-q="${esc(x.id)}"`})});
   const ult=tipo("messaggio").map(x=>String(x.scritto||"")).sort().pop();if(!ult||new Date(ult)<new Date(Date.now()-30*864e5))M.push({t:"Nessun messaggio nel Tamtam da più di un mese",b:"Scrivi",a:'data-pubblica="ms"'});
   $("q-manca").innerHTML=`<div class="ocard"><div class="k">Da completare</div>${M.length?M.map(m=>`<div class="manca"><span>${esc(m.t)}</span><button class="btn ghost small" type="button" ${m.a}>${m.b}</button></div>`).join(""):`<p class="hint" style="margin:4px 0 0">Tutto in ordine ✓</p>`}</div>`;
-  const quanti=f=>(CONT.contenuti||[]).filter(x=>FAM_T[x.tipo]===f&&!["ricordo","brano","ritiro"].includes(x.tipo)).length;
+  const IP=inProgramma(),quanti=f=>(CONT.contenuti||[]).filter(x=>!IP.has(x.id)&&FAM_T[x.tipo]===f&&!["ricordo","brano","ritiro"].includes(x.tipo)).length;
   $("q-numeri").innerHTML=`<div class="ocard"><div class="k" style="margin-bottom:12px">Quello che hai pubblicato</div><div class="numeri">${Object.keys(FAM).map(f=>`<button type="button" data-fam="${f}" data-vsc2="ar" data-af2="${f}">${segno("",f)}<b>${f==="ritiri"?Object.keys(R).length:quanti(f)}</b><small>${FAM[f].toLowerCase()}</small></button>`).join("")}</div></div>`}
 // Calendario di Roberto
 function drawCalSc(){if(!CONT)return;const L=eventi(365);
-  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button class="btn ghost small" type="button" data-mod="${esc(e.x.id)}">Modifica o sposta</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
+  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica o sposta</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
     :`<div class="vuoto">Niente in programma. Aggiungi una data con i pulsanti qui sopra.</div>`}
-// Archivio di Roberto
+// Pubblicati: quello che è già uscito. Una cosa sta in un posto solo: finché è «In programma» qui non compare
+const inProgramma=()=>new Set(eventi(365).filter(e=>e.x).map(e=>e.x.id));
 let AFIL="";
 function filtraArch(k){AFIL=k;document.querySelectorAll("#ap-filtro [data-af]").forEach(x=>x.className="chip"+(x.dataset.af===k?" verde":""));drawArch()}
 function drawArch(){if(!CONT)return;const q=$("ap-cerca").value.trim().toLowerCase();
-  const L=(CONT.contenuti||[]).filter(x=>(!AFIL||FAM_T[x.tipo]===AFIL)&&(!q||trovaParole(x,q))).sort((a,b)=>quandoX(b).localeCompare(quandoX(a)));
+  const P=inProgramma(),T=(CONT.contenuti||[]).filter(x=>(!AFIL||FAM_T[x.tipo]===AFIL)&&(!q||trovaParole(x,q))),L=T.filter(x=>!P.has(x.id)).sort((a,b)=>quandoX(b).localeCompare(quandoX(a))),n=T.length-L.length;
+  // chi cerca o filtra sa che il resto è nell'altro tab
+  $("ap-prog").hidden=!(n&&(q||AFIL));$("ap-prog").innerHTML=`${n===1?"Un'altra cosa è ancora":n+" altre cose sono ancora"} <button type="button" class="link" data-vsc2="ca">in programma</button>`;
   $("ap-conta").textContent=L.length===1?"1 elemento":L.length+" elementi";
   $("ap-lista").innerHTML=L.length?L.map(x=>{const f=FAM_T[x.tipo],qb=[quandoBreve(x),x.ritiro&&nomeRitiro(x.ritiro)].filter(Boolean).join(" · ");
     return `<div class="cont pubb" data-fam="${f}">${segno(x.tipo==="ritiro"?"ritiri":x.tipo,f)}<div class="in">${kfX(x)}<h4>${esc(x.titolo||UNO[f])}</h4>${qb?`<div class="quando" style="margin:0">${esc(qb)}${inArrivo(x)?" · <b>programmato</b>":""}</div>`:""}${x.testo?`<p>${esc(x.testo)}</p>`:""}
@@ -3968,7 +3973,7 @@ const clickSc=e=>{const b=e.target.closest("[data-pubblica],[data-q],[data-rcq],
   if(b.hasAttribute("data-pubblica")){const k=b.dataset.pubblica;if(k)nuovaForma(k);else apriSc("pb");return}
   if(b.dataset.rcq){nuovaForma("rc");$("rc-rit").value=b.dataset.rcq;riempiRc();return}
   const x=(CONT&&CONT.contenuti||[]).find(y=>y.id===(b.dataset.q||b.dataset.mod));if(x)modifica(x);else oMsg("Le date del ritiro in corso si cambiano in Organizza → Impostazioni del ritiro.",true)};
-["v-q","v-ca","v-ar"].forEach(id=>$(id).addEventListener("click",clickSc));$("v-ar").addEventListener("click",clickContenuti);
+["v-q","v-ca","v-ar"].forEach(id=>$(id).addEventListener("click",clickSc));["v-ca","v-ar"].forEach(id=>$(id).addEventListener("click",clickContenuti));
 // Archivio di chi partecipa: la ricerca in tutto
 function cercaArch(){const q=$("x-cerca").value.trim().toLowerCase();if(!CONT)return;
   if(!q){$("x-ris").innerHTML=`<p class="hint">Cerca nei messaggi, nella didattica, nelle meditazioni e nei ritiri passati.</p>`;return}
