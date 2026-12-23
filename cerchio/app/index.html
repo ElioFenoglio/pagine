@@ -13,6 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tamtam">
 <title>Il Tamtam dei ritiri</title>
+<script>
+/* aspetto: chiaro, scuro o come il telefono. Qui in cima, così la pagina nasce già del colore giusto */
+function applicaTema(){let t="";try{t=localStorage.getItem("app-tema")||""}catch(e){}
+  const s=t==="scuro"||t!=="chiaro"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.dataset.tema=s?"scuro":"chiaro";return t||"sistema"}
+applicaTema();try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applicaTema)}catch(e){}
+</script>
 <style>
 /* caratteri Caveat e Nunito Sans (SIL Open Font License), serviti dal sito stesso: niente richieste a Google Fonts */
 /* latin-ext */
@@ -324,8 +330,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -485,7 +491,7 @@ body[data-modo=sc] #sotto{display:none!important}body:not([data-modo=sc]) #sotto
 .manca{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line,#e3ddd0)}.manca:first-of-type{border-top:0}.manca span{font-size:15px}.manca .btn{flex:none}
 .numeri{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.numeri b{display:block;font-size:24px;color:#1a2d23}.numeri small{font-size:12px;color:var(--mute)}
 .cerca{width:100%;margin:2px 0 14px}
-.modi{position:fixed;top:62px;right:10px;z-index:60;background:#fff;border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.25);padding:8px;width:min(300px,calc(100vw - 20px))}
+.modi{position:fixed;top:72px;right:10px;z-index:60;background:#fff;border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.25);padding:8px;width:min(300px,calc(100vw - 20px))}
 .modi p{margin:6px 10px 6px;font-size:13px;color:var(--mute);font-weight:700}
 .modi button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;padding:10px 12px;border-radius:12px;cursor:pointer;color:inherit}
 .modi button[aria-current=true]{background:#eef3ec}.modi b{display:block}.modi small{color:var(--mute);font-size:13px}
@@ -587,6 +593,15 @@ main.wrap>section{padding-top:14px}
 .temi-box{border-left:6px solid var(--f);border-radius:6px 14px 14px 6px}.temi .tema{border-left-color:var(--f)}
 /* filtri e scorciatoie */
 .filtri{margin:0 0 18px;gap:7px}.filtri .chip{border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:14.5px;font-weight:700;padding:7px 13px;cursor:pointer;color:inherit}.filtri .chip.verde{background:var(--board);border-color:var(--board);color:var(--chalk)}#dd-filtro .chip.verde{background:#2a5b7c;border-color:#2a5b7c}
+/* ingranaggio in alto a destra: le opzioni. Il ruolo sta accanto al saluto */
+.riga2{display:flex;align-items:center;gap:8px;margin-top:2px;min-height:26px}.riga2 small{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.marchio .riga2 .ruolo{padding:4px 11px;font-size:13px;line-height:1.2;color:#d9e8d2}.marchio .riga2 .ruolo.org{color:#ffd6cc}
+.ingr{flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;border-radius:50%;background:none;color:#d9e8d2;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ingr svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tema-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:10px 0 0}.tema-sc legend{font-weight:800;margin-bottom:8px;padding:0}
+.tema-sc label{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;font-size:15px}
+.tema-sc input{position:absolute;opacity:0;width:1px;height:1px}.tema-sc label:has(input:checked){border-color:#2f6b45;box-shadow:inset 0 0 0 1px #2f6b45;background:#e6f0e8}.tema-sc label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
+.tema-sc svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:340px){.marchio>img{display:none}}
 /* la testata con il titolo resta ferma in alto; i tab salgono con la pagina e si fermano subito sotto (--tst: altezza della testata) */
 header{position:sticky;top:0;z-index:25}
 html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
@@ -660,11 +675,526 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
 .nc .risp,.cal-ev .risp{background:#6a4a85;border-color:#6a4a85}.nc .risp[aria-pressed=true],.cal-ev .risp[aria-pressed=true]{background:#fff;color:#5a3d73;border-color:#6a4a85}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
+<style id="scuro">
+/* scritto da scuro.py: non modificare a mano */
+html[data-tema=scuro]{color-scheme:dark}
+html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222a24;--card-t:#ffffff;--card-l:#424a44;--ink-b:#2d3f3b;--ink-t:#cbd7d4;--ink-l:#7e8986;--mute-b:#5a6663;--mute-t:#abb8b5;--mute-l:#7d8986;--line-b:#2c362f;--line-t:#e2ded4;--line-l:#4b473f;--board-b:#2e493a;--board-t:#c0d8ca;--board-l:#768c80;--chestnut-b:#8a4b2a;--chestnut-t:#eca582;--chestnut-l:#b67352;--ok-b:#287449;--ok-t:#7cc797;--ok-l:#4f986c;--warn-b:#a93714;--warn-t:#f4967c;--warn-l:#ba6f5b}
+:where(html[data-tema=scuro]) body{background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) header{background:var(--board);color:var(--chalk);background-image:radial-gradient(ellipse at 20% 0%,#273930 0,transparent 60%)}
+:where(html[data-tema=scuro]) .marchio span{color:var(--chalk)}
+:where(html[data-tema=scuro]) .sub{color:#b8d4b0}
+:where(html[data-tema=scuro]) nav button{border:0;background:#3b5548;color:#b8d4b0}
+:where(html[data-tema=scuro]) nav button[aria-selected=true]{background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) body.admin nav button,:where(html[data-tema=scuro]) nav button.adm{background:#7a2318;color:#ffd6cc}
+:where(html[data-tema=scuro]) body.admin nav button[aria-selected=true],:where(html[data-tema=scuro]) nav button.adm[aria-selected=true]{background:#b3251e;color:#fff}
+:where(html[data-tema=scuro]) #v-r,:where(html[data-tema=scuro]) #v-s,:where(html[data-tema=scuro]) body.admin #v-i,:where(html[data-tema=scuro]) body.admin #v-p,:where(html[data-tema=scuro]) body.admin #v-c,:where(html[data-tema=scuro]) body.admin #v-d{border-top:5px solid #bb6e63}
+:where(html[data-tema=scuro]) #v-r h2,:where(html[data-tema=scuro]) #v-s h2,:where(html[data-tema=scuro]) body.admin #v-i>h2,:where(html[data-tema=scuro]) body.admin #v-p>h2,:where(html[data-tema=scuro]) body.admin #v-c>h2,:where(html[data-tema=scuro]) body.admin #v-d>h2{color:#f99789}
+:where(html[data-tema=scuro]) .demo{background:#3b311a;color:#ddb77a}
+:where(html[data-tema=scuro]) h2{color:var(--chestnut-t)}
+:where(html[data-tema=scuro]) #f .h-mangi{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) body.admin #f .h-mangi{color:#f99789}
+:where(html[data-tema=scuro]) .lead{color:var(--mute-t)}
+:where(html[data-tema=scuro]) form{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) fieldset{border:0}
+:where(html[data-tema=scuro]) .pref{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .pref:focus-within{outline:2px solid var(--accent,#ad7958);outline-offset:1px}
+:where(html[data-tema=scuro]) .hint{color:var(--mute-t)}
+:where(html[data-tema=scuro]) input[type=text],:where(html[data-tema=scuro]) input[type=email],:where(html[data-tema=scuro]) input[type=search],:where(html[data-tema=scuro]) input[type=tel],:where(html[data-tema=scuro]) textarea{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .opt{border:1.5px solid var(--line-l)}
+:where(html[data-tema=scuro]) .opt:has(input:checked){border-color:var(--board-l);background:#2d3829}
+:where(html[data-tema=scuro]) .opt small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .step button{border:1.5px solid var(--line-l);background:var(--card-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .btn{border:0;background:var(--board-b);color:var(--chalk)}
+:where(html[data-tema=scuro]) .btn.ghost{background:transparent;color:var(--board-t);border:1.5px solid var(--board-l)}
+:where(html[data-tema=scuro]) :focus-visible{outline:3px solid var(--chestnut-l);outline-offset:2px}
+:where(html[data-tema=scuro]) .dsp{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .dsp:first-child{border-top:0}
+:where(html[data-tema=scuro]) .dsp .q{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .dsp .s{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .dsp .s.old{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .erow{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .erow:first-child{border-top:0}
+:where(html[data-tema=scuro]) .erow input{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .erow .sc{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .erow .x{border:0;background:transparent;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .mg{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .mrow{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .mrow input{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .sig button{border:1.5px solid var(--line-l);background:transparent;color:var(--ink-t)}
+:where(html[data-tema=scuro]) .sig button[aria-pressed=true]{background:var(--board-b);color:var(--chalk);border-color:var(--board-l)}
+:where(html[data-tema=scuro]) .rimetti{border:1.5px solid var(--line-l);background:var(--card-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .mrow .x{border:0;background:transparent;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .prow{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .prow input{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .prow .x{border:0;background:transparent;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .upd{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .msg.ok{background:#28392f;color:#94d0a8}
+:where(html[data-tema=scuro]) .msg.ko{background:#44312b;color:#fea38c}
+:where(html[data-tema=scuro]) .err{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .bad input{border-color:var(--warn-l)}
+:where(html[data-tema=scuro]) .meal{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .count{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .chip{background:#141b17;color:#b9cbc6}
+:where(html[data-tema=scuro]) .chip.ok{background:#28392f;color:#94d0a8}
+:where(html[data-tema=scuro]) .chip.ko{background:#44312b;color:#fea38c}
+:where(html[data-tema=scuro]) .dish{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .dish .r{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .dish .free{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .b{border:1px solid}
+:where(html[data-tema=scuro]) .b-VG{color:#7cc797}
+:where(html[data-tema=scuro]) .b-V{color:#92bb68}
+:where(html[data-tema=scuro]) .b-GF{color:#d5a254}
+:where(html[data-tema=scuro]) .b-SL{color:#78bceb}
+:where(html[data-tema=scuro]) .b-C{color:#f99986}
+:where(html[data-tema=scuro]) .b-P{color:#bea6fa}
+:where(html[data-tema=scuro]) .tag{background:#3b311a;color:#ddb77a}
+:where(html[data-tema=scuro]) .tag.ko{background:#44312b;color:#fea38c}
+:where(html[data-tema=scuro]) .ing{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .dd{border:1.5px solid var(--line-l);background:var(--bg-b)}
+:where(html[data-tema=scuro]) .dd summary::after{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .dd label{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .dd.mini summary{color:var(--board-t)}
+:where(html[data-tema=scuro]) .linkb{border:0;background:none;color:var(--board-t)}
+:where(html[data-tema=scuro]) .prop{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .prop b{color:var(--ink-t)}
+:where(html[data-tema=scuro]) .prop .ko{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .appr{border:1.5px solid var(--ok-l);background:transparent;color:var(--ok-t)}
+:where(html[data-tema=scuro]) .appr[aria-pressed=true]{background:var(--ok-b);color:#ffffff}
+:where(html[data-tema=scuro]) .inew{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .inew select,:where(html[data-tema=scuro]) #pf select{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .list{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .li{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .li:first-child{border-top:0}
+:where(html[data-tema=scuro]) .li .who{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .li .who.free{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .porto{border:1.5px solid var(--board-l);background:transparent;color:var(--board-t)}
+:where(html[data-tema=scuro]) .porto.si{background:var(--board-b);color:var(--chalk)}
+:where(html[data-tema=scuro]) .addp{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .addp input{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .legend{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .priv{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ride .match{color:var(--ok-t)}
+:where(html[data-tema=scuro]) .ride .note{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .scegli{background:#141b17}
+:where(html[data-tema=scuro]) .vuoto{color:var(--mute-t);background:var(--card-b);border:1px dashed var(--line-l)}
+:where(html[data-tema=scuro]) .btn.del{color:var(--warn-t);border-color:var(--warn-l)}
+:where(html[data-tema=scuro]) .r-chi{background:var(--bg-b);border:1.5px solid var(--line-l)}
+:where(html[data-tema=scuro]) input[type=date],:where(html[data-tema=scuro]) input[type=password],:where(html[data-tema=scuro]) #v-r select{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .infor{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .ride .rx{border:0;background:transparent;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .st-kpi div{background:var(--bg-b);border:1.5px solid var(--line-l)}
+:where(html[data-tema=scuro]) .st-kpi b{color:#f99789}
+:where(html[data-tema=scuro]) .st-kpi span{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .st-bar i{background:#b3251e}
+:where(html[data-tema=scuro]) #v-s details{border-top:1px solid rgba(134,134,134,0.08)}
+:where(html[data-tema=scuro]) #v-s summary small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .szbar{background:var(--bg-b)}
+:where(html[data-tema=scuro]) .szbar button{border:0;background:var(--board-b);color:#b8d4b0}
+:where(html[data-tema=scuro]) .szbar button[aria-current=true]{background:#37724c;color:#fff}
+:where(html[data-tema=scuro]) .adm-bar{background:#44312b;border:1.5px solid #bb6e63}
+:where(html[data-tema=scuro]) .adm-btn{color:#f99789;border-color:#bb6e63}
+:where(html[data-tema=scuro]) .da-btn{color:inherit}
+:where(html[data-tema=scuro]) .da-btn:focus-visible{outline:2px solid var(--board-l)}
+:where(html[data-tema=scuro]) .da-pin{color:var(--board-t);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .mapbox iframe{border:0;background:#2f3832}
+:where(html[data-tema=scuro]) .btn.rosso{background:#b3251e;color:#fff}
+:where(html[data-tema=scuro]) .btn.rosso:hover{background:#8f1d17}
+:where(html[data-tema=scuro]) .spenta-adm>.spenta-avviso{border:2px solid #888888;background:#2f3832;color:#c3c3c3}
+:where(html[data-tema=scuro]) .vecchio{border:2px solid #bb6e63;background:#422e2d;color:#ffb8ae}
+:where(html[data-tema=scuro]) .vecchio a{color:#f99789}
+:where(html[data-tema=scuro]) .sez-flag{border:2px solid #bb6e63;background:#222a24;color:#f99789}
+:where(html[data-tema=scuro]) .sez-flag .q{border:2px solid currentColor}
+:where(html[data-tema=scuro]) body.admin .sez-off .sez-flag{background:#2f3832;border-color:#888888;color:#bcbcbc}
+:where(html[data-tema=scuro]) .adm-iscr{border:2px solid #bb6e63;background:#422e2d;color:#ffb8ae}
+:where(html[data-tema=scuro]) .adm-iscr .btn{border-color:#bb6e63;color:#f99789}
+:where(html[data-tema=scuro]) .adm-elenco{border:2px solid #bb6e63;background:#222a24}
+:where(html[data-tema=scuro]) .isc{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .isc:first-of-type{border-top:0}
+:where(html[data-tema=scuro]) .isc .meta{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .isc dt{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .isc .canc{background:#222a24;border:2px solid #bb6e63;color:#f99789}
+:where(html[data-tema=scuro]) .isc .canc:hover{background:#b3251e;color:#fff}
+:where(html[data-tema=scuro]) .adm-nota{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .sugg button{border:0;border-bottom:1px solid var(--line-l);background:none;color:var(--ink-t)}
+:where(html[data-tema=scuro]) .sugg button:last-child{border-bottom:0}
+:where(html[data-tema=scuro]) .sugg .vuoto{border:0}
+:where(html[data-tema=scuro]) .sugg .sugg-x{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .sub a,:where(html[data-tema=scuro]) .infor a{color:inherit}
+:where(html[data-tema=scuro]) .infobox{background:var(--card-b);border:1.5px solid var(--board-l)}
+:where(html[data-tema=scuro]) .infobox>h3{color:var(--board-t)}
+:where(html[data-tema=scuro]) .infobox>h3.tit{color:var(--chestnut-t)}
+:where(html[data-tema=scuro]) #i-info-arg{color:var(--ink-t)}
+:where(html[data-tema=scuro]) .infobox .ib{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .infobox .ib h4{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .porta-box{background:#2e493a;color:#f3f1e8;box-shadow:0 4px 14px rgba(26,45,35,.18)}
+:where(html[data-tema=scuro]) .porta-box h4{color:#b8d4b0}
+:where(html[data-tema=scuro]) .porta-box.vuota{background:#422e2d;color:#ffb8ae;border:2px dashed #bb6e63;box-shadow:none}
+:where(html[data-tema=scuro]) .porta-box.vuota h4{color:#f99789}
+:where(html[data-tema=scuro]) .infobox a{color:var(--board-t)}
+:where(html[data-tema=scuro]) .infobox a.maps{border:1.5px solid var(--board-l)}
+:where(html[data-tema=scuro]) .info-link{background:var(--card-b);border:1.5px solid var(--board-l);color:var(--board-t)}
+:where(html[data-tema=scuro]) .info-link span{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #attesa{background:rgba(20,27,23,0.55)}
+:where(html[data-tema=scuro]) #carica{background:rgba(20,27,23,0.7)}
+:where(html[data-tema=scuro]) #carica .ca-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+:where(html[data-tema=scuro]) #carica .ca-bar{background:rgba(56,52,34,0.2)}
+:where(html[data-tema=scuro]) #carica .ca-bar i{background:#354c2f}
+:where(html[data-tema=scuro]) #attesa .at-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+:where(html[data-tema=scuro]) #attesa .at-giro{border:3px solid rgba(74,72,63,0.25);border-top-color:#3a4e34}
+:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
+:where(html[data-tema=scuro]) .ir-x{border:0;background:none;color:var(--mute-t)}
+:where(html[data-tema=scuro]) #info-c section{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) #info-c a{color:var(--board-t)}
+:where(html[data-tema=scuro]) #info-c a.maps{border:1.5px solid var(--board-l)}
+:where(html[data-tema=scuro]) .g-or{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .g-or::before,:where(html[data-tema=scuro]) .g-or::after{background:var(--line-b)}
+:where(html[data-tema=scuro]) .cam-rit{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .cam-rit .pall{background:var(--board-b);box-shadow:0 0 0 4px #293b2f}
+:where(html[data-tema=scuro]) .cam-rit.corso .pall{background:#c9a24a;box-shadow:0 0 0 4px #3d351e}
+:where(html[data-tema=scuro]) .cam-rit p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .cam-saluto{color:var(--board-t)}
+:where(html[data-tema=scuro]) .nuova{background:#2e493a;color:#f3f1e8;border:1.5px solid #e8c76a;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+:where(html[data-tema=scuro]) .nuova .btn{background:#383422;color:#c0d8ca}
+:where(html[data-tema=scuro]) .nuova .x{background:none;border:0;color:inherit}
+:where(html[data-tema=scuro]) .installa{background:var(--board-b);color:var(--chalk)}
+:where(html[data-tema=scuro]) .installa .btn{background:var(--chalk);color:var(--board)}
+:where(html[data-tema=scuro]) .installa .x{background:none;border:0;color:var(--chalk)}
+:where(html[data-tema=scuro]) input[type=url],:where(html[data-tema=scuro]) input[type=number],:where(html[data-tema=scuro]) input[type=datetime-local],:where(html[data-tema=scuro]) select{border:1.5px solid var(--line-l);background:var(--card-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .scrivi{background:#3b331a;border:1px solid #524727}
+:where(html[data-tema=scuro]) .scrivi fieldset{border:0}
+:where(html[data-tema=scuro]) .cont{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .cont .quando{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .cont .togli{border:0;background:none;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .cont .avatar{background:var(--board-b);color:#e8c76a}
+:where(html[data-tema=scuro]) .cartolina{background:#141b17;border:1px solid var(--line-l);box-shadow:0 6px 20px rgba(26,45,35,.08)}
+:where(html[data-tema=scuro]) .cartolina .foto{background:linear-gradient(180deg,#2c4a3a,#c9a85a 70%,#e8c76a);background-size:cover;background-position:center}
+:where(html[data-tema=scuro]) .cartolina .foto a{background:rgba(5,3,3,0.45);color:#ffffff}
+:where(html[data-tema=scuro]) .cartolina .frase{color:var(--board-t)}
+:where(html[data-tema=scuro]) .cartolina .firma{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .cartolina .mus{color:#80bc93}
+:where(html[data-tema=scuro]) .brano{border-bottom:1px solid var(--line-l);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .brano .play{background:var(--board-b);color:#e8c76a}
+:where(html[data-tema=scuro]) .brano .chi{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .gruppo{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .gruppo a.btn{background:#187549}
+:where(html[data-tema=scuro]) .contr{background:var(--card-b);border:1.5px solid var(--board-l)}
+:where(html[data-tema=scuro]) .diario{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .diario .d{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .diario button{border:0;background:none;color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ct-riga{border-bottom:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .ct-riga:last-child{border-bottom:0}
+:where(html[data-tema=scuro]) .ct-riga .st{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ct-riga .ok{color:var(--ok-t)}
+:where(html[data-tema=scuro]) #medita{border:0;background:var(--board);color:var(--chalk)}
+:where(html[data-tema=scuro]) #medita h2{color:var(--chalk)}
+:where(html[data-tema=scuro]) #medita .cerchio{border:2px solid #e8c76a;background:radial-gradient(circle,rgba(232,199,106,.35),rgba(232,199,106,0) 70%)}
+:where(html[data-tema=scuro]) #medita .guida{color:#b8d4b0}
+:where(html[data-tema=scuro]) #medita .btn{background:var(--chalk);color:var(--board)}
+:where(html[data-tema=scuro]) #medita .btn.ghost{background:transparent;color:var(--chalk);border-color:var(--chalk)}
+:where(html[data-tema=scuro]) #medita a{color:#e8c76a}
+:where(html[data-tema=scuro]) .opz{background:#141b17;border:1.5px solid var(--line-l);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .opz small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .opz:hover,:where(html[data-tema=scuro]) .opz:focus-visible{border-color:#4f8a63;background:#141b17}
+:where(html[data-tema=scuro]) .contr{border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .contr h3{color:#80bc93}
+:where(html[data-tema=scuro]) nav.sotto button,:where(html[data-tema=scuro]) body.admin nav.sotto button{color:#9ca6a1!important}
+:where(html[data-tema=scuro]) nav.sotto button[aria-current=true]{color:var(--board-t)!important}
+:where(html[data-tema=scuro]) nav.sotto button.adm{color:#f99789!important}
+:where(html[data-tema=scuro]) nav.sotto button{background:none!important}
+:where(html[data-tema=scuro]) .marchio-t span{color:var(--chalk)}
+:where(html[data-tema=scuro]) .marchio-t small{color:#b8d4b0}
+:where(html[data-tema=scuro]) .ruolo{background:#2c4437;color:#d9e8d2}
+:where(html[data-tema=scuro]) .ruolo.org{background:#7a2318;color:#ffd6cc}
+:where(html[data-tema=scuro]) header nav button,:where(html[data-tema=scuro]) body.admin header nav button,:where(html[data-tema=scuro]) header nav button.adm{background:#3b5548;color:#b8d4b0}
+:where(html[data-tema=scuro]) header nav button[aria-selected=true],:where(html[data-tema=scuro]) body.admin header nav button[aria-selected=true]{background:var(--chalk)!important;color:var(--board)!important}
+:where(html[data-tema=scuro]) header nav button.adm{background:#7a2318;color:#ffd6cc}
+:where(html[data-tema=scuro]) .sotto{background:#222a24;border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .sotto button{border:0;background:none;color:#9ca6a1}
+:where(html[data-tema=scuro]) .sotto button[aria-current=true]{color:var(--board-t)}
+:where(html[data-tema=scuro]) .sotto button.adm{color:#f99789}
+:where(html[data-tema=scuro]) .ocard{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .ocard .k{color:#80bc93}
+:where(html[data-tema=scuro]) .ocard p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ocard.oro{background:linear-gradient(135deg,#3a321a,#433814);border-color:#524727}
+:where(html[data-tema=scuro]) .ocard.oro .k{color:#deaa69}
+:where(html[data-tema=scuro]) .ocard.oro p{color:#c5bba4}
+:where(html[data-tema=scuro]) .chip.verde{background:#2a3c30;color:#8cca9f}
+:where(html[data-tema=scuro]) .chip.oro{background:#433814;color:#dbb173}
+:where(html[data-tema=scuro]) .btn.verde{background:#37724c}
+:where(html[data-tema=scuro]) .nuovo{border:0;background:none;color:inherit}
+:where(html[data-tema=scuro]) .nuovo small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .nuovo .ic{color:#ffffff}
+:where(html[data-tema=scuro]) .nuovo .ic.play{background:#37724c}
+:where(html[data-tema=scuro]) .nuovo .ic.penna{background:var(--chestnut-b)}
+:where(html[data-tema=scuro]) .pensiero{background:#423720;border:1px solid #534627}
+:where(html[data-tema=scuro]) .pensiero p{color:var(--ink-t)}
+:where(html[data-tema=scuro]) .pensiero small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .subbar button{border:0;background:rgba(34,42,36,0.12);color:#ffffff}
+:where(html[data-tema=scuro]) .subbar b{color:#ffffff}
+:where(html[data-tema=scuro]) .voci{background:#222a24;border:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .voci button{border:0;background:none;color:var(--ink-t)}
+:where(html[data-tema=scuro]) .voci button+button{border-top:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .voci small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .voci i{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .voci button.chiusa small{color:var(--chestnut-t)}
+:where(html[data-tema=scuro]) body nav.sotto button[aria-current=true],:where(html[data-tema=scuro]) body.admin nav.sotto button[aria-current=true]{color:var(--board-t)!important}
+:where(html[data-tema=scuro]) body nav.sotto button.adm[aria-current=true]{color:#f99789!important}
+:where(html[data-tema=scuro]) .att-s{background:#2a392d;color:#8cca9f}
+:where(html[data-tema=scuro]) #a-att-demo{border-top:1px dashed #4c473c}
+:where(html[data-tema=scuro]) .att{border-color:#d9a441;background:#372f1e}
+:where(html[data-tema=scuro]) .att-r{border-top:1px solid #4e4736}
+:where(html[data-tema=scuro]) .att-r small{color:#bbb4a6}
+:where(html[data-tema=scuro]) .pw-vedi{border:0;background:none}
+:where(html[data-tema=scuro]) button.link{border:0;background:none;color:var(--board-t)}
+:where(html[data-tema=scuro]) .ru-riga+.ru-riga{border-top:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .ru-riga small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ru-b .chip{border:1px solid var(--line-l,#4c473c);background:#222a24}
+:where(html[data-tema=scuro]) .ru-b .chip.verde{background:#2a3a2e}
+:where(html[data-tema=scuro]) #bio-lock{background:var(--board,#1a2d23);color:#fff}
+:where(html[data-tema=scuro]) .bl-in h2{color:#ffffff}
+:where(html[data-tema=scuro]) .bl-in p{color:#cfe0d3}
+:where(html[data-tema=scuro]) #bio-lock .btn:not(.ghost){background:#4f8a63;color:#fff}
+:where(html[data-tema=scuro]) #bio-lock .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+:where(html[data-tema=scuro]) #a-n-inf-l{color:#8cc9a0}
+:where(html[data-tema=scuro]) .seg{background:#2c362f}
+:where(html[data-tema=scuro]) .seg button{border:0;background:none;color:var(--mute-t)}
+:where(html[data-tema=scuro]) .seg button[aria-selected=true]{background:#2e493a;color:#fff}
+:where(html[data-tema=scuro]) .pb-scelte button{background:#222a24;border:1px solid var(--line-l,#4c473c);color:inherit}
+:where(html[data-tema=scuro]) .pb-scelte small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .manca{border-top:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .manca:first-of-type{border-top:0}
+:where(html[data-tema=scuro]) .numeri b{color:#c0d8ca}
+:where(html[data-tema=scuro]) .numeri small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .modi{background:#222a24;box-shadow:0 12px 36px rgba(0,0,0,.25)}
+:where(html[data-tema=scuro]) .modi p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .modi button{border:0;background:none;color:inherit}
+:where(html[data-tema=scuro]) .modi button[aria-current=true]{background:#141b17}
+:where(html[data-tema=scuro]) .modi small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .vista-st{background:#3f3725;color:#d1bf90}
+:where(html[data-tema=scuro]) .salute-box{border:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .snip{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #ct2-filtro button{border:0}
+:where(html[data-tema=scuro]) .temi a{color:#8cc9a0}
+:where(html[data-tema=scuro]) .ev{background:none;border:0;border-top:1px solid var(--line-l);color:inherit}
+:where(html[data-tema=scuro]) .ev:first-of-type{border-top:0}
+:where(html[data-tema=scuro]) .ev small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ev i{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .cal-g{background:#141b17}
+:where(html[data-tema=scuro]) .cal-g small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .rp-scelta button{border:1px solid var(--line-l);background:var(--card-b);color:inherit}
+:where(html[data-tema=scuro]) .rp-scelta button small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .rp-scelta button[aria-pressed=true]{background:#2e493a;color:#fff;border-color:#768c80}
+:where(html[data-tema=scuro]) .rp-scelta button[aria-pressed=true] small{color:#cfe0d4}
+:where(html[data-tema=scuro]) .temi .tema{border-left:3px solid #c9a24a}
+:where(html[data-tema=scuro]) .temi .tema p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .btn.rosso-t{color:#f99789;border-color:#bb6e63}
+:where(html[data-tema=scuro]) #v-r,:where(html[data-tema=scuro]) #v-s,:where(html[data-tema=scuro]) body.admin #v-i,:where(html[data-tema=scuro]) body.admin #v-p,:where(html[data-tema=scuro]) body.admin #v-c,:where(html[data-tema=scuro]) body.admin #v-d{border-top:0}
+:where(html[data-tema=scuro]) #v-r h2,:where(html[data-tema=scuro]) #v-s h2,:where(html[data-tema=scuro]) body.admin #v-i>h2,:where(html[data-tema=scuro]) body.admin #v-p>h2,:where(html[data-tema=scuro]) body.admin #v-c>h2,:where(html[data-tema=scuro]) body.admin #v-d>h2,:where(html[data-tema=scuro]) body.admin #f .h-mangi{color:var(--chestnut-t)}
+:where(html[data-tema=scuro]) nav.sotto button.adm,:where(html[data-tema=scuro]) body nav.sotto button.adm{color:#9ca6a1!important}
+:where(html[data-tema=scuro]) body nav.sotto button.adm[aria-current=true]{color:var(--board-t)!important}
+:where(html[data-tema=scuro]) .adm-iscr{border:0;background:#3f3725;color:#d1bf90}
+:where(html[data-tema=scuro]) .adm-iscr .btn{border-color:#968558;color:#d1bf90}
+:where(html[data-tema=scuro]) .adm-elenco{border:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .avviso-app{background:#2e493a;color:#fff}
+:where(html[data-tema=scuro]) .avviso-app button{border:0;background:none;color:#cfe0d4}
+:where(html[data-tema=scuro]) .del-riga+.del-riga{border-top:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .del-riga small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .r-due button{border:1.5px solid var(--board-l);background:#222a24;color:inherit}
+:where(html[data-tema=scuro]) .r-due small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #r-filtro .chip,:where(html[data-tema=scuro]) .rq .chip{border:1.5px solid var(--line-l);background:#222a24;color:inherit}
+:where(html[data-tema=scuro]) #r-filtro .chip[aria-pressed=true],:where(html[data-tema=scuro]) .rq .chip[aria-pressed=true]{background:var(--board-b);color:var(--chalk);border-color:var(--board-l)}
+:where(html[data-tema=scuro]) .rq input[type=time]{border:1.5px solid var(--line-l);background:var(--bg-b);color:inherit}
+:where(html[data-tema=scuro]) #r-tratta .opt:focus-within{outline:2px solid var(--board-l);outline-offset:2px}
+:where(html[data-tema=scuro]) .r-fondo{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .pz{background:#222a24;border:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .pz .pd{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .pz .pd:focus-visible{outline:2px solid var(--board-l)}
+:where(html[data-tema=scuro]) .pz .vic{background:#28392f;color:#94d0a8}
+:where(html[data-tema=scuro]) .pz .vic.lon{background:#3b3523;color:var(--mute-t)}
+:where(html[data-tema=scuro]) .legs{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .leg{border-bottom:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .leg b{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .leg .cd{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .posti{color:#94d0a8}
+:where(html[data-tema=scuro]) .posti.no{color:#fea38c}
+:where(html[data-tema=scuro]) .posti i{border:1.6px solid currentColor}
+:where(html[data-tema=scuro]) .posti i.occ{background:currentColor;border-color:transparent}
+:where(html[data-tema=scuro]) .pz .nt{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .pz .porto.pieno{background:#37724c;border-color:#4f8a63;color:#fff}
+:where(html[data-tema=scuro]) .pz.mia{border:1.5px solid #4f8a63}
+:where(html[data-tema=scuro]) .pz.mia .k{color:#80bc93}
+:where(html[data-tema=scuro]) .pz .ok-box{background:#28392f;color:#94d0a8}
+:where(html[data-tema=scuro]) .pz .scegli{background:var(--bg-b)}
+:where(html[data-tema=scuro]) .r-sez small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .pz .rx{border:0;background:none;color:var(--warn-t)}
+:where(html[data-tema=scuro]) .ricorda p{color:var(--chestnut-t)}
+:where(html[data-tema=scuro]) [data-fam=ritiri]{--f-b:#2f6b45;--f-t:#8cca9f;--f-l:#5a966d;--ft-b:#2a3a2e;--ft-t:#e6f0e8;--ft-l:#424a44}
+:where(html[data-tema=scuro]) [data-fam=didattica]{--f-b:#2a5b7c;--f-t:#8fc2e8;--f-l:#5b8cb0;--ft-b:#273844;--ft-t:#e3edf4;--ft-l:#41494f}
+:where(html[data-tema=scuro]) [data-fam=meditazioni]{--f-b:#6a4a85;--f-t:#cba9eb;--f-l:#9776b4;--ft-b:#3b3242;--ft-t:#eee7f4;--ft-l:#4b4550}
+:where(html[data-tema=scuro]) [data-fam=messaggi]{--f-b:#9c4527;--f-t:#f79a7c;--f-l:#b97058;--ft-b:#433228;--ft-t:#f8e8df;--ft-l:#51453d}
+:where(html[data-tema=scuro]) [data-fam=gruppi],:where(html[data-tema=scuro]) [data-fam=diario],:where(html[data-tema=scuro]) [data-fam=tutto]{--f-b:#4c5a54;--f-t:#b0c0b9;--f-l:#7b8a84;--ft-b:#2f3832;--ft-t:#ebeae3;--ft-l:#424a44}
+:where(html[data-tema=scuro]) [data-fam=diario]{--f-b:#7a5a12;--f-t:#d5b270;--f-l:#a2803f;--ft-b:#3d351e;--ft-t:#f6ecd0;--ft-l:#4f4730}
+:where(html[data-tema=scuro]) .fi{background:var(--f-b);color:#ffffff}
+:where(html[data-tema=scuro]) .mini{color:var(--f-t)}
+:where(html[data-tema=scuro]) .kf{color:var(--f-t)}
+:where(html[data-tema=scuro]) header{border-bottom:5px solid var(--sez,#4f8a63)}
+:where(html[data-tema=scuro]) body[data-g=ritiri]{--sez-b:#2f6b45;--sez-t:#8cca9f;--sez-l:#5a966d}
+:where(html[data-tema=scuro]) body[data-g=ascolta]{--sez-b:#2a5b7c;--sez-t:#8fc2e8;--sez-l:#5b8cb0}
+:where(html[data-tema=scuro]) body[data-g=cerchio]{--sez-b:#9c4527;--sez-t:#f79a7c;--sez-l:#b97058}
+:where(html[data-tema=scuro]) body[data-g=cerchio][data-o=med]{--sez-b:#6a4a85;--sez-t:#cba9eb;--sez-l:#9776b4}
+:where(html[data-tema=scuro]) body[data-g=cerchio][data-o=gr]{--sez-b:#4c5a54;--sez-t:#b0c0b9;--sez-l:#7b8a84}
+:where(html[data-tema=scuro]) body[data-g=diario]{--sez-b:#805c01;--sez-t:#cda24e;--sez-l:#a37a1f}
+:where(html[data-tema=scuro]) body:not(.admin)[data-g=ritiri] nav.sotto button[aria-current=true],:where(html[data-tema=scuro]) body[data-g=ascolta] nav.sotto button[aria-current=true],:where(html[data-tema=scuro]) body[data-g=cerchio] nav.sotto button[aria-current=true]{color:var(--sez-t)!important}
+:where(html[data-tema=scuro]) .sh h2{color:var(--f-t)}
+:where(html[data-tema=scuro]) .sh p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #v-p h2,:where(html[data-tema=scuro]) #v-c h2,:where(html[data-tema=scuro]) #v-d h2{color:#8cca9f}
+:where(html[data-tema=scuro]) #v-i[data-pane=corso] #i-infobox h3{color:#8cca9f}
+:where(html[data-tema=scuro]) #v-i .seg button[aria-selected=true]{background:#2f6b45}
+:where(html[data-tema=scuro]) #o-seg button[data-opane=msg][aria-selected=true]{background:#9c4527}
+:where(html[data-tema=scuro]) #o-seg button[data-opane=med][aria-selected=true]{background:#6a4a85}
+:where(html[data-tema=scuro]) #o-seg button[data-opane=gr][aria-selected=true]{background:#4c5a54}
+:where(html[data-tema=scuro]) #m-seg button[aria-selected=true]{background:#7a5a12}
+:where(html[data-tema=scuro]) .mappa button{border:0;background:var(--ft-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .mappa b{color:var(--f-t)}
+:where(html[data-tema=scuro]) .mappa small{color:#b5c3be}
+:where(html[data-tema=scuro]) .mappa .nv{background:var(--f-b);color:#ffffff}
+:where(html[data-tema=scuro]) .cerca-b{border:1.5px solid var(--line-l);background:var(--card-b);color:var(--mute-t)}
+:where(html[data-tema=scuro]) .filo::before{background:#494331}
+:where(html[data-tema=scuro]) .nodo .nt{border:0;background:none;color:inherit}
+:where(html[data-tema=scuro]) .nodo .nt small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .nodo.primo .nc{background:var(--ft-b)}
+:where(html[data-tema=scuro]) .riga{border:0;border-top:1px solid var(--line-l);background:none;color:inherit}
+:where(html[data-tema=scuro]) .riga:first-of-type{border-top:0}
+:where(html[data-tema=scuro]) .riga small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .riga>i{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .f-msg .avatar{background:var(--board-b);color:#e8c76a}
+:where(html[data-tema=scuro]) .f-msg .bolla{background:var(--ft-b)}
+:where(html[data-tema=scuro]) .f-msg .chi{color:var(--f-t)}
+:where(html[data-tema=scuro]) .f-msg .chi span{color:#c3b9b5}
+:where(html[data-tema=scuro]) .pubb .tools button,:where(html[data-tema=scuro]) #ca-lista .tools button{border:0;background:none;color:var(--f-t)}
+:where(html[data-tema=scuro]) .pubb .tools button[data-togli],:where(html[data-tema=scuro]) #ca-lista .tools button[data-togli]{color:var(--warn-t)}
+:where(html[data-tema=scuro]) .f-did{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .f-did .costa{background:var(--f-b);color:#ffffff}
+:where(html[data-tema=scuro]) .f-did .quando{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .f-did.attesa .costa{background:var(--ft-b);color:var(--f-t)}
+:where(html[data-tema=scuro]) .f-med{background:var(--ft-b)}
+:where(html[data-tema=scuro]) .f-med .tondo{border:2px solid var(--f-l);box-shadow:0 0 0 9px rgba(106,74,133,.12);color:var(--f-t)}
+:where(html[data-tema=scuro]) .f-med .quando{color:#c5b6dc}
+:where(html[data-tema=scuro]) .fbtn{background:var(--f-b)!important;border-color:var(--f-l)!important;color:#ffffff!important}
+:where(html[data-tema=scuro]) .temi-box{border-left:6px solid var(--f-l)}
+:where(html[data-tema=scuro]) .temi .tema{border-left-color:var(--f-l)}
+:where(html[data-tema=scuro]) .filtri .chip{border:1.5px solid var(--line-l);background:var(--card-b);color:inherit}
+:where(html[data-tema=scuro]) .filtri .chip.verde{background:var(--board-b);border-color:var(--board-l);color:var(--chalk)}
+:where(html[data-tema=scuro]) #dd-filtro .chip.verde{background:#2a5b7c;border-color:#5b8cb0}
+:where(html[data-tema=scuro]) .marchio .riga2 .ruolo{color:#d9e8d2}
+:where(html[data-tema=scuro]) .marchio .riga2 .ruolo.org{color:#ffd6cc}
+:where(html[data-tema=scuro]) .ingr{border:0;background:none;color:#d9e8d2}
+:where(html[data-tema=scuro]) .tema-sc{border:0}
+:where(html[data-tema=scuro]) .tema-sc label{border:1.5px solid var(--line-l)}
+:where(html[data-tema=scuro]) .tema-sc label:has(input:checked){border-color:#5a966d;box-shadow:inset 0 0 0 1px #2f6b45;background:#2a3a2e}
+:where(html[data-tema=scuro]) .tema-sc label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
+:where(html[data-tema=scuro]) .seg,:where(html[data-tema=scuro]) .filtri,:where(html[data-tema=scuro]) #r-filtro{background:var(--bg-b)}
+:where(html[data-tema=scuro]) .seg::before{background:#2c362f}
+:where(html[data-tema=scuro]) .filtri::after{background:linear-gradient(to right,transparent,var(--bg-b) 85%)}
+:where(html[data-tema=scuro]) .cf{border:0;background:var(--ft-b);color:var(--f-t)}
+:where(html[data-tema=scuro]) .gf{color:var(--f-t)}
+:where(html[data-tema=scuro]) .gf small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .voci .vi{color:var(--board-t)}
+:where(html[data-tema=scuro]) .cal-ev .cal-g{background:var(--f-b);color:#ffffff}
+:where(html[data-tema=scuro]) .cal-ev .cal-g small{color:#ffffff}
+:where(html[data-tema=scuro]) .cal-ev.rip .cal-g{background:var(--ft-b);color:var(--f-t)}
+:where(html[data-tema=scuro]) .cal-ev.rip .cal-g small{color:var(--f-t)}
+:where(html[data-tema=scuro]) .pubb p{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .numeri>button{border:0;background:none;color:inherit}
+:where(html[data-tema=scuro]) .legenda span{color:var(--f-t)}
+:where(html[data-tema=scuro]) .teg{background:color-mix(in srgb,var(--t) 15%,#222a24);color:var(--t)}
+:where(html[data-tema=scuro]) #i-infobox{border:0;box-shadow:0 6px 22px rgba(47,107,69,.16)}
+:where(html[data-tema=scuro]) #i-scena .manca-al{background:#222a24;color:#8cca9f}
+:where(html[data-tema=scuro]) #i-infobox .tutte{border-color:#5a966d;color:#8cca9f}
+:where(html[data-tema=scuro]) .porta-box{background:#3d3317;color:#d9c599;box-shadow:none}
+:where(html[data-tema=scuro]) .porta-box h4{color:#dfaf70}
+:where(html[data-tema=scuro]) #i-presenza{border:0;background:#433612}
+:where(html[data-tema=scuro]) #i-presenza .k{color:#dfaf70}
+:where(html[data-tema=scuro]) #i-presenza p{color:#d1be93}
+:where(html[data-tema=scuro]) #i-presenza.ci{background:#2e3d2e}
+:where(html[data-tema=scuro]) #i-presenza.ci p{color:#aacab5}
+:where(html[data-tema=scuro]) #i-presenza .btn.verde{background:#2f6b45}
+:where(html[data-tema=scuro]) #i-presenza .btn.ghost{background:#222a24}
+:where(html[data-tema=scuro]) #ct-box{border:0;background:#222a24;box-shadow:0 0 0 1px var(--line-b)}
+:where(html[data-tema=scuro]) #ct-box h3{color:#de9d52}
+:where(html[data-tema=scuro]) #i-voci .vi{background:var(--t);color:#ffffff}
+:where(html[data-tema=scuro]) .ricorda:not([hidden]){background:#403825}
+:where(html[data-tema=scuro]) .ricorda .mazzo span{border:3px solid #424a44;box-shadow:0 2px 7px rgba(0,0,0,.25)}
+:where(html[data-tema=scuro]) .ricorda .btn{background:var(--chestnut-b)}
+:where(html[data-tema=scuro]) .rp-scelta button{border:2px solid transparent;box-shadow:0 0 0 1px var(--line-b)}
+:where(html[data-tema=scuro]) .rp-scelta button[aria-pressed=true]{background:#2f6b45;border-color:#5a966d}
+:where(html[data-tema=scuro]) .rp-scelta button[aria-pressed=true] small{color:#dcebdf}
+:where(html[data-tema=scuro]) [data-st=primavera]{--s-b:#9e3b5f;--s-t:#f393b0;--s-l:#b76c83;--sl-b:#422e34;--sl-t:#fbe9ee;--sl-l:#524347}
+:where(html[data-tema=scuro]) [data-st=estate]{--s-b:#72630c;--s-t:#c4b462;--s-l:#968739;--sl-b:#3a3315;--sl-t:#fbf3cf;--sl-l:#4f4829}
+:where(html[data-tema=scuro]) [data-st=autunno]{--s-b:#a14028;--s-t:#f6987f;--s-l:#ba6f5c;--sl-b:#403325;--sl-t:#fbe9d8;--sl-l:#534537}
+:where(html[data-tema=scuro]) [data-st=inverno]{--s-b:#2d5878;--s-t:#95c3e7;--s-l:#5f8cae;--sl-b:#283844;--sl-t:#e4edf4;--sl-l:#41494f}
+:where(html[data-tema=scuro]) .cartolina{border:0;background:var(--sl-b)}
+:where(html[data-tema=scuro]) .cartolina .foto{background-color:#2c4a3a}
+:where(html[data-tema=scuro]) .franco{background:#222a24;color:var(--s-t);outline:3px dotted #424a44;outline-offset:-1px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+:where(html[data-tema=scuro]) .cartolina .frase{color:var(--s-t)}
+:where(html[data-tema=scuro]) .cartolina .mus{color:var(--s-t)}
+:where(html[data-tema=scuro]) .cartolina .brano{border-color:color-mix(in srgb,var(--s-l) 22%,transparent)}
+:where(html[data-tema=scuro]) .cartolina .brano .play{background:var(--s-b);color:#ffffff}
+:where(html[data-tema=scuro]) .cartolina .btn:not(.ghost){background:var(--s-b)}
+:where(html[data-tema=scuro]) #v-i .temi-box{border:0;background:#273844}
+:where(html[data-tema=scuro]) .temi .tema{border:0}
+:where(html[data-tema=scuro]) .temi .tema>svg{color:#8fc2e8}
+:where(html[data-tema=scuro]) .temi .tema p{color:#b0c2ce}
+:where(html[data-tema=scuro]) .sh .teg{background:var(--t);color:#ffffff}
+:where(html[data-tema=scuro]) .sh.pag h2{color:var(--t)!important}
+:where(html[data-tema=scuro]) .sh .gt{color:var(--t)}
+:where(html[data-tema=scuro]) #tt-richiamo{background:#1c332a;color:#f6efdd;box-shadow:0 8px 26px rgba(28,34,60,.28)}
+:where(html[data-tema=scuro]) #tt-richiamo h2{color:#ffd98a}
+:where(html[data-tema=scuro]) .tt-scopo{color:#f3ecd9}
+:where(html[data-tema=scuro]) .tt-scena .manca-al{background:#222a24;color:#bad6ca}
+:where(html[data-tema=scuro]) .tt-ora{background:rgba(34,42,36,0.08);border:1px solid rgba(255,217,138,0.35)}
+:where(html[data-tema=scuro]) .tt-ora .k{color:#ffd98a}
+:where(html[data-tema=scuro]) .tt-ora h3{color:#ffffff}
+:where(html[data-tema=scuro]) .tt-ora p{color:#dfe5d6}
+:where(html[data-tema=scuro]) .tt-ora .tt-n{color:#ffd98a}
+:where(html[data-tema=scuro]) .risp{background:#9c4527;border-color:#b97058;color:#fff}
+:where(html[data-tema=scuro]) .risp.oro{background:#f2b84b;border-color:#f2b84b;color:#2a2110}
+:where(html[data-tema=scuro]) .risp[aria-pressed=true]{background:#222a24;color:#f6a88b;border:1.500px solid #b97058}
+:where(html[data-tema=scuro]) .risp.oro[aria-pressed=true]{background:transparent;color:#ffd98a;border:1.500px solid #f2b84b}
+:where(html[data-tema=scuro]) .lettera{background:#383120;border:1px solid #544627;box-shadow:0 6px 18px rgba(120,80,30,.12)}
+:where(html[data-tema=scuro]) .lettera::before{background:#9c4527}
+:where(html[data-tema=scuro]) .lettera .quando{color:#c1b090}
+:where(html[data-tema=scuro]) .lettera h3{color:#f79a7c}
+:where(html[data-tema=scuro]) .lettera .firma{color:#e3baa3}
+:where(html[data-tema=scuro]) .l-fondo{border-top:1px solid #544627}
+:where(html[data-tema=scuro]) .l-fondo>span{color:#c7b697}
+:where(html[data-tema=scuro]) .prima{background:var(--card-b);border:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .prima summary::after{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .prima small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .f-med .m-scena+.tondo{background:#3b3242}
+:where(html[data-tema=scuro]) .f-med .risp{background:#6a4a85;border-color:#9776b4}
+:where(html[data-tema=scuro]) .f-med .risp[aria-pressed=true]{background:#222a24;color:#d0b0ef;border-color:#9776b4}
+:where(html[data-tema=scuro]) .f-med .m-n{color:#d0b0ef}
+:where(html[data-tema=scuro]) .tt-ora .tt-chi{color:#f3ecd9}
+:where(html[data-tema=scuro]) .tt-ora .tt-v,:where(html[data-tema=scuro]) .f-med .tt-v{color:#b9c7b4}
+:where(html[data-tema=scuro]) .f-med .tt-v,:where(html[data-tema=scuro]) .nc .tt-v,:where(html[data-tema=scuro]) .cal-ev .tt-v{color:#bfb3d3}
+:where(html[data-tema=scuro]) .chi-ce{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .chi-ce:first-of-type{border-top:0}
+:where(html[data-tema=scuro]) .chi-ce .cc-t small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .chi-ce .cc-n{color:#d0b0ef}
+:where(html[data-tema=scuro]) .chi-ce .chip{background:#3c3444;color:#d3b7ef;border:0}
+:where(html[data-tema=scuro]) .nc .risp,:where(html[data-tema=scuro]) .cal-ev .risp{background:#6a4a85;border-color:#9776b4}
+:where(html[data-tema=scuro]) .nc .risp[aria-pressed=true],:where(html[data-tema=scuro]) .cal-ev .risp[aria-pressed=true]{background:#222a24;color:#d0b0ef;border-color:#9776b4}
+:where(html[data-tema=scuro]) #v-m .altro{border-top:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) .sh .gt{color:color-mix(in srgb,var(--t) 55%,#fff)}
+:where(html[data-tema=scuro]) .teg{color:color-mix(in srgb,var(--t) 50%,#fff)}
+</style>
 </head>
 <body>
 <header><div class="wrap">
   <h1 class="chalk" id="t" hidden></h1>
-  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il Tamtam dei ritiri</span><small id="saluto"></small></div><span class="ruolo" id="ruolo" hidden></span></div>
+  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il Tamtam dei ritiri</span><div class="riga2"><small id="saluto"></small><span class="ruolo" id="ruolo" hidden></span></div></div><button type="button" class="ingr" id="ingr" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 0 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.110l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.700 1.700 0 0 0-1.200-2.880H3a2 2 0 0 1 0-4h.09a1.700 1.700 0 0 0 1.110-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.700 1.700 0 0 0 2.880-1.200V3a2 2 0 0 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.110l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.700 1.700 0 0 0 1.200 2.880H21a2 2 0 0 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1.090z"/></svg></button></div>
   <div class="sub" id="sub">Caricamento…</div>
   <div class="subbar" id="subbar" hidden><button type="button" id="indietro" aria-label="Indietro">‹ <span id="ind-t">Il ritiro</span></button><b id="sub-t"></b></div>
   <nav role="tablist">
@@ -821,7 +1351,7 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
     <fieldset id="w-grav" hidden><legend>Quanto è delicato?</legend><div class="opts" id="grav"></div></fieldset>
     <fieldset id="w-note" data-sez="note"><label class="lab" for="note">Altro da sapere <span class="hint">(facoltativo)</span></label>
       <textarea id="note" placeholder="Es. niente cipolla cruda, porto io il mio pane"></textarea></fieldset>
-    <fieldset id="w-tutto" data-sez="tutto"><legend>Ci sei per tutto il seminario?</legend><div class="opts">
+    <fieldset id="w-tutto" data-sez="tutto"><legend>Ci sei per tutto il ritiro?</legend><div class="opts">
       <label class="opt"><input type="radio" name="tutto" value="si" checked><span>Sì, dall'inizio alla fine</span></label>
       <label class="opt"><input type="radio" name="tutto" value="no"><span>No, salto qualche pasto<small>arrivo tardi o riparto prima</small></span></label></div></fieldset>
     <fieldset id="w-pasti" hidden><legend>A quali pasti ci sei</legend><div class="opts" id="pasti"></div><div class="err">Scegli almeno un pasto</div></fieldset>
@@ -1212,7 +1742,7 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
 <div class="sz" data-sz="Il ritiro">
     <h3 class="grp">Quando e dove</h3>
     <fieldset><label class="lab" for="ra-titolo">Titolo del ritiro <span class="hint">(facoltativo: compare in grande in cima al riquadro Informazioni)</span></label><input type="text" id="ra-titolo"></fieldset>
-    <fieldset><label class="lab" for="ra-argomento">Argomento del seminario <span class="hint">(facoltativo: compare centrato sotto il titolo, in cima alle informazioni)</span></label><textarea id="ra-argomento" rows="2" placeholder="Es. Tre giorni di cerchi, meditazione e lavoro con la natura per…"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-argomento">Argomento del ritiro <span class="hint">(facoltativo: compare centrato sotto il titolo, in cima alle informazioni)</span></label><textarea id="ra-argomento" rows="2" placeholder="Es. Tre giorni di cerchi, meditazione e lavoro con la natura per…"></textarea></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-dal">Dal</label><input type="date" id="ra-dal"></fieldset>
       <fieldset><label class="lab" for="ra-al">Al</label><input type="date" id="ra-al"></fieldset>
@@ -1228,11 +1758,11 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
     <fieldset><label class="lab" for="ra-indirizzo">Indirizzo e come arrivare</label><textarea id="ra-indirizzo" placeholder="Indirizzo, ultimi chilometri, parcheggio, stazione più vicina"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-accessibilita">Accessibilità</label><textarea id="ra-accessibilita" placeholder="Es. strada sterrata ultimi 2 km, camere al primo piano senza ascensore, un bagno al piano terra"></textarea></fieldset>
     <fieldset><label class="lab" for="ra-note">Altro da sapere per chi partecipa</label><textarea id="ra-note" placeholder="Es. regole della casa, animali, orari di silenzio"></textarea></fieldset>
-    <fieldset><label class="lab" for="ra-cosaportare">Materiale per il seminario <span class="hint">(cosa portare)</span></label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
+    <fieldset><label class="lab" for="ra-cosaportare">Materiale per il ritiro <span class="hint">(cosa portare)</span></label><textarea id="ra-cosaportare" placeholder="Es. lenzuola e asciugamani, scarpe comode, una torcia, un cuscino per meditare"></textarea></fieldset>
     <h3 class="grp">Pasti e spesa</h3>
-    <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola; se lasci vuoto non compaiono nelle informazioni del seminario)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
+    <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola; se lasci vuoto non compaiono nelle informazioni del ritiro)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
-      <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del seminario)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
+      <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del ritiro)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
       <fieldset id="ra-email-w"><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
 </div>
@@ -1443,6 +1973,15 @@ html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
   <label class="opt"><input type="checkbox" id="del-si"><span id="del-si-t"></span></label>
   <div class="msg" id="del-msg" role="status"></div>
   <div class="tools" style="margin:16px 0 0"><button class="btn" type="button" id="del-ok" disabled>Abilita</button><button class="btn ghost" type="button" id="del-no">Annulla</button></div>
+</div></dialog>
+<dialog id="opz-dlg" aria-labelledby="opz-t"><div class="ir-in priv-testo">
+  <h2 id="opz-t">Opzioni</h2>
+  <fieldset class="tema-sc" id="opz-tema"><legend>Aspetto</legend>
+    <label><input type="radio" name="tema" value="chiaro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg>Chiara</label>
+    <label><input type="radio" name="tema" value="scuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Scura</label>
+    <label><input type="radio" name="tema" value="sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg>Sistema</label></fieldset>
+  <p class="hint" style="margin:10px 0 0">«Sistema» segue l'impostazione del tuo dispositivo. La scelta vale solo qui.</p>
+  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="opz-ok">Chiudi</button></div>
 </div></dialog>
 <dialog id="inst-dlg" aria-labelledby="inst-t"><div class="ir-in priv-testo">
   <h2 id="inst-t">Installa l'app</h2><div id="inst-come"></div>
@@ -1736,7 +2275,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_VERSIONE=37;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_VERSIONE=38;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -1979,7 +2518,7 @@ function drawCambusa(){
   $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   const dchips=c=>[c.vegani&&pl(c.vegani,"vegano","vegani"),(c.vegetariani-c.vegani)>0&&pl(c.vegetariani-c.vegani,"vegetariano","vegetariani"),c.senzaGlutine&&`${c.senzaGlutine} senza glutine${c.celiaci?` (${pl(c.celiaci,"celiaco","celiaci")})`:""}`,c.senzaLattosio&&`${c.senzaLattosio} senza lattosio`,c.fruttaGuscio&&pl(c.fruttaGuscio,"allergico","allergici")+" alla frutta a guscio",c.carne&&pl(c.carne,"mangia carne","mangiano carne"),c.conNote&&`${c.conNote} con note particolari`].filter(Boolean);
-  $("chi").innerHTML=`<div class="mh"><h3>Chi mangia</h3><span class="count">${T.persone||0} persone</span></div><div class="chips">${dchips(T).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><div class="count">Vale per tutto il seminario. Sotto ogni pasto sono segnati solo i cambi.</div>${D.salutePrivata?`<div class="count" style="margin-top:6px">Intolleranze e allergie le vede solo chi organizza, che approva il menu tenendone conto.</div>`:""}`;
+  $("chi").innerHTML=`<div class="mh"><h3>Chi mangia</h3><span class="count">${T.persone||0} persone</span></div><div class="chips">${dchips(T).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><div class="count">Vale per tutto il ritiro. Sotto ogni pasto sono segnati solo i cambi.</div>${D.salutePrivata?`<div class="count" style="margin-top:6px">Intolleranze e allergie le vede solo chi organizza, che approva il menu tenendone conto.</div>`:""}`;
   $("meals").innerHTML=R.pasti.map(p=>{const {c,dishes,miss,empty}=cover(p);
     const diff=(T.persone||0)-(c.persone||0);
     const chips=diff>0?[`${diff} in meno`]:[];
@@ -2763,8 +3302,8 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   const arg=String(R.argomento||"").trim();$("i-info-arg").textContent=arg;$("i-info-arg").hidden=!arg;
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cerchio-codice-org");
-  const porta=cp?`<div class="porta-box">${tegola("zaino","#7d5208")}<div><h4>Materiale per il seminario</h4><p>${esc(cp)}</p></div></div>`
-    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il seminario</h4><p>Ancora vuoto: scrivilo in <b>Organizzazione → Impostazioni del ritiro</b>, campo “Materiale per il seminario”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
+  const porta=cp?`<div class="porta-box">${tegola("zaino","#7d5208")}<div><h4>Materiale per il ritiro</h4><p>${esc(cp)}</p></div></div>`
+    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il ritiro</h4><p>Ancora vuoto: scrivilo in <b>Organizzazione → Impostazioni del ritiro</b>, campo “Materiale per il ritiro”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
   $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib">${tegola(...(SEGNO_INFO[k]||["foglia","#1f665c"]))}<div><h4>${esc(k)}</h4><p>${v}</p></div></div>`).join("")
     ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
@@ -2908,6 +3447,10 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
   navigator.serviceWorker.addEventListener("controllerchange",()=>cercaNuova(true));
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
+/* ======================= Opzioni ======================= */
+$("ingr").onclick=()=>{const t=applicaTema();document.querySelectorAll("input[name=tema]").forEach(i=>i.checked=i.value===t);$("modi").hidden=true;$("opz-dlg").showModal()};
+$("opz-tema").addEventListener("change",e=>{try{localStorage.setItem("app-tema",e.target.value)}catch(x){}applicaTema()});
+$("opz-ok").onclick=()=>$("opz-dlg").close();$("opz-dlg").addEventListener("click",e=>{if(e.target===$("opz-dlg"))$("opz-dlg").close()});
 /* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
 let AG=null,agVolo=false;
 const agDemo=()=>({ok:true,v:16,nome:"3.8",manca:[],permessiNuovi:0,ultimo:null,nuova:{v:17,nome:"3.9",novita:"Esempio: qui leggi che cosa cambia nella versione nuova.",impronta:"a1b2c3d4e5f6"}});
@@ -2978,7 +3521,7 @@ const DEMO_CONT={ok:true,chiCe:"numero",ora:"R-2027-03-19",
     {id:"d1",tipo:"messaggio",titolo:"Dopo il fuoco",testo:"Grazie a tutti per il cerchio. Portate con voi il silenzio del bosco: ogni mattina, prima di prendere il telefono, tre respiri lenti.",scritto:"2026-12-20T09:12",risp:{"":17}},
     {id:"d21",tipo:"messaggio",titolo:"La notte più lunga",testo:"Si avvicina il solstizio. Accendete una candela e lasciate andare una cosa dell'anno che finisce.",scritto:"2026-12-10T18:00",risp:{"":22}},
     {id:"d22",tipo:"messaggio",titolo:"Bentornati a casa",testo:"Il ritiro non finisce al cancello. Tenete vicino il sasso che avete raccolto.",scritto:"2026-09-29T09:00",risp:{"":19}},
-    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",testo:"Siediti comodo, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
+    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",testo:"Trova una posizione comoda, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
     {id:"d3",tipo:"ricordo",ritiro:"R-2026-09-25",titolo:"Porta con te il silenzio del bosco.",testo:"Tre giorni intorno al fuoco, il tamburo all'alba e il cerchio di chiusura sotto il castagno.",link:""},
     {id:"d4",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Tamburo dell'alba",testo:"Roberto",link:"https://www.youtube.com/"},
     {id:"d5",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Canto intorno al fuoco",testo:"il cerchio",link:"https://open.spotify.com/"},
@@ -3940,7 +4483,7 @@ function drawQuadro(){leggiAttese();if(!CONT)return;const EV=eventi(21),ora=new 
   $("q-numeri").innerHTML=`<div class="ocard"><div class="k" style="margin-bottom:12px">Quello che hai pubblicato</div><div class="numeri">${Object.keys(FAM).map(f=>`<button type="button" data-fam="${f}" data-vsc2="ar" data-af2="${f}">${segno("",f)}<b>${f==="ritiri"?Object.keys(R).length:quanti(f)}</b><small>${FAM[f].toLowerCase()}</small></button>`).join("")}</div></div>`}
 // Calendario di Roberto
 function drawCalSc(){if(!CONT)return;const L=eventi(365);
-  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica o sposta</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
+  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
     :`<div class="vuoto">Niente in programma. Aggiungi una data con i pulsanti qui sopra.</div>`}
 // Pubblicati: quello che è già uscito. Una cosa sta in un posto solo: finché è «In programma» qui non compare
 const inProgramma=()=>new Set(eventi(365).filter(e=>e.x).map(e=>e.x.id));
