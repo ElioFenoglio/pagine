@@ -340,6 +340,7 @@ body.admin #adm-in{display:none}
 .cam-rit.corso .pall{background:#c9a24a;box-shadow:0 0 0 4px #f6ecd0}
 .cam-rit h4{margin:0;font-size:17px}.cam-rit p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .cam-saluto{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--board);margin:6px 0 4px}
+.nuova{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center;background:#1a2d23;color:#f3f1e8;border:1.5px solid #e8c76a;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}.nuova[hidden]{display:none}.nuova p{margin:0;flex:1;font-size:15px;line-height:1.35}.nuova .btn{background:#f3f1e8;color:#1a2d23;flex:none}.nuova .x{background:none;border:0;color:inherit;font-size:24px;min-width:40px;min-height:44px;cursor:pointer}
 .installa{display:flex;gap:14px;align-items:center;background:var(--board);color:var(--chalk);border-radius:14px;padding:14px 16px;margin:0 0 18px}
 .installa img{width:44px;height:44px;flex:none}.installa p{margin:0;font-size:15px;flex:1}.installa .btn{background:var(--chalk);color:var(--board);min-height:42px;flex:none}
 .installa .x{background:none;border:0;color:var(--chalk);font-size:24px;cursor:pointer;flex:none;padding:0 4px}
@@ -757,7 +758,8 @@ html{scroll-padding-top:70px}
   </div>
 </section>
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
-<div class="vecchio" id="vecchio" hidden role="alert"><strong>Il codice del foglio Google non è aggiornato.</strong> Alcune funzioni nuove potrebbero non salvarsi. Apri il foglio → Estensioni → Apps Script, incolla il nuovo codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
+<div class="vecchio" id="vecchio" hidden role="alert"><strong>Il foglio Google va aggiornato.</strong> L'app è più nuova del codice del foglio: quello che c'era funziona, qualche novità no. Ci pensa chi gestisce il foglio: Estensioni → Apps Script, incolla il codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/app/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
+<div class="nuova" id="nuova" hidden role="status"><p id="nuova-t"></p><button class="btn small" type="button" id="nuova-ok">Aggiorna</button><button class="x" type="button" id="nuova-no" aria-label="Più tardi">×</button></div>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
 <div class="installa" id="installa" hidden><img src="icona-192.png" alt=""><p id="installa-t">Metti il Tamtam sulla schermata Home</p><button class="btn" type="button" id="installa-b">Installa</button><button class="x" type="button" id="installa-x" aria-label="Non ora">×</button></div>
 
@@ -1138,7 +1140,7 @@ html{scroll-padding-top:70px}
     <button class="btn ghost" type="submit" style="margin-top:12px">Cambia la password</button>
     <div class="msg" id="u-pw-msg" role="status"></div>
   </form>
-  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="u-esci">Esci da questo telefono</button></div>
+  <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="u-esci">Esci da questo telefono</button></div><p class="hint versioni" style="margin:10px 0 0"></p>
   <h3 class="grp" style="margin-top:30px">Cancellare i tuoi dati</h3>
   <div class="list" style="padding:16px">
     <p class="hint" style="margin:0 0 10px">Toglie dal profilo e dal ritiro in corso come mangi, le intolleranze, la salute e le note. Nome e contatti restano.</p>
@@ -1367,7 +1369,7 @@ html{scroll-padding-top:70px}
     <label class="opt"><input type="radio" name="pr-ce" value="numero"><span>Solo quanti sono</span></label>
     <label class="opt"><input type="radio" name="pr-ce" value="niente"><span>Niente<small>Lo sai solo tu</small></span></label>
     <div class="msg" id="pr-ce-msg" role="status"></div></div>
-  <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
+  <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div><p class="hint versioni" style="margin:10px 0 0"></p>
 </section>
 </main>
 <div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam dei ritiri</h2>
@@ -1499,9 +1501,9 @@ async function chiama(f){try{return await f(API)}catch(e){if(API!==API_URL){usaI
 /* se il foglio dice che c'è un indirizzo nuovo, la pagina lo segue da sola (e lo ricorda su questo telefono) */
 function segui(r){const n=String(r&&r.raduno&&r.raduno.tutto&&r.raduno.tutto[VOCE_URL]||"").trim();
   if(API_URL&&urlBuono(n)&&n!==API){usaIndirizzo(n);return true}return false}
-const getJ=(u,q)=>fetch(`${u}?${q}&parola=${encodeURIComponent(parola())}`).then(x=>x.json());
+const getJ=(u,q)=>fetch(`${u}?${q}&parola=${encodeURIComponent(parola())}`).then(x=>x.json()).then(sentiFoglio);
 const apiGetRete=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=info/.test(q)&&segui(r)){try{const r2=await getJ(API,q);if(r2&&r2.ok)return r2}catch(e){}usaIndirizzo("")}return r});
-const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:parola()})})).json()));
+const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:parola(),app:APP_VERSIONE})})).json()).then(sentiFoglio));
 /* ---- dati dell'amministratore caricati una volta sola all'ingresso (con la barra di avanzamento) e
    poi tenuti in memoria: cambiando scheda non si ricarica niente. Dopo ogni modifica si riaggiornano
    da soli in sottofondo, senza attese. ---- */
@@ -1722,9 +1724,10 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
+const APP_VERSIONE=35;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
-function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
+function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
     const b=f.querySelector("[data-flag]");b.setAttribute("aria-pressed",String(!off));b.innerHTML=off?'<span class="q"></span>Nascosta':'<span class="q">✓</span>Mostra'});
   document.body.classList.toggle("nasc-intol",n.includes("intol"));document.body.classList.toggle("nasc-tutto",n.includes("tutto"))}
@@ -2887,11 +2890,36 @@ addEventListener("appinstalled",()=>{installEvt=null;mostraInstalla()});
 $("installa-b").onclick=installa;
 $("installa-x").onclick=()=>{mem.set("cerchio-no-installa2","1");mostraInstalla()};
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
-  const giaControllata=!!navigator.serviceWorker.controller;let ricaricata=false;
-  // quando arriva una versione nuova dell'app, la pagina si ricarica da sola (una volta)
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(giaControllata&&!ricaricata){ricaricata=true;if(conChiave()&&$("gate").hidden)try{sessionStorage.setItem("cerchio-agg","1")}catch(e){}location.reload()}});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>cercaNuova(true));
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
+/* ======================= Versioni: app e foglio si tengono allineati =======================
+   APP_VERSIONE è questa app; il numero pubblicato si legge da sw.js; appMin è la più vecchia che il foglio accetta ancora.
+   - troppo vecchia per il foglio: si aggiorna da sola, ma mai mentre uno sta scrivendo o meditando;
+   - vecchia ma compatibile: avviso «C'è una versione nuova»; se l'app è appena stata aperta si aggiorna subito;
+   - foglio più vecchio dell'app: ricaricare non serve, lo legge solo chi gestisce (riquadro «vecchio»).
+   Da sola si ricarica al massimo una volta per versione: se arriva ancora quella vecchia resta l'avviso, senza giri a vuoto. */
+let nuovaV=0,appMin=0,cercataIl=0,rimandata=0;const apertaIl=Date.now(),toccati=new Set();
+document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea,input:not([type=search])"))toccati.add(t)},true);
+const pieno=e=>e.isConnected&&e.offsetParent!==null&&(/checkbox|radio/.test(e.type)||e.value.trim()!=="");
+const staScrivendo=()=>!!document.querySelector("dialog[open]")||[...toccati].some(pieno);
+function sentiFoglio(r){if(r&&typeof r.appMin==="number"&&r.appMin>appMin){appMin=r.appMin}if(r&&r.appVecchia)rimandata=0;if(appMin>APP_VERSIONE)setTimeout(decidi,0);
+  if(r&&r.ok===false&&r.errore==="Richiesta sconosciuta")r.errore="Questa funzione arriva con il prossimo aggiornamento del foglio (richiesta sconosciuta).";return r}
+function ricaricaApp(){if(conChiave()&&$("gate").hidden)try{sessionStorage.setItem("cerchio-agg","1")}catch(e){}location.reload()}
+const provata=n=>{try{return Number(sessionStorage.getItem("app-provata"))>=n}catch(e){return true}};
+function decidi(){const serve=appMin>APP_VERSIONE,n=Math.max(nuovaV,appMin),b=$("nuova");if(n<=APP_VERSIONE){b.hidden=true;return}
+  const scrive=staScrivendo(),gia=provata(n);
+  if(!scrive&&!gia&&(serve||Date.now()-apertaIl<8000)){try{sessionStorage.setItem("app-provata",n)}catch(e){}return ricaricaApp()}
+  if(!serve&&rimandata>=n){b.hidden=true;return}
+  $("nuova-t").textContent=serve?(gia?"L'app va aggiornata per continuare a salvare. Controlla la rete, poi tocca Aggiorna.":"L'app va aggiornata per salvare. Se stai scrivendo, prima copia il testo.")
+    :"C'è una versione nuova dell'app.";$("nuova-no").hidden=serve;b.hidden=false}
+async function cercaNuova(subito){if(!subito&&Date.now()-cercataIl<300000)return;cercataIl=Date.now();
+  try{const m=/cerchio-v(\d+)/.exec(await (await fetch("sw.js",{cache:"no-store"})).text());if(m)nuovaV=Math.max(nuovaV,Number(m[1]))}catch(e){}decidi()}
+$("nuova-ok").onclick=ricaricaApp;$("nuova-no").onclick=()=>{rimandata=Math.max(nuovaV,appMin);$("nuova").hidden=true};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)cercaNuova()});
+setInterval(()=>{if(document.hidden)return;if(appMin>APP_VERSIONE)decidi();cercaNuova()},20000);
+setTimeout(()=>cercaNuova(true),1500);
+const scriviVersioni=()=>{const t=`Versione dell'app ${APP_VERSIONE}`+(API_URL&&D&&D.v?` · foglio ${D.v}`:"");document.querySelectorAll(".versioni").forEach(e=>e.textContent=t)};
 
 
 /* ======================= Fase 2: Roberto, contenuti del cerchio, meditazioni, ricordi, diario, contributi ======================= */
@@ -3484,7 +3512,7 @@ drawPresenza();
 /* i ruoli dell'ultima lettura dal foglio: org = vede l'Organizzazione, delega = può delegare (Roberto, proprietario), proprietario = email di chi organizza */
 var RUO={};
 var ATT=[],attLette=Date.now();   // chi si è registrato e aspetta il sì di Roberto
-function leggiRuoli(r){r=r||{};if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano}}
+function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano}}
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 const demoDeleghe=()=>{try{return JSON.parse(mem.get("cerchio-deleghe-demo")||"{}")}catch(e){return{}}};   // solo nella prova: email → data della delega
 const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^organizza@/i.test(em)||demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])];

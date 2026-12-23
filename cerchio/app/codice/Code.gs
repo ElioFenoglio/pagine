@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.6 (23/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.7 (23/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -48,6 +48,8 @@
 //         3.6 iscrizioni approvate da Roberto: chi crea l'account resta in attesa (colonna "Stato" del foglio Account) e non
 //         entra finché Roberto non lo conferma; solo allora gli arriva l'email. Chi aveva già l'account entra come prima.
 //         Una richiesta senza risposta si cancella dopo 30 giorni.
+//         3.7 app e foglio si controllano a vicenda: ogni risposta dice qual è l'app più vecchia ancora accettata (APP_MINIMA) e un
+//         telefono con un'app ancora più vecchia non può salvare finché non si aggiorna (lo fa da solo). Nessun cambio nei fogli.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -111,7 +113,10 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 14;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto
+const VERSIONE = 15;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app
+// L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
+// quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
+const APP_MINIMA = 35;
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -461,6 +466,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
     MEMO_RUOLI = {};
+    if (d.app !== undefined && !(Number(d.app) >= APP_MINIMA)) return out({ ok: false, appVecchia: true, errore: "Su questo telefono c'è una versione vecchia dell'app: aggiornala e riprova." });
     CHI = chiChiede(d.parola, d.codiceOrg || d.codice);
     // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
     if (d.a === 'chiediCodice') return out(chiediCodice(d));
@@ -562,7 +568,7 @@ function out(o) {
   [o, o && o.info].forEach(i => { if (i && Array.isArray(i.passaggi)) i.passaggi = i.passaggi.map(p => {
     const q = Object.assign({}, p); delete q.persona; if (p.persona) q.mio = p.persona === (CHI && CHI.cod); return q; }); });
   if (CHI && !CHI.org) { if (o && o.totali) riservato(o); if (o && o.info && o.info.totali) riservato(o.info); }
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(Object.assign({ appMin: APP_MINIMA }, o))).setMimeType(ContentService.MimeType.JSON);
 }
 
 function leggiRaduno() {
