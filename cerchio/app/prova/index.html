@@ -3666,9 +3666,11 @@ async function ntAccendi(){$("nt-on").disabled=true;$("nt-msg").className="msg";
     ntMsg(API_URL?"Fatto, le notifiche sono attive. Tocca «Mandami una prova» per vederne una.":"Fatto. Tocca «Mandami una prova» per vedere come arrivano.",true)}
   catch(err){drawNt();ntMsg(err&&err.name==="AbortError"?"Il servizio di notifiche del telefono non risponde. Riprova tra poco.":errTxt(err),false)}
   finally{$("nt-on").disabled=false}}
+const ntOra=()=>new Date().toLocaleTimeString("it-IT");
 async function ntProva(dire){try{
-    if(!API_URL){const reg=await ntReg();await reg.showNotification("Un messaggio di Roberto",{body:"Dopo il fuoco. È un avviso di prova.",icon:"icona-192.png",badge:"icona-192.png",tag:"prova",data:{u:"cerchio"}});return dire("Prova mandata: guarda tra le notifiche del telefono.",true)}
-    const r=await apiPostRete({a:"provaNotifica"});if(!r.ok)throw new Error(r.errore);dire("Prova mandata: arriva entro pochi secondi.",true)}
+    if(!API_URL){const reg=await ntReg();(await reg.getNotifications()).filter(n=>/^prova/.test(n.tag)).forEach(n=>n.close());   // la prova di prima si toglie: con lo stesso nome il telefono la sostituirebbe in silenzio
+      await reg.showNotification("Un messaggio di Roberto",{body:"Dopo il fuoco. È un avviso di prova.",icon:"icona-192.png",badge:"icona-192.png",tag:"prova-"+Date.now(),data:{u:"cerchio"}});return dire(`Prova mandata alle ${ntOra()}: guarda tra le notifiche.`,true)}
+    const r=await apiPostRete({a:"provaNotifica"});if(!r.ok)throw new Error(r.errore);dire(`Prova mandata alle ${ntOra()}: arriva entro pochi secondi.`,true)}
   catch(err){dire(errTxt(err),false)}}
 async function ntSpegni(){try{if(ntCe){const reg=await ntReg(),sub=await reg.pushManager.getSubscription();if(sub){if(API_URL)await ntPost({a:"togliTelefono",indirizzo:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}}catch(e){}
   mem.set("cerchio-nt","");mem.set("cerchio-nt-segno","");ntAccese=false;drawNt();ntMsg("Fatto, su questo telefono le notifiche sono spente.",true)}
