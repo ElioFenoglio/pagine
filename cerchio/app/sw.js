@@ -1,7 +1,7 @@
 /* Il Tamtam dei ritiri – service worker (fase 1 dell'app).
    La pagina si apre anche con poca rete: prima prova la rete, se non risponde usa l'ultima copia salvata.
    I dati (foglio Google) non passano da qui: li gestisce la pagina con la sua copia sul telefono. */
-const CASSA = 'cerchio-v26';
+const CASSA = 'cerchio-v27';
 const BASE = ['./', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maschera.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CASSA).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -17,4 +17,20 @@ self.addEventListener('fetch', e => {
       return x;
     }).catch(() => caches.match(pagina ? './' : r).then(x => x || caches.match('./')))
   );
+});
+/* Notifiche: il testo arriva già decifrato dal browser. Va mostrata sempre: iPhone toglie il permesso a chi non lo fa. */
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (err) { }
+  e.waitUntil(self.registration.showNotification(m.t || 'Il Tamtam dei ritiri', { body: m.b || "C'è qualcosa di nuovo: apri l'app.",
+    icon: 'icona-192.png', badge: 'icona-192.png', lang: 'it', data: { u: /^[a-z]+$/.test(m.u || '') ? m.u : 'oggi' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const u = (e.notification.data || {}).u || 'oggi';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const c = l.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ vai: u }); return c.focus(); }
+    return self.clients.openWindow('./#' + u);
+  }));
 });

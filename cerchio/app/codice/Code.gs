@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.2 (22/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.3 (23/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -36,6 +36,9 @@
 //         3.2 Passaggi: ogni passaggio è legato all'account di chi l'ha scritto (nuova colonna "Persona"), così lo cambia da
 //         qualunque telefono; chi sale può prendere più posti ("Anna x2"); offre, cerca e sale solo chi ha confermato la
 //         presenza, con il nome della sua iscrizione. I passaggi già scritti restano come sono.
+//         3.3 notifiche sul telefono (Web Push, senza Firebase): la prima volta che entra lo sciamano l'app crea le chiavi
+//         e accende un controllo ogni 10 minuti. Nuovo foglio "Telefoni" (chi ha attivato gli avvisi e quali vuole).
+//         Google, quando si autorizza il codice, chiede anche il permesso di collegarsi a servizi esterni: serve a spedirli.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -77,6 +80,7 @@
  *  - Da portare  : lo compila chi organizza: cosa, chi
  *  - Dispensa    : cosa è rimasto in casa; NON si svuota tra un raduno e l'altro.
  *                  Si aggiorna dalla pagina (scheda Dispensa) con il "Codice organizzatori".
+ *  - Telefoni    : i telefoni con le notifiche attive (indirizzo dato dal browser e cosa vuole ricevere la persona). Non si compila.
  *  - Passaggi    : chi offre posti in macchina e chi cerca un passaggio (scheda Passaggi della pagina).
  *                  Serve la chiave di chi ha confermato la presenza (o di chi organizza); ognuno cambia solo i suoi. Si svuota con "Nuovo raduno".
  */
@@ -98,7 +102,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 11;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account
+const VERSIONE = 12;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
@@ -186,6 +190,7 @@ function prepara() {
   if (!chiavi.includes('Email di chi organizza')) rad.appendRow(['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
   if (!chiavi.includes('ID ritiro')) rad.appendRow(['ID ritiro', '']);
   installaTimer();
+  accendiGiro();   // promemoria e avvisi sul telefono (non fa niente finché lo sciamano non è entrato la prima volta)
   crea(F_RITIRI, [INTEST_RITIRI]).getRange('A:A').setNumberFormat('@');
   crea(F_PERSONE, [INTEST_PERSONE]).getRange('A:C').setNumberFormat('@');
   crea(F_PART, [INTEST_PART]).getRange('A:A').setNumberFormat('@');
@@ -434,6 +439,8 @@ function doGet(e) {
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;              // vede l'Organizzazione
   if (puoDelegare(e.parameter.parola)) i.delega = true;                 // può delegare (Roberto, proprietario)
   if (proprietario(e.parameter.parola)) i.proprietario = true;
+  const pp = chiavePubblicaPush();
+  i.push = { pub: CHI.cod ? pp : '', pronte: !!pp };                   // notifiche: la chiave pubblica serve al telefono per attivarle
   if (ru.indexOf('sciamano') >= 0) i.sciamano = true;                   // è Roberto (o un altro sciamano)
   return out(i);
 }
@@ -455,6 +462,11 @@ function doPost(e) {
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
     if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
       return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
+    if (d.a === 'mandaAvvisi') return out(spedisciCoda(lock));     // fa partire subito gli avvisi in coda
+    if (d.a === 'predisponiNotifiche') return out(predisponiNotifiche(d));   // la prima volta che entra lo sciamano
+    if (d.a === 'telefono') return out(salvaTelefono(d));
+    if (d.a === 'togliTelefono') return out(togliTelefono(d));
+    if (d.a === 'provaNotifica') return out(provaNotifica(d));
     if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
     if (d.a === 'dispensa') return out(salvaDispensa(d));
@@ -637,7 +649,7 @@ function cancellaIscritto(d) {
 /* ---- strumenti generici per l'amministratore: leggere un foglio, cancellare una riga, scrivere
    una voce del Raduno. Servono a far evolvere la pagina senza dover reincollare questo codice. ---- */
 
-const FOGLI_RISERVATI = ['Account', 'Accessi', 'Raduno'];   // impronte delle password e delle chiavi, voci segrete: mai dalla pagina
+const FOGLI_RISERVATI = ['Account', 'Accessi', 'Raduno', 'Telefoni'];   // impronte delle password e delle chiavi, voci segrete: mai dalla pagina
 const FOGLI_DELEGATO = ['Ritiri', 'Persone', 'Partecipazioni', 'Menu dei ritiri', 'Menu', 'Passaggi dei ritiri', 'Passaggi', 'Contributi'];
 /** Legge un foglio qualsiasi e lo restituisce come intestazioni + righe (solo amministratore). */
 function adminFoglio(codice, nome) {
@@ -1211,6 +1223,8 @@ function togliPassaggio(d) {
   const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
   if (i < 1) return { ok: true, info: info() };
   if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te.' };
+  const aBordo = /^cerc/i.test(testoCella(v[i][1])) ? [] : personeDaNomi(leggiPasseggeri(v[i][10]).map(p => p.nome));
+  if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: CHI && CHI.cod, t: 'Il tuo passaggio non c\'è più', b: testoCella(v[i][2]) + ' ha tolto la sua auto da ' + testoCella(v[i][4]) + '. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
   sh.deleteRow(i + 1);
   return { ok: true, info: info() };
 }
@@ -1236,6 +1250,10 @@ function sali(d) {
     pass.push({ nome: nome, tratta: tratta, n: n });
   }
   sh.getRange(i + 1, 11).setValue(scriviPasseggeri(pass));
+  const autista = testoCella(v[i][15]), salito = pass.find(p => norm(p.nome) === norm(nome));
+  if (autista && (salito || leggiPasseggeri(v[i][10]).length > pass.length)) mettiInCoda({ cosa: 'passaggi', a: [autista], non: CHI.cod, u: 'passaggi', ttl: 86400,
+    t: salito ? nome + ' viene con te' : nome + ' ha lasciato il posto',
+    b: salito ? (salito.n > 1 ? salito.n + ' posti' : 'Un posto') + ', ' + (salito.tratta === 'andata e ritorno' ? salito.tratta : 'solo ' + salito.tratta) + '.' : 'Nella tua auto si è liberato un posto.' });
   return { ok: true, info: info() };
 }
 
@@ -1464,7 +1482,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1618,7 +1636,12 @@ function salvaContenuto(d) {
   const id = t(d.id, 40) || ('C-' + Utilities.getUuid().slice(0, 8));
   const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date(), materiali];
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
-  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
+  else {
+    sh.appendRow(riga);
+    if (d.avvisa !== false) annunciaContenuto({ id: id, tipo: tipo, titolo: riga[3], testo: riga[4], quando: riga[6] }, CHI && CHI.cod);
+    else if (riga[6] && ['audio', 'video', 'scritto'].includes(tipo)) segnaFatto(id + '|u|' + riga[6], Math.max(0, Math.floor((new Date(riga[6] + ':00Z') - new Date(oraRoma() + ':00Z')) / 60000)));   // niente avviso nemmeno all'uscita
+  }
   return leggiContenuti(true);
 }
 function togliContenuto(d) {
@@ -1803,6 +1826,7 @@ function togliAccessi(cod) {
   const v = sh.getDataRange().getValues();
   const via = [];
   for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) { via.push('ch|' + v[i][0]); sh.deleteRow(i + 1); }
+  togliTelefoni(r => String(r[1]) === String(cod));   // e quei telefoni non ricevono più avvisi (chi rientra li riattiva da sé)
   CacheService.getScriptCache().removeAll(via);   // le chiavi tolte smettono subito di valere
 }
 function cambiaPasswordPersonale(d) {
@@ -1998,4 +2022,333 @@ function cancellaSalute(d) {
   for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) is.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]);
   svuotaCache();
   return { ok: true };
+}
+
+/* ======================= Notifiche sul telefono (Web Push) =======================
+   Non serve Firebase né nessun altro conto: ogni telefono, quando la persona attiva le notifiche, riceve dal suo browser
+   un indirizzo (di Google per Android, di Apple per iPhone) e lo salva qui, nel foglio "Telefoni". L'avviso parte da
+   questo codice, firmato con una coppia di chiavi che l'app crea da sola la prima volta che entra lo sciamano.
+   La chiave privata resta nelle proprietà dello script: non sta nel foglio e non esce mai verso la pagina.
+   Il testo di ogni avviso è cifrato per quel telefono (RFC 8291): Google e Apple lo consegnano senza poterlo leggere. */
+const F_TEL = 'Telefoni';
+const INTEST_TEL = ['Impronta', 'Codice persona', 'Indirizzo', 'Chiave del telefono', 'Segreto del telefono', 'Cosa riceve', 'Attivato il', 'Ultimo avviso'];
+const COSE_PUSH = ['roberto', 'promemoria', 'passaggi'];   // da Roberto · meditazioni e Meet · la mia auto
+const SITO_APP = 'https://eliofenoglio.github.io/pagine/cerchio/app/';
+/** Solo i veri servizi di notifica dei browser: questo codice non deve chiamare indirizzi qualsiasi. */
+const SERVIZI_PUSH = /^https:\/\/(fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)\/[^\s"'<>]+$/;
+function foglioTelefoni() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_TEL);
+  if (!sh) { sh = ss.insertSheet(F_TEL); sh.getRange(1, 1, 1, INTEST_TEL.length).setValues([INTEST_TEL]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+const propPush = () => PropertiesService.getScriptProperties();
+const chiavePubblicaPush = () => String(propPush().getProperty('PUSH_PUBBLICA') || '');
+
+/** La prima volta che entra lo sciamano (o il proprietario): crea le chiavi e accende il controllo ogni 10 minuti. Le volte dopo controlla soltanto. */
+function predisponiNotifiche(d) {
+  if (!puoScrivere(d.parola)) return { ok: false, errore: 'Le notifiche le predispone lo sciamano.' };
+  let nuove = false;
+  if (!chiavePubblicaPush()) {
+    const priv = numeroCasuale(), pub = puntoBytes(ecMul(priv, curva().G));
+    propPush().setProperties({ PUSH_PRIVATA: b64u(numBytes(priv, 32)), PUSH_PUBBLICA: b64u(pub) });
+    nuove = true;
+  }
+  return { ok: true, pub: chiavePubblicaPush(), nuove: nuove, giro: accendiGiro(), telefoni: quantiTelefoni() };
+}
+function accendiGiro() {
+  try {
+    if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'giroNotifiche'))
+      ScriptApp.newTrigger('giroNotifiche').timeBased().everyMinutes(10).create();
+    return true;
+  } catch (e) { return false; }
+}
+function quantiTelefoni() {   // persone con almeno un telefono attivo
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
+  return sh ? new Set(sh.getDataRange().getValues().slice(1).filter(r => r[0]).map(r => String(r[1]))).size : 0;
+}
+/** Una persona attiva le notifiche su questo telefono, o cambia che cosa vuole ricevere. */
+function salvaTelefono(d) {
+  const cod = personaDaChiave(d.parola);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  if (!chiavePubblicaPush()) return { ok: false, errore: 'Le notifiche non sono ancora pronte: si preparano da sole la prima volta che Roberto entra nell\'app.' };
+  const ind = String(d.indirizzo || '').trim(), p = String(d.p256dh || '').trim(), au = String(d.auth || '').trim();
+  if (ind.length > 1000 || !SERVIZI_PUSH.test(ind)) return { ok: false, errore: 'Questo browser usa un servizio di notifiche che non conosco.' };
+  try { if (daB64u(au).length !== 16) throw 0; puntoDaBytes(daB64u(p)); } catch (e) { return { ok: false, errore: 'Il telefono non ha dato chiavi valide: riprova.' }; }
+  const cose = COSE_PUSH.filter(k => (Array.isArray(d.cose) ? d.cose : COSE_PUSH).includes(k)).join(', ');
+  const sh = foglioTelefoni(), v = sh.getDataRange().getValues(), h = impronta('tel|' + ind), i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
+  if (i > 0) sh.getRange(i + 1, 1, 1, 7).setValues([[h, cod, ind, p, au, cose, String(v[i][1]) === cod ? v[i][6] : new Date()]]);
+  else {
+    sh.appendRow([h, cod, ind, p, au, cose, new Date(), '']);
+    const suoi = sh.getDataRange().getValues().map((r, k) => [r, k]).filter(([r, k]) => k > 0 && String(r[1]) === cod);
+    if (suoi.length > 5) sh.deleteRow(suoi[0][1] + 1);   // al massimo cinque telefoni a persona: via il più vecchio
+  }
+  return { ok: true };
+}
+function togliTelefono(d) {
+  const cod = personaDaChiave(d.parola), h = impronta('tel|' + String(d.indirizzo || '').trim());
+  if (cod) togliTelefoni(r => String(r[1]) === cod && String(r[0]) === h);
+  return { ok: true };
+}
+function togliTelefoni(scegli) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+}
+
+/* ---------- la coda: chi scrive mette in coda, la pagina (o il giro ogni 10 minuti) fa partire ---------- */
+function leggiPush(k, base) { try { return JSON.parse(propPush().getProperty(k) || '') || base; } catch (e) { return base; } }
+/** m = { cosa, a: [codici persona] oppure niente = tutti, non: codice da escludere, t: titolo, b: testo, u: pagina dell'app, ttl, urgente } */
+function mettiInCoda(m) {
+  try {
+    if (!chiavePubblicaPush()) return;
+    const q = leggiPush('PUSH_CODA', []);
+    m.t = String(m.t || '').slice(0, 80); m.b = String(m.b || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    q.push(m);
+    propPush().setProperty('PUSH_CODA', JSON.stringify(q.slice(-12)));
+  } catch (e) { }   // un avviso che non parte non deve mai bloccare quello che la persona sta salvando
+}
+/** Prende la coda (dentro il lucchetto) e la spedisce (fuori: gli altri non aspettano). */
+function spedisciCoda(lock) {
+  const q = leggiPush('PUSH_CODA', []);
+  if (q.length) propPush().deleteProperty('PUSH_CODA');
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL), tel = q.length && sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0]) : [];
+  if (q.length) SpreadsheetApp.flush();
+  lock.releaseLock();
+  if (!tel.length) return { ok: true, partiti: 0 };
+  let partiti = 0; const morti = {}, vivi = {};
+  q.forEach(m => {
+    const a = tel.filter(r => !morti[r[0]] && String(r[5]).split(', ').includes(m.cosa) && (!m.a || m.a.includes(String(r[1]))) && String(r[1]) !== String(m.non || ''));
+    spedisci(a, m).forEach((c, i) => { if (c >= 200 && c < 300) { partiti++; vivi[a[i][0]] = 1; } else if (c === 404 || c === 410) morti[a[i][0]] = 1; });
+  });
+  segnaTelefoni(morti, vivi);
+  return { ok: true, partiti: partiti };
+}
+/** I telefoni che non rispondono più (app tolta, permesso revocato) si cancellano da soli. */
+function segnaTelefoni(morti, vivi) {
+  const l = LockService.getScriptLock();
+  try { l.waitLock(20000); } catch (e) { return; }
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL), v = sh.getDataRange().getValues(), ora = new Date();
+    for (let k = v.length - 1; k > 0; k--) { if (morti[v[k][0]]) sh.deleteRow(k + 1); else if (vivi[v[k][0]]) sh.getRange(k + 1, 8).setValue(ora); }
+    SpreadsheetApp.flush();
+  } finally { l.releaseLock(); }
+}
+/** "Prova": un avviso solo ai telefoni di chi lo chiede, con la risposta del servizio di notifica. */
+function provaNotifica(d) {
+  const cod = personaDaChiave(d.parola), sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
+  const a = cod && sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === cod) : [];
+  if (!a.length) return { ok: false, errore: 'Prima attiva le notifiche su questo telefono.' };
+  const c = spedisci(a, { t: 'Le notifiche funzionano', b: 'Il Tamtam dei ritiri ti avviserà così.', u: 'oggi', ttl: 600, urgente: true });
+  c.forEach((x, i) => { if (x === 404 || x === 410) togliTelefoni(r => r[0] === a[i][0]); });
+  const buoni = c.filter(x => x >= 200 && x < 300).length;
+  return buoni ? { ok: true, partiti: buoni } : { ok: false, errore: 'L\'avviso non è partito (risposta ' + c.join(', ') + '). Spegni e riaccendi le notifiche, poi riprova.' };
+}
+
+/* ---------- che cosa si annuncia ---------- */
+const oraRoma = (piu) => Utilities.formatDate(new Date(Date.now() + (piu || 0) * 60000), 'Europe/Rome', "yyyy-MM-dd'T'HH:mm");
+/** Appena Roberto pubblica una cosa nuova. I contenuti programmati si annunciano all'uscita (giroNotifiche). */
+function annunciaContenuto(x, cod) {
+  const poi = x.quando && x.quando > oraRoma(), M = {
+    messaggio: ['Un messaggio di Roberto', x.titolo || x.testo, 'cerchio'],
+    meditazione: ['Nuova meditazione a distanza', (x.titolo || 'Meditazione') + ', ' + quandoDetto(x.quando), 'oggi'],
+    incontro: ['Nuovo incontro su Meet', (x.titolo || 'Incontro con Roberto') + ', ' + quandoDetto(x.quando), 'oggi'],
+    ritiro: ['Un nuovo ritiro in calendario', x.titolo + ', dal ' + quandoDetto(x.quando).replace(/ alle .*/, ''), 'calendario'],
+    ricordo: ['La cartolina del ritiro', x.titolo || 'Roberto ha aggiunto un ricordo del ritiro', 'archivio'],
+    audio: ['Un nuovo audio da Roberto', x.titolo, 'archivio'], video: ['Un nuovo video da Roberto', x.titolo, 'archivio'], scritto: ['Un nuovo scritto di Roberto', x.titolo, 'archivio'] }[x.tipo];
+  if (!M || (['audio', 'video', 'scritto'].includes(x.tipo) && poi)) return;
+  if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando) segnaFatto(x.id + '|u|' + x.quando);
+  mettiInCoda({ cosa: 'roberto', t: M[0], b: M[1], u: M[2], non: cod, ttl: 86400 });
+}
+const GIORNI_SETT = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+const MESI_ANNO = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+function quandoDetto(q) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(q);
+  return m ? GIORNI_SETT[new Date(Date.UTC(m[1], m[2] - 1, m[3])).getUTCDay()] + ' ' + Number(m[3]) + ' ' + MESI_ANNO[m[2] - 1] + ' alle ' + m[4] : '';
+}
+/** Il prossimo inizio dopo "adesso" (testi "aaaa-mm-ggThh:mm", ora italiana), anche per ciò che si ripete. */
+function prossimoInizio(q, ripeti, adesso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(q);
+  if (!m) return '';
+  const d = new Date(Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5])), testo = () => d.toISOString().slice(0, 16);
+  for (let n = 0; ripeti && testo() <= adesso && n < 1200; n++) { if (ripeti === 'settimana') d.setUTCDate(d.getUTCDate() + 7); else d.setUTCMonth(d.getUTCMonth() + 1); }
+  return testo() > adesso ? testo() : '';
+}
+/** Ogni avviso programmato parte una volta sola. Vero se è la prima volta. */
+function segnaFatto(k, fra) {
+  const f = leggiPush('PUSH_FATTI', {}), ora = Math.floor(Date.now() / 60000);
+  if (f[k]) return false;
+  Object.keys(f).forEach(x => { if (f[x] < ora - 3 * 1440) delete f[x]; });
+  f[k] = ora + (fra || 0);
+  propPush().setProperty('PUSH_FATTI', JSON.stringify(f));
+  return true;
+}
+/** Gira da solo ogni 10 minuti: promemoria il giorno prima e mezz'ora prima, contenuti programmati che escono, avvisi rimasti in coda. */
+function giroNotifiche() {
+  if (!chiavePubblicaPush()) return;
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return; }
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(F_CONT), ora = oraRoma();
+    if (sh && sh.getLastRow() > 1) leggiContenuti(true).contenuti.forEach(x => {
+      if (x.tipo === 'meditazione' || x.tipo === 'incontro') {
+        const q = prossimoInizio(x.quando, x.ripeti, ora), che = x.titolo || (x.tipo === 'incontro' ? 'Incontro con Roberto' : 'Meditazione a distanza');
+        if (!q) return;
+        if (q <= oraRoma(30)) { if (segnaFatto(x.id + '|m|' + q)) mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Tra poco su Meet' : 'Tra poco meditiamo insieme', b: che + ', alle ' + q.slice(11), u: 'oggi', ttl: 1800, urgente: true }); }
+        else if (q <= oraRoma(1440) && q > oraRoma(1380)) { if (segnaFatto(x.id + '|g|' + q)) mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Domani su Meet' : 'Domani meditiamo insieme', b: che + ', ' + quandoDetto(q), u: 'oggi', ttl: 43200 }); }
+      } else if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando <= ora && x.quando > oraRoma(-360) && segnaFatto(x.id + '|u|' + x.quando))
+        annunciaContenuto(Object.assign({}, x, { quando: '' }), '');
+    });
+    spedisciCoda(lock);
+  } finally { lock.releaseLock(); }
+}
+/** Le persone iscritte al ritiro in corso con questi nomi (chi è a bordo di un'auto è scritto col nome). */
+function personeDaNomi(nomi) {
+  const n = x => normNome(String(x || '').replace(/[,()]/g, ' ')), cerca = nomi.map(n);
+  return SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().slice(1).filter(r => r[11] && cerca.includes(n(r[2]))).map(r => String(r[11]));
+}
+
+/* ---------- spedizione: firma VAPID (RFC 8292) e cifratura (RFC 8291, aes128gcm) ---------- */
+/** Manda lo stesso avviso a più telefoni; torna i codici di risposta (0 = il servizio non ha risposto). */
+function spedisci(tel, m) {
+  if (!tel.length) return [];
+  const testo = JSON.stringify({ t: m.t, b: m.b, u: m.u || 'oggi' }), codici = [];
+  const rich = tel.map(r => {
+    try {
+      const url = String(r[2]);
+      if (!SERVIZI_PUSH.test(url)) return null;
+      return { url: url, method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true,
+        headers: { TTL: String(m.ttl || 3600), Urgency: m.urgente ? 'high' : 'normal', 'Content-Encoding': 'aes128gcm', Authorization: autorizzazione(/^https:\/\/[^/]+/.exec(url)[0]) },
+        payload: segnati(cifraPush(testoBytes(testo), daB64u(String(r[3])), daB64u(String(r[4])))) };
+    } catch (e) { return null; }
+  });
+  for (let i = 0; i < rich.length; i += 40) {
+    const gruppo = rich.slice(i, i + 40), buone = gruppo.filter(Boolean);
+    let ris = [];
+    if (buone.length) try { ris = UrlFetchApp.fetchAll(buone).map(x => x.getResponseCode()); } catch (e) { ris = buone.map(() => 0); }
+    gruppo.forEach(g => codici.push(g ? ris.shift() : 0));
+  }
+  return codici;
+}
+/** Il lasciapassare firmato per un servizio di notifica: vale 12 ore, si tiene pronto per 5. */
+function autorizzazione(origine) {
+  const pub = chiavePubblicaPush(), c = CacheService.getScriptCache(), k = 'vapid|' + origine + '|' + pub.slice(0, 20), s = c.get(k);
+  if (s) return s;
+  const parte = o => b64u(testoBytes(JSON.stringify(o)));
+  const corpo = parte({ typ: 'JWT', alg: 'ES256' }) + '.' + parte({ aud: origine, exp: Math.floor(Date.now() / 1000) + 43200, sub: SITO_APP });
+  const a = 'vapid t=' + corpo + '.' + b64u(firmaES256(testoBytes(corpo), daB64u(propPush().getProperty('PUSH_PRIVATA')))) + ', k=' + pub;
+  c.put(k, a, 18000);
+  return a;
+}
+function cifraPush(testo, pubTel, segreto) {
+  const eph = numeroCasuale(), pubEph = puntoBytes(ecMul(eph, curva().G));
+  const comune = numBytes(ecMul(eph, puntoDaBytes(pubTel))[0], 32), sale = bytesCasuali().slice(0, 16);
+  const ikm = hkdf(segreto, comune, testoBytes('WebPush: info\0').concat(pubTel, pubEph), 32);
+  const chiave = hkdf(sale, ikm, testoBytes('Content-Encoding: aes128gcm\0'), 16), nonce = hkdf(sale, ikm, testoBytes('Content-Encoding: nonce\0'), 12);
+  return sale.concat([0, 0, 16, 0, 65], pubEph, aesGcm(chiave, nonce, testo.concat([2])));
+}
+
+/* ---------- byte, impronte e casualità (Google non offre ES256 né AES: sono scritti qui sotto) ---------- */
+const segnati = a => a.map(b => b > 127 ? b - 256 : b), positivi = a => Array.from(a, b => b & 255);
+function testoBytes(s) { const u = unescape(encodeURIComponent(s)), a = []; for (let i = 0; i < u.length; i++) a.push(u.charCodeAt(i)); return a; }
+const sha256 = a => positivi(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, segnati(a)));
+const hmac = (chiave, a) => positivi(Utilities.computeHmacSha256Signature(segnati(a), segnati(chiave)));
+const hkdf = (sale, ikm, info, n) => hmac(hmac(sale, ikm), info.concat([1])).slice(0, n);
+const B64U = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function b64u(a) { let s = ''; for (let i = 0; i < a.length; i += 3) { const n = a.length - i, x = a[i] << 16 | (a[i + 1] || 0) << 8 | (a[i + 2] || 0);
+  s += B64U[x >> 18] + B64U[x >> 12 & 63] + (n > 1 ? B64U[x >> 6 & 63] : '') + (n > 2 ? B64U[x & 63] : ''); } return s; }
+function daB64u(s) { const a = []; let x = 0, n = 0; for (const c of String(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')) { const v = B64U.indexOf(c); if (v < 0) throw new Error('base64');
+  x = (x << 6 | v) & 0xffffff; n += 6; if (n >= 8) { n -= 8; a.push(x >> n & 255); } } return a; }
+/** 32 byte imprevedibili: gli identificativi casuali di Google (generatore sicuro) mescolati con SHA-256. */
+const bytesCasuali = () => sha256(testoBytes(Array.from({ length: 6 }, () => Utilities.getUuid()).join('|')));
+
+/* ---------- curva P-256 ---------- */
+let _curva = null;
+function curva() {
+  if (_curva) return _curva;
+  const n = h => BigInt('0x' + h);
+  return _curva = { p: n('ffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), n: n('ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'),
+    b: n('5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b'), z: BigInt(0), u: BigInt(1), d: BigInt(2), t: BigInt(3), q: BigInt(4), o: BigInt(8),
+    G: [n('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), n('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')] };
+}
+const bytesNum = a => BigInt('0x' + a.map(b => b.toString(16).padStart(2, '0')).join(''));
+function numBytes(x, n) { const h = x.toString(16).padStart(n * 2, '0'), a = []; for (let i = 0; i < h.length; i += 2) a.push(parseInt(h.substr(i, 2), 16)); return a; }
+const puntoBytes = P => [4].concat(numBytes(P[0], 32), numBytes(P[1], 32));
+function modP(a, m) { const r = a % m; return r < curva().z ? r + m : r; }
+function inverso(a, m) { const C = curva(); let r0 = m, r1 = modP(a, m), s0 = C.z, s1 = C.u; while (r1 !== C.z) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; } return modP(s0, m); }
+function puntoDaBytes(a) {
+  const C = curva();
+  if (a.length !== 65 || a[0] !== 4) throw new Error('punto');
+  const x = bytesNum(a.slice(1, 33)), y = bytesNum(a.slice(33));
+  if (x >= C.p || y >= C.p || modP(y * y - (x * x * x - C.t * x + C.b), C.p) !== C.z) throw new Error('punto');   // deve stare sulla curva
+  return [x, y];
+}
+function ecDoppio(P) {
+  const C = curva(), p = C.p, X = P[0], Y = P[1], Z = P[2];
+  if (Z === C.z || Y === C.z) return [C.u, C.u, C.z];
+  const zz = Z * Z % p, yy = Y * Y % p, S = C.q * X * yy % p, M = modP(C.t * (X - zz) * (X + zz), p), X3 = modP(M * M - C.d * S, p);
+  return [X3, modP(M * (S - X3) - C.o * yy * yy, p), modP(C.d * Y * Z, p)];
+}
+function ecSomma(P, Q) {   // P e Q in coordinate jacobiane
+  const C = curva(), p = C.p;
+  if (P[2] === C.z) return Q; if (Q[2] === C.z) return P;
+  const z1 = P[2] * P[2] % p, z2 = Q[2] * Q[2] % p, U1 = P[0] * z2 % p, U2 = Q[0] * z1 % p, S1 = P[1] * z2 % p * Q[2] % p, S2 = Q[1] * z1 % p * P[2] % p;
+  if (U1 === U2) return S1 === S2 ? ecDoppio(P) : [C.u, C.u, C.z];
+  const H = modP(U2 - U1, p), R = modP(S2 - S1, p), H2 = H * H % p, H3 = H2 * H % p, V = U1 * H2 % p, X3 = modP(R * R - H3 - C.d * V, p);
+  return [X3, modP(R * (V - X3) - S1 * H3, p), H * P[2] % p * Q[2] % p];
+}
+function ecMul(k, P) {
+  const C = curva(), J = [P[0], P[1], C.u], bit = k.toString(2);
+  let R = [C.u, C.u, C.z];
+  for (let i = 0; i < bit.length; i++) { R = ecDoppio(R); if (bit[i] === '1') R = ecSomma(R, J); }
+  const zi = inverso(R[2], C.p), z2 = zi * zi % C.p;
+  return [R[0] * z2 % C.p, R[1] * z2 % C.p * zi % C.p];
+}
+function numeroCasuale() { const C = curva(); for (;;) { const k = bytesNum(bytesCasuali()); if (k > C.z && k < C.n) return k; } }
+function firmaES256(dati, privata) {
+  const C = curva(), d = bytesNum(privata), e = bytesNum(sha256(dati));
+  for (;;) {
+    const k = bytesNum(hmac(privata, bytesCasuali().concat(sha256(dati))));
+    if (k <= C.z || k >= C.n) continue;
+    const r = ecMul(k, C.G)[0] % C.n; if (r === C.z) continue;
+    const s = modP(inverso(k, C.n) * (e + r * d), C.n); if (s === C.z) continue;
+    return numBytes(r, 32).concat(numBytes(s, 32));
+  }
+}
+
+/* ---------- AES-128-GCM ---------- */
+let _sbox = null;
+function sbox() {
+  if (_sbox) return _sbox;
+  const s = [99]; let p = 1, q = 1;
+  do { p = (p ^ (p << 1) ^ (p & 128 ? 27 : 0)) & 255; q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9;
+    const x = q ^ (q << 1 | q >> 7) ^ (q << 2 | q >> 6) ^ (q << 3 | q >> 5) ^ (q << 4 | q >> 4); s[p] = (x ^ 99) & 255; } while (p !== 1);
+  return _sbox = s;
+}
+function aesBlocco(chiave) {
+  const S = sbox(), w = chiave.slice(); let rc = 1;
+  for (let i = 16; i < 176; i += 4) { let t = w.slice(i - 4, i); if (i % 16 === 0) { t = [S[t[1]] ^ rc, S[t[2]], S[t[3]], S[t[0]]]; rc = (rc << 1 ^ (rc & 128 ? 27 : 0)) & 255; } for (let j = 0; j < 4; j++) w.push(w[i - 16 + j] ^ t[j]); }
+  const x2 = b => (b << 1 ^ (b & 128 ? 27 : 0)) & 255;
+  return blocco => {
+    let s = blocco.map((b, i) => b ^ w[i]);
+    for (let g = 1; g <= 10; g++) {
+      let t = s.map((_, i) => S[s[(i + 4 * (i % 4)) % 16]]);
+      if (g < 10) { const m = []; for (let c = 0; c < 16; c += 4) { const a = t.slice(c, c + 4), z = a[0] ^ a[1] ^ a[2] ^ a[3]; for (let j = 0; j < 4; j++) m.push(a[j] ^ z ^ x2(a[j] ^ a[(j + 1) % 4])); } t = m; }
+      s = t.map((b, i) => b ^ w[g * 16 + i]);
+    }
+    return s;
+  };
+}
+/** Testo cifrato seguito dal sigillo di 16 byte (senza dati aggiuntivi, nonce di 12 byte). */
+function aesGcm(chiave, nonce, testo) {
+  const E = aesBlocco(chiave), C = curva(), H = bytesNum(E(new Array(16).fill(0))), R = BigInt('0xe1000000000000000000000000000000');
+  const conta = n => nonce.concat([n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]), cifrato = [];
+  for (let i = 0; i < testo.length; i += 16) { const k = E(conta(2 + i / 16)); testo.slice(i, i + 16).forEach((b, j) => cifrato.push(b ^ k[j])); }
+  const per = x => { let z = C.z, v = H; const b = x.toString(2).padStart(128, '0'); for (let i = 0; i < 128; i++) { if (b[i] === '1') z ^= v; v = v & C.u ? v >> C.u ^ R : v >> C.u; } return z; };
+  let y = C.z;
+  for (let i = 0; i < cifrato.length; i += 16) { const b = cifrato.slice(i, i + 16); while (b.length < 16) b.push(0); y = per(y ^ bytesNum(b)); }
+  y = per(y ^ BigInt(cifrato.length * 8));
+  const s = E(conta(1));
+  return cifrato.concat(numBytes(y, 16).map((b, i) => b ^ s[i]));
 }

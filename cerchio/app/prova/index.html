@@ -635,6 +635,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <div id="og-medita"></div>
   <div class="ocard" id="og-ritiro"></div>
   <div class="ocard" id="og-nuovo" hidden></div>
+  <div class="ocard" id="og-nt" hidden><div class="k">Avvisi sul telefono</div><h3>Vuoi un avviso quando c'è qualcosa di nuovo?</h3><p style="margin:4px 0 12px">Un messaggio di Roberto, una meditazione che sta per cominciare. Scegli tu quali, e puoi spegnerli quando vuoi.</p><div class="tools" style="margin:0"><button class="btn" type="button" id="og-nt-si">Attiva gli avvisi</button><button class="btn ghost" type="button" id="og-nt-no">Non ora</button></div></div>
   <div class="pensiero" id="og-pensiero"></div>
 </section>
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i" data-pane="corso" hidden>
@@ -986,6 +987,15 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
     <button class="btn largo" type="submit" style="margin-top:14px">Salva il profilo</button>
     <div class="msg" id="u-msg" role="status"></div>
   </form>
+  <h3 class="grp" style="margin-top:26px" id="nt-tit">Notifiche su questo telefono</h3>
+  <div class="list" style="padding:16px" id="nt-box">
+    <p id="nt-stato" style="margin:0 0 10px"></p>
+    <div class="opts" id="nt-cose"><label class="opt"><input type="checkbox" value="roberto" checked><span>Da Roberto<small>Messaggi, contenuti nuovi, date nuove in calendario</small></span></label>
+      <label class="opt"><input type="checkbox" value="promemoria" checked><span>Promemoria<small>Meditazioni a distanza e Meet: il giorno prima e circa mezz'ora prima</small></span></label>
+      <label class="opt"><input type="checkbox" value="passaggi" checked><span>Passaggi<small>Quando qualcuno prende o lascia un posto nella tua auto, o l'auto in cui vai non c'è più</small></span></label></div>
+    <div class="tools" style="margin:12px 0 0"><button class="btn" type="button" id="nt-on">Attiva le notifiche</button><button class="btn ghost" type="button" id="nt-prova" hidden>Mandami una prova</button><button class="btn ghost" type="button" id="nt-off" hidden>Disattiva</button></div>
+    <div class="msg" id="nt-msg" role="status"></div>
+  </div>
   <h3 class="grp" style="margin-top:26px">Sblocco con impronta o volto</h3>
   <div class="list" style="padding:16px" id="bio-box">
     <p class="hint" id="bio-stato" style="margin:0 0 10px"></p>
@@ -1178,17 +1188,12 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 </div>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
-</main>
-<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam dei ritiri</h2>
-  <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
-  <button class="btn largo" type="button" id="bl-sblocca">🔓 Sblocca con impronta o volto</button>
-  <button class="btn ghost largo" type="button" id="bl-pw">Entra con la password</button><div class="msg" id="bl-msg" role="status"></div></div></div>
 <section id="v-q" role="tabpanel" aria-labelledby="tab-q" hidden>
   <h2>Il tuo quadro</h2>
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <div class="ocard" id="q-nt" hidden></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -1202,6 +1207,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
     <button type="button" data-forma="gr"><span class="ic">💬</span><span><b>Un gruppo WhatsApp</b><small>Il link di invito</small></span></button></div></div>
   <div id="pb-forma" hidden><button type="button" class="link" id="pb-torna" style="margin:0 0 12px">‹ Scegli un'altra cosa</button>
     <div class="msg o-msg" role="status"></div>
+    <label class="opt" id="pb-avvisa-w" style="margin:0 0 14px"><input type="checkbox" id="pb-avvisa" checked><span>Avvisa sul telefono chi ha attivato le notifiche<small>Se scegli un giorno di uscita, l'avviso parte quando il contenuto esce</small></span></label>
     <div id="pb-forme">
       <div class="scrivi" id="rt-scrivi"><h3>Le date di un ritiro</h3>
         <p class="hint" style="margin:0 0 10px">Le date compaiono nel calendario di tutti. Iscrizioni, pasti e contributi del ritiro in corso sono in «Organizza».</p>
@@ -1231,9 +1237,14 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <div class="ocard"><div class="k">Sei entrato come</div><h3 id="pr-chi"></h3><p class="hint" id="pr-mail" style="margin:0"></p></div>
   <div class="voci">
     <button type="button" data-prv="st"><span class="vi">👁️</span><span><b>Vedi l'app come gli studenti</b><small>Quella che vedono i partecipanti. Per tornare qui tocca il tuo ruolo in alto.</small></span><i>›</i></button>
-    <button type="button" data-prv="dati"><span class="vi">🌿</span><span><b>I miei dati</b><small>Nome, contatti, password, sblocco con impronta. Salute facoltativa.</small></span><i>›</i></button></div>
+    <button type="button" data-prv="dati"><span class="vi">🌿</span><span><b>I miei dati</b><small>Nome, contatti, password, notifiche, sblocco con impronta. Salute facoltativa.</small></span><i>›</i></button></div>
   <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
 </section>
+</main>
+<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam dei ritiri</h2>
+  <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
+  <button class="btn largo" type="button" id="bl-sblocca">🔓 Sblocca con impronta o volto</button>
+  <button class="btn ghost largo" type="button" id="bl-pw">Entra con la password</button><div class="msg" id="bl-msg" role="status"></div></div></div>
 <nav class="sotto" id="sotto" aria-label="Sezioni dell'app" hidden>
   <button type="button" data-vai="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Oggi</button>
   <button type="button" data-vai="i"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>Ritiro</button>
@@ -1271,7 +1282,9 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <h4>Impronta e volto</h4>
   <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né il foglio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
   <h4>Cosa l'app non fa</h4>
-  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi gestisce il foglio. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro. L'app non usa servizi esterni per i caratteri, le statistiche o la pubblicità. Usa solo due servizi di mappe, che il telefono chiama direttamente e che quindi ricevono anche il suo indirizzo internet (IP): Google Maps, per mostrare il luogo del ritiro e i punti di partenza dei passaggi, e Photon (OpenStreetMap), che suggerisce i paesi mentre scrivi da dove parti.</p>
+  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi gestisce il foglio. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro. L'app non usa servizi esterni per i caratteri, le statistiche o la pubblicità. Usa due servizi di mappe, che il telefono chiama direttamente e che quindi ricevono anche il suo indirizzo internet (IP): Google Maps, per mostrare il luogo del ritiro e i punti di partenza dei passaggi, e Photon (OpenStreetMap), che suggerisce i paesi mentre scrivi da dove parti.</p>
+  <h4>Notifiche</h4>
+  <p>Le notifiche sono spente finché non le attivi tu. Quando le attivi, il telefono dà all'app un indirizzo tecnico a cui mandarle, che resta nel foglio Google. Gli avvisi passano da Google (Android), Apple (iPhone) o dal servizio del tuo browser: il testo viaggia cifrato e quei servizi non possono leggerlo, ma sanno che al tuo telefono è arrivato un avviso dell'app. Negli avvisi non ci sono mai dati sulla salute. L'indirizzo si cancella quando disattivi le notifiche, esci o cancelli l'account.</p>
   <h4>Per quanto tempo</h4>
   <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
   <h4>Cambiare o cancellare</h4>
@@ -1358,7 +1371,7 @@ const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"
 const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
 const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
   return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
-const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&(d.a==="sali"||d.a==="togliPassaggio"))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
 const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
 let precInCorso=null;
 function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
@@ -1572,7 +1585,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=11;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=12;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -2773,7 +2786,7 @@ function demoCont(d){const L=DEMO_CONT.contenuti;
   return {...DEMO_CONT,contenuti:L.slice()}}
 function demoNascondi(c){if(codScrive())return c;const ora=isoLoc(new Date()).slice(0,16);
   return {...c,contenuti:c.contenuti.map(x=>["audio","video","scritto"].includes(x.tipo)&&x.quando&&x.quando>ora?{...x,link:"",testo:"",programmato:true}:x)}}
-async function contPost(d){if(!API_URL)return demoCont(d);return apiPostRete({...d,codice:codScrive()})}
+async function contPost(d){if(!API_URL)return demoCont(d);const r=await apiPostRete({...d,codice:codScrive(),avvisa:$("pb-avvisa").checked});if(r&&r.ok&&d.a==="contenuto")ntManda();return r}
 async function caricaContenuti(forza){
   if(!CONT||forza){
     if(!API_URL)CONT=demoNascondi({...DEMO_CONT,contenuti:DEMO_CONT.contenuti.slice()});
@@ -3120,6 +3133,7 @@ async function start2(){
   else if(cod){try{mine=JSON.parse(mem.get("cerchio-dati"))}catch(e){}}
   if(admIscr()){eraAdmIscr=false;aggiornaAdmIscr()}else if(mine)fill(mine);else drawPasti();
   aggiornaTabPassaggi();mostraInstalla();drawContributo();aggiornaTesta();if(!$("v-g").hidden)drawOggi();if(!$("v-o").hidden)caricaContenuti();
+  ntAvvio();
   if(conChiave())drawCammino();   // carica il cammino e, se non è ancora iscritto, precompila il modulo
 }
 /* ===== Solo l'interfaccia nuova, da telefono: niente schede in alto, "Ritiri" e "Gestione" con voci che aprono una pagina con "‹ indietro" ===== */
@@ -3269,7 +3283,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
-function esci(){migraDiario();const em=mem.get("cerchio-email")||"";
+function esci(){ntDimentica();migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=esci;$("m-esci").onclick=esci;
@@ -3461,7 +3475,7 @@ const EDIT={};
 function setEdit(k,id){EDIT[k]=id||"";$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
 Object.keys(OKT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.id=k+"-ann";b.textContent="Annulla";b.hidden=true;$(OKT[k][0]).after(b);
   b.onclick=()=>{CAMPI[k].forEach(i=>$(i).value="");setEdit(k,"")}});
-function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=false;Object.entries(FORME).forEach(([kk,id])=>$(id).classList.toggle("attivo",kk===k));
+function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=false;$("pb-avvisa-w").hidden=k==="gr";$("pb-avvisa").checked=true;Object.entries(FORME).forEach(([kk,id])=>$(id).classList.toggle("attivo",kk===k));
   document.querySelectorAll("#v-pb .o-msg").forEach(x=>{x.textContent="";x.className="msg o-msg"});if(!CONT)caricaContenuti(true);scrollTo(0,0)}
 function mostraScelte(){$("pb-scelte").hidden=false;$("pb-forma").hidden=true}
 function nuovaForma(k){apriForma(k);if(k==="ct2")$("ct2-annulla").onclick();else if(k==="dt")$("dt-annulla").onclick();
@@ -3613,6 +3627,73 @@ setOrg=function(c){if(!c&&AREA!==null){chiudiArea();CACHE.clear();if($("gate").h
 try{const a=sessionStorage.getItem("cerchio-avviso");if(a){sessionStorage.removeItem("cerchio-avviso");avvisoApp(a)}}catch(e){}
 setTimeout(()=>{if($("gate").hidden){MODO=modoIniziale(false);applicaModo();controllaPannello()}},120);
 
+/* ======================= Notifiche sul telefono (Web Push, senza Firebase) =======================
+   Le chiavi le crea il foglio la prima volta che entra lo sciamano (predisponiNotifiche); ogni persona poi le attiva sul suo
+   telefono. Il permesso si può chiedere solo dopo un tocco: è una regola dei telefoni. */
+let NT_PUB="",NT_PRONTE=false,NT_SIS=null,ntAccese=false;
+const ntCe="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const ntCose=()=>[...document.querySelectorAll("#nt-cose input:checked")].map(x=>x.value);
+const ntReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("L'app non è pronta: chiudila, riaprila e riprova.")),8000))]);
+const ntUguale=(a,b64)=>{if(!a)return false;const u=new Uint8Array(a);return btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")===b64};
+const ntByte=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function ntPost(d){silenzio=true;const q=apiPostRete(d);silenzio=false;return q}   // in sottofondo, senza "Un momento…"
+function ntManda(){if(API_URL)setTimeout(()=>ntPost({a:"mandaAvvisi"}).catch(()=>{}),200)}   // gli avvisi in coda partono subito; se non riesce ci pensa il giro ogni 10 minuti
+/** Perché qui le notifiche non si possono attivare ("" = si può). */
+function ntImpedimento(){
+  if(suIOS&&!installata())return "Su iPhone e iPad le notifiche arrivano solo se l'app è sulla schermata Home. Tocca Condividi, poi «Aggiungi alla schermata Home», apri l'app da lì e torna in questa pagina.";
+  if(!ntCe)return "Questo browser non può ricevere notifiche. Apri l'app con Chrome, oppure installala sulla schermata Home.";
+  if(Notification.permission==="denied")return "Le notifiche di questa app sono bloccate nelle impostazioni del telefono. Riattivale lì (impostazioni del sito, o dell'app installata), poi torna qui.";
+  if(API_URL&&!NT_PRONTE)return "Le notifiche non sono ancora pronte: si preparano da sole la prima volta che Roberto entra nell'app.";
+  return ""}
+function drawNt(){if(!$("nt-box"))return;const no=ntImpedimento(),on=ntAccese&&!no;
+  $("nt-stato").textContent=no||(on?(API_URL?"Attive su questo telefono.":"Attive su questo telefono, per prova. Gli avvisi veri arriveranno quando l'app sarà collegata al foglio."):"Spente. Scegli che cosa vuoi ricevere e attivale.");
+  $("nt-cose").hidden=!!no;$("nt-on").hidden=!!no||on;$("nt-prova").hidden=$("nt-off").hidden=!on;
+  $("og-nt").hidden=on||!!mem.get("cerchio-nt-no")||!conChiave()||!!no&&!(suIOS&&!installata())||suIOS&&!installata()&&!!mem.get("cerchio-no-installa");
+  const s=NT_SIS,q=$("q-nt");q.hidden=!s;
+  if(s)q.innerHTML=`<div class="k">Notifiche</div><h3>${s.ok?"Pronte ✓":"Non ancora pronte"}</h3><p style="margin:4px 0 12px">${s.ok?(s.demo?"Con l'app collegata al foglio si predispongono da sole la prima volta che entri. ":s.telefoni===1?"Una persona le ha attivate. ":s.telefoni?`${s.telefoni} persone le hanno attivate. `:"Nessuno le ha ancora attivate. ")+"Quando pubblichi qualcosa, chi le ha attive riceve un avviso.":esc(s.errore||"Il foglio non ha risposto. Riapri l'app tra poco.")}${s.ok&&s.giro===false?" <b>I promemoria automatici sono spenti:</b> nel foglio Google scegli Tamtam → Prepara il foglio.":""}</p><div class="tools" style="margin:0">${on?'<button class="btn ghost small" type="button" data-nt="prova">Mandami una prova</button>':'<button class="btn small" type="button" data-nt="attiva">Attivale sul tuo telefono</button>'}</div>`}
+async function ntIscrivi(){const reg=await ntReg();let sub=await reg.pushManager.getSubscription();
+  if(sub&&!ntUguale(sub.options&&sub.options.applicationServerKey,NT_PUB)){await sub.unsubscribe();sub=null}   // chiavi cambiate (foglio nuovo)
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntByte(NT_PUB)});
+  const j=sub.toJSON(),r=await ntPost({a:"telefono",indirizzo:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,cose:ntCose()});
+  if(!r.ok)throw new Error(r.errore);mem.set("cerchio-nt-segno",ntSegno())}
+const ntSegno=()=>[NT_PUB.slice(0,16),chiave().slice(-6),ntCose().join("+"),Math.floor(Date.now()/6048e5)].join("|");   // chiave, persona, scelte, settimana
+const ntMsg=(t,ok)=>{const m=$("nt-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko")};
+async function ntAccendi(){$("nt-on").disabled=true;$("nt-msg").className="msg";
+  try{const p=await Notification.requestPermission();
+    if(p!=="granted")throw new Error(p==="denied"?"Il telefono ha bloccato le notifiche. Per riattivarle vai nelle impostazioni del sito o dell'app.":"Non hai dato il permesso: le notifiche restano spente.");
+    if(API_URL)await ntIscrivi();
+    mem.set("cerchio-nt-cose",ntCose().join(","));mem.set("cerchio-nt","1");ntAccese=true;drawNt();
+    ntMsg(API_URL?"Fatto, le notifiche sono attive. Tocca «Mandami una prova» per vederne una.":"Fatto. Tocca «Mandami una prova» per vedere come arrivano.",true)}
+  catch(err){drawNt();ntMsg(err&&err.name==="AbortError"?"Il servizio di notifiche del telefono non risponde. Riprova tra poco.":errTxt(err),false)}
+  finally{$("nt-on").disabled=false}}
+async function ntProva(dire){try{
+    if(!API_URL){const reg=await ntReg();await reg.showNotification("Un messaggio di Roberto",{body:"Dopo il fuoco. È un avviso di prova.",icon:"icona-192.png",badge:"icona-192.png",tag:"prova",data:{u:"cerchio"}});return dire("Prova mandata: guarda tra le notifiche del telefono.",true)}
+    const r=await apiPostRete({a:"provaNotifica"});if(!r.ok)throw new Error(r.errore);dire("Prova mandata: arriva entro pochi secondi.",true)}
+  catch(err){dire(errTxt(err),false)}}
+async function ntSpegni(){try{if(ntCe){const reg=await ntReg(),sub=await reg.pushManager.getSubscription();if(sub){if(API_URL)await ntPost({a:"togliTelefono",indirizzo:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}}catch(e){}
+  mem.set("cerchio-nt","");mem.set("cerchio-nt-segno","");ntAccese=false;drawNt();ntMsg("Fatto, su questo telefono le notifiche sono spente.",true)}
+/** Quando si esce: questo telefono non deve più ricevere gli avvisi di quella persona. */
+function ntDimentica(){const era=mem.get("cerchio-nt");ntAccese=false;NT_SIS=null;["cerchio-nt","cerchio-nt-segno","cerchio-nt-no","cerchio-nt-cose"].forEach(k=>mem.set(k,""));$("nt-msg").className="msg";
+  if(!era||!ntCe||!API_URL)return;const p=parola();
+  navigator.serviceWorker.getRegistration().then(async reg=>{const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
+    fetch(API,{method:"POST",body:JSON.stringify({a:"togliTelefono",indirizzo:sub.endpoint,parola:p})}).catch(()=>{});await sub.unsubscribe()}).catch(()=>{})}
+/** All'ingresso: lo sciamano predispone tutto (la prima volta); chi le ha attive conferma il suo telefono se è cambiato qualcosa. */
+async function ntAvvio(){if(!conChiave())return;
+  if(D&&D.push){NT_PUB=D.push.pub||"";NT_PRONTE=!!D.push.pronte}
+  const c=mem.get("cerchio-nt-cose");if(c)document.querySelectorAll("#nt-cose input").forEach(x=>x.checked=c.split(",").includes(x.value));
+  ntAccese=!!mem.get("cerchio-nt")&&ntCe&&Notification.permission==="granted";
+  if(RUO.sciamano){if(!API_URL)NT_SIS={ok:true,demo:true};
+    else try{NT_SIS=await ntPost({a:"predisponiNotifiche"});if(NT_SIS.ok){NT_PUB=NT_SIS.pub;NT_PRONTE=true}}catch(e){NT_SIS={ok:false}}}
+  drawNt();
+  if(API_URL&&ntAccese&&NT_PUB&&mem.get("cerchio-nt-segno")!==ntSegno())try{await ntIscrivi()}catch(e){}}
+$("nt-on").onclick=ntAccendi;$("nt-off").onclick=ntSpegni;$("nt-prova").onclick=()=>ntProva(ntMsg);
+$("nt-cose").addEventListener("change",async()=>{if(!ntCose().length&&ntAccese)return ntSpegni();mem.set("cerchio-nt-cose",ntCose().join(","));if(ntAccese)try{if(API_URL)await ntIscrivi();ntMsg("Fatto, scelta salvata.",true)}catch(err){ntMsg(errTxt(err),false)}});
+function ntApri(){tab("u");drawProfilo();drawNt();setTimeout(()=>$("nt-tit").scrollIntoView({block:"start"}),60)}
+$("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
+$("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
+/* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const h=e.data&&e.data.vai;if(!h||!conChiave()||!$("gate").hidden)return;
+  const k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s"].includes(k))return;if(k==="k")return apriCalendario();if(k==="p"&&!passaggiAperti())return passaggiChiusi();tab(k);caricaContenuti(true)});
 }
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->
