@@ -451,6 +451,8 @@ body:not(.admin) #m-edit{display:none}
 
 /* ===== account e profilo ===== */
 .g-hero{text-align:center;margin:26px 0 14px}.g-hero img{border-radius:20px}.g-hero h2{margin:10px 0 2px}.g-hero .lead{margin:0}
+.att-w{text-align:center}.att-w p{margin:8px 0 0}.att-s{width:64px;height:64px;border-radius:50%;background:#e6f2e8;color:#2f6b45;display:grid;place-items:center;margin:0 auto 10px}.att-s svg.ic,.att-s svg{width:34px!important;height:34px!important}#a-att-demo{border-top:1px dashed #cfcabd;margin-top:14px;padding-top:12px}
+.att{border-color:#d9a441;background:#fffaf0}.att .msg{margin:8px 0}.att-r{border-top:1px solid #ece3cf;padding:12px 0 4px;margin-top:12px}.att-r b,.att-r small{display:block}.att-r small{color:#6b6558;overflow-wrap:anywhere}.att-r .tools{margin:10px 0 0}
 .g-card{padding:18px}.btn.largo{width:100%;margin-top:14px}
 .pw-riga{position:relative}.pw-riga input{padding-right:48px}.pw-vedi{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px}
 .g-link{text-align:center;margin-top:10px}button.link{border:0;background:none;color:var(--board);text-decoration:underline;font:inherit;font-size:14.5px;cursor:pointer;padding:4px}
@@ -698,6 +700,15 @@ html{scroll-padding-top:70px}
   <div class="g-or">prima volta?</div>
   <button class="btn ghost largo" type="button" id="a-crea">Crea il tuo account</button>
   <div class="g-link" data-inst-w hidden><button type="button" class="link" data-inst>📲 Installa l'app</button></div>
+  <div id="a-att" class="list g-card att-w" hidden>
+    <div class="att-s" data-ic="orologio"></div>
+    <h3 id="a-att-t">Manca solo il sì di Roberto</h3>
+    <p id="a-att-p"></p>
+    <button class="btn largo" type="button" id="a-att-ri">Controlla adesso</button>
+    <div class="msg" id="a-att-msg" role="status"></div>
+    <div class="g-link"><button type="button" class="link" id="a-att-no">‹ Torna a Entra</button></div>
+    <div id="a-att-demo" hidden><p class="hint">Questa è la prova: per vedere la richiesta dal lato di Roberto torna a Entra e usa roberto@prova.it.</p><button class="btn ghost small" type="button" id="a-att-si">Fai finta che abbia confermato</button></div>
+  </div>
   <form id="a-nuovo" class="list g-card" novalidate hidden>
     <h3 id="a-n-t">Crea il tuo account</h3>
     <div id="a-n-1"><p class="hint" id="a-n-spiega">Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.</p>
@@ -1174,6 +1185,7 @@ html{scroll-padding-top:70px}
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <div id="r-home">
   <h2>Organizzazione</h2>
+  <div id="r-att"></div>
   <div class="ocard" id="r-ora"></div>
   <div class="voci" id="r-voci">
     <button type="button" data-org="isc"><span class="vi" data-ic="persona"></span><span><b>Iscritti</b><small>Chi ha confermato, come mangia, cosa ha condiviso</small></span><i>›</i></button>
@@ -1311,7 +1323,7 @@ html{scroll-padding-top:70px}
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div class="ocard" id="q-nt" hidden></div><div id="q-att"></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <div id="q-att"></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -1387,6 +1399,8 @@ html{scroll-padding-top:70px}
   <h2 id="priv-t">Sicurezza e privacy dei tuoi dati</h2>
   <h4>Dove stanno i tuoi dati</h4>
   <p>Il tuo profilo è salvato nel foglio Google dell'app: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Gli altri partecipanti non lo vedono.</p>
+  <h4>Quando ti iscrivi</h4>
+  <p>Il nome e l'email che scrivi arrivano a Roberto, o a chi gestisce il foglio Google, che decide se confermare l'iscrizione. Finché aspetti non puoi vedere niente dell'app e nel foglio ci sono solo nome, email, data e l'impronta della password. Se Roberto dice di no quei dati si cancellano subito; se nessuno risponde, dopo 30 giorni.</p>
   <h4>Chi vede i tuoi dati</h4>
   <p><b>Roberto</b>, che guida i ritiri, e <b>chi gestisce il foglio Google</b>: vedono il profilo e quello che condividi per un ritiro, salute compresa.</p>
   <p style="margin-top:6px"><b>Chi organizza con la delega di Roberto.</b> Roberto può affidare l'organizzazione a uno studente. Finché la delega è attiva, quella persona vede nomi e contatti, anche di chi è nell'archivio dei ritiri passati, contributi, passaggi e quello che hai condiviso per il ritiro in corso, salute compresa. Non vede come mangi e la salute scritti nel tuo profilo. Prima di dare la delega Roberto conferma di averlo letto, e può toglierla in ogni momento: da quel momento l'app non le mostra più niente.</p>
@@ -1708,7 +1722,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const COD_VERSIONE_SERVE=13;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
+const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&mem.get("cerchio-codice-org"));
   document.querySelectorAll("[data-sez]").forEach(f=>{const off=n.includes(f.dataset.sez);f.classList.toggle("sez-off",off);
@@ -3469,12 +3483,16 @@ drawPresenza();
 })();
 /* i ruoli dell'ultima lettura dal foglio: org = vede l'Organizzazione, delega = può delegare (Roberto, proprietario), proprietario = email di chi organizza */
 var RUO={};
-function leggiRuoli(r){r=r||{};RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano}}
+var ATT=[],attLette=Date.now();   // chi si è registrato e aspetta il sì di Roberto
+function leggiRuoli(r){r=r||{};if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano}}
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 const demoDeleghe=()=>{try{return JSON.parse(mem.get("cerchio-deleghe-demo")||"{}")}catch(e){return{}}};   // solo nella prova: email → data della delega
 const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^organizza@/i.test(em)||demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])];
+const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null");if(x)return x}catch(e){}   // solo nella prova: due richieste d'esempio
+  const g=n=>isoLoc(new Date(Date.now()-n*864e5)).slice(0,10);return [{id:"att-1",nome:"Lucia Ferri",email:"lucia.ferri@esempio.it",dal:g(0),noto:false},{id:"att-2",nome:"Paolo Riva",email:"paolo.riva@esempio.it",dal:g(2),noto:true}]};
+const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),org=ru.length>0,pr=/^organizza@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};
+function demoInfo(){const ru=demoRuoli(),org=ru.length>0,pr=/^organizza@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.delega)i.attese=demoAtt();
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
   return i}
 /* i ruoli arrivano dal foglio con i dati (info): chi organizza e Roberto usano la loro chiave personale come "password di ruolo" */
@@ -3482,27 +3500,49 @@ function demoInfo(){const ru=demoRuoli(),org=ru.length>0,pr=/^organizza@/i.test(
 function applicaRuoli(){const k=chiave();mem.set("cerchio-codice-sci",D&&D.sciamano?k:"");leggiRuoli(D);setOrg("")}
 function aMsg(id,t,ok){$(id).textContent=t;$(id).className="msg "+(ok?"ok":"ko")}
 var aModo="entra",aEmail="";
-function aVai(m){aModo=m;$("a-entra").hidden=m!=="entra";$("a-crea").hidden=m!=="entra";document.querySelector("#gate .g-or").hidden=m!=="entra";$("a-nuovo").hidden=m==="entra";
+function aVai(m){aModo=m;$("a-entra").hidden=m!=="entra";$("a-crea").hidden=m!=="entra";$("a-att").hidden=m!=="attesa";document.querySelector("#gate .g-or").hidden=m!=="entra";$("a-nuovo").hidden=m==="entra"||m==="attesa";
   $("a-msg").className="msg";$("a-n-msg").className="msg";
+  if(m==="attesa")return vediAttesa();
   if(m!=="entra"){$("a-n-t").textContent=m==="crea"?"Crea il tuo account":"Password dimenticata";
-    $("a-n-spiega").textContent=m==="crea"?"Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.":"Scrivi la tua email: ti mandiamo un codice di 6 cifre e poi scegli una password nuova.";
+    $("a-n-spiega").textContent=m==="crea"?"Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua. Poi Roberto conferma la tua iscrizione.":"Scrivi la tua email: ti mandiamo un codice di 6 cifre e poi scegli una password nuova.";
     $("a-n-1").hidden=false;$("a-n-2").hidden=true;$("a-n-nome-w").hidden=m!=="crea";$("a-n-inf-w").hidden=m!=="crea";$("a-n-inf").checked=false;$("a-n-pw-l").textContent=m==="crea"?"Scegli una password":"La nuova password";
     $("a-n-ok").textContent=m==="crea"?"Crea l'account":"Salva la nuova password";setTimeout(()=>$("a-n-email").focus(),50)}}
+/* registrato, ma Roberto non ha ancora confermato: niente chiave, solo questa schermata */
+let attPw="";   // resta solo in memoria, per il pulsante "Controlla adesso"
+function vediAttesa(){let x={};try{x=JSON.parse(mem.get("cerchio-attesa")||"{}")}catch(e){}
+  $("a-att-p").innerHTML=`Ciao ${esc(x.nome||"")}, la tua richiesta è arrivata a Roberto. Quando la conferma ti arriva un'email a <b>${esc(x.email||"")}</b> e potrai entrare con la password che hai scelto.`;
+  $("a-att-msg").className="msg";$("a-att-demo").hidden=!!API_URL}
+function inAttesa(r,em,pw){mem.set("cerchio-attesa",JSON.stringify({nome:r.nome||"",email:em}));attPw=pw;$("a-pw").value="";$("a-n-pw").value="";aVai("attesa");inCima()}
+$("a-att-no").onclick=()=>{const x=JSON.parse(mem.get("cerchio-attesa")||"{}");mem.set("cerchio-attesa","");attPw="";aVai("entra");$("a-email").value=x.email||""};
+$("a-att-ri").onclick=async()=>{const x=JSON.parse(mem.get("cerchio-attesa")||"{}"),b=$("a-att-ri");
+  if(!attPw){aVai("entra");$("a-email").value=x.email||"";aMsg("a-msg","Scrivi la password: se Roberto ha confermato, entri.",true);$("a-pw").focus();return}
+  b.disabled=true;try{const r=!API_URL?demoAccedi(x.email,attPw):await apiPostRete({a:"accedi",email:x.email,password:attPw});
+    if(r.ok)await dentro(r,x.email);
+    else if(r.attesa)aMsg("a-att-msg","Non ancora: Roberto non ha confermato.",true);
+    else{mem.set("cerchio-attesa","");attPw="";aVai("entra");aMsg("a-msg",/^Non trovo/.test(r.errore||"")?"La tua richiesta non c'è più. Puoi crearne una nuova, o sentire Roberto.":r.errore)}}
+  catch(e){aMsg("a-att-msg","Il foglio non risponde. Riprova tra poco.")}finally{b.disabled=false}};
+$("a-att-si").onclick=async()=>{const x=JSON.parse(mem.get("cerchio-attesa")||"{}");salvaDemoAtt(demoAtt().filter(a=>a.email!==x.email));await dentro(demoAccedi(x.email,"provaprova"),x.email)};
+if(mem.get("cerchio-attesa")&&!conChiave())aVai("attesa");
 $("a-crea").onclick=()=>aVai("crea");
 $("a-dimen").onclick=()=>{aVai("dimentica");$("a-n-email").value=$("a-email").value.trim()};
 $("a-n-indietro").onclick=()=>aVai("entra");
 document.querySelectorAll("[data-vedi]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.vedi);i.type=i.type==="password"?"text":"password"});
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function demoAccedi(em,pw){if(pw.length<8)return{ok:false,errore:"Nella prova va bene una password qualsiasi, di almeno 8 caratteri."};
+  const at=demoAtt().find(a=>a.email===em.toLowerCase());if(at)return{ok:false,attesa:true,nome:at.nome};
   const ru=ruoliDemo(em);
   return {ok:true,chiave:"k-"+"0".repeat(32),nome:(DEMO_ACC.find(a=>a.email===em.toLowerCase())||{nome:"Chiara Bianchi"}).nome,ruoli:ru}}
+function demoCrea(em,pw,nome){const e=em.toLowerCase();if(aModo==="crea"&&!ruoliDemo(e).length&&!DEMO_ACC.some(a=>a.email===e)){const l=demoAtt();
+    if(!l.some(a=>a.email===e))salvaDemoAtt([{id:"att-"+Date.now(),nome,email:e,dal:isoLoc(new Date()).slice(0,10),noto:false},...l])}
+  return {nome:nome||"Chiara Bianchi",...demoAccedi(em,pw)}}
 async function dentro(r,em){
+  const primaVolta=!!mem.get("cerchio-attesa");mem.set("cerchio-attesa","");attPw="";
   mem.set("cerchio-chiave",r.chiave);mem.set("cerchio-email",em);mem.set("cerchio-parola",r.chiave);CAM=null;
   if(!API_URL)mem.set("cerchio-ruoli-demo",JSON.stringify(r.ruoli||[]));
   const i=!API_URL?demoInfo():await apiGet("a=info");
   if(!i.ok)throw new Error("Sei dentro, ma il foglio non risponde: riprova tra poco.");
   D=i;salvaCopia(r.chiave,i);applicaRuoli();$("a-pw").value="";$("a-n-pw").value="";aVai("entra");
-  lock(false);inCima();vaiModo(modoIniziale(true));start2()}
+  lock(false);inCima();vaiModo(modoIniziale(true));start2();if(primaVolta&&MODO==="st")setTimeout(()=>{tab("u");drawProfilo()},300)}
 /* Chiede di rientrare: la schermata d'accesso con l'email già scritta; prima non si vede nessun contenuto. */
 function richiediLogin(){lock(true);aVai("entra");$("sub").textContent="";const em=mem.get("cerchio-email")||"";$("a-email").value=em;$("a-pw").value="";
   if(em)aMsg("a-msg","Bentornato: scrivi la password per entrare.",true);setTimeout(()=>(em?$("a-pw"):$("a-email")).focus(),60)}
@@ -3513,7 +3553,7 @@ $("a-entra").addEventListener("submit",async e=>{e.preventDefault();const em=$("
   if(!EMAIL_RE.test(em))return aMsg("a-msg","Scrivi la tua email per intero, per esempio nome@gmail.com.");
   if(!pw)return aMsg("a-msg","Scrivi la password.");
   try{const r=!API_URL?demoAccedi(em,pw):await apiPostRete({a:"accedi",email:em,password:pw,vecchia:chiave()||""});
-    if(!r.ok)return aMsg("a-msg",r.errore||"Non sono riuscito a farti entrare.");await dentro(r,em)}
+    if(r.attesa)return inAttesa(r,em,pw);if(!r.ok)return aMsg("a-msg",r.errore||"Non sono riuscito a farti entrare.");await dentro(r,em)}
   catch(err){aMsg("a-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
 $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
   if(!$("a-n-1").hidden){const em=$("a-n-email").value.trim();
@@ -3529,10 +3569,11 @@ $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
   if(aModo==="crea"&&!nome)return aMsg("a-n-msg","Scrivi il tuo nome.");
   if(pw.length<8)return aMsg("a-n-msg","La password deve avere almeno 8 caratteri.");
   if(aModo==="crea"&&!$("a-n-inf").checked)return aMsg("a-n-msg","Per creare l'account spunta la casella sull'informativa e sui 18 anni.");
-  try{const r=!API_URL?(c==="123456"?{...demoAccedi(aEmail,pw),nome:nome||"Chiara Bianchi"}:{ok:false,errore:"Il codice non è giusto (nella prova è 123456)."})
+  try{const r=!API_URL?(c==="123456"?demoCrea(aEmail,pw,nome):{ok:false,errore:"Il codice non è giusto (nella prova è 123456)."})
       :await apiPostRete({a:"impostaPassword",email:aEmail,codiceEmail:c,nome:aModo==="crea"?nome:"",password:pw,informativa:aModo==="crea"});
-    if(!r.ok)return aMsg("a-n-msg",r.errore||"Non è andata: riprova.");
+    if(!r.ok&&!r.attesa)return aMsg("a-n-msg",r.errore||"Non è andata: riprova.");
     if(!API_URL&&aModo==="crea"){DEMO_CAM.persona={...DEMO_CAM.persona,nome:nome,email:aEmail,tieni:false,alimentazione:"",intolleranze:[],gravita:"",note:"",salute:""};DEMO_CAM.ritiri=[]}
+    if(r.attesa)return inAttesa(r,aEmail,pw);
     const eraCrea=aModo==="crea";await dentro(r,aEmail);if(eraCrea)setTimeout(()=>{tab("u");drawProfilo()},300)}
   catch(err){aMsg("a-n-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
 /* ---------- profilo ---------- */
@@ -3797,8 +3838,26 @@ const testoX=x=>[x.titolo,x.testo,nomeRitiro(x.ritiro),NOMI_T[x.tipo]].join(" ")
 const trovaParole=(x,q)=>q.split(/\s+/).filter(Boolean).every(w=>testoX(x).includes(w));
 const elenco=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
 const quandoBreve=x=>x.tipo==="ritiro"?(()=>{const d=String(x.quando).slice(0,10),a=new Date(d+"T12:00");a.setDate(a.getDate()+Math.max(1,Math.round((x.durata||1440)/1440))-1);return quandoEDove(d,dataIsoDi(a),"")})():dataCorta(quandoX(x));
+// Chi si è registrato e aspetta: in cima al Quadro e all'Organizzazione
+let attMsg="";
+function drawAttese(){const h=ATT.length||attMsg?`<div class="ocard att"><div class="k">Vogliono entrare${ATT.length?` · ${ATT.length}`:""}</div>${attMsg}
+    ${ATT.length?`<p class="hint" style="margin:4px 0 0">Finché non li confermi non vedono niente. Chi fai entrare riceve un'email.</p>`:""}
+    ${ATT.map(a=>`<div class="att-r"><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)}</small><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}${a.noto?`${a.dal?" · ":""}già nel tuo archivio`:""}</small>
+      <div class="tools"><button type="button" class="btn small" data-attsi="${esc(a.id)}">Fai entrare</button><button type="button" class="btn ghost small" data-attno="${esc(a.id)}">Non lo conosco</button></div></div>`).join("")}</div>`:"";
+  $("q-att").innerHTML=RUO.delega?h:"";$("r-att").innerHTML=RUO.delega?h:""}
+async function leggiAttese(){drawAttese();if(!API_URL){if(RUO.delega){ATT=demoAtt();drawAttese()}return}
+  if(!RUO.delega||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;drawAttese()}}catch(e){}}
+async function clicAttese(e){const b=e.target.closest("[data-attsi],[data-attno]");if(!b)return;const si=!!b.dataset.attsi,id=b.dataset.attsi||b.dataset.attno,a=ATT.find(x=>x.id===id);if(!a)return;
+  if(!si&&!b.dataset.certo){b.dataset.certo="1";b.textContent="Sicuro? Togli la richiesta";b.classList.add("rosso-t");return}
+  b.closest(".tools").querySelectorAll("button").forEach(x=>x.disabled=true);const n=esc(a.nome||a.email),m=(t,ok)=>`<div class="msg ${ok?"ok":"ko"}" role="status">${t}</div>`;
+  try{let r;if(!API_URL){salvaDemoAtt(demoAtt().filter(x=>x.id!==id));r={ok:true,posta:true,attese:demoAtt()}}else r=await apiPostRete({a:"approva",richiesta:id,si});
+    if(Array.isArray(r.attese))ATT=r.attese;ACC=null;
+    attMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):!si?m(`Richiesta di ${n} tolta. Non riceve nessun avviso.`,true):r.posta===false?m(`${n} ora può entrare, ma l'email non è partita: avvisa tu.`):m(`${n} ora può entrare ✓ ${API_URL?"Gli è partita l'email.":"Nella prova l'email non parte."}`,true)}
+  catch(err){attMsg=m("Il foglio non risponde. Riprova tra poco.")}
+  drawAttese();attMsg=""}
+$("q-att").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);
 // Quadro
-function drawQuadro(){if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
+function drawQuadro(){leggiAttese();if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
   const rig=e=>`<button type="button" class="riga" data-fam="${famEv(e)}" data-q="${esc(e.x?e.x.id:"")}">${segnoEv(e)}<span>${kfEv(e)}<b>${esc(e.titolo)}</b><small>${esc(quandoEv(e))}${siRipete(e.x)}</small></span><i>›</i></button>`;
   $("q-arrivo").innerHTML=`<div class="ocard"><div class="k">Nelle prossime tre settimane</div>${EV.length?unaVolta(EV).slice(0,8).map(rig).join(""):`<p class="hint" style="margin:4px 0 0">Niente in programma.</p>`}
     <div class="tools" style="margin-top:12px"><button class="btn ghost small" type="button" data-vsc2="ca">Tutto il calendario</button></div></div>`;
@@ -3875,7 +3934,7 @@ function apriOrg(k){if(!puoOrg())return;const nuova=AREA===null,V=VORG[k];if(k&&
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
   $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del")caricaAccount()}
-function vestiOrg(){const k=AREA,V=VORG[k];$("subbar").hidden=!k;if(k){$("ind-t").textContent="Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
+function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   $("r-home").classList.toggle("fuori",!!k);$("v-r").querySelectorAll(":scope>.sz,#ra-f>.sz").forEach(x=>x.classList.toggle("fuori",!(k&&V.slice(2).includes(x.dataset.sz))));$("ra-esci").parentNode.classList.add("fuori");
   $("ra-f").classList.toggle("fuori",k!=="set");$("r-org-chi").hidden=!RUO.delega;$("r-vfo").hidden=!RUO.proprietario;$("ct-a-cifre").hidden=!RUO.delega;$("ra-email-w").hidden=!RUO.proprietario;
