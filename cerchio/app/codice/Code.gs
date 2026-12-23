@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.7 (23/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.8 (23/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -50,6 +50,8 @@
 //         Una richiesta senza risposta si cancella dopo 30 giorni.
 //         3.7 app e foglio si controllano a vicenda: ogni risposta dice qual è l'app più vecchia ancora accettata (APP_MINIMA) e un
 //         telefono con un'app ancora più vecchia non può salvare finché non si aggiorna (lo fa da solo). Nessun cambio nei fogli.
+//         3.8 aggiornamenti a distanza: chi gestisce il foglio lo aggiorna da Organizza, con copia di sicurezza e ritorno alla
+//         versione di prima se qualcosa non va. Si installano solo versioni firmate con la sua chiave. Va preparato una volta dal menu.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -113,7 +115,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 15;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app
+const VERSIONE = 16;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -155,6 +157,7 @@ function onOpen() {
     .addItem('Nuovo ritiro (con titolo e data)', 'nuovoRaduno')
     .addItem('Manda ora il riepilogo per email', 'mandaRiepilogo')
     .addItem('Ricalcola le classificazioni dei piatti', 'ricalcolaMenu')
+    .addItem('Prepara gli aggiornamenti a distanza', 'preparaAggiornamenti')
     .addToUi();
 }
 
@@ -435,6 +438,7 @@ function elencoRitiri(codice) {
 
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.a) || 'info';
+  if (a === 'salute') return out(salute());   // dopo un aggiornamento: la versione nuova funziona?
   MEMO_RUOLI = {};
   CHI = chiChiede(e && e.parameter && e.parameter.parola);
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
@@ -480,6 +484,7 @@ function doPost(e) {
       return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
     if (d.a === 'mandaAvvisi') return out(spedisciCoda(lock));     // fa partire subito gli avvisi in coda
     if (d.a === 'predisponiNotifiche') return out(predisponiNotifiche(d));   // la prima volta che entra lo sciamano
+    if (d.a === 'aggiornamento') return out(aggiornamento(d, lock));   // il codice si aggiorna da solo, con la firma di chi lo gestisce
     if (d.a === 'telefono') return out(salvaTelefono(d));
     if (d.a === 'togliTelefono') return out(togliTelefono(d));
     if (d.a === 'provaNotifica') return out(provaNotifica(d));
@@ -997,6 +1002,7 @@ function installaTimer() {
 /** Gira da solo ogni mattina. */
 function controlloGiornaliero() {
   try { pulisciDatiVecchi(); } catch (e) { }
+  try { pulisciCopia(); } catch (e) { }
   const ss = SpreadsheetApp.getActive(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   // archivi con dati sulla salute: via dopo 30 giorni
   const limite = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
@@ -1501,7 +1507,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -2524,4 +2530,203 @@ function aesGcm(chiave, nonce, testo) {
   y = per(y ^ BigInt(cifrato.length * 8));
   const s = E(conta(1));
   return cifrato.concat(numBytes(y, 16).map((b, i) => b ^ s[i]));
+}
+
+/* ======================= Aggiornare questo codice a distanza (dalla versione 3.8) =======================
+   Il foglio sta nell'account di Roberto; chi gestisce l'app tocca «Aggiorna il foglio» in Organizza e questo codice:
+   1. scarica da GitHub la versione nuova e controlla che sia firmata con la chiave di chi gestisce (qui c'è solo la metà pubblica);
+   2. copia tutte le schede in un secondo foglio dello stesso account;
+   3. mette il codice nuovo nel progetto e lo pubblica allo STESSO indirizzo;
+   4. chiede alla versione nuova se funziona: se non risponde bene, rimette quella di prima.
+   Lo fa con i permessi già dati da Roberto: nessuna sua password esce da qui. Un permesso nuovo invece lo può dare solo lui.
+   Preparazione, una volta sola: vedi ISTRUZIONI.md, poi menu Tamtam > Prepara gli aggiornamenti a distanza. */
+const PERMESSI = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/script.external_request', 'https://www.googleapis.com/auth/script.send_mail',
+  'https://www.googleapis.com/auth/script.scriptapp', 'https://www.googleapis.com/auth/script.container.ui', 'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/script.projects', 'https://www.googleapis.com/auth/script.deployments'];   // uguali a "oauthScopes" di appsscript.json
+const FONTE_CODICE = 'https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/app/codice/Code.gs';
+const API_SCRIPT = 'https://script.googleapis.com/v1/projects/';
+const GIORNI_COPIA = 7;
+
+/** Quello che si legge in un Code.gs senza eseguirlo: numero, nome della versione, permessi, novità. */
+function leggiVersione(t) {
+  const v = /^const VERSIONE = (\d+);/m.exec(t), n = /^\/\/ L'app dei ritiri – Code\.gs – versione ([\d.]+)/.exec(t), p = /^const PERMESSI = \[([\s\S]*?)\];/m.exec(t);
+  if (!v || !n || !p) return null;
+  const righe = t.split('\n'), i = righe.findIndex(r => r.indexOf('//         ' + n[1] + ' ') === 0), nov = [];
+  for (let k = i; i > 0 && k < righe.length && /^\/\/ {9}/.test(righe[k]) && (k === i || !/^\/\/ {9}\d+\.\d/.test(righe[k])); k++) nov.push(righe[k].replace(/^\/\/ +/, ''));
+  return { v: Number(v[1]), nome: n[1], permessi: p[1].match(/https:[^']+/g) || [], novita: nov.join(' ').slice(n[1].length + 1, 900) };
+}
+const esadecimale = a => a.map(b => b.toString(16).padStart(2, '0')).join('');
+const improntaCodice = t => esadecimale(positivi(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8)));
+/** Quello che si firma: numero della versione e impronta di tutto il testo. */
+const daFirmare = (v, h) => 'tamtam-codice|' + v + '|' + h;
+/** Controlla una firma ECDSA P-256 (64 byte, base64url) con la chiave pubblica (65 byte, base64url). */
+function firmaGiusta(testo, firma, pubblica) {
+  try {
+    const C = curva(), f = daB64u(String(firma).replace(/\s+/g, '')), Q = puntoDaBytes(daB64u(pubblica));
+    if (f.length !== 64) return false;
+    const r = bytesNum(f.slice(0, 32)), s = bytesNum(f.slice(32)), e = bytesNum(sha256(testoBytes(testo)));
+    if (r <= C.z || r >= C.n || s <= C.z || s >= C.n) return false;
+    const w = inverso(s, C.n), A = ecMul(modP(e * w, C.n), C.G), B = ecMul(modP(r * w, C.n), Q);
+    const S = ecSomma([A[0], A[1], C.u], [B[0], B[1], C.u]);
+    if (S[2] === C.z) return false;
+    const zi = inverso(S[2], C.p);
+    return modP(modP(S[0] * zi % C.p * zi, C.p), C.n) === r;
+  } catch (e) { return false; }
+}
+/** Una chiamata all'API di Apps Script con il permesso di chi ha pubblicato l'app (Roberto). */
+function apiScript(metodo, dove, corpo) {
+  const o = { method: metodo, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  if (corpo) { o.contentType = 'application/json'; o.payload = JSON.stringify(corpo); }
+  const x = UrlFetchApp.fetch(API_SCRIPT + ScriptApp.getScriptId() + dove, o), c = x.getResponseCode();
+  let r = {}; try { r = JSON.parse(x.getContentText()); } catch (e) { }
+  if (c >= 200 && c < 300) return r;
+  const m = String((r.error && r.error.message) || '');
+  throw new Error(/has not enabled the Apps Script API/i.test(m) ? "l'API di Apps Script è spenta nell'account di Roberto (script.google.com/home/usersettings)."
+    : /has not been used in project|is disabled|SERVICE_DISABLED/i.test(m) ? "manca il progetto Google Cloud collegato, o lì l'API di Apps Script non è accesa."
+    : /insufficient|scope/i.test(m) ? 'Roberto deve autorizzare di nuovo il codice (menu Tamtam > Prepara gli aggiornamenti a distanza).' : 'Google ha risposto ' + c + (m ? ': ' + m.slice(0, 160) : '') + '.');
+}
+/** Il deployment che l'app usa davvero: quello il cui identificativo sta nell'indirizzo /exec. */
+function deploymentApp(indirizzo) {
+  const id = (/^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/.exec(String(indirizzo || '').trim()) || [])[1];
+  if (!id) throw new Error("non riconosco l'indirizzo dell'app.");
+  const d = apiScript('get', '/deployments/' + id), n = d.deploymentConfig && d.deploymentConfig.versionNumber;
+  if (!n) throw new Error("l'indirizzo dell'app non è collegato a una versione pubblicata.");
+  return { id: id, versione: n, descrizione: String(d.deploymentConfig.description || ''), url: 'https://script.google.com/macros/s/' + id + '/exec' };
+}
+const pubblicaVersione = (dep, n, descr) => apiScript('put', '/deployments/' + dep.id, { deploymentConfig: { scriptId: ScriptApp.getScriptId(), versionNumber: n, manifestFileName: 'appsscript', description: descr } });
+/** La versione pubblicata risponde e legge bene il foglio? Google può metterci qualche secondo a cambiarla. */
+function rispondeBene(url, v) {
+  for (let i = 0; i < 8; i++) {
+    if (i) Utilities.sleep(4000);
+    try {
+      const x = UrlFetchApp.fetch(url + '?a=salute&t=' + Date.now(), { muteHttpExceptions: true }), r = JSON.parse(x.getContentText());
+      if (r.v === v) return r.ok === true;   // è lei: se dice di no non serve aspettare
+    } catch (e) { }
+  }
+  return false;
+}
+/** La risposta di a=salute: chiunque può chiederla, non dice niente dei dati. */
+function salute() {
+  try { MEMO_RUOLI = {}; CHI = chiChiede(''); info(); leggiContenuti(false); return { ok: true, v: VERSIONE }; } catch (e) { return { ok: false, v: VERSIONE }; }
+}
+function copiaSicurezza() {
+  const ss = SpreadsheetApp.getActive(), p = propPush(), nome = 'Tamtam – copia di sicurezza (si cancella da sola)';
+  let c = null; try { const id = p.getProperty('AGG_COPIA'); if (id) c = SpreadsheetApp.openById(id); } catch (e) { }
+  if (!c) { c = SpreadsheetApp.create(nome); p.setProperty('AGG_COPIA', c.getId()); }
+  svuotaCopia(c);
+  const base = c.getSheets()[0]; base.getRange(1, 1).setValue('Copia fatta il ' + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy HH:mm') + ', prima di aggiornare il codice. Si svuota dopo ' + GIORNI_COPIA + ' giorni.');
+  ss.getSheets().forEach(s => s.copyTo(c).setName(s.getName()));
+  p.setProperty('AGG_COPIA_IL', String(Date.now()));
+  SpreadsheetApp.flush();
+}
+/** Lascia una sola scheda vuota. */
+function svuotaCopia(c) {
+  const f = c.getSheets(), v = c.insertSheet('Copia ' + Date.now());
+  f.forEach(s => c.deleteSheet(s));
+  return v;
+}
+/** Ogni mattina: la copia contiene dati personali, dopo GIORNI_COPIA giorni si svuota. */
+function pulisciCopia() {
+  const p = propPush(), il = Number(p.getProperty('AGG_COPIA_IL') || 0);
+  if (!il || Date.now() - il < GIORNI_COPIA * 864e5) return;
+  svuotaCopia(SpreadsheetApp.openById(p.getProperty('AGG_COPIA')));
+  p.deleteProperty('AGG_COPIA_IL');
+}
+function scaricaCodice() {
+  const x = UrlFetchApp.fetch(FONTE_CODICE, { muteHttpExceptions: true });
+  if (x.getResponseCode() !== 200) throw new Error('GitHub non risponde: riprova tra poco.');
+  const t = x.getContentText('UTF-8'), n = leggiVersione(t);
+  if (!n) throw new Error('il file su GitHub non sembra il codice del Tamtam.');
+  n.testo = t; n.impronta = improntaCodice(t);
+  return n;
+}
+/** I file del progetto, con quale tiene questo codice e quali permessi sono già dichiarati. */
+function progetto(versione) {
+  const files = (apiScript('get', '/content' + (versione ? '?versionNumber=' + versione : '')).files || []).map(f => ({ name: f.name, type: f.type, source: f.source }));
+  const mio = files.filter(f => f.type === 'SERVER_JS' && leggiVersione(f.source)), man = files.find(f => f.name === 'appsscript');
+  let permessi = []; try { permessi = JSON.parse(man.source).oauthScopes || []; } catch (e) { }
+  if (mio.length !== 1) throw new Error('nel progetto non trovo un solo file con il codice del Tamtam.');
+  return { files: files, mio: mio[0], permessi: permessi };
+}
+const versioneNome = () => { const m = leggiUltimo(); return m && m.v === VERSIONE ? m.nome : ''; };
+function leggiUltimo() { return leggiPush('AGG_ULTIMO', null); }
+/** Le richieste della pagina: { passo: 'stato' | 'installa' | 'indietro', indirizzo, firma, impronta }. Solo il proprietario. */
+function aggiornamento(d, lock) {
+  if (!proprietario(d.parola)) return { ok: false, errore: 'Il foglio lo aggiorna solo chi lo gestisce.' };
+  const p = propPush(), pub = String(p.getProperty('AGG_PUBBLICA') || '');
+  try {
+    if (d.passo === 'stato') {
+      const r = { ok: true, v: VERSIONE, nome: versioneNome(), ultimo: leggiUltimo(), manca: [] }, n = scaricaCodice();
+      r.nuova = { v: n.v, nome: n.nome, novita: n.novita, impronta: n.impronta };
+      if (!pub) r.manca.push('la tua chiave: nel foglio, menu Tamtam > Prepara gli aggiornamenti a distanza.');
+      try { const pr = progetto(); r.permessiNuovi = n.permessi.filter(x => pr.permessi.indexOf(x) < 0).length; deploymentApp(d.indirizzo); } catch (e) { r.manca.push(e.message); }
+      return r;
+    }
+    if (d.passo !== 'installa' && d.passo !== 'indietro') return { ok: false, errore: 'Richiesta sconosciuta' };
+    if (!pub) return { ok: false, errore: 'Manca la chiave: nel foglio, menu Tamtam > Prepara gli aggiornamenti a distanza.' };
+    if (Date.now() - Number(p.getProperty('AGG_IN_CORSO') || 0) < 6 * 60000) return { ok: false, errore: 'Un aggiornamento è già in corso: aspetta qualche minuto.' };
+    p.setProperty('AGG_IN_CORSO', String(Date.now()));
+    try { return d.passo === 'installa' ? installa(d, pub, lock) : tornaIndietro(d, lock); } finally { p.deleteProperty('AGG_IN_CORSO'); svuotaCache(); }
+  } catch (e) { return { ok: false, errore: 'Non è cambiato niente: ' + e.message }; }
+}
+function installa(d, pub, lock) {
+  const n = scaricaCodice();
+  if (n.v <= VERSIONE) return { ok: false, errore: 'Il foglio ha già questa versione, o una più nuova.' };
+  if (d.impronta !== n.impronta) return { ok: false, errore: 'Il codice su GitHub è cambiato mentre lo guardavi: ricontrolla e firma di nuovo.' };
+  if (!firmaGiusta(daFirmare(n.v, n.impronta), d.firma, pub)) return { ok: false, errore: 'La firma non è valida per questa versione: non ho installato niente.' };
+  const pr = progetto(), dep = deploymentApp(d.indirizzo), nuovi = n.permessi.filter(x => pr.permessi.indexOf(x) < 0);
+  if (nuovi.length) return { ok: false, permessi: nuovi, errore: 'Questa versione chiede a Google un permesso nuovo, e può darlo solo Roberto dal suo account: va installata a mano insieme a lui.' };
+  copiaSicurezza();
+  lock.releaseLock();   // da qui in poi gli altri possono continuare a usare l'app
+  const prima = pr.mio.source;
+  const scrivi = testo => { pr.mio.source = testo; apiScript('put', '/content', { files: pr.files }); };
+  let toccato = false, num = 0;
+  try {
+    toccato = true; scrivi(n.testo);
+    num = apiScript('post', '/versions', { description: 'Tamtam ' + n.nome }).versionNumber;
+    if (!num) throw new Error('Google non ha creato la versione.');
+    pubblicaVersione(dep, num, 'Tamtam ' + n.nome);
+    if (!rispondeBene(dep.url, n.v)) throw new Error('la versione nuova non risponde bene.');
+  } catch (e) {
+    let tornato = true;
+    try { if (num) pubblicaVersione(dep, dep.versione, dep.descrizione); } catch (e2) { tornato = false; }
+    try { if (toccato) scrivi(prima); } catch (e2) { tornato = false; }
+    if (tornato && num) tornato = rispondeBene(dep.url, VERSIONE);
+    segnaAggiornamento({ esito: tornato ? 'annullato' : 'da controllare', da: VERSIONE, v: tornato ? VERSIONE : 0, nome: versioneNome(), provata: n.nome });
+    return { ok: false, tornato: tornato, errore: tornato ? 'Aggiornamento annullato: ' + e.message + ' Il foglio funziona con la versione di prima e i dati non sono cambiati.'
+      : 'Aggiornamento non riuscito (' + e.message + ') e non sono sicuro che la versione di prima sia tornata: apri il foglio, Estensioni > Apps Script > Gestisci deployment, e scegli la versione ' + dep.versione + '.' };
+  }
+  segnaAggiornamento({ esito: 'riuscito', da: VERSIONE, v: n.v, nome: n.nome, prima: dep.versione });
+  return { ok: true, v: n.v, nome: n.nome };
+}
+/** Rimette la versione pubblicata prima dell'ultimo aggiornamento (il codice, non i dati). */
+function tornaIndietro(d, lock) {
+  const u = leggiUltimo();
+  if (!u || u.esito !== 'riuscito' || !u.prima || u.v !== VERSIONE) return { ok: false, errore: "Non c'è una versione precedente a cui tornare." };
+  const dep = deploymentApp(d.indirizzo), pr = progetto(u.prima), ora = progetto();
+  lock.releaseLock();
+  pubblicaVersione(dep, u.prima, 'Tamtam: tornata alla versione di prima');
+  if (!rispondeBene(dep.url, u.da)) {
+    pubblicaVersione(dep, dep.versione, dep.descrizione);
+    return { ok: false, errore: 'La versione di prima non risponde bene: ho lasciato quella attuale.' };
+  }
+  try { ora.mio.source = pr.mio.source; apiScript('put', '/content', { files: ora.files }); } catch (e) { }   // l'app usa già la versione di prima: qui si riallinea solo l'editor
+  segnaAggiornamento({ esito: 'tornato indietro', da: VERSIONE, v: u.da, nome: '' });
+  return { ok: true, v: u.da, nome: '' };
+}
+function segnaAggiornamento(x) { x.quando = Utilities.formatDate(new Date(), 'Europe/Rome', "yyyy-MM-dd'T'HH:mm"); propPush().setProperty('AGG_ULTIMO', JSON.stringify(x)); }
+/** Dal menu del foglio, la prima volta: registra la chiave pubblica di chi gestisce e controlla che tutto sia pronto.
+ *  Si cambia solo da qui, dal foglio aperto: dalla pagina non si può. */
+function preparaAggiornamenti() {
+  const ui = SpreadsheetApp.getUi(), p = propPush(), c0 = p.getProperty('AGG_PUBBLICA');
+  const r = ui.prompt('Aggiornamenti a distanza', (c0 ? "Una chiave c'è già: incolla quella nuova solo se vuoi cambiarla, altrimenti lascia vuoto." : 'Incolla la chiave PUBBLICA di chi gestisce il foglio (dallo strumento «Firma il Tamtam»).'), ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const c = r.getResponseText().replace(/\s+/g, '');
+  if (c) {
+    try { puntoDaBytes(daB64u(c)); } catch (e) { ui.alert('Questa non è una chiave pubblica valida: non ho cambiato niente.'); return; }
+    p.setProperty('AGG_PUBBLICA', c);
+  } else if (!c0) { ui.alert('Senza la chiave gli aggiornamenti a distanza restano spenti.'); return; }
+  let m = '';
+  try { const pr = progetto(), no = PERMESSI.filter(x => pr.permessi.indexOf(x) < 0); if (no.length) m = 'nel file appsscript.json mancano ' + no.length + ' permessi: copialo di nuovo da GitHub.'; } catch (e) { m = e.message; }
+  ui.alert(m ? 'Chiave salvata, ma manca ancora qualcosa: ' + m : 'Tutto pronto: da adesso chi gestisce il foglio può aggiornarlo dall\'app.');
 }

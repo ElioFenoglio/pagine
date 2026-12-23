@@ -252,7 +252,7 @@ body.radm .ride .mh{padding-right:40px}.ride.via{opacity:.55}.ride.via .mh h3{te
 .st-bar span{white-space:nowrap}
 .st-bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.st-bar i{display:block;height:12px;border-radius:6px;background:#b3261e;min-width:2px}.st-bar em{font-style:normal;width:120px;flex:none}
 #v-s details{border-top:1px solid rgba(0,0,0,.08);padding:8px 0}#v-s summary{cursor:pointer;font-weight:800}#v-s summary small{font-weight:400;color:var(--mute)}#v-s .st-det{font-size:14px;margin:6px 0 2px 16px}#v-s .st-det p{margin:2px 0}
-.szbar{display:flex;gap:6px;margin:2px 0 18px;padding:8px 0;position:sticky;top:0;z-index:6;background:var(--bg)}
+.szbar{display:flex;gap:6px;margin:2px 0 18px;padding:8px 0;position:sticky;top:var(--tst,0px);z-index:6;background:var(--bg)}
 .szbar button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:999px;background:var(--board);color:#b8d4b0;font:inherit;font-size:14px;font-weight:800;line-height:1.1;padding:6px 8px;cursor:pointer;transition:background .2s,color .2s}
 .szbar button[aria-current=true]{background:#4f8a63;color:#fff}
 @media(max-width:440px){.szbar{gap:4px}.szbar button{font-size:12.5px;padding:5px 4px}}
@@ -587,9 +587,11 @@ main.wrap>section{padding-top:14px}
 .temi-box{border-left:6px solid var(--f);border-radius:6px 14px 14px 6px}.temi .tema{border-left-color:var(--f)}
 /* filtri e scorciatoie */
 .filtri{margin:0 0 18px;gap:7px}.filtri .chip{border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:14.5px;font-weight:700;padding:7px 13px;cursor:pointer;color:inherit}.filtri .chip.verde{background:var(--board);border-color:var(--board);color:var(--chalk)}#dd-filtro .chip.verde{background:#2a5b7c;border-color:#2a5b7c}
-/* i tab in alto: salgono con la pagina e poi restano fermi in cima allo schermo */
-html{scroll-padding-top:70px}
-.seg,.filtri,#r-filtro{--lato:max(4vw,14px);position:sticky;top:0;z-index:20;background:var(--bg);margin-left:calc(-1*var(--lato));margin-right:calc(-1*var(--lato))}
+/* la testata con il titolo resta ferma in alto; i tab salgono con la pagina e si fermano subito sotto (--tst: altezza della testata) */
+header{position:sticky;top:0;z-index:25}
+html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
+@media(max-height:430px){header{position:relative;top:0!important}}   /* telefono di traverso: lo spazio serve alla pagina */
+.seg,.filtri,#r-filtro{--lato:max(4vw,14px);position:sticky;top:var(--tst,0px);z-index:20;background:var(--bg);margin-left:calc(-1*var(--lato));margin-right:calc(-1*var(--lato))}
 .seg{border-radius:0;margin-top:-8px;margin-bottom:10px;padding:12px calc(var(--lato) + 4px)}
 .seg::before{content:"";position:absolute;z-index:-1;inset:8px var(--lato);background:#e9e5da;border-radius:999px}
 .filtri,#r-filtro{margin-top:-8px;margin-bottom:10px;padding:8px var(--lato);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -1203,7 +1205,7 @@ html{scroll-padding-top:70px}
   <div id="r-org-chi"><h3 class="grp" style="margin-top:24px">Chi organizza</h3>
   <div class="voci">
     <button type="button" data-org="del"><span class="vi" data-ic="delega"></span><span><b>Delega a uno studente</b><small>Scegli chi organizza al tuo posto, e togli la delega quando vuoi</small></span><i>›</i></button>
-    <button type="button" data-org="fo" id="r-vfo"><span class="vi" data-ic="scritto"></span><span><b>Il foglio Google</b><small>Solo se lo sposti su un altro account</small></span><i>›</i></button></div></div>
+    <button type="button" data-org="fo" id="r-vfo"><span class="vi" data-ic="scritto"></span><span><b>Il foglio Google</b><small>Aggiorna il codice, o cambia l'indirizzo se lo sposti</small></span><i>›</i></button></div></div>
   </div>
   <form id="ra-f" novalidate>
 <div class="sz" data-sz="Il ritiro">
@@ -1308,6 +1310,13 @@ html{scroll-padding-top:70px}
     <div class="tools" style="margin:0"><button class="btn" type="button" id="sc-ok">Salva</button></div><div class="msg" id="sc-msg" role="status"></div></div>
 </div>
 <div class="sz" data-sz="Foglio">
+  <h3 class="grp" style="font-size:18px;margin-top:30px">Aggiorna il foglio</h3>
+  <p class="lead">Installa la versione nuova del codice nel foglio, anche se sta nell'account di Roberto. Lui non deve fare niente.</p>
+  <div class="list" style="padding:16px" id="ag-box"><div id="ag-stato"></div>
+    <div id="ag-f" hidden><fieldset style="margin-top:14px"><label class="lab" for="ag-firma">La tua firma <span class="hint">(la prepari con lo strumento «Firma il Tamtam»)</span></label><textarea id="ag-firma" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></fieldset>
+      <button class="btn largo" type="button" id="ag-ok">Aggiorna il foglio</button></div>
+    <div class="msg" id="ag-msg" role="status"></div>
+    <div class="tools" style="margin:12px 0 0"><button class="btn ghost small" type="button" id="ag-ri">Controlla di nuovo</button><button class="btn ghost small" type="button" id="ag-ind" hidden>Torna alla versione di prima</button></div></div>
   <h3 class="grp" style="font-size:18px;margin-top:30px">Indirizzo del foglio (App web)</h3>
   <p class="lead">Serve solo se sposti il foglio Google su un altro account: incolla qui l'indirizzo della nuova App web (finisce con <b>/exec</b>). La pagina lo prova e poi lo usano tutti.</p>
   <div class="list" style="padding:16px" id="url-box">
@@ -1422,6 +1431,7 @@ html{scroll-padding-top:70px}
   <p>Le notifiche sono spente finché non le attivi tu. Quando le attivi, il telefono dà all'app un indirizzo tecnico a cui mandarle, che resta nel foglio Google. Gli avvisi passano da Google (Android), Apple (iPhone) o dal servizio del tuo browser: il testo viaggia cifrato e quei servizi non possono leggerlo, ma sanno che al tuo telefono è arrivato un avviso dell'app. Negli avvisi non ci sono mai dati sulla salute. L'indirizzo si cancella quando disattivi le notifiche, esci o cancelli l'account.</p>
   <h4>Per quanto tempo</h4>
   <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
+  <p style="margin-top:6px">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
   <h4>Cambiare o cancellare</h4>
   <p>Puoi cambiare o svuotare il profilo quando vuoi. In fondo a Diario → I miei dati ci sono due pulsanti: uno cancella i tuoi dati sulla salute, l'altro cancella l'account e tutti i tuoi dati.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="priv-ok">Ho capito</button></div>
@@ -1724,7 +1734,7 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_VERSIONE=35;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_VERSIONE=36;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2646,9 +2656,12 @@ function initSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(pane
   nomi.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.dataset.n=n;
     b.onclick=()=>vaiSezione(panel,n);bar.appendChild(b)});
   panel.insertBefore(bar,primo);panel._sz={bar,els,nomi,ora:nomi[0]};aggiornaBarra(panel)})}
+/* quanto spazio tiene la testata ferma in alto: cambia con il pulsante "indietro", il testo ingrandito, il telefono girato */
+function altTestata(){const h=document.querySelector("header"),c=getComputedStyle(h);return c.position==="sticky"?h.offsetHeight+(parseFloat(c.top)||0):0}
+{const f=()=>document.documentElement.style.setProperty("--tst",altTestata()+"px");if(window.ResizeObserver)new ResizeObserver(f).observe(document.querySelector("header"));addEventListener("resize",f);f()}
 const visibile=e=>!!(e.offsetParent||e.getClientRects().length);
 function vaiSezione(panel,n){const z=panel._sz;if(!z)return;const e=z.els.find(x=>x.dataset.sz.split("|")[0]===n&&visibile(x))||z.els.find(x=>x.dataset.sz.split("|").includes(n)&&visibile(x));if(!e)return;
-  const y=e.getBoundingClientRect().top+window.scrollY-z.bar.offsetHeight-10;z.blocca=n;accendi(panel,n);
+  const y=e.getBoundingClientRect().top+window.scrollY-z.bar.offsetHeight-altTestata()-10;z.blocca=n;accendi(panel,n);
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});clearTimeout(z.t);z.t=setTimeout(()=>{z.blocca=null},900)}
 function accendi(panel,n){const z=panel._sz;z.ora=n;z.bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.n===n)))}
 function aggiornaBarra(panel){const z=panel._sz;if(!z)return;
@@ -2893,6 +2906,27 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
   navigator.serviceWorker.addEventListener("controllerchange",()=>cercaNuova(true));
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
+/* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
+let AG=null,agVolo=false;
+const agDemo=()=>({ok:true,v:16,nome:"3.8",manca:[],permessiNuovi:0,ultimo:null,nuova:{v:17,nome:"3.9",novita:"Esempio: qui leggi che cosa cambia nella versione nuova.",impronta:"a1b2c3d4e5f6"}});
+const agManda=d=>!API_URL?Promise.resolve(agDemo()):apiPostRete({a:"aggiornamento",indirizzo:API,...d});
+function agScrivi(){const r=AG,n=r&&r.nuova,nuova=n&&n.v>r.v,u=r&&r.ultimo;if(!r)return;
+  $("ag-stato").innerHTML=`<p style="margin:0"><b>${nuova?`C'è la versione ${esc(n.nome)}`:"Il foglio ha già l'ultima versione ✓"}</b></p>
+    ${nuova?`<p style="margin:6px 0 0">${esc(n.novita||"")}</p><p class="hint" style="margin:6px 0 0">Impronta: <code>${esc(n.impronta.slice(0,12))}</code>. Deve essere uguale a quella che vedi quando firmi.</p>`:""}
+    ${r.manca.length?`<div class="msg ko" style="margin-top:10px">Manca ancora: ${r.manca.map(esc).join(" ")}</div>`:nuova&&r.permessiNuovi?`<div class="msg ko" style="margin-top:10px">Questa versione chiede a Google un permesso nuovo: può darlo solo Roberto dal suo account, quindi va installata insieme a lui.</div>`:""}
+    ${u?`<p class="hint" style="margin:10px 0 0">Ultimo aggiornamento: ${esc(dataCorta(u.quando))}, ${esc(u.esito)}${u.nome&&u.esito==="riuscito"?" (versione "+esc(u.nome)+")":""}.</p>`:""}`;
+  $("ag-f").hidden=!(nuova&&!r.manca.length&&!r.permessiNuovi);$("ag-ind").hidden=!(u&&u.esito==="riuscito"&&u.v===r.v&&u.prima&&!r.manca.length)}
+async function agStato(){if(agVolo)return;agVolo=true;$("ag-msg").className="msg";$("ag-ind").dataset.certo="";$("ag-ind").textContent="Torna alla versione di prima";if(!AG)$("ag-stato").innerHTML='<p class="hint" style="margin:0">Controllo…</p>';
+  try{const r=await agManda({passo:"stato"});if(!r.ok)throw new Error(r.errore);AG=r;agScrivi()}
+  catch(e){if(!AG)$("ag-stato").innerHTML="";aMsg("ag-msg",/fetch|JSON/i.test(e.message)?"Il foglio non risponde. Riprova tra poco.":e.message)}finally{agVolo=false}}
+async function agFai(d,b,durante){if(agVolo)return;agVolo=true;const t=b.textContent;$("ag-box").querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent=durante;aMsg("ag-msg","Ci vuole circa un minuto: lascia aperta l'app.",true);
+  let fine;try{if(!API_URL){await new Promise(r=>setTimeout(r,900));fine=["Nella prova non si installa niente: qui vedresti l'esito.",true]}
+    else{const r=await agManda(d);fine=r.ok?[d.passo==="installa"?`Foglio aggiornato alla versione ${r.nome} ✓`:"È tornata la versione di prima ✓",true]:[r.errore||"Non è andata.",false];if(r.ok)$("ag-firma").value=""}}
+  catch(e){fine=["Non so ancora com'è finita: il foglio sta lavorando o la rete è caduta. Aspetta due minuti e tocca «Controlla di nuovo».",false]}
+  agVolo=false;b.textContent=t;$("ag-box").querySelectorAll("button").forEach(x=>x.disabled=false);await agStato();aMsg("ag-msg",fine[0],fine[1])}
+$("ag-ri").onclick=agStato;
+$("ag-ok").onclick=()=>{const f=$("ag-firma").value.replace(/\s+/g,"");if(API_URL&&!/^[\w-]{86}$/.test(f))return aMsg("ag-msg","La firma non è completa: copiala di nuovo dallo strumento «Firma il Tamtam».");agFai({passo:"installa",firma:f,impronta:AG.nuova.impronta},$("ag-ok"),"Aggiorno…")};
+$("ag-ind").onclick=()=>{const b=$("ag-ind");if(!b.dataset.certo){b.dataset.certo="1";b.textContent="Sicuro? Torna indietro";return}b.dataset.certo="";b.textContent="Torna alla versione di prima";agFai({passo:"indietro"},b,"Torno indietro…")};
 /* ======================= Versioni: app e foglio si tengono allineati =======================
    APP_VERSIONE è questa app; il numero pubblicato si legge da sw.js; appMin è la più vecchia che il foglio accetta ancora.
    - troppo vecchia per il foglio: si aggiorna da sola, ma mai mentre uno sta scrivendo o meditando;
@@ -3117,7 +3151,7 @@ $("ct2-ok").onclick=async()=>{const t=$("ct2-tipo").value,l=$("ct2-link").value.
 $("ct2-annulla").onclick=()=>{["ct2-tit","ct2-testo","ct2-link"].forEach(k=>$(k).value="");ct2Pulisci()};
 /* dentro il Tamtam: messaggi, meditazioni, gruppi */
 // cambiando tab la pagina riparte dall'alto; se i tab erano già fermi in cima restano lì, senza saltare via da sotto il dito
-function daCapo(id){const e=$(id);e.style.position="static";const y=e.getBoundingClientRect().top+scrollY;e.style.position="";scrollTo(0,Math.min(scrollY,y))}
+function daCapo(id){const e=$(id);e.style.position="static";const y=e.getBoundingClientRect().top+scrollY;e.style.position="";scrollTo(0,Math.min(scrollY,y-altTestata()))}
 const chipInVista=(id,b)=>{const c=$(id);if(b)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"smooth"})};
 function paneTamtam(k){$("v-o").dataset.pane=document.body.dataset.o=k;document.querySelectorAll("#o-seg [data-opane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.opane===k)));if(k!=="gr")segnaVisti(k==="med"?"meditazioni":"messaggi");daCapo("o-seg")}
 $("sotto").addEventListener("click",e=>{if(e.target.closest("[data-vai=o],[data-vai=g]"))rinfresca()});
@@ -3961,7 +3995,7 @@ function chiudiArea(){if(AREA===null)return;AREA=null;delete document.body.datas
 function apriOrg(k){if(!puoOrg())return;const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if((k==="del"&&!RUO.delega)||(k==="fo"&&!RUO.proprietario))k="";
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
-  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del")caricaAccount()}
+  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del")caricaAccount();if(k==="fo")agStato()}
 function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   $("r-home").classList.toggle("fuori",!!k);$("v-r").querySelectorAll(":scope>.sz,#ra-f>.sz").forEach(x=>x.classList.toggle("fuori",!(k&&V.slice(2).includes(x.dataset.sz))));$("ra-esci").parentNode.classList.add("fuori");
@@ -4087,7 +4121,7 @@ const tabFam=tab;tab=function(w){tabFam(w);if(w==="a")segnaVisti("didattica");if
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->
 <style>
-header.natale{position:relative;overflow:hidden;padding-top:64px}
+header.natale{top:-50px;overflow:hidden;padding-top:64px}   /* la decorazione scorre via, il titolo resta */
 header.natale>.wrap{position:relative;z-index:2}
 #neve{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #slitta{position:absolute;top:5px;left:0;width:230px;height:54px;z-index:3;pointer-events:none;
@@ -4097,7 +4131,7 @@ header.natale>.wrap{position:relative;z-index:2}
 @keyframes sobbalzo{from{transform:translateY(-2px) rotate(-2deg)}to{transform:translateY(3px) rotate(1deg)}}
 #slitta .scia{animation:scia .5s ease-in-out infinite alternate;transform-origin:center}
 @keyframes scia{from{opacity:.35}to{opacity:1}}
-@media (min-width:700px){header.natale{padding-top:76px}#slitta{width:280px;height:66px;top:6px}}
+@media (min-width:700px){header.natale{top:-62px;padding-top:76px}#slitta{width:280px;height:66px;top:6px}}
 @media (prefers-reduced-motion:reduce){#slitta{animation:none;left:auto;right:12px;transform:none}#slitta svg{animation:none}}
 body[data-g] #sub{display:none}
 </style>
@@ -4167,10 +4201,10 @@ body[data-g] #sub{display:none}
 
 <!-- ===== CAPODANNO: fuochi d'artificio e "Happy New Year" con l'anno fatto di scintille, dal 1 al 5 gennaio ===== -->
 <style>
-header.capodanno{position:relative;overflow:hidden;padding-top:74px}
+header.capodanno{top:-60px;overflow:hidden;padding-top:74px}
 header.capodanno>.wrap{position:relative;z-index:2}
 #fuochi{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-@media (min-width:700px){header.capodanno{padding-top:92px}}
+@media (min-width:700px){header.capodanno{top:-78px;padding-top:92px}}
 body[data-g] #sub{display:none}
 </style>
 <script>
