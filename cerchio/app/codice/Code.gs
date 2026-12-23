@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.3 (23/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.4 (23/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -39,6 +39,8 @@
 //         3.3 notifiche sul telefono (Web Push, senza Firebase): la prima volta che entra lo sciamano l'app crea le chiavi
 //         e accende un controllo ogni 10 minuti. Nuovo foglio "Telefoni" (chi ha attivato gli avvisi e quali vuole).
 //         Google, quando si autorizza il codice, chiede anche il permesso di collegarsi a servizi esterni: serve a spedirli.
+//         3.4 app riordinata in quattro famiglie (Ritiri, Didattica, Meditazioni, Messaggi): l'avviso di una cartolina nuova apre
+//         i ritiri passati. Nessun cambio nei fogli.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -2155,7 +2157,7 @@ function annunciaContenuto(x, cod) {
     meditazione: ['Nuova meditazione a distanza', (x.titolo || 'Meditazione') + ', ' + quandoDetto(x.quando), 'oggi'],
     incontro: ['Nuovo incontro su Meet', (x.titolo || 'Incontro con Roberto') + ', ' + quandoDetto(x.quando), 'oggi'],
     ritiro: ['Un nuovo ritiro in calendario', x.titolo + ', dal ' + quandoDetto(x.quando).replace(/ alle .*/, ''), 'calendario'],
-    ricordo: ['La cartolina del ritiro', x.titolo || 'Roberto ha aggiunto un ricordo del ritiro', 'archivio'],
+    ricordo: ['La cartolina del ritiro', x.titolo || 'Roberto ha aggiunto un ricordo del ritiro', 'ritiripassati'],
     audio: ['Un nuovo audio da Roberto', x.titolo, 'archivio'], video: ['Un nuovo video da Roberto', x.titolo, 'archivio'], scritto: ['Un nuovo scritto di Roberto', x.titolo, 'archivio'] }[x.tipo];
   if (!M || (['audio', 'video', 'scritto'].includes(x.tipo) && poi)) return;
   if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando) segnaFatto(x.id + '|u|' + x.quando);
