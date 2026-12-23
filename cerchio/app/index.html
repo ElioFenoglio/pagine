@@ -593,6 +593,37 @@ main.wrap>section{padding-top:14px}
 .numeri .fi{margin:0 auto 6px}.numeri>button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;font-size:14px;font-weight:700}.legenda span{display:inline-flex;align-items:center;gap:6px;color:var(--f)}.legenda svg{font-size:18px}
 .legenda [data-ic]{display:inline-flex}
+/* ===== Ritiri: paesaggi, icone e colori caldi, con la stessa struttura ===== */
+.scena{display:block;width:100%;height:100%}
+.teg{flex:none;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--t) 15%,#fff);color:var(--t);display:flex;align-items:center;justify-content:center;font-size:24px}
+.teg svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#i-infobox{border:0;border-radius:20px;padding:0 16px 14px;overflow:hidden;box-shadow:0 6px 22px rgba(47,107,69,.16)}
+#i-scena{position:relative;height:190px;margin:0 -16px 14px}#i-scena .manca-al{position:absolute;left:14px;top:14px;background:#fff;color:#2f6b45;border-radius:999px;padding:5px 13px;font-size:14.5px;font-weight:800}
+#v-i #i-infobox h3.tit{font-size:40px;margin:0 0 4px}
+#i-infobox .ib{display:flex;gap:12px;align-items:center;padding:11px 0}#i-infobox .ib>div{flex:1}#i-infobox .ib h4{font-size:13.5px}
+#i-infobox .tutte{margin-top:4px;border-color:#2f6b45;color:#2f6b45}
+.porta-box{background:#fdf0cf;color:#4b3a10;box-shadow:none;display:flex;gap:12px}.porta-box h4{color:#7d5208;font-size:18px}.porta-box p{font-size:16px}
+#i-presenza{position:relative;overflow:hidden;border:0;background:#fbe7b4}#i-presenza h3,#i-presenza p,#i-presenza .k{margin-right:96px}#i-presenza .k{color:#7d5208}#i-presenza p{color:#5b4a22}#i-presenza.ci{background:#d9ecd9}#i-presenza.ci p{color:#365241}#i-presenza .fig{position:absolute;right:10px;top:12px;width:92px;height:92px}
+#i-presenza .btn.verde{background:#2f6b45;padding:0 16px}#i-presenza .btn.ghost{background:#fff}
+#ct-box{border:0;background:#fff;box-shadow:0 0 0 1px var(--line)}#ct-box h3{color:#a86a12;display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:18px}
+#i-voci button{padding:13px 14px}#i-voci .vi{width:50px;height:50px;border-radius:15px;font-size:29px;align-items:center;background:var(--t);color:#fff}
+#i-voci [data-voce=p]{--t:#1f665c}#i-voci [data-voce=c]{--t:#a5442c}#i-voci [data-voce=d]{--t:#a86a12}
+.ricorda:not([hidden]){background:#efe4cd;border-radius:20px;padding:16px 14px;gap:12px}.ricorda .mazzo{position:relative;flex:none;width:78px;height:74px}.ricorda .mazzo span{position:absolute;width:58px;height:46px;border:3px solid #fff;border-radius:5px;overflow:hidden;box-shadow:0 2px 7px rgba(0,0,0,.25)}.ricorda .mazzo span:nth-child(1){left:0;top:4px;transform:rotate(-9deg)}.ricorda .mazzo span:nth-child(2){left:18px;top:24px;transform:rotate(7deg)}
+.ricorda p{font-size:26px}.ricorda .btn{padding:0 15px;background:var(--chestnut)}
+/* i passati */
+.rp-scelta button{padding:0;overflow:hidden;width:158px;border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}.rp-scelta button .mini-s{display:block;height:62px}.rp-scelta button b{padding:7px 11px 0;line-height:1.2}.rp-scelta button small{display:block;padding:0 11px 8px}
+.rp-scelta button[aria-pressed=true]{background:#2f6b45;border-color:#2f6b45}.rp-scelta button[aria-pressed=true] small{color:#dcebdf}
+[data-st=primavera]{--s:#a33f63;--sl:#fbe9ee}[data-st=estate]{--s:#7a6a0c;--sl:#fbf3cf}[data-st=autunno]{--s:#a5442c;--sl:#fbe9d8}[data-st=inverno]{--s:#2d5878;--sl:#e4edf4}
+.rp-testa{display:flex;align-items:center;gap:12px}.rp-testa h3{line-height:1.15}
+.cartolina{border:0;background:var(--sl)}.cartolina .foto{position:relative;height:190px;background-color:#2c4a3a}.cartolina .foto .scena{position:absolute;inset:0}.cartolina .foto a{position:relative}
+.franco{position:absolute;left:16px;top:14px;width:54px;height:64px;background:#fffdf6;color:var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:29px;outline:3px dotted #fffdf6;outline-offset:-1px;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:rotate(-3deg)}.franco small{font-size:11.5px;font-weight:800;line-height:1.1;margin-top:2px}.franco svg,.cartolina .mus svg,.temi .tema svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cartolina .frase{color:var(--s)}.cartolina .mus{color:var(--s);display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:16px}.cartolina .mus svg{font-size:21px}.cartolina .brano{border-color:color-mix(in srgb,var(--s) 22%,transparent)}.cartolina .brano .play{background:var(--s);color:#fff}
+.cartolina .btn:not(.ghost){background:var(--s)}
+#v-i .temi-box{border:0;background:#e3edf4}.temi .tema{display:flex;gap:10px;border:0;padding:0;margin:14px 0}.temi .tema>svg{flex:none;font-size:24px;color:#2a5b7c;margin-top:1px}.temi .tema>div{flex:1}.temi .tema p{color:#40505a}
+/* le pagine del ritiro */
+.sh .teg{width:50px;height:50px;font-size:29px;background:var(--t);color:#fff}.sh.pag h2{color:var(--t)!important}
+.sh .gt{font-family:Caveat,cursive;font-weight:700;font-size:32px;line-height:1.05;color:var(--t);margin:0}
+.ricorda:not([hidden]){display:grid;grid-template-columns:78px 1fr;gap:10px 16px}.ricorda .btn{grid-column:2;justify-self:start}.ricorda .mazzo{grid-row:span 2;align-self:center}
 #v-m .altro{margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e3ddd0)}
 </style>
 </head>
@@ -705,7 +736,7 @@ main.wrap>section{padding-top:14px}
 </section>
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i" data-pane="corso" hidden>
 <div class="seg" id="i-seg" role="tablist" aria-label="Ritiri"><button type="button" role="tab" data-pane="corso" aria-selected="true">Il prossimo</button><button type="button" role="tab" data-pane="passati" aria-selected="false">I passati</button></div>
-<div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><h3 id="i-info-t">Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
+<div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><div id="i-scena"></div><h3 id="i-info-t">Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
 <div class="ocard" id="i-presenza"></div>
 <div class="ocard" id="i-conferma" hidden>
   <div class="k">Conferma la presenza</div><h3 id="cf-tit"></h3>
@@ -759,7 +790,7 @@ main.wrap>section{padding-top:14px}
   </form>
 </div>
   <div class="contr" id="ct-box" hidden>
-    <h3>Il tuo contributo</h3>
+    <h3><span class="teg" data-ic="moneta" style="--t:#a86a12"></span>Il tuo contributo</h3>
     <p id="ct-cifre"></p>
     <p class="hint" id="ct-stato"></p>
     <div class="tools" id="ct-scelta" style="margin:10px 0 0"><button class="opz" type="button" id="ct-acconto"><b>Verso ora l'acconto<span class="cifra" id="ct-acc-c"></span></b><small>Carta, Apple Pay, Google Pay. Il resto al ritiro.</small></button><button class="opz" type="button" id="ct-online"><b>Verso ora tutto<span class="cifra" id="ct-tot-c"></span></b><small>Carta, Apple Pay, Google Pay: si apre la pagina sicura di pagamento di Roberto.</small></button><button class="opz" type="button" id="ct-ritiro"><b>Verso tutto al ritiro</b><small>Lo consegni a Roberto quando arrivi.</small></button></div>
@@ -772,7 +803,7 @@ main.wrap>section{padding-top:14px}
   <button type="button" data-voce="c"><span class="vi" data-ic="pentola"></span><span><b>Cambusa</b><small>I pasti, il menu e cosa portare</small></span><i>›</i></button>
   <button type="button" data-voce="d"><span class="vi" data-ic="cesto"></span><span><b>Dispensa</b><small>Quello che c'è già</small></span><i>›</i></button>
 </div>
-<div class="ricorda" id="i-ricorda"><p>E per ricordare i ritiri precedenti..</p><button class="btn" type="button" id="i-ricorda-b">Guarda qui!</button></div>
+<div class="ricorda" id="i-ricorda"><div class="mazzo" id="i-mazzo" aria-hidden="true"></div><p>E per ricordare i ritiri precedenti..</p><button class="btn" type="button" id="i-ricorda-b">Guarda qui!</button></div>
 <div class="sz" data-sz="Iscritti" data-solo-admin>
   <section class="adm-elenco" id="adm-elenco" hidden>
     <h3>Iscritti <span class="count" id="adm-el-n"></span></h3>
@@ -822,6 +853,7 @@ main.wrap>section{padding-top:14px}
 </section>
 
 <section id="v-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+<div class="sh pag" style="--t:#a5442c"><span class="teg" data-ic="pentola"></span><div><p class="gt">Cambusa</p><p>I pasti, il menu e cosa portare.</p></div></div>
   <h2>La cambusa</h2>
 <div class="sz" data-sz="Pasti">
   <p class="lead" id="tot"></p>
@@ -876,6 +908,7 @@ main.wrap>section{padding-top:14px}
   </div>
 </section>
 <section id="v-p" role="tabpanel" aria-labelledby="tab-p" hidden>
+<div class="sh pag" style="--t:#1f665c"><span class="teg" data-ic="auto"></span><div><p class="gt">Passaggi</p><p>Si va e si torna insieme.</p></div></div>
   <div class="ocard" id="p-chiuso" hidden><div class="k">Passaggi</div><h3>Prima conferma la tua presenza</h3><p>Qui chi ha posti in macchina li offre e chi cerca un passaggio lo scrive. Per vedere i passaggi e i contatti degli altri serve aver confermato la presenza al ritiro: ci vuole un minuto, poi torni qui.</p><button class="btn verde" type="button" id="p-conferma">Conferma la tua presenza</button></div>
   <h2>Passaggi auto</h2>
   <p class="lead" id="r-lead"></p>
@@ -915,6 +948,7 @@ main.wrap>section{padding-top:14px}
   </form></div>
 </section>
 <section id="v-d" role="tabpanel" aria-labelledby="tab-d" hidden>
+<div class="sh pag" style="--t:#a86a12"><span class="teg" data-ic="cesto"></span><div><p class="gt">Dispensa</p><p>Quello che c'è già.</p></div></div>
   <h2>Dispensa</h2>
   <p class="lead" id="d-lead">Quello che è rimasto in casa dall'ultimo ritiro.</p>
   <div id="d-view"><div class="list" id="d-list"></div>
@@ -2651,18 +2685,19 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   const quando=R.dal?(R.al&&R.al!==R.dal?`Da ${dataLunga(R.dal)} a ${dataLunga(R.al)}`:dataLunga(R.dal)):R.quando||"";
   // accanto al nome della struttura il link a Google Maps (quello salvato, o una ricerca del posto)
   const mappa=R.mappa||(R.posto||R.indirizzo?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([R.posto,R.indirizzo].filter(Boolean).join(", ")):"");
-  const link=mappa?` <a class="maps" href="${esc(mappa)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:"";
+  const link=mappa?` <a class="maps" href="${esc(mappa)}" target="_blank" rel="noopener">Google Maps ↗</a>`:"";
   const doveHtml=(R.posto?`<strong>${esc(R.posto.trim())}</strong>${link}`:link.trim())+(R.indirizzo?`<br>${esc(R.indirizzo.trim())}`:"");
   const blocchi=[["Quando",quando&&esc(quando)],["Ritrovo",R.ritrovo&&esc(R.ritrovo.trim())],["Dove",doveHtml],
     ["Accessibilità",R.accessibilita&&esc(R.accessibilita.trim())],["Altro da sapere",R.note&&esc(R.note.trim())],
     ["Spesa a testa",esc(String(R.quota||"").trim())],["Pasti",esc((R.pasti||[]).map(x=>String(x).trim()).filter(Boolean).join(", "))]].filter(x=>x[1]);   // vuoti: non compaiono
   $("i-info-t").textContent=R.titolo||"Informazioni sul ritiro";$("i-info-t").classList.toggle("tit",!!R.titolo);
+  const mc=mancaAl(R.dal);$("i-scena").innerHTML=paesaggio(stagione(R.dal))+(mc?`<span class="manca-al">${mc}</span>`:"");
   const arg=String(R.argomento||"").trim();$("i-info-arg").textContent=arg;$("i-info-arg").hidden=!arg;
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cerchio-codice-org");
-  const porta=cp?`<div class="porta-box"><h4>🎒 Materiale per il seminario</h4><p>${esc(cp)}</p></div>`
+  const porta=cp?`<div class="porta-box">${tegola("zaino","#7d5208")}<div><h4>Materiale per il seminario</h4><p>${esc(cp)}</p></div></div>`
     :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il seminario</h4><p>Ancora vuoto: scrivilo in <b>Organizzazione → Impostazioni del ritiro</b>, campo “Materiale per il seminario”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
-  $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib"><h4>${esc(k)}</h4><p>${v}</p></div>`).join("")
+  $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib">${tegola(...(SEGNO_INFO[k]||["foglia","#1f665c"]))}<div><h4>${esc(k)}</h4><p>${v}</p></div></div>`).join("")
     ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
 const linkMappa=(lat,lon)=>`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`;
@@ -2887,21 +2922,22 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
   ids.sort((a,b)=>String(info(b).dal||b).localeCompare(String(info(a).dal||a)));
   if(!ids.includes(RSEL))RSEL=ids[0]||"";   // all'inizio il più recente
   $("rp-scelta").innerHTML=ids.map(id=>{const I=info(id),m=I.dal?new Date(I.dal+"T12:00").toLocaleDateString("it-IT",{month:"short",year:"numeric"}):"";
-    return `<button type="button" data-rp="${esc(id)}" aria-pressed="${id===RSEL}"><b>${esc(I.titolo||"Ritiro")}</b><small>${esc(m)}</small></button>`}).join("");
+    return `<button type="button" data-rp="${esc(id)}" aria-pressed="${id===RSEL}"><span class="mini-s">${paesaggio(stagione(I.dal))}</span><b>${esc(I.titolo||"Ritiro")}</b><small>${esc(m)}</small></button>`}).join("");
   $("rp-scelta").hidden=ids.length<2;
   if(sc){const v=$("rc-rit").value||RSEL;$("rc-rit").innerHTML=Object.entries(CONT.ritiri||{}).sort((a,b)=>String(b[1].dal).localeCompare(String(a[1].dal))).map(([id,x])=>`<option value="${esc(id)}">${esc(x.titolo||id)}${x.dal?" · "+esc(dataCorta(x.dal)):""}</option>`).join("");$("rc-rit").value=v;if(!$("rc-rit").value&&$("rc-rit").options.length)$("rc-rit").selectedIndex=0}
   $("rc-dove").textContent=RSEL?(info(RSEL).titolo||"questo ritiro"):"";
   $("rc-lista").innerHTML=!RSEL?`<div class="vuoto">Qui arriveranno i ritiri passati, con la loro cartolina.</div>`:(()=>{const id=RSEL,r=R.find(x=>x.ritiro===id)||{},br=B.filter(x=>x.ritiro===id),I=info(id),tm=T.filter(x=>x.ritiro===id);
     const ct=["audio","video","scritto"].flatMap(t=>tipo(t)).filter(x=>x.ritiro===id&&!inArrivo(x)).sort((a,b)=>uscita(a).localeCompare(uscita(b)));
     const img=linkOk(r.link)&&/\.(jpe?g|png|webp|gif)(\?|$)|googleusercontent\.com/i.test(r.link),manca=t=>`<p class="hint" style="margin:4px 0 0">${t}</p>`;
-    return `<div class="rp-testa"><h3>${esc(I.titolo||"Ritiro")}</h3><p class="hint">${esc(quandoEDove(I.dal,I.al,I.posto||"")||"")}</p></div>
-    <div class="cartolina" id="ric-${esc(id)}"><div class="foto"${img?` style="background-image:url('${esc(r.link)}')"`:""}>${linkOk(r.link)&&!img?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Le foto ↗</a>`:""}</div>
+    const st=stagione(I.dal);
+    return `<div class="rp-testa"><div><h3>${esc(I.titolo||"Ritiro")}</h3><p class="hint">${esc(quandoEDove(I.dal,I.al,I.posto||"")||"")}</p></div></div>
+    <div class="cartolina" data-st="${st}" id="ric-${esc(id)}"><div class="foto"${img?` style="background-image:url('${esc(r.link)}')"`:""}>${img?"":paesaggio(st)}<span class="franco">${ico(st)}<small>${esc(String(I.dal||"").slice(0,4))}</small></span>${linkOk(r.link)&&!img?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Le foto ↗</a>`:""}</div>
       <div class="in">${r.titolo?`<p class="frase">«${esc(r.titolo)}»</p><p class="firma">Roberto</p>`:""}${r.testo?`<p class="riass">${esc(r.testo)}</p>`:""}${!r.titolo&&!r.testo?manca("Roberto non ha ancora scritto la frase e il riassunto di questo ritiro."):""}
-      <p class="mus">Le musiche del ritiro</p>${br.length?br.map(b=>`<div style="display:flex;align-items:center;gap:6px"><a class="brano" style="flex:1" href="${linkOk(b.link)?esc(b.link):"#"}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(b.titolo)}</span><span class="chi">${esc(b.testo)}</span></a>${sc?`<button class="togli" type="button" data-togli="${esc(b.id)}" style="float:none">✕</button>`:""}</div>`).join(""):manca("Nessuna musica segnata, per ora.")}
+      <p class="mus">${ico("brano")}Le musiche del ritiro</p>${br.length?br.map(b=>`<div style="display:flex;align-items:center;gap:6px"><a class="brano" style="flex:1" href="${linkOk(b.link)?esc(b.link):"#"}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(b.titolo)}</span><span class="chi">${esc(b.testo)}</span></a>${sc?`<button class="togli" type="button" data-togli="${esc(b.id)}" style="float:none">✕</button>`:""}</div>`).join(""):manca("Nessuna musica segnata, per ora.")}
       ${ct.length?`<p class="mus">Audio, video e scritti</p>`+ct.map(x=>`<p style="margin:8px 0 0"><span class="mini" data-fam="didattica">${ico(x.tipo)}</span> ${linkOk(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.titolo)} ↗</a>`:`<b>${esc(x.titolo)}</b>`}</p>`).join(""):""}
       <div class="tools" style="margin-top:16px"><button class="btn small" type="button" data-cartolina="${esc(id)}">↗ Condividi la cartolina</button>${sc&&r.id?`<button class="btn ghost small" type="button" data-modrc="${esc(id)}">Modifica frase e riassunto</button>`:""}</div></div></div>
     <div class="cont temi-box" data-fam="didattica">${kf("didattica","temi di un ritiro")}<h3>I temi trattati</h3>
-      ${tm.length?`<div class="temi">`+tm.map(t=>`<div class="tema">${sc?`<button class="togli" type="button" data-togli="${esc(t.id)}">✕</button>`:""}<b>${esc(t.titolo)}</b>${t.testo?`<p style="white-space:pre-line">${esc(t.testo)}</p>`:""}${linkOk(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Il materiale ↗</a></p>`:""}</div>`).join("")+`</div>`:manca("Nessun tema segnato, per ora.")}</div>`})();
+      ${tm.length?`<div class="temi">`+tm.map(t=>`<div class="tema">${ico("tema")}<div>${sc?`<button class="togli" type="button" data-togli="${esc(t.id)}">✕</button>`:""}<b>${esc(t.titolo)}</b>${t.testo?`<p style="white-space:pre-line">${esc(t.testo)}</p>`:""}${linkOk(t.link)?`<p><a href="${esc(t.link)}" target="_blank" rel="noopener">Il materiale ↗</a></p>`:""}</div></div>`).join("")+`</div>`:manca("Nessun tema segnato, per ora.")}</div>`})();
   // didattica: Meet, audio, video, scritti e i temi dei ritiri, tutti insieme
   const DID=["incontro","audio","video","scritto","tema"].flatMap(t=>tipo(t)).filter(x=>!FIL||x.tipo===FIL);
   if(!sc&&DID.some(x=>x.programmato&&!inArrivo(x)&&!x.link)&&!RILETTI){RILETTI=true;setTimeout(()=>caricaContenuti(true),0)}   // è appena uscito: ricarico per avere il link
@@ -3076,7 +3112,6 @@ let ultimoRitiri="i";
 $("sotto").addEventListener("click",e=>{const b=e.target.closest("[data-vai]");if(!b)return;let k=b.dataset.vai;
   if(k==="i")k=ultimoRitiri;if(k==="p"&&!passaggiAperti())k="i";
   $("tab-"+k).click()});
-["i","p","c","d"].forEach(k=>$("tab-"+k).addEventListener("click",()=>{if(!$("v-"+k).hidden)ultimoRitiri=k}));
 function aggiornaTesta(){const org=!!mem.get("cerchio-codice-org"),sci=!!sciamano();
   const nome=String((CAM&&CAM.persona&&CAM.persona.nome)||mioNome()||"").trim().split(/\s+/)[0];
   const h=new Date().getHours(),ciao=h<5?"Buonanotte":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera";
@@ -3115,10 +3150,49 @@ const SEGNI={
   numeri:'<path d="M4 20.500h16M6.500 17v-5M12 17V6M17.500 17V9.500"/>',
   delega:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.700 2.800-6 6.500-6 1.500 0 2.800.4 3.900 1M18 13.500v6M15 16.500h6"/>',
   occhio:'<path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'};
+Object.assign(SEGNI,{
+  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h2M14 14h2M8 17.200h2"/>',
+  orologio:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/>',
+  luogo:'<path d="M12 21.500c-4.500-5-7-8.300-7-11.800a7 7 0 0114 0c0 3.500-2.500 6.800-7 11.800z"/><circle cx="12" cy="9.700" r="2.500"/>',
+  sentiero:'<path d="M6 21c0-4 9-4.500 9-8.500S9 9 9 5.500C9 4 10 3 11 3M11 21c.5-3 9-4 9-9s-5.500-4.500-5.500-7c0-1 .5-2 1.500-2"/>',
+  foglia:'<path d="M5 19C5 10 10 5 19.500 4.500 19.500 14 14 19 5 19z"/><path d="M5 19l8.500-8.500"/>',
+  moneta:'<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.700a4.600 4.600 0 100 6.600M7.500 11h5.500M7.500 13.300h5"/>',
+  zaino:'<path d="M6 11a6 6 0 0112 0v9.500H6zM9.500 5.500V4a2.500 2.500 0 015 0v1.500M9 14.500h6v6M9 14.500v6M9.500 10.500h5"/>',
+  primavera:'<circle cx="12" cy="12" r="2.200"/><path d="M12 9.800c-3-2.500-2-6 0-6s3 3.500 0 6zM14.100 11.300c1.400-3.600 5-3.200 5.600-1.300s-2.300 3.800-5.600 1.300zM13.300 13.800c3.800.2 4.600 3.700 3 4.900s-4.600-.900-3-4.900zM10.700 13.800c1.600 4-1.400 6.100-3 4.900s-.8-4.700 3-4.900zM9.900 11.300c-3.300 2.500-6.200.6-5.600-1.300s4.200-2.300 5.600 1.300z"/>',
+  estate:'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
+  autunno:'<path d="M12 21v-8M12 16.500c-4 1-8-1-8.500-3.500l2-.5L4 8.500l3.500.5L8 7l2.500 2L12 3l1.500 6L16 7l.5 2 3.500-.5-1.500 4 2 .5c-.5 2.500-4.500 4.500-8.500 3.500z"/>',
+  inverno:'<path d="M12 2.500v19M3.800 7.300l16.400 9.400M20.200 7.300L3.800 16.700M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500M4 10.700l3.400-.900-.9-3.400M20 13.300l-3.400.9.9 3.400M20 10.700l-3.400-.900.9-3.400M4 13.300l3.400.9-.9 3.400"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SEGNI[k]||SEGNI.didattica}</svg>`;
 const segno=(t,f)=>`<span class="fi">${ico(SEGNI[t]&&f!=="meditazioni"&&f!=="messaggi"?t:f)}</span>`;
 const kf=(f,forma)=>`<span class="kf">${UNO[f]}${forma?` <i>· ${forma}</i>`:""}</span>`;
 const kfX=x=>kf(FAM_T[x.tipo],FORMA_T[x.tipo]);
+/* ---------- i paesaggi dei ritiri: disegnati qui, cambiano con la stagione delle date ---------- */
+const STAGIONI={primavera:{cielo:["#8fc7cf","#fbe3c4"],sole:"#fff3cf",monti:"#8db4a4",colle:"#6fa36a",prato:"#3f7d4a",chiome:["#e9a9b8","#8cbf6a","#5f9f57"],su:"petali"},
+  estate:{cielo:["#5fb0c4","#ffe2a0"],sole:"#fff0a8",monti:"#7fae9b",colle:"#7ba348",prato:"#3c6f3a",chiome:["#4f8f45","#6da84c","#3f7a43"],su:""},
+  autunno:{cielo:["#e58b4e","#fbd98e"],sole:"#fff0bd",monti:"#a8765c",colle:"#b8742f",prato:"#5d4a26",chiome:["#d2562b","#e59a2c","#b5402a"],su:"foglie"},
+  inverno:{cielo:["#27496b","#c7a9b5"],sole:"#fdf6e6",monti:"#7f94ac",colle:"#dfe8ee",prato:"#b9cad6",chiome:["#2f5a55","#3b6d63","#28504e"],su:"neve"}};
+const stagione=d=>{const m=Number(String(d||"").slice(5,7)),g=Number(String(d||"").slice(8,10)),n=m*100+g;return !m?"estate":n>=319&&n<621?"primavera":n>=621&&n<922?"estate":n>=922&&n<1221?"autunno":"inverno"};
+const FUOCO=`<svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="34" fill="#fff" opacity=".55"/>${[[50,24],[78,38],[80,68],[22,38],[20,68]].map(([x,y],i)=>`<circle cx="${x}" cy="${y-9}" r="5.500" fill="#6b4630"/><path d="M${x-11} ${y+9}c0-9 4-13 11-13s11 4 11 13z" fill="${["#305f6b","#c08a2c","#2f6b45","#8a4b2a","#6d3f55"][i]}"/>`).join("")}<path d="M50 38c2 9 12 13 12 23a12 12 0 01-24 0c0-6 3-9 6-12 0 5 1.500 6 3 6 1.500-5 0-11 3-17z" fill="#f08a24"/><path d="M50 54c1.500 4 6 6 6 11a6 6 0 01-12 0c0-4 4-6 6-11z" fill="#ffe08a"/><path d="M34 78l32-6M34 72l32 6" stroke="#5a3a24" stroke-width="5" stroke-linecap="round"/></svg>`;
+let nScena=0;
+function paesaggio(st){const S=STAGIONI[st],id="ps"+(++nScena),freddo=st==="inverno";
+  const albero=(x,y,h,c)=>freddo||c%3===2?`<path d="M${x} ${y-h}l${h*.24} ${h*.42}h-${h*.1}l${h*.2} ${h*.36}h-${h*.68}l${h*.2}-${h*.36}h-${h*.1}z" fill="${S.chiome[c%3]}"/><path d="M${x-1.5} ${y-h*.24}h3v${h*.24}h-3z" fill="#4a3524"/>`
+    :`<path d="M${x-1.8} ${y-h*.5}h3.600v${h*.5}h-3.600z" fill="#4a3524"/><ellipse cx="${x}" cy="${y-h*.66}" rx="${h*.27}" ry="${h*.35}" fill="${S.chiome[c%3]}"/><ellipse cx="${x-h*.08}" cy="${y-h*.74}" rx="${h*.13}" ry="${h*.18}" fill="#fff" opacity=".14"/>`;
+  const persona=(x,y,c)=>`<circle cx="${x}" cy="${y-15}" r="3.600" fill="#5b3a26"/><path d="M${x-7.500} ${y}c0-7 2.500-11 7.500-11s7.500 4 7.500 11z" fill="${c}"/>`;
+  const su=S.su?[[40,40],[92,74],[140,30],[196,62],[236,26],[352,92],[300,58],[372,40],[66,104],[166,96],[262,88]].map(([x,y],i)=>S.su==="neve"?`<circle cx="${x}" cy="${y}" r="${1.500+i%3*.7}" fill="#fff" opacity=".85"/>`
+    :`<path d="M${x} ${y}q5-5 9 0q-4 5-9 0z" transform="rotate(${i*47} ${x} ${y})" fill="${S.su==="foglie"?S.chiome[i%3]:"#f3bfcb"}"/>`).join(""):"";
+  return `<svg class="scena" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.cielo[0]}"/><stop offset=".8" stop-color="${S.cielo[1]}"/></linearGradient>
+    <radialGradient id="${id}f"><stop offset="0" stop-color="#ffcf5c" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf5c" stop-opacity="0"/></radialGradient></defs>
+    <path d="M0 0h400v200H0z" fill="url(#${id})"/><circle cx="312" cy="62" r="34" fill="${S.sole}" opacity=".35"/><circle cx="312" cy="62" r="22" fill="${S.sole}"/>
+    <path d="M0 128l46-38 30 22 52-52 44 44 34-24 56 46 40-30 48 36 50-28v96H0z" fill="${S.monti}"/>${freddo?`<path d="M128 60l-20 20 12-3 8 6 8-7 10 2zM302 96l-14 10 9-1 6 4 6-4 8 1z" fill="#fff"/>`:""}
+    <path d="M0 146c70-26 130-22 200-6s140 8 200-10v70H0z" fill="${S.colle}"/>
+    ${[[18,150,50,0],[48,146,62,1],[80,147,44,2],[108,143,56,0],[338,143,58,1],[366,141,46,2],[388,142,64,0],[310,146,40,2]].map(a=>albero(...a)).join("")}
+    <path d="M0 168c90-18 310-18 400 0v32H0z" fill="${S.prato}"/>
+    <ellipse cx="212" cy="176" rx="74" ry="34" fill="url(#${id}f)"/>${persona(160,178,"#8a4b2a")}${persona(180,170,"#2f6b45")}${persona(244,170,"#c08a2c")}${persona(264,178,"#6d3f55")}${persona(200,165,"#305f6b")}${persona(224,165,"#a5442c")}
+    <path d="M212 158c1.500 6 8 9 8 16a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 4 1-3 0-8 2-12z" fill="#f08a24"/><path d="M212 168c1 3 4 4.500 4 8a4 4 0 01-8 0c0-3 3-4 4-8z" fill="#ffe08a"/><path d="M200 184l24-4M200 180l24 4" stroke="#4a2f1d" stroke-width="3" stroke-linecap="round"/>${su}</svg>`}
+/* il segno e il colore di ogni riga delle informazioni */
+const SEGNO_INFO={Quando:["calendario","#2f6b45"],Ritrovo:["orologio","#a86a12"],Dove:["luogo","#a5442c"],"Accessibilità":["sentiero","#5d7326"],"Altro da sapere":["foglia","#1f665c"],"Spesa a testa":["moneta","#a86a12"],Pasti:["pentola","#a5442c"]};
+const tegola=(k,c)=>`<span class="teg" style="--t:${c}">${ico(k)}</span>`;
+function mancaAl(dal){const n=dal?Math.round((new Date(dal+"T12:00")-new Date(isoLoc(new Date()).slice(0,10)+"T12:00"))/864e5):-1;return n<0?"":n===0?"È oggi":n===1?"È domani":`Tra ${n} giorni`}
 /* un appuntamento: a quale famiglia appartiene e che forma ha */
 const tipoEv=e=>e.tipo==="meet"?"incontro":e.tipo==="contenuto"?e.x.tipo:e.tipo;
 const famEv=e=>FAM_T[tipoEv(e)];
@@ -3267,6 +3341,7 @@ function drawPresenza(){const b=$("i-presenza"),isc=iscritto(),aperto=!$("i-modu
   if(orgQui())b.innerHTML=`<div class="k">Iscrizioni</div><h3>Iscrivi una persona</h3><p>Per chi non usa l'app: la aggiungi tu.</p><button class="btn" type="button" data-pr>${aperto?"Chiudi il modulo":"Apri il modulo"}</button>`;
   else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>${conChiave()?"Hai confermato dal tuo profilo.":"I tuoi dati per i pasti sono salvati."}</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":conChiave()?"Cambia cosa condividi":"Modifica i tuoi dati"}</button>`;
   else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>${conChiave()?"Con un tocco, dal tuo profilo: scegli tu cosa condividere.":"Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti."}</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
+  if(!orgQui())b.insertAdjacentHTML("beforeend",FUOCO);b.classList.toggle("ci",!!isc&&!orgQui());
   const ok=passaggiAperti();$("i-voci").querySelector('[data-voce="p"]').classList.toggle("chiusa",!ok);
   $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Prima serve confermare la presenza"}
 window.drawPresenza=drawPresenza;
@@ -3818,6 +3893,7 @@ document.querySelectorAll("[data-ic]").forEach(e=>e.insertAdjacentHTML("afterbeg
 $("og-mappa").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(b)vaiFam(b.dataset.mp)});
 $("sotto").addEventListener("click",e=>{const b=e.target.closest("[data-vai]"),k=b&&b.dataset.vai;if(k==="i")paneRitiri("corso");else if(k==="o")paneTamtam("msg");else if(k==="m")paneDiario("dia")});
 document.body.dataset.o="msg";
+$("i-mazzo").innerHTML=["autunno","primavera"].map(s=>`<span>${paesaggio(s)}</span>`).join("");
 const tabFam=tab;tab=function(w){tabFam(w);if(w==="a")segnaVisti("didattica");if(w==="u"&&MODO==="st")paneDiario("prof")};
 }
 </script>
