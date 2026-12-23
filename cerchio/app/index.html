@@ -584,6 +584,16 @@ main.wrap>section{padding-top:14px}
 .temi-box{border-left:6px solid var(--f);border-radius:6px 14px 14px 6px}.temi .tema{border-left-color:var(--f)}
 /* filtri e scorciatoie */
 .filtri{margin:0 0 18px;gap:7px}.filtri .chip{border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:14.5px;font-weight:700;padding:7px 13px;cursor:pointer;color:inherit}.filtri .chip.verde{background:var(--board);border-color:var(--board);color:var(--chalk)}#dd-filtro .chip.verde{background:#2a5b7c;border-color:#2a5b7c}
+/* i tab in alto: salgono con la pagina e poi restano fermi in cima allo schermo */
+html{scroll-padding-top:70px}
+.seg,.filtri,#r-filtro{--lato:max(4vw,14px);position:sticky;top:0;z-index:20;background:var(--bg);margin-left:calc(-1*var(--lato));margin-right:calc(-1*var(--lato))}
+.seg{border-radius:0;margin-top:-8px;margin-bottom:10px;padding:12px calc(var(--lato) + 4px)}
+.seg::before{content:"";position:absolute;z-index:-1;inset:8px var(--lato);background:#e9e5da;border-radius:999px}
+.filtri,#r-filtro{margin-top:-8px;margin-bottom:10px;padding:8px var(--lato);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filtri::-webkit-scrollbar,#r-filtro::-webkit-scrollbar{display:none}
+.filtri .chip,#r-filtro .chip{flex:none}
+.filtri::after{content:"";position:sticky;right:calc(-1*var(--lato));flex:0 0 44px;margin-left:-44px;background:linear-gradient(to right,transparent,var(--bg) 85%);pointer-events:none}
+.filtri .chip:last-child{margin-right:38px}#ap-filtro .chip{padding-left:11px;padding-right:11px}
 .cf{border:0;font:inherit;font-size:14.5px;font-weight:800;padding:8px 14px;background:var(--ft);color:var(--f);cursor:pointer}
 .gf{margin:22px 0 8px;font-size:18px;color:var(--f)}.gf small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}.gf+.pb-scelte{margin:0}
 .voci .vi{font-size:26px;width:32px;color:var(--board);display:flex;justify-content:center}
@@ -2975,16 +2985,19 @@ var FIL="",RILETTI=false,RSEL="";
 const uscita=x=>String(x.quando||x.scritto||"");
 const inArrivo=x=>["audio","video","scritto"].includes(x.tipo)&&!!x.quando&&daIsoLocale(x.quando)>new Date();
 document.querySelectorAll("input[name=ct2-esce]").forEach(i=>i.addEventListener("change",()=>{$("ct2-quando").hidden=document.querySelector("input[name=ct2-esce]:checked").value!=="data"}));
-$("dd-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-fil]");if(b)filtraDid(b.dataset.fil)});
+$("dd-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-fil]");if(b){filtraDid(b.dataset.fil);daCapo("dd-filtro");chipInVista("dd-filtro",b)}});
 const ct2Pulisci=()=>{$("ct2-id").value="";$("ct2-h").textContent="Nuovo materiale didattico";$("ct2-ok").textContent="Pubblica in Didattica";$("ct2-annulla").hidden=true};
 $("ct2-ok").onclick=async()=>{const t=$("ct2-tipo").value,l=$("ct2-link").value.trim();if(t!=="scritto"&&!l)return oMsg("Serve il link dove si ascolta o si guarda.");
   const prog=document.querySelector("input[name=ct2-esce]:checked").value==="data",q=prog?$("ct2-quando").value:"";if(prog&&!q)return oMsg("Scegli il giorno e l'ora dell'uscita.");
   const ok=await pubblica({tipo:t,id:$("ct2-id").value,ritiro:$("ct2-rit").value,titolo:$("ct2-tit").value,testo:$("ct2-testo").value,link:l,quando:q},["ct2-tit","ct2-testo","ct2-link"],$("ct2-id").value?"Materiale aggiornato.":q?"Programmato in Didattica: esce "+quandoMedita(daIsoLocale(q))+".":"Pubblicato in Didattica.");if(ok){ct2Pulisci();$("ct2-quando").value="";document.querySelector("input[name=ct2-esce][value=ora]").checked=true;$("ct2-quando").hidden=true}};
 $("ct2-annulla").onclick=()=>{["ct2-tit","ct2-testo","ct2-link"].forEach(k=>$(k).value="");ct2Pulisci()};
 /* dentro il Tamtam: messaggi, meditazioni, gruppi */
-function paneTamtam(k){$("v-o").dataset.pane=document.body.dataset.o=k;document.querySelectorAll("#o-seg [data-opane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.opane===k)));if(k!=="gr")segnaVisti(k==="med"?"meditazioni":"messaggi");scrollTo(0,0)}
+// cambiando tab la pagina riparte dall'alto; se i tab erano già fermi in cima restano lì, senza saltare via da sotto il dito
+function daCapo(id){const e=$(id);e.style.position="static";const y=e.getBoundingClientRect().top+scrollY;e.style.position="";scrollTo(0,Math.min(scrollY,y))}
+const chipInVista=(id,b)=>{const c=$(id);if(b)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"smooth"})};
+function paneTamtam(k){$("v-o").dataset.pane=document.body.dataset.o=k;document.querySelectorAll("#o-seg [data-opane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.opane===k)));if(k!=="gr")segnaVisti(k==="med"?"meditazioni":"messaggi");daCapo("o-seg")}
 $("o-seg").addEventListener("click",e=>{const b=e.target.closest("[data-opane]");if(b)paneTamtam(b.dataset.opane)});
-function paneDiario(k){$("m-dia").hidden=k!=="dia";$("m-prof").hidden=k!=="prof";document.querySelectorAll("#m-seg [data-mpane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mpane===k)));scrollTo(0,0)}
+function paneDiario(k){$("m-dia").hidden=k!=="dia";$("m-prof").hidden=k!=="prof";document.querySelectorAll("#m-seg [data-mpane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mpane===k)));daCapo("m-seg")}
 $("m-seg").addEventListener("click",e=>{const b=e.target.closest("[data-mpane]");if(b)paneDiario(b.dataset.mpane)});
 function filtraDid(k){FIL=k;document.querySelectorAll("#dd-filtro [data-fil]").forEach(x=>x.className="chip"+(x.dataset.fil===k?" verde":""));drawContenuti()}
 /* da qualunque pagina, al posto suo: ogni cosa ha una casa sola */
@@ -3030,7 +3043,7 @@ const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],
     $("dt-h").textContent="Modifica l'incontro";$("dt-ok").textContent="Salva le modifiche";$("dt-annulla").hidden=false;$("dt-scrivi").scrollIntoView({behavior:"smooth"})}};
 $("v-o").addEventListener("click",clickContenuti);$("v-a").addEventListener("click",clickContenuti);$("i-passati").addEventListener("click",clickContenuti);
 /* Ritiri: in corso / passati / didattica, senza altre voci nella barra in basso */
-function paneRitiri(k){$("v-i").dataset.pane=k;document.querySelectorAll("#i-seg [data-pane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.pane===k)));if(k!=="corso")caricaContenuti();scrollTo(0,0)}
+function paneRitiri(k){$("v-i").dataset.pane=k;document.querySelectorAll("#i-seg [data-pane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.pane===k)));if(k!=="corso")caricaContenuti();daCapo("i-seg")}
 $("i-seg").addEventListener("click",e=>{const b=e.target.closest("[data-pane]");if(b)paneRitiri(b.dataset.pane)});
 /* la meditazione a schermo pieno: il cerchio che respira, il tempo, la guida; alla fine "come ti senti?" */
 let meT=0,meX=null;
@@ -3731,7 +3744,7 @@ function drawArch(){if(!CONT)return;const q=$("ap-cerca").value.trim().toLowerCa
     return `<div class="cont pubb" data-fam="${f}">${segno(x.tipo==="ritiro"?"ritiri":x.tipo,f)}<div class="in">${kfX(x)}<h4>${esc(x.titolo||UNO[f])}</h4>${qb?`<div class="quando" style="margin:0">${esc(qb)}${inArrivo(x)?" · <b>programmato</b>":""}</div>`:""}${x.testo?`<p>${esc(x.testo)}</p>`:""}
     <div class="tools"><button type="button" data-mod="${esc(x.id)}">Modifica</button>${["messaggio","audio","video","scritto","incontro"].includes(x.tipo)?`<button type="button" data-wa="${esc(x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(x.id)}">Togli</button></div></div></div>`}).join("")
     :`<div class="vuoto">${q?"Niente che corrisponda alla ricerca.":"Ancora niente qui."}</div>`}
-$("ap-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-af]");if(b)filtraArch(b.dataset.af)});
+$("ap-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-af]");if(b){filtraArch(b.dataset.af);daCapo("ap-filtro");chipInVista("ap-filtro",b)}});
 $("q-numeri").addEventListener("click",e=>{const b=e.target.closest("[data-af2]");if(b)filtraArch(b.dataset.af2)});
 $("ap-cerca").addEventListener("input",drawArch);
 $("ap-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-af]");if(!b)return;AFIL=b.dataset.af;document.querySelectorAll("#ap-filtro [data-af]").forEach(x=>x.className="chip"+(x===b?" verde":""));drawArch()});
