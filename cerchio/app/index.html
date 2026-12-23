@@ -324,8 +324,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -576,6 +576,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   </form>
   <div class="g-or">prima volta?</div>
   <button class="btn ghost largo" type="button" id="a-crea">Crea il tuo account</button>
+  <div class="g-link" data-inst-w hidden><button type="button" class="link" data-inst>📲 Installa l'app</button></div>
   <form id="a-nuovo" class="list g-card" novalidate hidden>
     <h3 id="a-n-t">Crea il tuo account</h3>
     <div id="a-n-1"><p class="hint" id="a-n-spiega">Scrivi la tua email: ti mandiamo un codice di 6 cifre per essere sicuri che sia tua.</p>
@@ -626,7 +627,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <div class="vuoto" id="chiusa" hidden style="margin-top:20px">Per ora la pagina è chiusa: chi organizza la riaprirà presto.</div>
 <div class="vecchio" id="vecchio" hidden role="alert"><strong>Il codice del foglio Google non è aggiornato.</strong> Alcune funzioni nuove potrebbero non salvarsi. Apri il foglio → Estensioni → Apps Script, incolla il nuovo codice da <a href="https://raw.githubusercontent.com/ElioFenoglio/pagine/main/cerchio/codice/Code.gs" target="_blank" rel="noopener">questo indirizzo</a>, salva, poi Esegui il deployment → Gestisci deployment → matita → Versione: <b>Nuova versione</b>.</div>
 <div class="demo" id="demo" hidden>Modalità prova: la pagina non è ancora collegata al foglio Google, mostra dati di esempio e non salva nulla.</div>
-<div class="installa" id="installa" hidden><img src="icona-192.png" alt=""><p id="installa-t">Tieni il Tamtam sul telefono come un'app: si apre con un tocco dalla schermata Home.</p><button class="btn" type="button" id="installa-b">Installa</button><button class="x" type="button" id="installa-x" aria-label="Non ora">×</button></div>
+<div class="installa" id="installa" hidden><img src="icona-192.png" alt=""><p id="installa-t">Metti il Tamtam sulla schermata Home</p><button class="btn" type="button" id="installa-b">Installa</button><button class="x" type="button" id="installa-x" aria-label="Non ora">×</button></div>
 
 <div class="avviso-app" id="avviso-app" role="status" hidden><span id="avviso-app-t"></span><button type="button" id="avviso-app-x" aria-label="Chiudi">✕</button></div>
 <section id="v-g" role="tabpanel" aria-labelledby="tab-g" hidden>
@@ -946,7 +947,7 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 <h2>Il tuo diario</h2>
 <div class="ocard"><div class="k">Il tuo profilo</div><h3 id="u-chi"></h3><p class="hint" id="u-mail"></p><div class="chips" id="u-ruoli"></div></div>
 <div class="tools" style="margin:-4px 0 16px"><button class="btn ghost" type="button" id="m-esci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Esci</button></div>
-<div class="voci" id="m-voci"><button type="button" id="m-profilo"><span class="vi">🌿</span><span><b>I miei dati</b><small>Contatti, come mangi, salute, password, privacy</small></span><i>›</i></button></div>
+<div class="voci" id="m-voci"><button type="button" id="m-profilo"><span class="vi">🌿</span><span><b>I miei dati</b><small>Contatti, come mangi, salute, password, privacy</small></span><i>›</i></button><button type="button" data-inst data-inst-w hidden><span class="vi">📲</span><span><b>Installa l'app</b><small>Si apre con un tocco, come le altre app</small></span><i>›</i></button></div>
 <div class="sz" data-sz="I miei ritiri">
   <h2>Il mio cammino</h2>
   <div id="cam-fuori"><p class="lead">Qui trovi i ritiri a cui hai partecipato. Per vederli entra con la tua email: ti mandiamo un codice e da quel momento questo telefono ti riconosce.</p>
@@ -1237,7 +1238,8 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <div class="ocard"><div class="k">Sei entrato come</div><h3 id="pr-chi"></h3><p class="hint" id="pr-mail" style="margin:0"></p></div>
   <div class="voci">
     <button type="button" data-prv="st"><span class="vi">👁️</span><span><b>Vedi l'app come gli studenti</b><small>Quella che vedono i partecipanti. Per tornare qui tocca il tuo ruolo in alto.</small></span><i>›</i></button>
-    <button type="button" data-prv="dati"><span class="vi">🌿</span><span><b>I miei dati</b><small>Nome, contatti, password, notifiche, sblocco con impronta. Salute facoltativa.</small></span><i>›</i></button></div>
+    <button type="button" data-prv="dati"><span class="vi">🌿</span><span><b>I miei dati</b><small>Nome, contatti, password, notifiche, sblocco con impronta. Salute facoltativa.</small></span><i>›</i></button>
+    <button type="button" data-inst data-inst-w hidden><span class="vi">📲</span><span><b>Installa l'app</b><small>Si apre con un tocco, come le altre app</small></span><i>›</i></button></div>
   <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
 </section>
 </main>
@@ -1296,6 +1298,10 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
   <label class="opt"><input type="checkbox" id="del-si"><span id="del-si-t"></span></label>
   <div class="msg" id="del-msg" role="status"></div>
   <div class="tools" style="margin:16px 0 0"><button class="btn" type="button" id="del-ok" disabled>Abilita</button><button class="btn ghost" type="button" id="del-no">Annulla</button></div>
+</div></dialog>
+<dialog id="inst-dlg" aria-labelledby="inst-t"><div class="ir-in priv-testo">
+  <h2 id="inst-t">Installa l'app</h2><div id="inst-come"></div>
+  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="inst-ok">Ho capito</button></div>
 </div></dialog>
 <dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="isc-ok-t">Congratulazioni! 🎉</h2>
@@ -2726,15 +2732,28 @@ async function drawCammino(forza){const dentro=conChiave();$("cam-fuori").hidden
 let installEvt=null;
 const installata=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const suIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function mostraInstalla(){const b=$("installa");if(!b)return;
-  if(installata()||mem.get("cerchio-no-installa")||!$("gate").hidden){b.hidden=true;return}
-  if(installEvt){$("installa-b").hidden=false;$("installa-t").textContent="Tieni il Tamtam sul telefono come un'app: si apre con un tocco dalla schermata Home.";b.hidden=false}
-  else if(suIOS){$("installa-b").hidden=true;$("installa-t").innerHTML="Per averlo come app: tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.";b.hidden=false}
-  else b.hidden=true}
+const suAndroid=/android/i.test(navigator.userAgent);
+/* Il pulsante c'è sempre, finché l'app non è aperta come app. Se il browser offre l'installazione parte quella;
+   altrimenti (già installata, visita appena cominciata, browser che non la offre) si spiega come farla dal menu. */
+function mostraInstalla(){const b=$("installa"),si=!installata();if(!b)return;
+  document.querySelectorAll("[data-inst-w]").forEach(x=>x.hidden=!si);
+  b.hidden=!si||!!mem.get("cerchio-no-installa2")||!$("gate").hidden;
+  $("installa-t").textContent=suIOS||suAndroid?"Metti il Tamtam sulla schermata Home":"Metti il Tamtam tra le app del computer"}
+function comeInstallare(){const ua=navigator.userAgent,L=x=>"<ol style=\"margin:0 0 12px;padding-left:22px\"><li style=\"margin-bottom:8px\">"+x.join("</li><li style=\"margin-bottom:8px\">")+"</li></ol>",
+  gia="<p class=\"hint\">Se è già installata, il browser non propone di farlo di nuovo: cerca l'icona del tamburo, «Tamtam», tra le tue app.</p>";
+  if(suIOS)return L(["Apri questa pagina con <b>Safari</b>.","Tocca <b>Condividi</b>, il quadrato con la freccia in su.","Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>."]);
+  if(suAndroid)return L(["Se hai aperto la pagina da un'altra app, per esempio da un messaggio, tocca prima i tre puntini <b>⋮</b> e <b>Apri in Chrome</b>.","In Chrome tocca i tre puntini <b>⋮</b> in alto a destra.","<b>Scorri il menu verso il basso</b>, sotto «Traduci»: la voce non si vede subito.","Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>), poi <b>Installa</b>."])+"<div style=\"margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(26,45,35,.07)\"><b>La voce non c'è proprio?</b> Chrome la toglie, su tutti i siti, quando non riesce a mettere icone sulla schermata Home del telefono. Prova così, un passo alla volta:"+L(["Riavvia il telefono e riapri questa pagina in Chrome.","Se manca ancora, cerca «app Home» o «app predefinite» nelle Impostazioni del telefono, controlla che sia scelta la schermata Home del telefono, poi riavvia.","Aggiorna Chrome dal Play Store."])+"</div>"+gia;
+  if(/edg\//i.test(ua))return L(["Apri il menu <b>⋯</b> in alto a destra.","Scegli <b>App</b> (a volte è dentro «Altri strumenti»), poi <b>Installa questo sito come app</b>."])+gia;
+  if(/chrome\//i.test(ua))return L(["Guarda a destra nella barra dell'indirizzo: se c'è l'icona di uno schermo con una freccia, cliccala e scegli <b>Installa</b>.","Se non c'è, apri il menu <b>⋮</b> in alto a destra, poi <b>Trasmetti, salva e condividi</b> → <b>Installa pagina come app</b>."])+gia;
+  return "<p>Questo browser potrebbe non permettere di installare le app. Apri questa pagina con Chrome o Edge e tocca di nuovo «Installa l'app».</p>"}
+async function installa(){if(installEvt){const e=installEvt;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}mostraInstalla();return}
+  $("inst-come").innerHTML=comeInstallare();const d=$("inst-dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+$("inst-ok").onclick=()=>$("inst-dlg").close();
+document.querySelectorAll("[data-inst]").forEach(b=>b.addEventListener("click",installa));
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;mostraInstalla()});
 addEventListener("appinstalled",()=>{installEvt=null;mostraInstalla()});
-$("installa-b").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;mostraInstalla()};
-$("installa-x").onclick=()=>{mem.set("cerchio-no-installa","1");mostraInstalla()};
+$("installa-b").onclick=installa;
+$("installa-x").onclick=()=>{mem.set("cerchio-no-installa2","1");mostraInstalla()};
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
   const giaControllata=!!navigator.serviceWorker.controller;let ricaricata=false;
   // quando arriva una versione nuova dell'app, la pagina si ricarica da sola (una volta)
@@ -3648,7 +3667,7 @@ function ntImpedimento(){
 function drawNt(){if(!$("nt-box"))return;const no=ntImpedimento(),on=ntAccese&&!no;
   $("nt-stato").textContent=no||(on?(API_URL?"Attive su questo telefono.":"Attive su questo telefono, per prova. Gli avvisi veri arriveranno quando l'app sarà collegata al foglio."):"Spente. Scegli che cosa vuoi ricevere e attivale.");
   $("nt-cose").hidden=!!no;$("nt-on").hidden=!!no||on;$("nt-prova").hidden=$("nt-off").hidden=!on;
-  $("og-nt").hidden=on||!!mem.get("cerchio-nt-no")||!conChiave()||!!no&&!(suIOS&&!installata())||suIOS&&!installata()&&!!mem.get("cerchio-no-installa");
+  $("og-nt").hidden=on||!!mem.get("cerchio-nt-no")||!conChiave()||!!no&&!(suIOS&&!installata())||suIOS&&!installata()&&!!mem.get("cerchio-no-installa2");
   const s=NT_SIS,q=$("q-nt");q.hidden=!s;
   if(s)q.innerHTML=`<div class="k">Notifiche</div><h3>${s.ok?"Pronte ✓":"Non ancora pronte"}</h3><p style="margin:4px 0 12px">${s.ok?(s.demo?"Con l'app collegata al foglio si predispongono da sole la prima volta che entri. ":s.telefoni===1?"Una persona le ha attivate. ":s.telefoni?`${s.telefoni} persone le hanno attivate. `:"Nessuno le ha ancora attivate. ")+"Quando pubblichi qualcosa, chi le ha attive riceve un avviso.":esc(s.errore||"Il foglio non ha risposto. Riapri l'app tra poco.")}${s.ok&&s.giro===false?" <b>I promemoria automatici sono spenti:</b> nel foglio Google scegli Tamtam → Prepara il foglio.":""}</p><div class="tools" style="margin:0">${on?'<button class="btn ghost small" type="button" data-nt="prova">Mandami una prova</button>':'<button class="btn small" type="button" data-nt="attiva">Attivale sul tuo telefono</button>'}</div>`}
 async function ntIscrivi(){const reg=await ntReg();let sub=await reg.pushManager.getSubscription();

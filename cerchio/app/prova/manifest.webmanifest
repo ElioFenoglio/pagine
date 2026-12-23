@@ -1,9 +1,9 @@
 {
-  "name": "Il Tamtam dei ritiri",
-  "short_name": "Tamtam",
+  "name": "Il Tamtam dei ritiri (prova)",
+  "short_name": "Tamtam prova",
   "description": "Ritiri, iscrizioni, passaggi e il tuo cammino nel Tamtam.",
   "lang": "it",
-  "id": "./",
+  "id": "/pagine/cerchio/app/prova/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

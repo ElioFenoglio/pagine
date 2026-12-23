@@ -3,7 +3,7 @@
   "short_name": "Tamtam",
   "description": "Ritiri, iscrizioni, passaggi e il tuo cammino nel Tamtam.",
   "lang": "it",
-  "id": "./",
+  "id": "/pagine/cerchio/app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
