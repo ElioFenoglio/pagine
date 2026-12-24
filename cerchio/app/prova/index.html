@@ -557,6 +557,9 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 .kf{display:block;color:var(--f);font-size:13.5px;font-weight:800;line-height:1.3}.kf i{font-style:normal;font-weight:600}
 /* la testata dice in che famiglia si è */
 header{border-bottom:5px solid var(--sez,#4f8a63)}
+/* la testata dice con che ruolo si usa l'app: verde a sinistra, poi il colore del ruolo (gli stessi del filmato); studenti tutta verde */
+body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
+body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 body[data-g=ritiri]{--sez:#2f6b45}body[data-g=ascolta]{--sez:#2a5b7c}body[data-g=cerchio]{--sez:#9c4527}body[data-g=cerchio][data-o=med]{--sez:#6a4a85}body[data-g=cerchio][data-o=gr]{--sez:#4c5a54}body[data-g=diario]{--sez:#a37a1f}
 body:not(.admin)[data-g=ritiri] nav.sotto button[aria-current=true],body[data-g=ascolta] nav.sotto button[aria-current=true],body[data-g=cerchio] nav.sotto button[aria-current=true]{color:var(--sez)!important}
 .sotto [data-ic]{font-size:24px}
@@ -1092,6 +1095,10 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .mini{color:var(--f-t)}
 :where(html[data-tema=scuro]) .kf{color:var(--f-t)}
 :where(html[data-tema=scuro]) header{border-bottom:5px solid var(--sez,#4f8a63)}
+:where(html[data-tema=scuro]) body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}
+:where(html[data-tema=scuro]) body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
+:where(html[data-tema=scuro]) body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}
+:where(html[data-tema=scuro]) body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 :where(html[data-tema=scuro]) body[data-g=ritiri]{--sez-b:#2f6b45;--sez-t:#8cca9f;--sez-l:#5a966d}
 :where(html[data-tema=scuro]) body[data-g=ascolta]{--sez-b:#2a5b7c;--sez-t:#8fc2e8;--sez-l:#5b8cb0}
 :where(html[data-tema=scuro]) body[data-g=cerchio]{--sez-b:#9c4527;--sez-t:#f79a7c;--sez-l:#b97058}
@@ -2420,8 +2427,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.12.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=43;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.12.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=44;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -4684,7 +4691,8 @@ function controllaPannello(){if(!$("gate").hidden||AREA!==null)return;const k=Ob
 // l'intestazione: il ruolo in uso, toccandolo si cambia
 const aggT=aggiornaTesta;
 aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;if(!M.includes(MODO))MODO=M.includes(mem.get("cerchio-modo"))?mem.get("cerchio-modo"):M[0];
-  r.textContent=NOME_MODO()[MODO]+(M.length>1?" ▾":"");r.classList.remove("org");r.setAttribute("role",M.length>1?"button":"note");r.tabIndex=M.length>1?0:-1;
+  const org=o&&!sciamano(),dentro=$("gate").hidden;document.body.dataset.ruolo=!dentro?"st":MODO==="sc"&&sciamano()?"sc":org||MODO==="sc"?"org":"st";
+  r.textContent=(org?"Organizzatore":NOME_MODO()[MODO])+(M.length>1?" ▾":"");r.classList.remove("org");r.setAttribute("role",M.length>1?"button":"note");r.tabIndex=M.length>1?0:-1;
   $("sotto").querySelector('[data-vai="r"]').hidden=!(puoOrg()&&!sciamano());document.body.classList.toggle("admin",o);
   $("vista-st").hidden=!(MODO==="st"&&M.length>1&&$("gate").hidden&&!o);if(MODO==="sc")$("saluto").textContent=$("saluto").textContent.split(",")[0]+", Roberto".replace("Roberto",sciamano()?"Roberto":(String($("saluto").textContent.split(", ")[1]||"")||""))};
 (function(){const m=document.createElement("div");m.className="modi";m.id="modi";m.hidden=true;document.body.appendChild(m);
@@ -4838,7 +4846,7 @@ drawContenuti=function(){dcSc();if(!CONT)return;if(MODO==="sc"){if(!$("v-q").hid
 // all'apertura: la vista del proprio ruolo
 const s2Sc=start2;
 start2=async function(){MODO=modoIniziale(false);applicaModo();const r=await s2Sc.apply(this,arguments);applicaModo();controllaPannello();return r};
-const esciSc=esci;esci=function(){chiudiArea();RUO={};ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo="st";return esciSc.apply(this,arguments)};
+const esciSc=esci;esci=function(){chiudiArea();RUO={};ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
