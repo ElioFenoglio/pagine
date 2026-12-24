@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.13.0] - 2026-12-24
+### Novità
+- GESTIONE: Nelle opzioni si sceglie il colore del ruolo in alto: sfumato, pieno o solo verde
+
 ## [1.12.3] - 2026-12-24
 ### Novità
 - GESTIONE: La testata sfuma nel colore del ruolo: terracotta per lo sciamano, blu per chi organizza

@@ -559,6 +559,8 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 header{border-bottom:5px solid var(--sez,#4f8a63)}
 /* la testata dice con che ruolo si usa l'app: verde a sinistra, poi il colore del ruolo (gli stessi del filmato); studenti tutta verde */
 body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
+body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}
+.tz-s{display:block;width:58px;max-width:90%;height:22px;border-radius:7px;margin:3px auto 5px;--ru:#863d1f}[data-blu] .tz-s{--ru:#1b6074}.tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}.tz-s.pieno{background:var(--ru)}.tz-s.verde{background:#1a2d23}
 body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 body[data-g=ritiri]{--sez:#2f6b45}body[data-g=ascolta]{--sez:#2a5b7c}body[data-g=cerchio]{--sez:#9c4527}body[data-g=cerchio][data-o=med]{--sez:#6a4a85}body[data-g=cerchio][data-o=gr]{--sez:#4c5a54}body[data-g=diario]{--sez:#a37a1f}
 body:not(.admin)[data-g=ritiri] nav.sotto button[aria-current=true],body[data-g=ascolta] nav.sotto button[aria-current=true],body[data-g=cerchio] nav.sotto button[aria-current=true]{color:var(--sez)!important}
@@ -604,7 +606,7 @@ main.wrap>section{padding-top:14px}
 .ingr{flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;border-radius:50%;background:none;color:#d9e8d2;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ingr svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tema-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:10px 0 0}.tema-sc legend{font-weight:800;margin-bottom:8px;padding:0}
-.tema-sc label{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;font-size:15px}
+.tema-sc label{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;font-size:15px}
 .tema-sc input{position:absolute;opacity:0;width:1px;height:1px}.tema-sc label:has(input:checked){border-color:#2f6b45;box-shadow:inset 0 0 0 1px #2f6b45;background:#e6f0e8}.tema-sc label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
 /* dimensione del testo: si ingrandisce la pagina (non la testata, che deve lasciare spazio); le barre ferme in cima tengono conto dell'ingrandimento */
 main,dialog>.ir-in{zoom:var(--tz,1)}.priv-testo{max-height:calc(80vh/var(--tz,1))!important}
@@ -1097,6 +1099,13 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) header{border-bottom:5px solid var(--sez,#4f8a63)}
 :where(html[data-tema=scuro]) body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}
 :where(html[data-tema=scuro]) body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
+:where(html[data-tema=scuro]) body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}
+:where(html[data-tema=scuro]) body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}
+:where(html[data-tema=scuro]) .tz-s{--ru-b:#863d1f;--ru-t:#f8a484;--ru-l:#b97155}
+:where(html[data-tema=scuro]) [data-blu] .tz-s{--ru-b:#1b6074;--ru-t:#85c6dd;--ru-l:#5090a6}
+:where(html[data-tema=scuro]) .tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}
+:where(html[data-tema=scuro]) .tz-s.pieno{background:var(--ru)}
+:where(html[data-tema=scuro]) .tz-s.verde{background:#1a2d23}
 :where(html[data-tema=scuro]) body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}
 :where(html[data-tema=scuro]) body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 :where(html[data-tema=scuro]) body[data-g=ritiri]{--sez-b:#2f6b45;--sez-t:#8cca9f;--sez-l:#5a966d}
@@ -2081,6 +2090,10 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <label><input type="radio" name="testo" value="normale"><b aria-hidden="true">A</b>Normale</label>
     <label><input type="radio" name="testo" value="grande"><b aria-hidden="true">A</b>Grande</label>
     <label><input type="radio" name="testo" value="molto"><b aria-hidden="true">A</b>Molto grande</label></fieldset>
+  <fieldset class="tema-sc" id="opz-ruolo" style="margin-top:18px" hidden><legend>Colore del ruolo in alto</legend>
+    <label><input type="radio" name="testata" value="sfuma"><i class="tz-s sfuma" aria-hidden="true"></i>Sfumato</label>
+    <label><input type="radio" name="testata" value="pieno"><i class="tz-s pieno" aria-hidden="true"></i>Pieno</label>
+    <label><input type="radio" name="testata" value="verde"><i class="tz-s verde" aria-hidden="true"></i>Solo verde</label></fieldset>
   <p class="hint" style="margin:10px 0 16px">«Sistema» segue l'impostazione del tuo dispositivo. Queste scelte valgono solo qui.</p>
   <details class="opz-v" id="opz-nt"><summary><span class="vi" data-ic="campana"></span><span>Notifiche<small id="opz-nt-s"></small></span><i>›</i></summary><div>
     <p id="nt-stato" style="margin:0 0 10px"></p>
@@ -2427,8 +2440,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.12.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=44;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.13.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=45;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3603,9 +3616,12 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 /* ======================= Opzioni ======================= */
 /** voce: "opz-nt" o "opz-bio" per aprirne subito una. Senza account restano aspetto, testo e aiuto. */
 function apriOpzioni(voce){const t=applicaTema(),g=applicaTesto(),io=conChiave();document.querySelectorAll("input[name=tema]").forEach(i=>i.checked=i.value===t);document.querySelectorAll("input[name=testo]").forEach(i=>i.checked=i.value===g);
-  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;["nt-msg","bio-msg"].forEach(k=>$(k).className="msg");
+  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;$("opz-ruolo").hidden=!io||!(sciamano()||puoOrg()||pubblicaLui());$("opz-ruolo").toggleAttribute("data-blu",!sciamano());document.querySelectorAll("input[name=testata]").forEach(i=>i.checked=i.value===testataScelta());["nt-msg","bio-msg"].forEach(k=>$(k).className="msg");
   document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio();cantInvito()}const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-dlg").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
 $("ingr").onclick=()=>apriOpzioni();document.addEventListener("click",e=>{if(e.target.closest("[data-opz]"))apriOpzioni()});
+/** Il colore del ruolo nella testata: "sfuma" (di base), "pieno" o "verde". Lo sceglie, sul suo dispositivo, chi ha un ruolo oltre a quello di studente. */
+function testataScelta(){let v="";try{v=localStorage.getItem("app-testata")||""}catch(x){}return ["pieno","verde"].includes(v)?v:"sfuma"}
+$("opz-ruolo").addEventListener("change",e=>{try{localStorage.setItem("app-testata",e.target.value)}catch(x){}aggiornaTesta()});
 $("opz-testo").addEventListener("change",e=>{try{localStorage.setItem("app-testo",e.target.value)}catch(x){}applicaTesto()});
 $("opz-priv").onclick=()=>apriInformativa();
 /* ---------- il cantiere dell'app: idee e problemi delle persone, votazioni, risposte di Roberto ---------- */
@@ -4691,7 +4707,7 @@ function controllaPannello(){if(!$("gate").hidden||AREA!==null)return;const k=Ob
 // l'intestazione: il ruolo in uso, toccandolo si cambia
 const aggT=aggiornaTesta;
 aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;if(!M.includes(MODO))MODO=M.includes(mem.get("cerchio-modo"))?mem.get("cerchio-modo"):M[0];
-  const org=o&&!sciamano(),dentro=$("gate").hidden;document.body.dataset.ruolo=!dentro?"st":MODO==="sc"&&sciamano()?"sc":org||MODO==="sc"?"org":"st";
+  const org=o&&!sciamano(),dentro=$("gate").hidden;const te=testataScelta();document.body.dataset.testata=te;document.body.dataset.ruolo=!dentro||te==="verde"?"st":MODO==="sc"&&sciamano()?"sc":org||MODO==="sc"?"org":"st";
   r.textContent=(org?"Organizzatore":NOME_MODO()[MODO])+(M.length>1?" ▾":"");r.classList.remove("org");r.setAttribute("role",M.length>1?"button":"note");r.tabIndex=M.length>1?0:-1;
   $("sotto").querySelector('[data-vai="r"]').hidden=!(puoOrg()&&!sciamano());document.body.classList.toggle("admin",o);
   $("vista-st").hidden=!(MODO==="st"&&M.length>1&&$("gate").hidden&&!o);if(MODO==="sc")$("saluto").textContent=$("saluto").textContent.split(",")[0]+", Roberto".replace("Roberto",sciamano()?"Roberto":(String($("saluto").textContent.split(", ")[1]||"")||""))};
