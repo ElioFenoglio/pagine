@@ -414,6 +414,7 @@ main.wrap{padding-top:16px}
 .sotto{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .sotto[hidden]{display:none}
 .sotto button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:#8a948f;padding:4px 0;cursor:pointer;max-width:110px}
+body[data-area] .a-chi-partecipa,body:not([data-area]) .a-chi-organizza,body:not([data-area]) #c-piatti{display:none}#c-piatti .k{display:none}#chi .chips+.count{margin-top:10px}
 .sotto button[hidden]{display:none}.sotto button{position:relative}.sotto .quanti{position:absolute;top:-1px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b3401e;color:#fff;font:800 11.5px/18px inherit;font-family:inherit;font-style:normal;text-align:center}.og-n{font-weight:800;color:#863d1f;margin:4px 0 0}
 .sotto button[aria-current=true]{color:var(--board)}.sotto button.adm{color:#b3261e}
 .sotto svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -1596,6 +1597,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <section id="v-c" role="tabpanel" aria-labelledby="tab-c" hidden>
 <div class="sh pag" style="--t:#a5442c"><span class="teg" data-ic="pentola"></span><div><p class="gt">Cambusa</p><p>I pasti, il menu e cosa portare.</p></div></div>
   <h2>La cambusa</h2>
+  <div id="c-piatti"></div>
 <div class="sz" data-sz="Pasti">
   <p class="lead" id="tot"></p>
   <div class="meal" id="chi"></div>
@@ -1606,7 +1608,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <div class="ocard" id="c-chiuso"><div class="k">Cambusa</div><h3>Prima conferma la tua presenza</h3><p>Il menu lo vedi già. Per proporre un piatto e segnarti per portare qualcosa serve aver confermato la presenza al ritiro.</p><div class="tools" style="margin:10px 0 0"><button class="btn verde" type="button" id="c-conferma">Conferma la presenza</button></div></div>
   <div class="msg" id="c-msg" role="status" style="margin:0 0 14px"></div>
   <div class="tools"><button class="btn ghost" id="copy">Copia il riepilogo per WhatsApp</button><button class="btn" id="m-prop">Proponi un piatto</button><button class="btn ghost" id="m-edit">Modifica e approva il menu</button></div>
-  <div class="legend">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce. Le sigle si calcolano dagli ingredienti; chi organizza le controlla e approva il piatto.</div>
+  <div class="legend">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce. Le sigle si calcolano dagli ingredienti; <span class="a-chi-partecipa">chi organizza le controlla e approva il piatto</span><span class="a-chi-organizza">controllale prima di approvare il piatto</span>.</div>
   <div id="meals"></div>
   </div>
 <div class="sz" data-sz="Da portare">
@@ -2521,8 +2523,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.16.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=49;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.16.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=50;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2566,11 +2568,13 @@ const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());
    D.approva = tocca a questa persona (chi ha la delega; senza delegati lo sciamano) */
 function segnaPiatti(){const org=!!(RUO&&RUO.org),L=org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare"):[],n=L.length,mio=!!(D&&D.approva),
   t=n===1?"Un piatto da approvare":`${n} piatti da approvare`,h=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${t}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
-  $("r-piatti").innerHTML=h;$("q-piatti").innerHTML=mio?h:"";
+  $("r-piatti").innerHTML=$("c-piatti").innerHTML=h;$("q-piatti").innerHTML=mio?h:"";
   document.querySelectorAll('#sotto-or [data-vor=""],#sotto-or [data-vor=c],#sotto-sc [data-vsc=r]').forEach(b=>{const v=b.dataset.vsc&&!mio?0:n;let q=b.querySelector(".quanti");if(!v){if(q)q.remove();return}
     if(!q){q=document.createElement("i");q.className="quanti";b.append(q)}q.textContent=v>9?"9+":v;q.setAttribute("aria-label",t)});
   const o=$("og-org-n");o.hidden=!n||!mio;o.textContent=n?t+".":""}
-document.addEventListener("click",e=>{if(e.target.closest("[data-piatti]"))apriOrg("c")});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-piatti]"))return;apriOrg("c");if(!isOrg())return;
+  const vai=()=>{const a=document.querySelector("#m-groups .appr");if(a&&!$("m-editor").hidden)a.closest(".mrow").scrollIntoView({block:"center"})};
+  const y0=(startMenu(),vai(),scrollY);NOMI_OK.then(()=>{if(Math.abs(scrollY-y0)<60)vai()})});   // dritto al primo piatto da approvare
 function aggiornaTabPassaggi(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));
   b.title=ok?"":"Si apre dopo che ti sei iscritto";if(!ok&&!$("v-p").hidden)tab("i")}
 function passaggiChiusi(){tab("i");const m=$("msg");m.textContent="I passaggi si aprono dopo che ti sei iscritto: compila il modulo qui sotto e premi Invia.";m.className="msg ko";
@@ -2774,7 +2778,7 @@ function drawCambusa(){segnaCambusa();
   $("t").hidden=true;   // voluto da Elio: in alto solo il marchio del Tam tam (il titolo del ritiro sta nel riquadro Informazioni)
   $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
   const T=D.totali||{};
-  $("tot").textContent=`${D.iscritti} iscrizioni finora. Qui ci sono solo i totali: i nomi li vede chi organizza.`;
+  $("tot").innerHTML=`${Number(D.iscritti)||0} iscrizioni finora. Qui ci sono solo i totali: <span class="a-chi-partecipa">i nomi li vede chi organizza</span><span class="a-chi-organizza">i nomi li trovi in Iscritti</span>.`;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   const dchips=c=>[c.vegani&&pl(c.vegani,"vegano","vegani"),(c.vegetariani-c.vegani)>0&&pl(c.vegetariani-c.vegani,"vegetariano","vegetariani"),c.senzaGlutine&&`${c.senzaGlutine} senza glutine${c.celiaci?` (${pl(c.celiaci,"celiaco","celiaci")})`:""}`,c.senzaLattosio&&`${c.senzaLattosio} senza lattosio`,c.fruttaGuscio&&pl(c.fruttaGuscio,"allergico","allergici")+" alla frutta a guscio",c.carne&&pl(c.carne,"mangia carne","mangiano carne"),c.conNote&&`${c.conNote} con note particolari`].filter(Boolean);
   $("chi").innerHTML=`<div class="mh"><h3>Chi mangia</h3><span class="count">${T.persone||0} persone</span></div><div class="chips">${dchips(T).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><div class="count">Vale per tutto il ritiro. Sotto ogni pasto sono segnati solo i cambi.</div>${D.salutePrivata?`<div class="count" style="margin-top:6px">Intolleranze e allergie le vede solo chi organizza, che approva il menu tenendone conto.</div>`:""}`;
@@ -2853,7 +2857,7 @@ $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").d
 /* ---------- menu: modifica dalla pagina ---------- */
 const SIG=["VG","V","GF","SL","C","P"];
 let mRows=[],pRows=[];
-const cMode=m=>{$("c-view").hidden=m!=="view";$("m-pf").hidden=m!=="prop";$("m-code").hidden=m!=="code";$("m-editor").hidden=m!=="edit"};
+const cMode=m=>{$("c-piatti").hidden=m!=="view";$("c-view").hidden=m!=="view";$("m-pf").hidden=m!=="prop";$("m-code").hidden=m!=="code";$("m-editor").hidden=m!=="edit"};
 function drawEditor(){
   const pasti=[...D.raduno.pasti];mRows.forEach(r=>{if(r.pasto&&!pasti.includes(r.pasto))pasti.push(r.pasto)});
   $("m-groups").innerHTML=pasti.map(p=>`<div class="mg"><h3>${esc(p)}</h3>${mRows.map((r,i)=>r.pasto!==p?"":`<div class="mrow${r.via?" via":""}">
@@ -2912,7 +2916,8 @@ async function loadNomi(){
   try{const r=!API_URL?{ok:true,nomi:["Claudio","Elena","Francesca","Franca","Hilary","Jonah","Marco","Martina","Roberto V.","Silvia","Sonia","Tiziana"]}
       :await apiGet("a=iscritti&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok)return;apNomi=r.nomi;if(!$("m-editor").hidden)drawEditor()}catch(e){}}
-function startMenu(){loadNomi();nIng={};mRows=D.menu.map(m=>{const r={...m,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map(v=>({...v}));drawEditor();cMode("edit");$("m-msg").className="msg"}
+let NOMI_OK=Promise.resolve();
+function startMenu(){NOMI_OK=loadNomi();nIng={};mRows=D.menu.map(m=>{const r={...m,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map(v=>({...v}));drawEditor();cMode("edit");$("m-msg").className="msg"}
 $("m-edit").onclick=()=>{$("c-msg").className="msg";if(isOrg())startMenu();else{cMode("code");$("m-codice").focus()}};
 $("m-cancel1").onclick=$("m-cancel2").onclick=()=>cMode("view");
 $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-codice").value.trim(),m=$("m-cmsg");if(!c)return;
@@ -5027,7 +5032,7 @@ const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Pass
   nr:["r","Nuovo ritiro","Nuovo ritiro"],s:["s","Statistiche"],del:["r","Delega","Persone","Persone|Guida"],gu:["r","Chi guida i ritiri","Guida","Persone|Guida"],fo:["r","Il foglio Google","Foglio"]};
 var ZITTO=false,CACHE_DEL=0;const CIFRE_T=$("ct-a-cifre").querySelector(".lead").textContent;
 function chiudiArea(){if(AREA===null)return;AREA=null;delete document.body.dataset.area;ZITTO=true;try{mem.set("cerchio-codice-org","");showOrgTab()}finally{ZITTO=false}
-  $("m-editor").hidden=$("d-editor").hidden=true;$("c-view").hidden=false;$("i-modulo").hidden=true;const m=iscritto();if(m)fill(m);$("subbar").hidden=true;aggiornaTesta();drawContributo()}
+  $("m-editor").hidden=$("d-editor").hidden=true;$("c-view").hidden=$("c-piatti").hidden=false;$("i-modulo").hidden=true;const m=iscritto();if(m)fill(m);$("subbar").hidden=true;aggiornaTesta();drawContributo()}
 function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"&&!sciamano()){MODO="or";mem.set("cerchio-modo","or");applicaModo()}   // gli strumenti di chi organizza stanno solo nel suo ruolo
   const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if(["del","nr"].includes(k)&&!guidaLui()||["fo","gu"].includes(k)&&!RUO.proprietario)k="";
   AREA=k;document.body.dataset.area=k||"home";

@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.16.1] - 2026-12-24
+### Fix
+- GESTIONE: Il numero sulla voce Cambusa ora si spiega nella pagina: in cima ci sono i piatti da approvare, e «Guarda e approva» porta dritto al primo
+
 ## [1.16.0] - 2026-12-24
 ### Novità
 - UI: Nelle opzioni c'è il Lab, con le funzioni sperimentali: tutti vedono quali sono accese
