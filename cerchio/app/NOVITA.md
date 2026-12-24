@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.16.3] - 2026-12-24
+### Fix
+- UI: Nel Lab lo stato di una funzione è scritto una volta sola, nel suo riquadro
+
 ## [1.16.2] - 2026-12-24
 ### Fix
 - GESTIONE: Mentre si approva il menu il tasto «Salva» resta sempre in vista (prima finiva sotto la barra in basso)

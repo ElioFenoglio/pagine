@@ -2203,7 +2203,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <p>Funzioni sperimentali, da provare insieme prima di renderle definitive. Valgono per tutti: quello che è acceso qui è acceso su ogni telefono.</p>
   <p class="hint" id="lab-chi"></p>
   <div class="msg" id="lab-msg" role="status"></div>
-  <div class="ca-c" id="lab-musica-c"><div class="lab-r"><div><h3>Musica nelle meditazioni</h3><p id="lab-musica-s"></p></div><label class="leva" id="lab-musica-l"><input type="checkbox" role="switch" id="lab-musica" aria-label="Musica nelle meditazioni"><i></i></label><span class="lab-st" id="lab-musica-st"></span></div>
+  <div class="ca-c" id="lab-musica-c"><div class="lab-r"><div><h3>Musica nelle meditazioni</h3><p id="lab-musica-s" role="status"></p></div><label class="leva" id="lab-musica-l"><input type="checkbox" role="switch" id="lab-musica" aria-label="Musica nelle meditazioni"><i></i></label><span class="lab-st" id="lab-musica-st"></span></div>
     <ul class="lab-e"><li>Roberto sceglie un brano quando pubblica una meditazione.</li><li>Chi tocca «Ci sarò» lo scarica subito, così all'ora fissata non serve aspettare.</li><li>Con la meditazione aperta sul telefono, il brano parte per tutti nello stesso momento. Chi arriva tardi entra al punto giusto.</li></ul></div>
 </div></dialog>
 <dialog id="inf-dlg" aria-labelledby="inf-t"><div class="ir-in priv-testo" id="inf-in">
@@ -2523,8 +2523,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.16.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=51;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.16.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=52;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -5212,9 +5212,9 @@ const tabFam=tab;tab=function(w){if(RUO.novizio&&!["g","i","a","o","m","u"].incl
    Funzioni sperimentali: l'interruttore sta sul foglio e vale per tutti. Lo muovono Roberto e chi organizza, gli altri lo vedono. */
 function LAB(){return CONT&&CONT.lab||D&&D.lab||{}}
 function drawLab(){const L=LAB(),p=puoOrg();$("opz-lab-s").textContent=L.musica?"Musica nelle meditazioni: accesa":"Funzioni sperimentali, per ora spente";
-  $("lab-chi").textContent=p?"Le accendono e le spengono Roberto e chi organizza. Il cambio vale per tutti.":"Le accendono e le spengono Roberto e chi organizza. Qui vedi quali sono accese.";
+  $("lab-chi").textContent=p?"Le accendono e le spengono Roberto e chi organizza.":"Le accendono e le spengono Roberto e chi organizza. Qui vedi quali sono accese.";
   $("lab-musica").checked=!!L.musica;$("lab-musica-l").hidden=!p;const st=$("lab-musica-st");st.hidden=p;st.textContent=L.musica?"Accesa":"Spenta";st.className="lab-st"+(L.musica?" si":"");
-  $("lab-musica-s").textContent=L.musica?"Accesa per tutti.":"Spenta per tutti. Le meditazioni si fanno senza brano.";$("md-br").hidden=!L.musica}
+  $("lab-musica-s").textContent=(p?L.musica?"Accesa per tutti. ":"Spenta per tutti. ":"")+(L.musica?"":"Le meditazioni con un brano restano, e si fanno senza.");$("md-br").hidden=!L.musica}
 /* il Lab letto con altri dati: se è cambiato si rileggono le meditazioni */
 function labNuovo(l){if(!l)return;const prima=LAB();if(D)D.lab=l;if(CONT&&CONT.lab&&!!CONT.lab.musica!==!!l.musica){CONT.lab=l;caricaContenuti(true)}else if(!!prima.musica!==!!l.musica)drawLab()}
 const ruoliLab=ruoliNuovi;ruoliNuovi=function(r){labNuovo(r.lab);return ruoliLab(r)};
@@ -5223,7 +5223,7 @@ $("opz-lab").onclick=()=>{$("opz-dlg").close();$("lab-msg").className="msg";draw
 $("lab-ok").onclick=()=>$("lab-dlg").close();$("lab-dlg").addEventListener("close",()=>{if(labTorna&&$("bio-lock").hidden)apriOpzioni();labTorna=true});
 $("lab-musica").onchange=async()=>{const e=$("lab-musica"),si=e.checked,m=$("lab-msg");e.disabled=true;m.className="msg";
   try{let r;if(!API_URL){mem.set("cerchio-lab-demo",si?"musica":"");r={ok:true,lab:labDemo()}}else r=await apiPostRete({a:"lab",funzione:"musica",attiva:si});if(!r.ok)throw new Error(r.errore||"Non è andata: riprova.");
-    if(D)D.lab=r.lab;if(CONT)CONT.lab=r.lab;await caricaContenuti(true);m.textContent=si?"Accesa per tutti ✓":"Spenta per tutti ✓ Le meditazioni con un brano restano, e si fanno senza.";m.className="msg ok"}
+    if(D)D.lab=r.lab;if(CONT)CONT.lab=r.lab;await caricaContenuti(true)}   // lo stato si legge solo nel riquadro (voluto da Elio): qui sopra solo gli errori
   catch(x){m.textContent=errTxt(x);m.className="msg ko"}
   e.disabled=false;drawLab()};
 const opzLab=apriOpzioni;apriOpzioni=function(v){$("opz-lab").hidden=!conChiave();drawLab();return opzLab(v)};
