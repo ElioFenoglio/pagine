@@ -414,7 +414,7 @@ main.wrap{padding-top:16px}
 .sotto{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .sotto[hidden]{display:none}
 .sotto button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:#8a948f;padding:4px 0;cursor:pointer;max-width:110px}
-.sotto button[hidden]{display:none}
+.sotto button[hidden]{display:none}.sotto button{position:relative}.sotto .quanti{position:absolute;top:-1px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b3401e;color:#fff;font:800 11.5px/18px inherit;font-family:inherit;font-style:normal;text-align:center}.og-n{font-weight:800;color:#863d1f;margin:4px 0 0}
 .sotto button[aria-current=true]{color:var(--board)}.sotto button.adm{color:#b3261e}
 .sotto svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 .ocard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
@@ -565,7 +565,7 @@ body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(
 .tz-s{display:block;width:58px;max-width:90%;height:22px;border-radius:7px;margin:3px auto 5px;--ru:#863d1f}[data-blu] .tz-s{--ru:#1b6074}.tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}.tz-s.pieno{background:var(--ru)}.tz-s.verde{background:#1a2d23}
 body[data-ruolo=nov] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 45%,#d9cfb8 80%,#f3ecdc 100%)}body[data-ruolo=nov] .ingr{color:#33402f}body[data-ruolo=nov] .marchio .riga2 .ruolo{background:#f3ecdc;color:#3a3427}
 /* il novizio: al posto delle schede degli studenti ci sono le sue (.nv-p) */
-.nv-p{display:none}body[data-nov] .nv-p{display:block}body[data-nov] :is(#v-g,#v-i,#v-a,#v-o)>:not(.nv-p),body[data-nov] #m-dia>.sz:not([data-sz=Diario]),body[data-nov] #nt-cose label:has([value=passaggi]){display:none!important}
+#v-c:not(.da-confermare) #c-chiuso,#v-c.da-confermare :is(#m-prop,.porto,#addp,#c-porto-t){display:none!important}.nv-p{display:none}body[data-nov] .nv-p{display:block}body[data-nov] :is(#v-g,#v-i,#v-a,#v-o)>:not(.nv-p),body[data-nov] #m-dia>.sz:not([data-sz=Diario]),body[data-nov] #nt-cose label:has([value=passaggi]){display:none!important}
 body[data-nov] #sotto :is([data-vai=a],[data-vai=o]){opacity:.72}
 .passo{background:#f3ecdc;border-radius:18px;padding:18px;margin:0 0 14px}.passo h2{margin:0;color:#2c281e;font-family:Caveat,cursive;font-size:34px;line-height:1.05}.passo p{margin:6px 0 0;color:#4b4231}.passo .tools{margin:12px 0 0}
 .chiuso{background:#ece9e1;color:#5f655f;border-radius:16px;padding:14px 16px;margin:0 0 10px;display:flex;gap:12px;align-items:center}.chiuso b{display:block;font-size:16.5px;line-height:1.25}.chiuso small{display:block;font-size:14px}.chiuso .fi{background:none;border:1.8px solid #7a807a;color:#5f655f}
@@ -980,6 +980,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) header nav button.adm{background:#7a2318;color:#ffd6cc}
 :where(html[data-tema=scuro]) .sotto{background:#222a24;border-top:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) .sotto button{border:0;background:none;color:#9ca6a1}
+:where(html[data-tema=scuro]) .sotto .quanti{background:#a93713;color:#fff}
+:where(html[data-tema=scuro]) .og-n{color:#f8a484}
 :where(html[data-tema=scuro]) .sotto button[aria-current=true]{color:var(--board-t)}
 :where(html[data-tema=scuro]) .sotto button.adm{color:#f99789}
 :where(html[data-tema=scuro]) .ocard{background:var(--card-b);border:1px solid var(--line-l)}
@@ -1442,11 +1444,11 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 
 <div class="avviso-app" id="avviso-app" role="status" hidden><span id="avviso-app-t"></span><button type="button" id="avviso-app-x" aria-label="Chiudi">✕</button></div>
 <section id="v-g" role="tabpanel" aria-labelledby="tab-g" hidden>
-  <div class="ocard" id="og-cant" hidden></div>
+  <div class="ocard" id="og-risp" hidden></div><div class="ocard" id="og-cant" hidden></div>
   <h2 style="margin-top:4px">Cosa ti aspetta</h2>
   <div class="mappa" id="og-mappa"></div>
   <button type="button" class="cerca-b" id="og-cerca"><span data-ic="cerca"></span>Cerca in tutto il Tamtam</button>
-  <div class="ocard" id="og-org" hidden><div class="k">Organizzi tu, con la delega di Roberto</div><h3 id="og-org-t"></h3><p id="og-org-p" style="margin:4px 0 12px">Iscritti, contributi, passaggi e cambusa.</p><button class="btn" type="button" id="og-org-b">Apri l'Organizzazione</button></div>
+  <div class="ocard" id="og-org" hidden><div class="k">Organizzi tu, con la delega di Roberto</div><h3 id="og-org-t"></h3><p class="og-n" id="og-org-n" hidden></p><p id="og-org-p" style="margin:4px 0 12px">Iscritti, contributi, passaggi e cambusa.</p><button class="btn" type="button" id="og-org-b">Apri l'Organizzazione</button></div>
   <div id="og-medita"></div>
   <div class="ocard" id="og-ritiro"></div>
   <div class="ocard" id="og-nuovo" hidden></div>
@@ -1581,6 +1583,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   </div>
   <div id="c-view">
 <div class="sz" data-sz="Menu">
+  <div class="ocard" id="c-chiuso"><div class="k">Cambusa</div><h3>Prima conferma la tua presenza</h3><p>Il menu lo vedi già. Per proporre un piatto e segnarti per portare qualcosa serve aver confermato la presenza al ritiro.</p><div class="tools" style="margin:10px 0 0"><button class="btn verde" type="button" id="c-conferma">Conferma la presenza</button></div></div>
   <div class="msg" id="c-msg" role="status" style="margin:0 0 14px"></div>
   <div class="tools"><button class="btn ghost" id="copy">Copia il riepilogo per WhatsApp</button><button class="btn" id="m-prop">Proponi un piatto</button><button class="btn ghost" id="m-edit">Modifica e approva il menu</button></div>
   <div class="legend">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce. Le sigle si calcolano dagli ingredienti; chi organizza le controlla e approva il piatto.</div>
@@ -1588,7 +1591,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   </div>
 <div class="sz" data-sz="Da portare">
   <h2 style="margin-top:26px">Da portare</h2>
-  <p class="lead">Prima di comprare guarda la <a href="#dispensa" id="go-d">Dispensa</a>: qualcosa potrebbe esserci già. Tocca <b>Lo porto io</b> per segnarti: il tuo nome compare subito.</p>
+  <p class="lead">Prima di comprare guarda la <a href="#dispensa" id="go-d">Dispensa</a>: qualcosa potrebbe esserci già.<span id="c-porto-t"> Tocca <b>Lo porto io</b> per segnarti: il tuo nome compare subito.</span></p>
   <div class="list" id="portare"></div>
   </div>
   </div>
@@ -1852,7 +1855,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <div id="r-home">
   <h2>Organizzazione</h2>
-  <div id="r-att"></div>
+  <div id="r-piatti"></div>
+  <div id="r-att"></div><div class="ocard" id="r-cant" hidden></div>
   <div class="ocard" id="r-ora"></div>
   <div class="voci" id="r-voci">
     <button type="button" data-org="isc"><span class="vi" data-ic="persona"></span><span><b>Iscritti</b><small>Chi ha confermato, come mangia, cosa ha condiviso</small></span><i>›</i></button>
@@ -1898,7 +1902,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola; se lasci vuoto non compaiono nelle informazioni del ritiro)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del ritiro)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
-      <fieldset id="ra-email-w"><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(riceve il riepilogo)</span></label><input type="email" id="ra-email"></fieldset>
+      <fieldset id="ra-email-w"><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(chi ha un account con questa email gestisce l'app)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
 </div>
 <div class="sz" data-sz="Accesso">
@@ -2000,7 +2004,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div id="q-att"></div><div class="ocard" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <div id="q-piatti"></div><div id="q-att"></div><div class="ocard" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -2107,7 +2111,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <h4>La foto di un ritiro</h4>
   <p>Roberto, o chi organizza, può mettere una foto come immagine del ritiro: la vedono tutti quelli che hanno un account. Prima di partire dal telefono la foto viene rimpicciolita e perde le informazioni nascoste, come il luogo dello scatto. Resta nel foglio Google finché non viene cambiata. Se ti riconosci in una foto e non vuoi, dillo a Roberto: si toglie in un momento.</p>
   <h4>Il cantiere dell'app</h4>
-  <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce il foglio Google, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nel foglio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Un problema segnalato arriva anche per email a chi gestisce l'app, con il tuo nome, la tua email, la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
+  <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce il foglio Google, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nel foglio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Con un problema segnalato si salvano anche la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
   <h4>Per quanto tempo</h4>
   <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
   <p style="margin-top:6px">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
@@ -2268,7 +2272,7 @@ const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"
 const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
 const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
   return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
-const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&(d.a==="sali"||d.a==="togliPassaggio"))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&["sali","togliPassaggio","proponi"].includes(d.a))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
 const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
 let precInCorso=null;
 function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
@@ -2482,8 +2486,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.15.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=47;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.15.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=48;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2520,11 +2524,23 @@ const mioNome=()=>{const i=iscritto();return String(i?i.nome:(mem.get("cerchio-n
 function iscritto(){if(!mem.get("cerchio-codice"))return null;try{const d=JSON.parse(mem.get("cerchio-dati"));return d&&String(d.nome||"").trim()?d:null}catch(e){return null}}
 /* i Passaggi si aprono dopo l'iscrizione (l'amministratore li vede sempre) */
 const passaggiAperti=()=>!!mem.get("cerchio-codice-org")||!!iscritto();
+/* piatti e cose da portare: solo chi ha confermato la presenza, o chi organizza (lo controlla anche il foglio) */
+const inCambusa=()=>passaggiAperti()||!!(RUO&&RUO.org);
+const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());segnaPiatti()};
+/* i piatti da approvare: un numero nella barra e una riga in evidenza finché non sono approvati, perché l'avviso sul telefono può non arrivare.
+   D.approva = tocca a questa persona (chi ha la delega; senza delegati lo sciamano) */
+function segnaPiatti(){const org=!!(RUO&&RUO.org),L=org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare"):[],n=L.length,mio=!!(D&&D.approva),
+  t=n===1?"Un piatto da approvare":`${n} piatti da approvare`,h=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${t}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
+  $("r-piatti").innerHTML=h;$("q-piatti").innerHTML=mio?h:"";
+  document.querySelectorAll('#sotto-or [data-vor=""],#sotto-or [data-vor=c],#sotto-sc [data-vsc=r]').forEach(b=>{const v=b.dataset.vsc&&!mio?0:n;let q=b.querySelector(".quanti");if(!v){if(q)q.remove();return}
+    if(!q){q=document.createElement("i");q.className="quanti";b.append(q)}q.textContent=v>9?"9+":v;q.setAttribute("aria-label",t)});
+  const o=$("og-org-n");o.hidden=!n||!mio;o.textContent=n?t+".":""}
+document.addEventListener("click",e=>{if(e.target.closest("[data-piatti]"))apriOrg("c")});
 function aggiornaTabPassaggi(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));
   b.title=ok?"":"Si apre dopo che ti sei iscritto";if(!ok&&!$("v-p").hidden)tab("i")}
 function passaggiChiusi(){tab("i");const m=$("msg");m.textContent="I passaggi si aprono dopo che ti sei iscritto: compila il modulo qui sotto e premi Invia.";m.className="msg ko";
   $("f").scrollIntoView({behavior:"smooth",block:"start"})}
-async function porto(cosa,togli){
+async function porto(cosa,togli){if(!inCambusa())return;
   let nome=mioNome();
   if(!nome){nome=(prompt("Come ti chiami? (lo vedono tutti nell'elenco)")||"").trim();if(!nome)return;mem.set("cerchio-nome",nome)}
   const m=$("c-msg");m.className="msg";
@@ -2718,7 +2734,7 @@ function cover(p){
   return {c,dishes,miss,empty:dishes.filter(m=>!m.piatto.trim())};
 }
 const dIt2=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${Number(m[3])}/${Number(m[2])}`:""};
-function drawCambusa(){
+function drawCambusa(){segnaCambusa();
   const R=D.raduno;drawRaduno();applicaSchede();
   $("t").hidden=true;   // voluto da Elio: in alto solo il marchio del Tam tam (il titolo del ritiro sta nel riquadro Informazioni)
   $("sub").innerHTML=[esc(R.quando),String(R.quota||"").trim()&&esc(String(R.quota).trim()+" a testa"),R.mappa&&`<a href="${esc(R.mappa)}" target="_blank" rel="noopener">📍 Mappa</a>`].filter(Boolean).join(" · ");
@@ -3668,7 +3684,7 @@ $("opz-ruolo").addEventListener("change",e=>{try{localStorage.setItem("app-testa
 $("opz-testo").addEventListener("change",e=>{try{localStorage.setItem("app-testo",e.target.value)}catch(x){}applicaTesto()});
 $("opz-priv").onclick=()=>apriInformativa();
 /* ---------- il cantiere dell'app: idee e problemi delle persone, votazioni, risposte di Roberto ---------- */
-let CANT=null,cantAperto="",cantDaOpz=false;   // cantAperto: "id|si", "id|no", "id|voto" = il riquadro aperto da Roberto
+let CANT=null,cantAperto="",cantDaOpz=false,cantApre=false;   // cantAperto: "id|si", "id|no", "id|voto" = il riquadro aperto da Roberto
 const quandoVoto=f=>{const d=new Date(f+":00"),o=new Date(),dom=new Date(Date.now()+864e5),g=isoLoc(d).slice(0,10);return (g===isoLoc(o).slice(0,10)?"oggi":g===isoLoc(dom).slice(0,10)?"domani":d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+" alle "+f.slice(11,16)};
 function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new Date(Date.now()+n*864e5)).slice(0,16),io=(mem.get("cerchio-email")||"").toLowerCase(),guida=!!codScrive();let L;
   try{L=JSON.parse(mem.get("cerchio-cant-demo")||"null")}catch(e){}
@@ -3681,22 +3697,22 @@ function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new 
   if(d&&d.a==="cantiereVota")x.voti[io]=d.si?"si":"no";
   if(d&&d.a==="cantiereDecidi")Object.assign(x,{stato:d.si?"si":"no",risposta:d.risposta});
   if(d)mem.set("cerchio-cant-demo",JSON.stringify(L));
-  return {ok:true,guida,voci:L.map(y=>{const mio=y.da===io,v=Object.values(y.voti||{}),z={id:y.id,tipo:y.tipo,stato:y.stato,fine:y.fine||"",aperta:y.stato==="voto"&&y.fine>ora};if(!guida&&!mio&&(!y.fine||demoRuoli().includes("novizio")))return null;
+  return {ok:true,guida,voci:L.map(y=>{const mio=y.da===io,v=Object.values(y.voti||{}),z={id:y.id,tipo:y.tipo,stato:y.stato,fine:y.fine||"",aperta:y.stato==="voto"&&y.fine>ora},segnalato=!guida&&!mio&&/^foglio@/i.test(io)&&y.tipo==="problema";if(!guida&&!mio&&!segnalato&&(!y.fine||demoRuoli().includes("novizio")))return null;
     if(y.fine){const s=y.s+v.filter(q=>q==="si").length,n=y.n+v.filter(q=>q==="no").length;Object.assign(z,{domanda:y.domanda,votanti:s+n,voto:y.voti[io]||""});if(!z.aperta||guida)Object.assign(z,{si:s,no:n})}
-    if(guida||mio)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida)z.nome=y.nome;return z}).filter(Boolean)}}
+    if(guida||mio||segnalato)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida||segnalato)z.nome=y.nome;return z}).filter(Boolean)}}
 async function cantPost(d){const r=API_URL?await apiPostRete(d):cantDemo(d);if(!r.ok)throw new Error(r.errore||"Non è andata, riprova.");if(API_URL&&d.a!=="cantiereVota")ntManda();CANT=r;cantAperto="";drawCantiere();cantInvito();return r}
 const cantMsg=(t,ok)=>{const m=$("cant-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko");if(t)m.scrollIntoView({block:"nearest"})};
 async function apriCantiere(){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg","inf-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;if(k==="inf-dlg")infTorna=false;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
-  document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=!!$("cant-x").value.trim()&&i.checked);CANT=API_URL?null:cantDemo();drawCantiere();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
+  document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=!!$("cant-x").value.trim()&&i.checked);CANT=API_URL?null:cantDemo();cantApre=true;drawCantiere();cantApre=false;cantInvito();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
   if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}}
 function cantTipo(){const nv=!!RUO.novizio,rI=document.querySelector("input[name=cant-t][value=idea]");rI.disabled=nv;$("cant-nv").hidden=!nv;if(nv)document.querySelector("input[name=cant-t][value=problema]").checked=true;
   const c=document.querySelector("input[name=cant-t]:checked"),p=!!c&&c.value==="problema",g=!!(CANT&&CANT.guida);$("cant-w").hidden=!c;$("cant-manda").textContent=p?"Segnala il problema":"Manda l'idea";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
-  $("cant-h").textContent=g?(p?"Resta qui tra le cose da decidere. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"Resta qui tra le cose da decidere, e puoi metterla ai voti. Gli altri non vedono chi l'ha proposta."):p?"Lo legge Roberto con il tuo nome. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
+  $("cant-h").textContent=g?(p?"Resta qui tra le cose da decidere. Lo legge anche chi gestisce l'app, con il tipo di dispositivo.":"Resta qui tra le cose da decidere, e puoi metterla ai voti. Gli altri non vedono chi l'ha proposta."):p?"Lo leggono Roberto e chi gestisce l'app, con il tuo nome e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
 const cantStato=x=>x.stato==="nuovo"?["Roberto non ha ancora risposto",""]:x.stato==="voto"?[x.aperta?"Ai voti":"Votazione finita, Roberto deve decidere","voto"]:x.stato==="si"?[x.tipo==="problema"?"Presa in carico":"Approvata","si"]:[x.tipo==="problema"?"Chiusa":"Non approvata","no"];
 const cantEsito=x=>x.si===undefined?"":x.votanti?`<div class="ca-b" role="img" aria-label="${x.si} sì, ${x.no} no"><i style="width:${Math.round(100*x.si/x.votanti)}%"></i></div><p class="hint"><b>${x.si} sì</b>, ${x.no} no</p>`:`<p class="hint" style="margin-top:8px">Nessuno ha ${x.aperta?"ancora ":""}votato.</p>`;
-function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${x.mio?"Da te":esc(x.nome||"Account cancellato")}, ${x.scritto?quandoB(x.scritto):""}${x.tipo==="problema"?" · problema":""}`:x.mio?`Da te, ${quandoB(x.scritto)}`:"",ap=cantAperto.split("|"),mia=ap[0]===x.id?ap[1]:"",dec=g&&(x.stato==="nuovo"||x.stato==="voto"),pr=x.tipo==="problema";
+function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g||x.nome?`${x.mio?"Da te":esc(x.nome||"Account cancellato")}, ${x.scritto?quandoB(x.scritto):""}${x.tipo==="problema"?" · problema":""}`:x.mio?`Da te, ${quandoB(x.scritto)}`:"",ap=cantAperto.split("|"),mia=ap[0]===x.id?ap[1]:"",dec=g&&(x.stato==="nuovo"||x.stato==="voto"),pr=x.tipo==="problema";
   let h=`<div class="ca-c${x.aperta?" vota":""}">${chi?`<p class="ca-k">${chi}</p>`:""}`;
-  if(x.testo&&(g||x.mio)&&x.testo!==x.domanda)h+=`<div class="ca-x">${esc(x.testo)}</div>`;
+  if(x.testo&&(g||x.mio||x.nome)&&x.testo!==x.domanda)h+=`<div class="ca-x">${esc(x.testo)}</div>`;if(x.telefono)h+=`<p class="hint" style="margin:6px 0 0;overflow-wrap:anywhere">${esc(x.telefono)}</p>`;
   if(x.fine)h+=`<div class="ca-q"${x.testo?' style="margin-top:10px"':""}>${esc(x.domanda)}</div>`;
   if(x.aperta)h+=`<div class="ca-v" role="group" aria-label="Il tuo voto">${["si","no"].map(v=>`<button type="button" data-cavoto="${v}" data-id="${esc(x.id)}" aria-pressed="${x.voto===v}">${x.voto===v?"✓ ":""}${v==="si"?"Sì":"No"}</button>`).join("")}</div><p class="hint" style="margin-top:8px">Si vota fino a ${quandoVoto(x.fine)}. ${x.voto?"Puoi cambiare idea fino ad allora. ":""}${x.votanti===1?"Ha votato una persona.":x.votanti?`Hanno votato ${x.votanti} persone.`:""}</p>`;
   h+=cantEsito(x)+(x.aperta&&!g&&!x.mio?"":`<span class="ca-st ${cl}">${g&&x.stato==="nuovo"?"Da leggere":g&&x.stato==="voto"&&!x.aperta?"Votazione finita: decidi tu":st}</span>`);
@@ -3709,12 +3725,12 @@ function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${x.mio?"Da 
       <button type="button" class="btn" style="margin-top:10px" data-cavia="${mia}" data-id="${esc(x.id)}">${mia==="si"?(pr?"Prendi in carico":"Approva"):pr?"Chiudi":"Non approvare"}${x.mio?"":" e rispondi"}</button></div>`;
   return h+"</div>"}
 const quandoB=s=>{const g=s.slice(0,10),o=isoLoc(new Date()).slice(0,10);return g===o?"oggi alle "+s.slice(11,16):dataCorta(g)};
-function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio);cantTipo();
+function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),sg=V.filter(x=>!g&&!x.mio&&x.nome),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio&&!x.nome);cantTipo();cantLetto(V);
   $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta. Puoi scrivere anche tu.":RUO.novizio?"Qualcosa non funziona? Scrivilo qui. Roberto legge tutto e ti risponde.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
   if(g){const da=V.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta),fin=V.filter(x=>x.stato==="si"||x.stato==="no");
     $("cant-su").innerHTML=bl("Da decidere",da)+(da.length?"":CANT?'<p class="hint" style="margin-top:14px">Niente da decidere, per ora.</p>':"")+bl("Si vota adesso",ap);
     $("cant-giu").innerHTML=fin.length?`<details><summary>Già decise (${fin.length})</summary>${fin.slice(0,60).map(cantVoce).join("")}</details>`:""}
-  else{$("cant-su").innerHTML=bl("Si vota adesso",ap);$("cant-giu").innerHTML=bl("Quello che hai scritto",V.filter(x=>x.mio&&!x.aperta))+bl("Votazioni finite",fatte.slice(0,10))}}
+  else{$("cant-su").innerHTML=bl("Si vota adesso",ap)+bl("Problemi da guardare",sg.filter(x=>x.stato==="nuovo"));$("cant-giu").innerHTML=bl("Quello che hai scritto",V.filter(x=>x.mio&&!x.aperta))+bl("Votazioni finite",fatte.slice(0,10))+bl("Problemi già chiusi",sg.filter(x=>x.stato!=="nuovo"&&!x.aperta).slice(0,20))}}
 $("cant-dlg").addEventListener("change",e=>{if(e.target.name==="cant-t"){cantTipo();$("cant-x").focus()}});
 $("cant-dlg").addEventListener("click",async e=>{const b=e.target.closest("[data-cavoto],[data-cap],[data-cavia]");if(!b)return;const id=b.dataset.id;$("cant-msg").className="msg";
   if(b.dataset.cap){const k=id+"|"+b.dataset.cap;cantAperto=cantAperto===k?"":k;drawCantiere();const t=$("ca-ris")||$("ca-dom");if(t)t.closest(".ca-p").scrollIntoView({block:"nearest"});return}
@@ -3732,11 +3748,15 @@ document.addEventListener("touchmove",e=>{if(!document.querySelector("dialog[ope
   for(let n=e.target;n&&n!==document.documentElement;n=n.parentElement){if(d.contains(n)&&n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;if(n===d)break}
   if(e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cantiere]");if(b)apriCantiere()});
+/* le risposte ricevute e i problemi segnalati restano in evidenza finché non si apre il cantiere: gli avvisi sul telefono possono non arrivare */
+const kLetti=()=>"cerchio-cant-letti|"+String(mem.get("cerchio-email")||"").trim().toLowerCase(),letti=()=>String(mem.get(kLetti())||"").split(",");
+const cantRisposte=V=>V.filter(x=>x.mio&&x.risposta&&(x.stato==="si"||x.stato==="no")).map(x=>x.id),cantProblemi=(V,g)=>g?[]:V.filter(x=>!x.mio&&x.nome&&x.stato==="nuovo").map(x=>x.id);
+function cantLetto(V){if(!$("cant-dlg").open&&!cantApre||!CANT)return;const n=[...cantRisposte(V),...cantProblemi(V,CANT.guida)].filter(i=>!letti().includes(i));if(n.length)mem.set(kLetti(),[...n,...letti()].filter(Boolean).slice(0,80).join(","))}
 /** Inviti in Oggi (si vota) e nel Quadro (cose da decidere), e il conto accanto alla voce nelle opzioni. */
-function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave();
+function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0,risposte:cantRisposte(CANT.voci),problemi:cantProblemi(CANT.voci,CANT.guida)}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave(),nonLetti=l=>(l||[]).filter(i=>!letti().includes(i)).length,ri=nonLetti(c.risposte),pb=nonLetti(c.problemi);
   const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
-  box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
-  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":RUO.novizio?"Qualcosa non funziona? Segnalalo":"Un'idea, un problema, le votazioni"}
+  box("og-risp",io&&ri,ri===1?"Roberto ti ha risposto":`Roberto ha risposto a ${ri} tuoi messaggi`,"Leggi la risposta");box("r-cant",io&&pb,pb===1?"Un problema segnalato":`${pb} problemi segnalati`,"Apri il cantiere");box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
+  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:ri?"Roberto ti ha risposto":pb?`Problemi segnalati: ${pb}`:c.voti?"C'è una votazione aperta":RUO.novizio?"Qualcosa non funziona? Segnalalo":"Un'idea, un problema, le votazioni"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
 async function leggiNovita(){const out=[];let v=null,fix=false;
   for(const raw of (await (await fetch("NOVITA.md")).text()).split("\n")){const l=raw.trim(),m=/^## \[(.+?)\]\s*-\s*(\d{4})-(\d{2})-(\d{2})$/.exec(l);
@@ -4442,11 +4462,12 @@ function apriPresenza(){if(conChiave()&&!orgQui())apriConferma();else apriModulo
 document.querySelectorAll(".voci [data-voce]").forEach(b=>b.addEventListener("click",()=>$("tab-"+b.dataset.voce).click()));
 // Passaggi: la pagina si apre sempre; senza presenza confermata mostra solo la spiegazione e il pulsante
 let tornaPassaggi=false;
-function bloccaPassaggi(){const no=!passaggiAperti();$("v-p").classList.toggle("bloccata",no);$("p-chiuso").hidden=!no}
+function bloccaPassaggi(){segnaCambusa();const no=!passaggiAperti();$("v-p").classList.toggle("bloccata",no);$("p-chiuso").hidden=!no}
 passaggiChiusi=function(){tab("p");bloccaPassaggi()};
 aggiornaTabPassaggi=function(){const b=$("tab-p"),ok=passaggiAperti();b.classList.toggle("chiusa",!ok);b.setAttribute("aria-disabled",String(!ok));bloccaPassaggi()};
 $("tab-p").addEventListener("click",bloccaPassaggi);
 $("p-conferma").onclick=()=>{tornaPassaggi=true;tab("i");apriPresenza()};
+$("c-conferma").onclick=()=>{tab("i");apriPresenza()};
 $("og-ritiro").addEventListener("click",e=>{if(e.target.closest('[data-og="isc"]'))setTimeout(apriPresenza,80)});
 // dopo un invio riuscito il modulo si richiude e resta la scheda "Ci sarai"
 new MutationObserver(()=>{if($("msg").classList.contains("ok")&&!orgQui())setTimeout(()=>{apriModulo(false);scrollTo(0,0);if(tornaPassaggi&&passaggiAperti()){tornaPassaggi=false;$("tab-p").click()}},1400)}).observe($("msg"),{attributes:true,attributeFilter:["class"]});
@@ -4480,7 +4501,7 @@ const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null"
 const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
 const demoPres=()=>mem.get("cerchio-pres-demo")||"Qui Roberto si presenta con parole sue: la sua strada, che cosa propone, come si lavora insieme.";
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
+function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
   if(nov){const R=DEMO.raduno,io=(mem.get("cerchio-email")||"").toLowerCase();return {ok:true,ritiro:DEMO.ritiro,ruoli:ru,novizio:true,vorrei:demoNovizi().some(n=>n.email===io&&n.vorrebbe),presentazione:demoPres(),immagini:DEMO.immagini,
     raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0}}}
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
@@ -4603,7 +4624,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
-function esci(){ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
+function esci(){ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=esci;$("m-esci").onclick=esci;
@@ -4849,7 +4870,7 @@ async function cambiaNov(b){const id=b.dataset.novsi||b.dataset.novno,nov=!!b.da
   catch(err){novMsg=`<div class="msg ko" role="status">${esc(errTxt(err))}</div>`}
   drawAttese();novMsg=""}
 async function leggiAttese(){drawAttese();if(!API_URL){if(RUO.delega){ATT=demoAtt();NOVIZI=demoNovizi();drawAttese()}return}
-  if(!RUO.delega||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;NOVIZI=i.novizi||[];drawAttese()}}catch(e){}}
+  if(!(RUO.delega||RUO.org)||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&D&&Array.isArray(i.menu)){D.menu=i.menu;D.approva=!!i.approva;if(i.cantiere){D.cantiere=i.cantiere;cantInvito()}segnaPiatti()}if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;NOVIZI=i.novizi||[];drawAttese()}}catch(e){}}
 async function clicAttese(e){const nb=e.target.closest("[data-novsi],[data-novno]");if(nb)return cambiaNov(nb);const b=e.target.closest("[data-attsi],[data-attno]");if(!b)return;const si=!!b.dataset.attsi,come=b.dataset.come||"studente",id=b.dataset.attsi||b.dataset.attno,a=ATT.find(x=>x.id===id);if(!a)return;
   if(!si&&!b.dataset.certo){b.dataset.certo="1";b.textContent="Sicuro? Togli la richiesta";b.classList.add("rosso-t");return}
   b.closest(".tools").querySelectorAll("button").forEach(x=>x.disabled=true);const n=esc(a.nome||a.email),m=(t,ok)=>`<div class="msg ${ok?"ok":"ko"}" role="status">${t}</div>`;
@@ -5061,7 +5082,7 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if(h==="cantiere")return apriCantiere();if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
+function apriPagina(h){if(h==="cantiere")return apriCantiere();if(h==="piatti"&&puoOrg()){if($("opz-dlg").open)$("opz-dlg").close();return apriOrg("c")}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
   if(h==="ritiripassati"){if(MODO==="st"){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(MODO==="or"){if(SUE.includes(k)?!sciamano():sciamano()||["i","p","c","d"].includes(k))return;vaiModo(SUE.includes(k)?"sc":"st")}   // un avviso toccato mentre si organizza

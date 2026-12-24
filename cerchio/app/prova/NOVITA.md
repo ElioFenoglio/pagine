@@ -5,6 +5,15 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.15.1] - 2026-12-24
+### Fix
+- APP: Nella cambusa propone piatti e si segna per portare qualcosa solo chi ha confermato la presenza, e ognuno toglie solo il proprio nome
+- APP: Quando Roberto risponde a quello che hai scritto nel cantiere, lo trovi in Oggi finché non lo leggi
+- APP: Lo stesso piatto proposto da due persone non sostituisce più la prima proposta
+- GESTIONE: Niente più email di avviso: arriva una notifica sul telefono e l'avviso resta dentro l'app finché serve
+- GESTIONE: I piatti da approvare vanno a chi organizza con la delega; se non c'è nessuno, allo sciamano. Un numero sulla barra dice quanti sono
+- GESTIONE: L'email di chi gestisce il foglio non arriva più ai telefoni degli altri
+
 ## [1.15.0] - 2026-12-24
 ### Novità
 - APP: Chi vuole provare entra come novizio: due meditazioni sempre pronte, quelle aperte anche ai novizi, chi è Roberto e quando sono i ritiri
