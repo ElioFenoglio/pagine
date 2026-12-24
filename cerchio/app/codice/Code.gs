@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.12 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.13 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -58,6 +58,8 @@
 //         approva o mette ai voti per 1, 2 o 3 giorni; chi ha scritto riceve sempre una risposta. Le segnalazioni passano da lì.
 //         3.11 nel cantiere scrive anche chi guida: per una cosa scritta da sé la risposta non è obbligatoria.
 //         3.12 l'app si chiama «Il Tamtam»: cambiano solo i testi di email e avvisi.
+//         3.13 sciamano >> organizzatore >> studente: delega, immagine, nuovo ritiro, titolo, date, luogo e cifre dei contributi sono solo dello
+//         sciamano. Chi gestisce il foglio non li cambia, a meno che nessuno sia ancora sciamano, e non pubblica più al posto suo. Indica lui chi lo è.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -121,7 +123,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 20;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam»
+const VERSIONE = 21;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -131,8 +133,9 @@ const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organ
 const RADUNO_FISSE = /^ID ritiro$/;
 // voci che contano per la sicurezza: le prime le cambia solo il proprietario, le altre anche Roberto, mai un organizzatore delegato
 const VOCI_PROPRIETARIO = /^(Email di chi organizza|Nuovo indirizzo App web)$/;
-const VOCI_ROBERTO = /^(Contributo|Acconto|Link contributo online|Link acconto online|Giorni dopo il ritiro per cancellare i dati|Mesi senza accessi per cancellare un account|Chi c'è alle meditazioni)$/;
-function vocePermessa(k, chi) { return VOCI_PROPRIETARIO.test(k) ? proprietario(chi) : VOCI_ROBERTO.test(k) ? puoDelegare(chi) : true; }
+const VOCI_SCIAMANO = /^(Titolo|Dal|Al|Posto|Link mappa|Quando e dove|Contributo|Acconto|Link contributo online|Link acconto online)$/;   // solo lo sciamano
+const VOCI_ROBERTO = /^(Giorni dopo il ritiro per cancellare i dati|Mesi senza accessi per cancellare un account|Chi c'è alle meditazioni)$/;
+function vocePermessa(k, chi) { return VOCI_PROPRIETARIO.test(k) ? proprietario(chi) : VOCI_SCIAMANO.test(k) ? soloSciamano(chi) : VOCI_ROBERTO.test(k) ? puoDelegare(chi) : true; }
 const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentazione',
   'Intolleranze', 'Gravità', 'Note', 'Pasti', 'Consenso', 'Persona', 'Tenere i dati alimentari', 'Email'];
 /** Se un foglio già esistente non ha ancora l'ultima colonna (es. "Email", aggiunta nella 3.0), la aggiunge. */
@@ -423,6 +426,7 @@ function foglioPassaggiArchivio() {
 /** Dalla pagina (scheda Gestione ritiro): solo con la password organizzatore. */
 function nuovoRitiroDallaPagina(d) {
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
+  if (!soloSciamano(d.codice)) return { ok: false, errore: 'Il nuovo ritiro lo apre solo lo sciamano.' };
   const r = creaNuovoRitiro(d.dati || {});
   if (!r.ok) return r;
   r.info = info(); r.dati = datiRaduno(d.codice).dati;
@@ -463,7 +467,8 @@ function doGet(e) {
   const i = JSON.parse(JSON.stringify(infoVeloce())), ru = ruoliDi(e.parameter.parola);
   i.ruoli = ru;
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;              // vede l'Organizzazione
-  if (puoDelegare(e.parameter.parola)) i.delega = true;                 // può delegare (Roberto, proprietario)
+  if (puoDelegare(e.parameter.parola)) i.delega = true;                 // conferma le iscrizioni (Roberto, proprietario)
+  if (soloSciamano(e.parameter.parola)) i.guida = true;                 // delega, immagine, nuovo ritiro, titolo, date e luogo
   if (proprietario(e.parameter.parola)) i.proprietario = true;
   if (i.delega) i.attese = richiesteInAttesa();                         // chi aspetta di entrare
   if (CHI.cod) i.cantiere = cantiereInBreve(e.parameter.parola);
@@ -518,7 +523,7 @@ function doPost(e) {
     if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
     if (d.a === 'cancellaRiga') return out(cancellaRiga(d));     // cancellazione generica di una riga (solo admin)
     if (d.a === 'imposta') return out(impostaVoce(d));
-    if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: Roberto, o chi organizza per quello in corso
+    if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: solo lo sciamano
     if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
     if (d.a === 'chiCe') return out(scegliChiCe(d));                      // Roberto: nomi, numero o niente
     if (d.a === 'rispondi') return out(rispondi(d));                      // "Ci sarò", "Ti ho sentito"
@@ -730,7 +735,7 @@ function impostaVoce(d) {
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const chiave = String(d.chiave || '').trim();
   if (!chiave || RADUNO_SEGRETE.test(chiave) || RADUNO_FISSE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
-  if (!vocePermessa(chiave, d.codice)) return { ok: false, errore: 'Questa voce la cambia solo ' + (VOCI_PROPRIETARIO.test(chiave) ? 'il proprietario del foglio.' : 'Roberto.') };
+  if (!vocePermessa(chiave, d.codice)) return { ok: false, errore: 'Questa voce la cambia solo ' + (VOCI_PROPRIETARIO.test(chiave) ? 'il proprietario del foglio.' : VOCI_SCIAMANO.test(chiave) ? 'lo sciamano.' : 'Roberto.') };
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
   return { ok: true, info: info() };
 }
@@ -888,7 +893,10 @@ function passwordOrgGiusta(p) {
 }
 /** Il proprietario: l'account con l'email della voce "Email di chi organizza" (o la password di servizio). */
 function proprietario(p) { return passwordServizioGiusta(p) || accountDi(p).proprietario; }
-/** Chi può dare e togliere la delega: Roberto e il proprietario. Un delegato no. */
+/** Quello che è solo dello sciamano: delega, immagine, nuovo ritiro, titolo, date, luogo, cifre. Finché nessuno è sciamano lo fa il proprietario,
+ *  per preparare il primo ritiro. */
+function soloSciamano(p) { return passwordServizioGiusta(p) || ruoliDi(p).indexOf('sciamano') >= 0 || (proprietario(p) && !codiciSciamani().length); }
+/** Roberto e il proprietario: account, iscrizioni da confermare, archivio completo. Un delegato no. */
 function puoDelegare(p) { return proprietario(p) || ruoliDi(p).indexOf('sciamano') >= 0; }
 
 /** Le voci della scheda Raduno: chiave della pagina → riga del foglio Raduno. */
@@ -941,7 +949,7 @@ function salvaRaduno(d) {
   const spente = SCHEDE.filter(([k]) => (x.spente || []).includes(k));
   scriviVoce(rad, 'Schede disattivate', spente.map(z => z[1]).join(', '));
   const q = quandoEDove({ 'Dal': x.dal, 'Al': x.al, 'Posto': x.posto });
-  if (q) scriviVoce(rad, 'Quando e dove', q);
+  if (q && vocePermessa('Quando e dove', d.codice)) scriviVoce(rad, 'Quando e dove', q);
   // voci aggiuntive che la pagina manda in dati.tutto e che qui non sono elencate: si scrivono
   // comunque (tranne le segrete), così un campo nuovo non obbliga a reincollare questo codice.
   const note = CAMPI_RADUNO.map(z => z[1]).concat(['Schede disattivate', 'Quando e dove', 'Sezioni nascoste']);
@@ -1616,7 +1624,7 @@ function ilMioCammino(chiave) {
 function passwordSciamanoGiusta(p) {
   return ruoliDi(p).indexOf('sciamano') >= 0;
 }
-const puoScrivere = c => proprietario(c) || passwordSciamanoGiusta(c);   // un organizzatore delegato non pubblica al posto di Roberto
+const puoScrivere = c => soloSciamano(c);   // chi organizza, delegato o proprietario, non pubblica al posto di Roberto
 function cambiaPasswordSciamano(d) {
   return { ok: false, errore: 'Non ci sono più password di ruolo: Roberto entra col suo account e chi organizza gli dà il ruolo in Gestione.' };
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
@@ -1715,8 +1723,7 @@ function fotoRitiro(id) {
 /** { ritiro, scelta: '' (la stagione della data) | paesaggio | 'foto', foto: JPEG in base64 } */
 function salvaImmagine(d) {
   const id = String(d.ritiro || '').trim(), scelta = String(d.scelta || ''), foto = String(d.foto || '');
-  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: "L'immagine la sceglie Roberto o chi organizza." };
-  if (!puoScrivere(d.codice) && id !== idRitiro()) return { ok: false, errore: 'Chi organizza può cambiare solo l\'immagine del ritiro in corso.' };
+  if (!soloSciamano(d.codice)) return { ok: false, errore: "L'immagine del ritiro la sceglie solo lo sciamano." };
   const rs = SpreadsheetApp.getActive().getSheetByName(F_RITIRI);
   if (id !== idRitiro() && !(rs && rs.getDataRange().getValues().slice(1).some(r => String(r[0]) === id))) return { ok: false, errore: 'Ritiro non trovato.' };
   if (scelta && scelta !== 'foto' && !PAESAGGI.includes(scelta)) return { ok: false, errore: 'Immagine sconosciuta.' };
@@ -2234,7 +2241,7 @@ function elencoAccount(codice) {
 const AVVISO_DELEGA = 'Prima leggi e conferma: chi organizza vede i dati dei partecipanti, compresa la salute di chi l\'ha condivisa.';
 /** Dà o toglie la delega a organizzare: { persona, attiva, confermo }. Vale dalla richiesta successiva. */
 function cambiaDelega(d) {
-  if (!puoDelegare(d.codice)) return { ok: false, errore: 'Solo Roberto può dare o togliere la delega.' };
+  if (!soloSciamano(d.codice)) return { ok: false, errore: 'La delega la dà e la toglie solo lo sciamano.' };
   return scriviRuolo(d, 'organizzatore');
 }
 /** Il ruolo di sciamano lo dà e lo toglie solo il proprietario: { persona, attiva, confermo }. */

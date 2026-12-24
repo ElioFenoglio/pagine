@@ -5,6 +5,14 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.14.0] - 2026-12-24
+### Novità
+- GESTIONE: Dal menu del ruolo si passa a Organizzatore, con la sua barra: Organizza, Iscritti, Cambusa, Passaggi, Contributi
+- GESTIONE: Delega, immagine, nuovo ritiro, titolo, date, posto e cifre dei contributi sono solo dello sciamano: chi organizza li vede in grigio
+### Fix
+- GESTIONE: Toccando il ruolo in alto non si finisce più nel profilo
+- GESTIONE: Chi organizza ha un solo ruolo, «Organizzatore»: tolta la voce «Pubblicazione» e gli strumenti dello sciamano
+
 ## [1.13.0] - 2026-12-24
 ### Novità
 - GESTIONE: Nelle opzioni si sceglie il colore del ruolo in alto: sfumato, pieno o solo verde
