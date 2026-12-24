@@ -5,6 +5,15 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto → Novità.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.11.0] - 2026-12-24
+### Novità
+- APP: Nelle opzioni apre il cantiere dell'app: ognuno può scrivere un'idea o un problema, e Roberto risponde
+- APP: Nel cantiere si vota sulle idee, con un avviso sul telefono quando si apre una votazione
+- UI: Opzioni e cantiere sono a tutto schermo, con il titolo fermo in alto
+- GESTIONE: Un'idea si approva o no subito, oppure si mette ai voti per 1, 2 o 3 giorni e si decide dopo
+### Fix
+- UI: Con una finestra aperta davanti, la pagina dietro non scorre più
+
 ## [1.10.0] - 2026-12-24
 ### Novità
 - UI: Nelle opzioni si sceglie la dimensione del testo: normale, grande o molto grande

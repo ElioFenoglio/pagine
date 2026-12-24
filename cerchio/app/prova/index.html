@@ -333,8 +333,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -616,9 +616,30 @@ html[data-testo=grande] nav.sotto button{font-size:12.5px!important}html[data-te
 .opz-v>summary small{display:block;font-weight:600;color:var(--mute);font-size:14px}.opz-v>summary i{display:block;flex:none;width:18px;text-align:center;line-height:1;margin-left:auto;font-style:normal;font-size:22px;color:var(--mute);transition:transform .15s}.opz-v[open]>summary i{transform:rotate(90deg)}
 #nt-zitto{margin-top:10px}.opz-v>div{padding:2px 14px 16px}.ore{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.ore[hidden]{display:none}.ore select{font:inherit;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:auto}.ore label{margin:0}
 html[data-testo=molto] #opz-in .tema-sc label,html[data-testo=grande] #opz-in .tema-sc label{font-size:clamp(11px,3.4vw,15px)}
-#opz-in>.tools:last-child,#nov-dlg .ir-in>.tools:last-child,#img-dlg .ir-in>.tools:last-child{position:sticky;bottom:-20px;background:var(--bg);margin:14px -20px -20px!important;padding:12px 20px 18px}
+#nov-dlg .ir-in>.tools:last-child,#img-dlg .ir-in>.tools:last-child{position:sticky;bottom:-20px;background:var(--bg);margin:14px -20px -20px!important;padding:12px 20px 18px}
 .nv{border-top:1px solid var(--line);padding:10px 0}.nv:first-child{border:0}.nv h4{margin:0 0 4px!important;font-size:16px!important;display:flex;align-items:baseline;gap:8px}.nv h4 small{font-weight:600;color:var(--mute);font-size:13px}.nv h4 b{margin-left:auto;font-size:12.5px;background:#2f6b45;color:#fff;border-radius:999px;padding:2px 9px}
 .nv p{display:flex;gap:8px;margin:5px 0 0!important}.nv p>b{flex:none;width:32px;font-size:12px;line-height:21px;color:#2f6b45}.nv p>b.fix{color:#a5442c}.nv p>small{flex:none;width:32px;font-size:12px;line-height:21px;font-weight:800;color:var(--mute)}
+/* con una finestra davanti la pagina dietro sta ferma: si scorre solo la finestra */
+html:has(dialog[open]),html:has(body.bio-chiusa){overflow:hidden;scrollbar-gutter:stable}
+dialog,dialog .priv-testo{overscroll-behavior:contain}
+/* opzioni e cantiere: a tutto schermo, sotto la testata dell'app; il loro titolo resta in cima */
+#opz-dlg,#cant-dlg{position:fixed;inset:var(--tst,0px) 0 0 0;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto;scroll-padding-top:calc(74px*var(--tz,1))}
+#opz-dlg::backdrop,#cant-dlg::backdrop{background:transparent!important}
+#opz-in,#cant-in{max-width:640px;margin:0 auto;max-height:none!important;overflow:visible;padding:0 max(4vw,16px) calc(28px + env(safe-area-inset-bottom))}
+.tit-f{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}.tit-f h2{flex:1;margin:0!important;padding:0!important}
+.tit-f button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.tit-f button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* il cantiere dell'app: arancio dei coni */
+.opz-r{width:100%;font:inherit;color:inherit;text-align:left;border:1.5px solid var(--line);border-radius:14px;margin:10px 0 0;background:var(--card);display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:800;font-size:16px}.opz-r[hidden]{display:none}
+.opz-r .vi,#cant-t .vi{flex:none;display:flex;justify-content:center;font-size:24px;width:28px;color:#b4540a}.opz-r .vi svg,#cant-t .vi svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.opz-r small{display:block;font-weight:600;color:var(--mute);font-size:14px}.opz-r i{flex:none;margin-left:auto;font-style:normal;font-size:22px;color:var(--mute)}
+#cant-t{display:flex;align-items:center;gap:8px;padding-right:0}#cant-t .vi{font-size:34px;width:36px}
+.ca-c{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:10px 0 0}.ca-c.vota{border-color:#b4540a}.ca-c .ca-k{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}.ca-c .ca-q{font-weight:800;font-size:16.5px;white-space:pre-line;overflow-wrap:anywhere}.ca-c .ca-x{white-space:pre-line;font-size:15.5px;overflow-wrap:anywhere}
+.ca-c .ca-ri{border-left:3px solid #2f6b45;padding:2px 0 2px 10px;margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere}.ca-st{display:inline-block;border-radius:999px;font-size:12.5px;font-weight:800;padding:2px 10px;margin:8px 0 0;background:#e9e5da;color:#4a514d}.ca-st.si{background:#d9ecd9;color:#24563a}.ca-st.no{background:#f6ddd6;color:#8c2f1a}.ca-st.voto{background:#fbe3cd;color:#8a3f06}
+.ca-c .tools{margin:12px 0 0}.ca-v{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.ca-v button{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;cursor:pointer}.ca-v button[aria-pressed=true]{background:#2f6b45;border-color:#2f6b45;color:#fff}
+.ca-b{height:10px;border-radius:999px;background:#f0cfc4;overflow:hidden;margin:10px 0 4px}.ca-b i{display:block;height:100%;background:#2f6b45}
+.ca-p{margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px}.ca-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:10px 0 0}.ca-g legend{font-weight:800;padding:0;margin-bottom:6px}.ca-g.due{grid-template-columns:1fr 1fr}
+.ca-g label{position:relative;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:700;padding:10px 4px;cursor:pointer;line-height:1.2;font-size:15px}.ca-g input{position:absolute;opacity:0;width:1px;height:1px}.ca-g label:has(input:checked){border-color:#2f6b45;box-shadow:inset 0 0 0 1px #2f6b45;background:#e6f0e8}.ca-g label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
+#cant-dlg h3{margin:20px 0 0;font-size:17px}#cant-dlg details{margin:18px 0 0}#cant-dlg summary{font-weight:800;cursor:pointer}
 /* l'immagine del ritiro */
 .scena-w{display:contents}img.scena{object-fit:cover}
 .cambia-img{position:absolute;right:12px;top:12px;border:0;border-radius:999px;background:rgba(20,32,25,.72);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:6px 13px;cursor:pointer;min-height:34px}
@@ -869,8 +890,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #carica .ca-bar i{background:#354c2f}
 :where(html[data-tema=scuro]) #attesa .at-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 :where(html[data-tema=scuro]) #attesa .at-giro{border:3px solid rgba(74,72,63,0.25);border-top-color:#3a4e34}
-:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
+:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
 :where(html[data-tema=scuro]) .ir-x{border:0;background:none;color:var(--mute-t)}
 :where(html[data-tema=scuro]) #info-c section{background:var(--card-b);border:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) #info-c a{color:var(--board-t)}
@@ -1127,7 +1148,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .opz-v>summary small{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .opz-v>summary i{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .ore select{border:1.5px solid var(--line-l);background:var(--card-b);color:var(--ink-t)}
-:where(html[data-tema=scuro]) #opz-in>.tools:last-child,:where(html[data-tema=scuro]) #nov-dlg .ir-in>.tools:last-child,:where(html[data-tema=scuro]) #img-dlg .ir-in>.tools:last-child{background:var(--bg-b)}
+:where(html[data-tema=scuro]) #nov-dlg .ir-in>.tools:last-child,:where(html[data-tema=scuro]) #img-dlg .ir-in>.tools:last-child{background:var(--bg-b)}
 :where(html[data-tema=scuro]) .nv{border-top:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) .nv:first-child{border:0}
 :where(html[data-tema=scuro]) .nv h4 small{color:var(--mute-t)}
@@ -1135,6 +1156,31 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .nv p>b{color:#8cca9f}
 :where(html[data-tema=scuro]) .nv p>b.fix{color:#f6987f}
 :where(html[data-tema=scuro]) .nv p>small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #cant-dlg{box-shadow:none!important}
+:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop{background:transparent!important}
+:where(html[data-tema=scuro]) .tit-f{background:var(--bg-b);border-bottom:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .tit-f button{border:0;background:none;color:var(--ink-t)}
+:where(html[data-tema=scuro]) .opz-r{color:inherit;border:1.5px solid var(--line-l);background:var(--card-b)}
+:where(html[data-tema=scuro]) .opz-r .vi,:where(html[data-tema=scuro]) #cant-t .vi{color:#ec9768}
+:where(html[data-tema=scuro]) .opz-r small{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .opz-r i{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ca-c{border:1.5px solid var(--line-l);background:var(--card-b)}
+:where(html[data-tema=scuro]) .ca-c.vota{border-color:#b4540a}
+:where(html[data-tema=scuro]) .ca-c .ca-k{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ca-c .ca-ri{border-left:3px solid #5a966d}
+:where(html[data-tema=scuro]) .ca-st{background:#2c362f;color:#b9c1bc}
+:where(html[data-tema=scuro]) .ca-st.si{background:#2e3d2e;color:#9bcfae}
+:where(html[data-tema=scuro]) .ca-st.no{background:#48342f;color:#fda28c}
+:where(html[data-tema=scuro]) .ca-st.voto{background:#463321;color:#f8a374}
+:where(html[data-tema=scuro]) .ca-v button{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
+:where(html[data-tema=scuro]) .ca-v button[aria-pressed=true]{background:#2f6b45;border-color:#5a966d;color:#fff}
+:where(html[data-tema=scuro]) .ca-b{background:#52382f}
+:where(html[data-tema=scuro]) .ca-b i{background:#2f6b45}
+:where(html[data-tema=scuro]) .ca-p{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) .ca-g{border:0}
+:where(html[data-tema=scuro]) .ca-g label{border:1.5px solid var(--line-l)}
+:where(html[data-tema=scuro]) .ca-g label:has(input:checked){border-color:#5a966d;box-shadow:inset 0 0 0 1px #2f6b45;background:#2a3a2e}
+:where(html[data-tema=scuro]) .ca-g label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
 :where(html[data-tema=scuro]) .cambia-img{border:0;background:rgba(39,58,47,0.72);color:#fff}
 :where(html[data-tema=scuro]) #img-pv{background:#2c4a3a}
 :where(html[data-tema=scuro]) #img-sc{border:0}
@@ -1346,6 +1392,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 
 <div class="avviso-app" id="avviso-app" role="status" hidden><span id="avviso-app-t"></span><button type="button" id="avviso-app-x" aria-label="Chiudi">✕</button></div>
 <section id="v-g" role="tabpanel" aria-labelledby="tab-g" hidden>
+  <div class="ocard" id="og-cant" hidden></div>
   <h2 style="margin-top:4px">Cosa ti aspetta</h2>
   <div class="mappa" id="og-mappa"></div>
   <button type="button" class="cerca-b" id="og-cerca"><span data-ic="cerca"></span>Cerca in tutto il Tamtam</button>
@@ -1900,7 +1947,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div id="q-att"></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <div id="q-att"></div><div class="ocard" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -1997,8 +2044,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <p>Le notifiche sono spente finché non le attivi tu. Quando le attivi, il telefono dà all'app un indirizzo tecnico a cui mandarle, che resta nel foglio Google. Gli avvisi passano da Google (Android), Apple (iPhone) o dal servizio del tuo browser: il testo viaggia cifrato e quei servizi non possono leggerlo, ma sanno che al tuo telefono è arrivato un avviso dell'app. Negli avvisi non ci sono mai dati sulla salute. L'indirizzo si cancella quando disattivi le notifiche, esci o cancelli l'account.</p>
   <h4>La foto di un ritiro</h4>
   <p>Roberto, o chi organizza, può mettere una foto come immagine del ritiro: la vedono tutti quelli che hanno un account. Prima di partire dal telefono la foto viene rimpicciolita e perde le informazioni nascoste, come il luogo dello scatto. Resta nel foglio Google finché non viene cambiata. Se ti riconosci in una foto e non vuoi, dillo a Roberto: si toglie in un momento.</p>
-  <h4>Quando segnali un problema</h4>
-  <p>Quello che scrivi arriva per email a chi gestisce l'app, con il tuo nome, la tua email, la versione dell'app e il tipo di dispositivo. Nel foglio non resta niente.</p>
+  <h4>Il cantiere dell'app</h4>
+  <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce il foglio Google, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nel foglio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Un problema segnalato arriva anche per email a chi gestisce l'app, con il tuo nome, la tua email, la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
   <h4>Per quanto tempo</h4>
   <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
   <p style="margin-top:6px">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
@@ -2013,7 +2060,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <div class="tools" style="margin:16px 0 0"><button class="btn" type="button" id="del-ok" disabled>Abilita</button><button class="btn ghost" type="button" id="del-no">Annulla</button></div>
 </div></dialog>
 <dialog id="opz-dlg" aria-labelledby="opz-t"><div class="ir-in priv-testo" id="opz-in">
-  <h2 id="opz-t">Opzioni</h2>
+  <div class="tit-f"><h2 id="opz-t">Opzioni</h2><button type="button" id="opz-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
   <fieldset class="tema-sc" id="opz-tema"><legend>Aspetto</legend>
     <label><input type="radio" name="tema" value="chiaro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg>Chiara</label>
     <label><input type="radio" name="tema" value="scuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>Scura</label>
@@ -2038,16 +2085,23 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <div class="tools" style="margin:0"><button class="btn" type="button" id="bio-on">Attiva il blocco</button><button class="btn ghost" type="button" id="bio-off" hidden>Disattiva</button></div>
     <div class="msg" id="bio-msg" role="status"></div>
   </div></details>
-  <details class="opz-v" id="opz-info"><summary><span class="vi" data-ic="aiuto"></span><span>Informazioni e aiuto<small id="opz-info-s">Versione, novità, privacy, segnala un problema</small></span><i>›</i></summary><div>
+  <button type="button" class="opz-r" id="opz-cant" data-cantiere=""><span class="vi" data-ic="cantiere"></span><span>Il cantiere dell'app<small id="opz-cant-s">Idee, votazioni, che cosa non va</small></span><i>›</i></button>
+  <details class="opz-v" id="opz-info"><summary><span class="vi" data-ic="aiuto"></span><span>Informazioni e aiuto<small id="opz-info-s">Versione, novità, aggiornamenti, privacy</small></span><i>›</i></summary><div>
     <p class="versioni" style="margin:0"></p>
     <div class="tools" style="margin:10px 0 0"><button class="btn ghost small" type="button" id="opz-nov">Novità</button><button class="btn ghost small" type="button" id="opz-agg">Controlla aggiornamenti</button><button class="btn ghost small" type="button" data-inst data-inst-w hidden>Installa l'app</button><button class="btn ghost small" type="button" id="opz-priv">Sicurezza e privacy</button></div>
     <div class="msg" id="opz-agg-msg" role="status"></div>
-    <div id="opz-prob"><label class="lab" for="opz-testo-p" style="margin-top:16px">Segnala un problema</label>
-      <textarea id="opz-testo-p" rows="4" maxlength="2000" placeholder="Che cosa stavi facendo, e che cosa è successo?"></textarea>
-      <p class="hint" style="margin:6px 0 10px">Arriva per email a chi gestisce l'app, con il tuo nome, la tua email, la versione dell'app e il tipo di dispositivo.</p>
-      <button class="btn small" type="button" id="opz-manda">Invia</button><div class="msg" id="opz-p-msg" role="status"></div></div>
+    <div class="tools" id="opz-prob" style="margin:10px 0 0"><button class="btn ghost small" type="button" data-cantiere="problema">Segnala un problema</button></div>
   </div></details>
-  <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="opz-ok">Chiudi</button></div>
+</div></dialog>
+<dialog id="cant-dlg" aria-labelledby="cant-t"><div class="ir-in priv-testo" id="cant-in">
+  <div class="tit-f"><h2 id="cant-t"><span class="vi" data-ic="cantiere"></span>Il cantiere dell'app</h2><button type="button" id="cant-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
+  <p id="cant-lead">Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.</p>
+  <div class="msg" id="cant-msg" role="status"></div>
+  <div id="cant-su"></div>
+  <div class="ca-c" id="cant-f"><fieldset class="ca-g due" style="margin:0"><legend>Che cosa vuoi dire?</legend><label><input type="radio" name="cant-t" value="idea" checked>Ho un'idea</label><label><input type="radio" name="cant-t" value="problema">C'è un problema</label></fieldset>
+    <textarea id="cant-x" rows="4" maxlength="2000" aria-label="Il tuo messaggio" style="margin-top:10px"></textarea>
+    <p class="hint" id="cant-h" style="margin:6px 0 10px"></p><button class="btn" type="button" id="cant-manda">Invia</button></div>
+  <div id="cant-giu"></div>
 </div></dialog>
 <dialog id="nov-dlg" aria-labelledby="nov-t"><div class="ir-in priv-testo">
   <h2 id="nov-t">Novità</h2><div id="nov-lista"></div>
@@ -2357,8 +2411,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.10.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=39;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.11.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=40;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3533,11 +3587,82 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 /* ======================= Opzioni ======================= */
 /** voce: "opz-nt", "opz-bio" o "opz-info" per aprirne subito una. Senza account restano aspetto, testo e aiuto. */
 function apriOpzioni(voce){const t=applicaTema(),g=applicaTesto(),io=conChiave();document.querySelectorAll("input[name=tema]").forEach(i=>i.checked=i.value===t);document.querySelectorAll("input[name=testo]").forEach(i=>i.checked=i.value===g);
-  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-prob").hidden=!io;$("modi").hidden=true;["opz-agg-msg","opz-p-msg","nt-msg","bio-msg"].forEach(k=>$(k).className="msg");$("opz-agg").textContent="Controlla aggiornamenti";$("opz-agg").onclick=controllaNuova;
-  document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio()}scriviVersioni();const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-in").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
+  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-prob").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;["opz-agg-msg","nt-msg","bio-msg"].forEach(k=>$(k).className="msg");$("opz-agg").textContent="Controlla aggiornamenti";$("opz-agg").onclick=controllaNuova;
+  document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio();cantInvito()}scriviVersioni();const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-dlg").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
 $("ingr").onclick=()=>apriOpzioni();document.addEventListener("click",e=>{if(e.target.closest("[data-opz]"))apriOpzioni()});
 $("opz-testo").addEventListener("change",e=>{try{localStorage.setItem("app-testo",e.target.value)}catch(x){}applicaTesto()});
 $("opz-priv").onclick=()=>apriInformativa();
+/* ---------- il cantiere dell'app: idee e problemi delle persone, votazioni, risposte di Roberto ---------- */
+let CANT=null,cantAperto="",cantDaOpz=false;   // cantAperto: "id|si", "id|no", "id|voto" = il riquadro aperto da Roberto
+const quandoVoto=f=>{const d=new Date(f+":00"),o=new Date(),dom=new Date(Date.now()+864e5),g=isoLoc(d).slice(0,10);return (g===isoLoc(o).slice(0,10)?"oggi":g===isoLoc(dom).slice(0,10)?"domani":d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+" alle "+f.slice(11,16)};
+function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new Date(Date.now()+n*864e5)).slice(0,16),io=(mem.get("cerchio-email")||"").toLowerCase(),guida=!!codScrive();let L;
+  try{L=JSON.parse(mem.get("cerchio-cant-demo")||"null")}catch(e){}
+  if(!L)L=[{id:"f3",da:"luca@esempio.it",nome:"Luca Neri",tipo:"idea",testo:"Si potrebbe avere una pagina con le ricette dei ritiri, con le dosi per venti persone?",scritto:fra(-1),stato:"nuovo"},
+    {id:"f2",da:"anna@esempio.it",nome:"Anna Ferri",tipo:"idea",testo:"Mi piacerebbe meditare insieme anche la mattina.",scritto:fra(-3),stato:"voto",domanda:"Aggiungiamo una meditazione a distanza la domenica mattina?",fine:fra(1),s:9,n:4,voti:{}},
+    {id:"f1",da:"sara@esempio.it",nome:"Sara Fontana",tipo:"idea",testo:"Di sera lo schermo è troppo chiaro.",scritto:fra(-6),stato:"si",domanda:"Vi serve una versione scura dell'app?",fine:fra(-4),s:17,n:2,voti:{},risposta:"Hanno votato quasi tutti sì: la trovi nelle opzioni, alla voce Aspetto."}];
+  const x=d&&d.id&&L.find(y=>y.id===d.id);
+  if(d&&d.a==="cantiereManda")L.unshift({id:"f"+Date.now(),da:io,nome:mem.get("cerchio-nome-demo")||"Chiara Bianchi",tipo:d.tipo,testo:d.testo,scritto:ora,stato:"nuovo"});
+  if(d&&d.a==="cantiereVotazione")Object.assign(x,{stato:"voto",domanda:d.domanda,fine:fra(d.giorni),s:0,n:0,voti:{}});
+  if(d&&d.a==="cantiereVota")x.voti[io]=d.si?"si":"no";
+  if(d&&d.a==="cantiereDecidi")Object.assign(x,{stato:d.si?"si":"no",risposta:d.risposta});
+  if(d)mem.set("cerchio-cant-demo",JSON.stringify(L));
+  return {ok:true,guida,voci:L.map(y=>{const mio=y.da===io,v=Object.values(y.voti||{}),z={id:y.id,tipo:y.tipo,stato:y.stato,fine:y.fine||"",aperta:y.stato==="voto"&&y.fine>ora};if(!guida&&!mio&&!y.fine)return null;
+    if(y.fine){const s=y.s+v.filter(q=>q==="si").length,n=y.n+v.filter(q=>q==="no").length;Object.assign(z,{domanda:y.domanda,votanti:s+n,voto:y.voti[io]||""});if(!z.aperta||guida)Object.assign(z,{si:s,no:n})}
+    if(guida||mio)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida)z.nome=y.nome;return z}).filter(Boolean)}}
+async function cantPost(d){const r=API_URL?await apiPostRete(d):cantDemo(d);if(!r.ok)throw new Error(r.errore||"Non è andata, riprova.");if(API_URL&&d.a!=="cantiereVota")ntManda();CANT=r;cantAperto="";drawCantiere();cantInvito();return r}
+const cantMsg=(t,ok)=>{const m=$("cant-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko");if(t)m.scrollIntoView({block:"nearest"})};
+async function apriCantiere(tipo){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
+  if(tipo==="problema")document.querySelector("input[name=cant-t][value=problema]").checked=true;cantTipo();CANT=API_URL?null:cantDemo();drawCantiere();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
+  if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}
+  if(tipo==="problema"){$("cant-f").scrollIntoView({block:"start"});$("cant-x").focus()}}
+function cantTipo(){const p=document.querySelector("input[name=cant-t]:checked").value==="problema";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
+  $("cant-h").textContent=p?"Lo legge Roberto con il tuo nome. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
+const cantStato=x=>x.stato==="nuovo"?["Roberto non ha ancora risposto",""]:x.stato==="voto"?[x.aperta?"Ai voti":"Votazione finita, Roberto deve decidere","voto"]:x.stato==="si"?[x.tipo==="problema"?"Presa in carico":"Approvata","si"]:[x.tipo==="problema"?"Chiusa":"Non approvata","no"];
+const cantEsito=x=>x.si===undefined?"":x.votanti?`<div class="ca-b" role="img" aria-label="${x.si} sì, ${x.no} no"><i style="width:${Math.round(100*x.si/x.votanti)}%"></i></div><p class="hint"><b>${x.si} sì</b>, ${x.no} no</p>`:`<p class="hint" style="margin-top:8px">Nessuno ha ${x.aperta?"ancora ":""}votato.</p>`;
+function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${esc(x.nome||"Account cancellato")}, ${x.scritto?quandoB(x.scritto):""}${x.tipo==="problema"?" · problema":""}`:x.mio?`Da te, ${quandoB(x.scritto)}`:"",ap=cantAperto.split("|"),mia=ap[0]===x.id?ap[1]:"",dec=g&&(x.stato==="nuovo"||x.stato==="voto"),pr=x.tipo==="problema";
+  let h=`<div class="ca-c${x.aperta?" vota":""}">${chi?`<p class="ca-k">${chi}</p>`:""}`;
+  if(x.testo&&(g||x.mio)&&x.testo!==x.domanda)h+=`<div class="ca-x">${esc(x.testo)}</div>`;
+  if(x.fine)h+=`<div class="ca-q"${x.testo?' style="margin-top:10px"':""}>${esc(x.domanda)}</div>`;
+  if(x.aperta)h+=`<div class="ca-v" role="group" aria-label="Il tuo voto">${["si","no"].map(v=>`<button type="button" data-cavoto="${v}" data-id="${esc(x.id)}" aria-pressed="${x.voto===v}">${x.voto===v?"✓ ":""}${v==="si"?"Sì":"No"}</button>`).join("")}</div><p class="hint" style="margin-top:8px">Si vota fino a ${quandoVoto(x.fine)}. ${x.voto?"Puoi cambiare idea fino ad allora. ":""}${x.votanti===1?"Ha votato una persona.":x.votanti?`Hanno votato ${x.votanti} persone.`:""}</p>`;
+  h+=cantEsito(x)+(x.aperta&&!g&&!x.mio?"":`<span class="ca-st ${cl}">${g&&x.stato==="nuovo"?"Da leggere":g&&x.stato==="voto"&&!x.aperta?"Votazione finita: decidi tu":st}</span>`);
+  if(x.risposta)h+=`<div class="ca-ri">${g?"":"<b>Roberto:</b> "}${esc(x.risposta)}</div>`;
+  if(dec)h+=`<div class="tools">${[["si",pr?"Prendi in carico":"Approva"],["no",pr?"Chiudi":"Non approvare"],...(x.stato==="nuovo"?[["voto","Metti ai voti"]]:[])].map(([k,t])=>`<button type="button" class="btn ${k==="si"?"":"ghost "}small" data-cap="${k}" data-id="${esc(x.id)}" aria-expanded="${mia===k}">${t}</button>`).join("")}</div>`;
+  if(dec&&mia==="voto")h+=`<div class="ca-p"><label class="lab" for="ca-dom">La domanda <span class="hint">(la vedono tutti, senza il nome di chi l'ha proposta; si risponde sì o no)</span></label><textarea id="ca-dom" rows="3" maxlength="500">${esc(x.testo)}</textarea>
+      <fieldset class="ca-g"><legend>Quanto dura</legend>${[1,2,3].map(n=>`<label><input type="radio" name="ca-gg" value="${n}"${n===1?" checked":""}>${n===1?"1 giorno":n+" giorni"}</label>`).join("")}</fieldset>
+      <p class="hint" style="margin:8px 0 10px">Parte subito un avviso su tutti i telefoni con le notifiche attive.</p><button type="button" class="btn" data-cavia="voto" data-id="${esc(x.id)}">Apri la votazione</button></div>`;
+  else if(dec&&mia)h+=`<div class="ca-p"><label class="lab" for="ca-ris">La tua risposta <span class="hint">(arriva solo a ${esc((x.nome||"chi l'ha scritta").split(" ")[0])}${x.aperta?"; la votazione si chiude":""})</span></label><textarea id="ca-ris" rows="3" maxlength="2000">${esc(mia==="si"?(pr?"Grazie, ce ne occupiamo.":"Grazie, l'idea mi piace: la facciamo."):pr?"Grazie della segnalazione. Per ora resta così.":"Grazie per averci pensato. Per ora non la facciamo.")}</textarea>
+      <button type="button" class="btn" style="margin-top:10px" data-cavia="${mia}" data-id="${esc(x.id)}">${mia==="si"?(pr?"Prendi in carico":"Approva"):pr?"Chiudi":"Non approvare"} e rispondi</button></div>`;
+  return h+"</div>"}
+const quandoB=s=>{const g=s.slice(0,10),o=isoLoc(new Date()).slice(0,10);return g===o?"oggi alle "+s.slice(11,16):dataCorta(g)};
+function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio);
+  $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
+  $("cant-f").hidden=g;
+  if(g){const da=V.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta),fin=V.filter(x=>x.stato==="si"||x.stato==="no");
+    $("cant-su").innerHTML=bl("Da decidere",da)+(da.length?"":CANT?'<p class="hint" style="margin-top:14px">Niente da decidere, per ora.</p>':"")+bl("Si vota adesso",ap);
+    $("cant-giu").innerHTML=fin.length?`<details><summary>Già decise (${fin.length})</summary>${fin.slice(0,60).map(cantVoce).join("")}</details>`:""}
+  else{$("cant-su").innerHTML=bl("Si vota adesso",ap);$("cant-giu").innerHTML=bl("Quello che hai scritto",V.filter(x=>x.mio&&!x.aperta))+bl("Votazioni finite",fatte.slice(0,10))}}
+$("cant-dlg").addEventListener("change",e=>{if(e.target.name==="cant-t")cantTipo()});
+$("cant-dlg").addEventListener("click",async e=>{const b=e.target.closest("[data-cavoto],[data-cap],[data-cavia]");if(!b)return;const id=b.dataset.id;$("cant-msg").className="msg";
+  if(b.dataset.cap){const k=id+"|"+b.dataset.cap;cantAperto=cantAperto===k?"":k;drawCantiere();const t=$("ca-ris")||$("ca-dom");if(t)t.closest(".ca-p").scrollIntoView({block:"nearest"});return}
+  b.disabled=true;try{if(b.dataset.cavoto){await cantPost({a:"cantiereVota",id,si:b.dataset.cavoto==="si"});return}
+    if(b.dataset.cavia==="voto"){const domanda=$("ca-dom").value.trim();if(domanda.length<5)throw new Error("Scrivi che cosa si vota.");await cantPost({a:"cantiereVotazione",id,domanda,giorni:Number(document.querySelector("input[name=ca-gg]:checked").value)});return cantMsg(API_URL?"Votazione aperta ✓ L'avviso sta partendo.":"Votazione aperta ✓ In questa prova gli avvisi non partono.",true)}
+    const risposta=$("ca-ris").value.trim();if(risposta.length<2)throw new Error("Scrivi una risposta.");await cantPost({a:"cantiereDecidi",id,si:b.dataset.cavia==="si",risposta});cantMsg("Fatto, risposta inviata ✓",true)}
+  catch(err){cantMsg(errTxt(err),false);b.disabled=false}});
+$("cant-manda").onclick=async()=>{const b=$("cant-manda"),testo=$("cant-x").value.trim(),tipo=document.querySelector("input[name=cant-t]:checked").value;if(testo.length<5)return cantMsg("Scrivi qualche parola in più.",false);b.disabled=true;
+  try{await cantPost({a:"cantiereManda",tipo,testo,dispositivo:tipo==="problema"?navigator.userAgent.slice(0,180)+(installata()?" (installata)":""):""});$("cant-x").value="";cantMsg("Inviato, grazie ✓ La risposta arriva qui.",true)}
+  catch(e){cantMsg(errTxt(e),false)}finally{b.disabled=false}};
+$("cant-ok").onclick=()=>$("cant-dlg").close();
+$("cant-dlg").addEventListener("close",()=>{if(cantDaOpz&&conChiave()&&$("bio-lock").hidden)apriOpzioni();cantDaOpz=false});   // aperto dalle opzioni: si torna lì
+/* su alcuni telefoni la pagina dietro scorre lo stesso: il dito muove solo quello che sta nella finestra */
+document.addEventListener("touchmove",e=>{const d=[...document.querySelectorAll("dialog[open]")].pop();if(!d||e.touches.length>1||e.target.type==="range")return;
+  for(let n=e.target;n&&n!==document.documentElement;n=n.parentElement){if(d.contains(n)&&n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;if(n===d)break}
+  if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cantiere]");if(b)apriCantiere(b.dataset.cantiere)});
+/** Inviti in Oggi (si vota) e nel Quadro (cose da decidere), e il conto accanto alla voce nelle opzioni. */
+function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave();
+  const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
+  box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
+  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":"Idee, votazioni, che cosa non va"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
 async function leggiNovita(){const out=[];let v=null,fix=false;
   for(const raw of (await (await fetch("NOVITA.md")).text()).split("\n")){const l=raw.trim(),m=/^## \[(.+?)\]\s*-\s*(\d{4})-(\d{2})-(\d{2})$/.exec(l);
@@ -3561,12 +3686,10 @@ async function controllaNuova(){const b=$("opz-agg");b.disabled=true;
   try{const m=/cerchio-v(\d+)/.exec(await (await fetch("sw.js",{cache:"no-store"})).text());if(!m)throw 0;nuovaV=Math.max(nuovaV,Number(m[1]));
     if(Math.max(nuovaV,appMin)>APP_VERSIONE){aMsg("opz-agg-msg","C'è una versione nuova.",true);b.textContent="Aggiorna adesso";b.onclick=ricaricaApp}else aMsg("opz-agg-msg","Hai già l'ultima versione ✓",true)}
   catch(e){aMsg("opz-agg-msg","Non riesco a controllare. Guarda se c'è rete e riprova.")}finally{b.disabled=false}}
-$("opz-manda").onclick=async()=>{const x=$("opz-testo-p"),b=$("opz-manda"),testo=x.value.trim();if(testo.length<5)return aMsg("opz-p-msg","Scrivi che cosa non funziona.");b.disabled=true;
-  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"problema",testo,dispositivo:navigator.userAgent+(installata()?" (installata)":"")});if(!r.ok)throw new Error(r.errore||"Non è partita, riprova.");
-    x.value="";aMsg("opz-p-msg",API_URL?"Inviato, grazie ✓":"Grazie ✓ Questa è una prova: l'email partirà davvero quando l'app sarà collegata al foglio.",true)}
-  catch(e){aMsg("opz-p-msg",errTxt(e))}finally{b.disabled=false}};
+
 $("opz-tema").addEventListener("change",e=>{try{localStorage.setItem("app-tema",e.target.value)}catch(x){}applicaTema()});
-$("opz-ok").onclick=()=>$("opz-dlg").close();$("opz-dlg").addEventListener("click",e=>{if(e.target===$("opz-dlg"))$("opz-dlg").close()});
+$("opz-ok").onclick=()=>$("opz-dlg").close();/* un tocco sulla testata (anche di nuovo sull'ingranaggio) chiude */
+["opz-dlg","cant-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
 /* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
 let AG=null,agVolo=false;
 const agDemo=()=>({ok:true,v:16,nome:"3.8",manca:[],permessiNuovi:0,ultimo:null,nuova:{v:17,nome:"3.9",novita:"Esempio: qui leggi che cosa cambia nella versione nuova.",impronta:"a1b2c3d4e5f6"}});
@@ -4036,6 +4159,7 @@ Object.assign(SEGNI,{
   lucchetto:'<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 018 0v2.500M12 14.500v2"/>',
   aiuto:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.700a2.600 2.600 0 115 .8c0 1.700-2.500 2-2.500 3.700M12 17v.3"/>',
   immagine:SEGNI.ricordo,
+  cantiere:'<path d="M10.200 3.500h3.600l4 15H6.200z"/><path d="M8.900 8.500h6.200M7.500 13.500h9M3 20.500h18"/>',
   calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h2M14 14h2M8 17.200h2"/>',
   orologio:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/>',
   luogo:'<path d="M12 21.500c-4.500-5-7-8.300-7-11.800a7 7 0 0114 0c0 3.500-2.500 6.800-7 11.800z"/><circle cx="12" cy="9.700" r="2.500"/>',
@@ -4120,7 +4244,7 @@ function apriCalendario(){tab("k");if(!CONT)caricaContenuti().then(drawCalendari
 function quandoMedita(d){const oggi=new Date();oggi.setHours(0,0,0,0);const g=new Date(d);g.setHours(0,0,0,0);const n=Math.round((g-oggi)/864e5);
   const ora="ore "+oraDi(d);if(n===0)return(d.getHours()>=18?"Stasera":"Oggi")+" · "+ora;if(n===1)return"Domani · "+ora;
   return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric"})+" · "+ora}
-async function drawOggi(){aggiornaTesta();if(!D)return;if(!CONT){caricaContenuti().then(drawOggi);}
+async function drawOggi(){aggiornaTesta();if(!D)return;if(!API_URL&&!CANT&&conChiave())CANT=cantDemo();cantInvito();if(!CONT){caricaContenuti().then(drawOggi);}
   const R=D.raduno||{},isc=iscritto();
   // la mappa: le quattro famiglie, ognuna con la cosa che conta adesso
   const TUTTI=CONT?eventi(183):[],pros=f=>TUTTI.find(e=>famEv(e)===f),giorno=e=>e.inizio.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
@@ -4388,7 +4512,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
-function esci(){ntDimentica();FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
+function esci(){ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=esci;$("m-esci").onclick=esci;
@@ -4632,7 +4756,7 @@ async function clicAttese(e){const b=e.target.closest("[data-attsi],[data-attno]
   drawAttese();attMsg=""}
 $("q-att").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);
 // Quadro
-function drawQuadro(){leggiAttese();if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
+function drawQuadro(){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvito();if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
   const rig=e=>`<button type="button" class="riga" data-fam="${famEv(e)}" data-q="${esc(e.x?e.x.id:"")}">${segnoEv(e)}<span>${kfEv(e)}<b>${esc(e.titolo)}</b><small>${esc(quandoEv(e))}${siRipete(e.x)}</small></span><i>›</i></button>`;
   $("q-arrivo").innerHTML=`<div class="ocard"><div class="k">Nelle prossime tre settimane</div>${EV.length?unaVolta(EV).slice(0,8).map(rig).join(""):`<p class="hint" style="margin:4px 0 0">Niente in programma.</p>`}
     <div class="tools" style="margin-top:12px"><button class="btn ghost small" type="button" data-vsc2="ca">Tutto il calendario</button></div></div>`;
@@ -4822,7 +4946,7 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if($("opz-dlg").open)$("opz-dlg").close();
+function apriPagina(h){if(h==="cantiere")return apriCantiere();if($("opz-dlg").open)$("opz-dlg").close();
   if(h==="ritiripassati"){if(MODO==="st"){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(SUE.includes(k)){if(MODO==="sc")apriSc(k);return}

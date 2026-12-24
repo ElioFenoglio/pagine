@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.9 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.10 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -54,6 +54,8 @@
 //         versione di prima se qualcosa non va. Si installano solo versioni firmate con la sua chiave. Va preparato una volta dal menu.
 //         3.9 foto dei ritiri scelta da Roberto o da chi organizza (foglio "Foto dei ritiri"); ore di silenzio per gli avvisi, telefono per
 //         telefono (colonna "Silenzio" del foglio Telefoni); "Segnala un problema" dall'app, per email a chi gestisce il foglio.
+//         3.10 il cantiere dell'app (fogli "Cantiere" e "Voti del cantiere"): idee e problemi delle persone, che Roberto approva, non
+//         approva o mette ai voti per 1, 2 o 3 giorni; chi ha scritto riceve sempre una risposta. Le segnalazioni passano da lì.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -117,7 +119,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 17;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni
+const VERSIONE = 18;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -445,6 +447,7 @@ function doGet(e) {
   CHI = chiChiede(e && e.parameter && e.parameter.parola);
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (a === 'foto') return out(fotoRitiro(e.parameter.id));                            // la foto di un ritiro, scelta da chi lo guida
+  if (a === 'cantiere') return out(cantiere(e.parameter.parola));
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
   if (a === 'contenuti') return out(leggiContenuti(puoScrivere(e.parameter.parola)));
@@ -461,6 +464,7 @@ function doGet(e) {
   if (puoDelegare(e.parameter.parola)) i.delega = true;                 // può delegare (Roberto, proprietario)
   if (proprietario(e.parameter.parola)) i.proprietario = true;
   if (i.delega) i.attese = richiesteInAttesa();                         // chi aspetta di entrare
+  if (CHI.cod) i.cantiere = cantiereInBreve(e.parameter.parola);
   const pp = chiavePubblicaPush();
   i.push = { pub: CHI.cod ? pp : '', pronte: !!pp };                   // notifiche: la chiave pubblica serve al telefono per attivarle
   if (ru.indexOf('sciamano') >= 0) i.sciamano = true;                   // è Roberto (o un altro sciamano)
@@ -490,7 +494,10 @@ function doPost(e) {
     if (d.a === 'aggiornamento') return out(aggiornamento(d, lock));   // il codice si aggiorna da solo, con la firma di chi lo gestisce
     if (d.a === 'telefono') return out(salvaTelefono(d));
     if (d.a === 'togliTelefono') return out(togliTelefono(d));
-    if (d.a === 'problema') return out(segnalaProblema(d));      // un'email a chi gestisce l'app
+    if (d.a === 'cantiereManda') return out(cantiereManda(d));    // il cantiere dell'app: idee, voti, risposte
+    if (d.a === 'cantiereVotazione') return out(cantiereVotazione(d));
+    if (d.a === 'cantiereVota') return out(cantiereVota(d));
+    if (d.a === 'cantiereDecidi') return out(cantiereDecidi(d));
     if (d.a === 'provaNotifica') return out(provaNotifica(d));
     if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
@@ -1512,7 +1519,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['problema', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['cantiereManda', 'cantiereVotazione', 'cantiereVota', 'cantiereDecidi', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1725,23 +1732,138 @@ function salvaImmagine(d) {
   return { ok: true, immagini: immaginiRitiri() };
 }
 
-/* ======================= Segnala un problema (dalla versione 3.9) =======================
-   Parte un'email a "Email di chi organizza". Nel foglio non resta niente. */
-function segnalaProblema(d) {
-  const cod = personaDaChiave(d.parola), t = (x, n) => String(x == null ? '' : x).trim().slice(0, n), testo = t(d.testo, 2000);
+/* ======================= Il cantiere dell'app (dalla versione 3.10) =======================
+   Le persone mandano idee e problemi. Roberto (o il proprietario del foglio) li legge col nome e decide: approva, non approva, oppure
+   apre una votazione di 1, 2 o 3 giorni e decide dopo. A chi ha scritto arriva sempre la risposta.
+   Gli altri vedono solo ciò che va ai voti, senza sapere di chi è l'idea. Nel foglio "Voti del cantiere" non c'è il nome di chi vota:
+   c'è un'impronta diversa per ogni votazione, che serve a contare un voto a testa. Decisa la cosa restano solo i totali. */
+const F_CANT = 'Cantiere', F_CVOTI = 'Voti del cantiere';
+const INTEST_CANT = ['ID', 'Codice persona', 'Nome', 'Tipo', 'Testo', 'Scritto il', 'Stato', 'Domanda ai voti', 'Fine del voto', 'Sì', 'No', 'Risposta', 'Risposto il'];
+const INTEST_CVOTI = ['ID', 'Impronta di chi vota', 'Voto'];
+const GIORNI_VOTO = [1, 2, 3];
+function foglioCon(nome, intest) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(nome);
+  if (!sh) { sh = ss.insertSheet(nome); sh.getRange(1, 1, 1, intest.length).setValues([intest]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+/** Un testo scritto da una persona non deve mai diventare una formula del foglio. */
+const testoFermo = t => /^[=+\-@']/.test(t) ? ' ' + t : t;
+const righeDi = nome => { const sh = SpreadsheetApp.getActive().getSheetByName(nome); return sh && sh.getLastRow() > 1 ? sh.getDataRange().getValues().slice(1).filter(r => r[0]) : []; };
+const improntaVoto = (id, cod) => impronta('voto|' + id + '|' + cod);
+/** Quello che può vedere chi chiede. Stati: nuovo, voto, si (approvata), no (non approvata). */
+function cantiere(p) {
+  const cod = personaDaChiave(p), guida = puoScrivere(p), ora = oraRoma(), righe = righeDi(F_CANT), voti = {};
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
-  if (testo.length < 5) return { ok: false, errore: 'Scrivi che cosa non funziona.' };
-  const a = String(voceRaduno('Email di chi organizza') || '').trim();
-  if (!/^\S+@\S+\.\S+$/.test(a)) return { ok: false, errore: 'Nel foglio manca l\'email di chi gestisce l\'app: dillo a voce a Roberto.' };
-  const c = CacheService.getScriptCache(), k = 'problemi|' + cod, n = Number(c.get(k)) || 0;
-  if (n >= 5) return { ok: false, errore: 'Hai già mandato cinque segnalazioni: riprova tra qualche ora.' };
-  const r = foglioAccount().getDataRange().getValues().slice(1).find(x => String(x[1]) === cod) || [];
-  try {
-    MailApp.sendEmail({ to: a, replyTo: String(r[0] || a), subject: 'Il Tamtam dei ritiri – un problema segnalato da ' + (String(r[2] || '').replace(/\s+/g, ' ') || 'una persona'),
-      body: testo + '\n\n--\nDa: ' + String(r[2] || '') + ' (' + String(r[0] || '') + ')\nVersione dell\'app: ' + (Number(d.app) || '?') + ', del foglio: ' + VERSIONE + '\nDispositivo: ' + t(d.dispositivo, 200) + '\n\nPer rispondere basta rispondere a questa email.\n' });
-  } catch (e) { return { ok: false, errore: 'L\'email non è partita: riprova più tardi.' }; }
+  if (righe.length) righeDi(F_CVOTI).forEach(v => (voti[String(v[0])] = voti[String(v[0])] || []).push(v));
+  const voci = righe.map(r => {
+    const id = String(r[0]), stato = String(r[6]), mio = String(r[1]) === cod, fine = isoCella(r[8]).slice(0, 16), suoi = voti[id] || [];
+    if (!guida && !mio && !fine) return null;
+    const x = { id: id, tipo: String(r[3]), stato: stato, fine: fine, aperta: stato === 'voto' && fine > ora };
+    if (fine) {
+      x.domanda = testoCella(r[7]);
+      const si = stato === 'voto' ? suoi.filter(v => v[2] === 'si').length : Number(r[9]) || 0, no = stato === 'voto' ? suoi.length - si : Number(r[10]) || 0;
+      x.votanti = si + no;
+      if (!x.aperta || guida) { x.si = si; x.no = no; }   // finché si vota, gli altri non vedono come va: ognuno sceglie da sé
+      const io = suoi.find(v => String(v[1]) === improntaVoto(id, cod)); x.voto = io ? String(io[2]) : '';
+    }
+    if (guida || mio) { x.testo = testoCella(r[4]); x.scritto = isoCella(r[5]).slice(0, 16); x.risposta = testoCella(r[11]); x.mio = mio; }
+    if (guida) x.nome = testoCella(r[2]);
+    return x;
+  }).filter(Boolean).reverse();
+  return { ok: true, guida: guida, voci: voci };
+}
+/** I numeri per Oggi e per il Quadro: votazioni a cui manca il voto di chi chiede, cose da leggere o da decidere. */
+function cantiereInBreve(p) {
+  const c = cantiere(p);
+  return !c.ok ? null : { voti: c.voci.filter(x => x.aperta && !x.voto).length, nuovi: c.guida ? c.voci.filter(x => x.stato === 'nuovo' || x.stato === 'voto' && !x.aperta).length : 0 };
+}
+/** { tipo: idea | problema, testo, dispositivo } */
+function cantiereManda(d) {
+  const cod = personaDaChiave(d.parola), testo = String(d.testo || '').trim().slice(0, 2000), tipo = d.tipo === 'problema' ? 'problema' : 'idea';
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  if (testo.length < 5) return { ok: false, errore: 'Scrivi qualche parola in più.' };
+  const c = CacheService.getScriptCache(), k = 'cantiere|' + cod, n = Number(c.get(k)) || 0;
+  if (n >= 5) return { ok: false, errore: 'Hai già mandato cinque messaggi: riprova tra qualche ora.' };
+  const r = righeDi(F_ACCOUNT).find(x => String(x[1]) === cod) || [], nome = String(r[2] || '').replace(/\s+/g, ' ').trim();
+  foglioCon(F_CANT, INTEST_CANT).appendRow(['F-' + Utilities.getUuid().slice(0, 8), cod, testoFermo(nome), tipo, testoFermo(testo), new Date(), 'nuovo', '', '', '', '', '', '']);
   c.put(k, String(n + 1), 21600);
-  return { ok: true };
+  const sci = codiciSciamani();
+  if (sci.length) mettiInCoda({ cosa: '*', a: sci, non: cod, t: tipo === 'idea' ? "Un'idea nel cantiere dell'app" : 'Un problema segnalato nel cantiere', b: nome + ': ' + testo, u: 'cantiere', ttl: 86400 });
+  // un problema arriva anche per email a chi gestisce l'app, con quello che serve per capirlo
+  const a = String(voceRaduno('Email di chi organizza') || '').trim();
+  if (tipo === 'problema' && /^\S+@\S+\.\S+$/.test(a)) try {
+    MailApp.sendEmail({ to: a, replyTo: String(r[0] || a), subject: 'Il Tamtam dei ritiri – un problema segnalato da ' + (nome || 'una persona'),
+      body: testo + '\n\n--\nDa: ' + nome + ' (' + String(r[0] || '') + ')\nVersione dell\'app: ' + (Number(d.app) || '?') + ', del foglio: ' + VERSIONE + '\nDispositivo: ' + String(d.dispositivo || '').slice(0, 200) + '\n\nÈ anche nel cantiere dell\'app, dove Roberto può rispondere.\n' });
+  } catch (e) { }   // resta comunque nel cantiere
+  return cantiere(d.parola);
+}
+function rigaCantiere(id) {
+  const sh = foglioCon(F_CANT, INTEST_CANT), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(id || ''));
+  return i > 0 ? { sh: sh, n: i + 1, r: v[i] } : null;
+}
+/** Roberto apre una votazione: { id, domanda, giorni: 1, 2 o 3 }. L'avviso parte subito, a tutti i telefoni con le notifiche attive. */
+function cantiereVotazione(d) {
+  if (!puoScrivere(d.parola)) return { ok: false, errore: 'Le votazioni le apre Roberto.' };
+  const x = rigaCantiere(d.id), domanda = String(d.domanda || '').trim().slice(0, 500), giorni = Number(d.giorni) || 1;
+  if (!x) return { ok: false, errore: 'Non lo trovo più.' };
+  if (String(x.r[6]) !== 'nuovo') return { ok: false, errore: String(x.r[6]) === 'voto' ? 'È già stata messa ai voti.' : 'È già stata decisa.' };
+  if (domanda.length < 5) return { ok: false, errore: 'Scrivi che cosa si vota.' };
+  if (!GIORNI_VOTO.includes(giorni)) return { ok: false, errore: 'La votazione può durare 1, 2 o 3 giorni.' };
+  const fine = oraRoma(giorni * 1440);
+  x.sh.getRange(x.n, 7, 1, 3).setValues([['voto', testoFermo(domanda), fine]]);
+  mettiInCoda({ cosa: '*', non: CHI && CHI.cod, t: "Il cantiere dell'app: si vota", b: 'Fino a ' + quandoDetto(fine) + '. ' + domanda, u: 'cantiere', ttl: giorni * 86400, fino: fine });
+  return cantiere(d.parola);
+}
+/** { id, si: true | false }: un voto a testa, si può cambiare finché la votazione è aperta. */
+function cantiereVota(d) {
+  const cod = personaDaChiave(d.parola), x = rigaCantiere(d.id);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  if (!x || String(x.r[6]) !== 'voto' || isoCella(x.r[8]).slice(0, 16) <= oraRoma()) return { ok: false, errore: 'Questa votazione è finita.' };
+  const id = String(x.r[0]), h = improntaVoto(id, cod), sh = foglioCon(F_CVOTI, INTEST_CVOTI), i = sh.getDataRange().getValues().findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[1]) === h);
+  if (i > 0) sh.getRange(i + 1, 3).setValue(d.si === true ? 'si' : 'no'); else sh.appendRow([id, h, d.si === true ? 'si' : 'no']);
+  return cantiere(d.parola);
+}
+/** Roberto decide e risponde: { id, si, risposta }. Vale anche a votazione aperta: in quel caso la chiude. */
+function cantiereDecidi(d) {
+  if (!puoScrivere(d.parola)) return { ok: false, errore: 'Decide Roberto.' };
+  const x = rigaCantiere(d.id), risposta = String(d.risposta || '').trim().slice(0, 2000), si = d.si === true;
+  if (!x) return { ok: false, errore: 'Non lo trovo più.' };
+  if (!['nuovo', 'voto'].includes(String(x.r[6]))) return { ok: false, errore: 'È già stata decisa.' };
+  if (risposta.length < 2) return { ok: false, errore: 'Scrivi una risposta per chi l\'ha mandata.' };
+  const id = String(x.r[0]), cod = String(x.r[1]), voti = righeDi(F_CVOTI).filter(v => String(v[0]) === id), n = voti.filter(v => v[2] === 'si').length;
+  x.sh.getRange(x.n, 7).setValue(si ? 'si' : 'no');
+  x.sh.getRange(x.n, 10, 1, 4).setValues([[isoCella(x.r[8]) ? n : '', isoCella(x.r[8]) ? voti.length - n : '', testoFermo(risposta), new Date()]]);
+  togliVoti(v => String(v[0]) === id);
+  // la risposta arriva sul telefono; se la persona non ha attivato le notifiche, per email
+  if (cod && cod !== (CHI && CHI.cod)) {
+    if (chiavePubblicaPush() && righeDi(F_TEL).some(t => String(t[1]) === cod)) mettiInCoda({ cosa: '*', a: [cod], t: "Roberto ti ha risposto nel cantiere", b: risposta, u: 'cantiere', ttl: 259200 });
+    else { const ac = righeDi(F_ACCOUNT).find(r => String(r[1]) === cod); if (ac) try {
+      MailApp.sendEmail(String(ac[0]), 'Il Tamtam dei ritiri – una risposta per te', 'Ciao ' + String(ac[2] || '') + ',\n\nnel cantiere dell\'app avevi scritto:\n\n    ' + testoCella(x.r[4]) + '\n\nRoberto ti risponde:\n\n    ' + risposta + '\n\nLa trovi anche nell\'app: ingranaggio in alto a destra, «Il cantiere dell\'app».\n' + SITO_APP + '\n');
+    } catch (e) { } }
+  }
+  return cantiere(d.parola);
+}
+function togliVoti(scegli) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_CVOTI);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+}
+/** Chi cancella l'account: via quello che aspettava ancora risposta e i suoi voti; di ciò che è già ai voti o deciso resta il testo, senza la persona. */
+function togliDalCantiere(cod) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_CANT);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues(), miei = {};
+  v.slice(1).forEach(r => { miei[improntaVoto(String(r[0]), cod)] = 1; });
+  togliVoti(r => miei[String(r[1])]);
+  for (let k = v.length - 1; k > 0; k--) if (String(v[k][1]) === cod) { if (String(v[k][6]) === 'nuovo') sh.deleteRow(k + 1); else sh.getRange(k + 1, 2, 1, 2).setValues([['', '']]); }
+}
+/** Dal giro ogni 10 minuti: una votazione finita va decisa. */
+function avvisaVotiFiniti() {
+  const ora = oraRoma(), sci = codiciSciamani();
+  if (sci.length) righeDi(F_CANT).filter(r => String(r[6]) === 'voto').forEach(r => { const fine = isoCella(r[8]).slice(0, 16);
+    if (fine <= ora && fine > oraRoma(-2880) && segnaFatto(String(r[0]) + '|v')) mettiInCoda({ cosa: '*', a: sci, t: 'La votazione è finita', b: 'Guarda com\'è andata e decidi: ' + testoCella(r[7]), u: 'cantiere', ttl: 86400 }); });
 }
 
 /* ======================= Risposte al Tamtam (dalla versione 3.5) =======================
@@ -2219,7 +2341,7 @@ function eliminaAccount(cod) {
     const v = sh.getDataRange().getValues(), tolte = [];
     for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); sh.deleteRow(k + 1); }
     return tolte; };
-  const acc = via(F_ACCOUNT, 1, cod); togliAccessi(cod);
+  const acc = via(F_ACCOUNT, 1, cod); togliAccessi(cod); togliDalCantiere(cod);
   const email = acc.length ? String(acc[0][0]).trim().toLowerCase() : '';
   const iscr = via(F_ISCR, 11, cod);
   // i contributi già ricevuti restano (possono servire per i conti); gli altri si cancellano
@@ -2473,6 +2595,7 @@ function giroNotifiche() {
       } else if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando <= ora && x.quando > oraRoma(-360) && segnaFatto(x.id + '|u|' + x.quando))
         annunciaContenuto(Object.assign({}, x, { quando: '' }), '');
     });
+    avvisaVotiFiniti();
     spedisciCoda(lock);
   } finally { lock.releaseLock(); }
 }
