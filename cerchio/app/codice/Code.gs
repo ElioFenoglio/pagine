@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.11 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.12 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -57,8 +57,9 @@
 //         3.10 il cantiere dell'app (fogli "Cantiere" e "Voti del cantiere"): idee e problemi delle persone, che Roberto approva, non
 //         approva o mette ai voti per 1, 2 o 3 giorni; chi ha scritto riceve sempre una risposta. Le segnalazioni passano da lì.
 //         3.11 nel cantiere scrive anche chi guida: per una cosa scritta da sé la risposta non è obbligatoria.
+//         3.12 l'app si chiama «Il Tamtam»: cambiano solo i testi di email e avvisi.
 /**
- * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
+ * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
  * "Tam tam del ritiro" (che resta com'è): stessa pagina e stessi sistemi, più l'archivio e la
  * funzione "Nuovo ritiro" (dal menu del foglio o dalla pagina, scheda Gestione ritiro).
@@ -120,7 +121,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 19;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida
+const VERSIONE = 20;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam»
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -1046,7 +1047,7 @@ function mandaRiepilogo() {
     'CHI SALTA QUALCHE PASTO', parziali.length ? parziali.join('\n') : '- nessuno', '',
     'Il dettaglio è nel foglio: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
-  MailApp.sendEmail(a, 'Il Tamtam dei ritiri – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
+  MailApp.sendEmail(a, 'Il Tamtam – riepilogo iscrizioni' + (R.titolo ? ': ' + R.titolo : ''), testo);
 }
 
 /* ------------------------- menu dalla pagina ------------------------- */
@@ -1134,7 +1135,7 @@ function proponi(d) {
     MailApp.sendEmail(a, 'Cambusa – piatto da approvare: ' + riga[2],
       riga[3] + ' propone "' + riga[2] + '" per ' + riga[0] + '.\nIngredienti: ' + (riga[5] || '-') +
       '\nSigle indicate: ' + (riga[4] || '-') + '\nProposta automatica: ' + (riga[6] || '-') +
-      '\n\nPer approvarlo: Il Tamtam dei ritiri → La cambusa → Modifica e approva il menu.');
+      '\n\nPer approvarlo: Il Tamtam → La cambusa → Modifica e approva il menu.');
   } catch (e) {}
   return { ok: true, info: info() };
 }
@@ -1544,8 +1545,8 @@ function chiediCodice(d) {
   if (prima && JSON.parse(prima).t > Date.now() - 60000) return { ok: false, errore: 'Ti ho appena mandato un codice: controlla la posta (anche nello spam) o riprova tra un minuto.' };
   const cod = String(Math.floor(100000 + Math.random() * 900000));
   c.put(k, JSON.stringify({ h: impronta('acc|' + cod), p: p.cod, n: 0, t: Date.now() }), 900);
-  MailApp.sendEmail(email, 'Il Tamtam dei ritiri – il tuo codice: ' + cod,
-    'Ciao' + (p.nome ? ' ' + p.nome : '') + ',\n\nil codice per il Tamtam dei ritiri è:\n\n    ' + cod +
+  MailApp.sendEmail(email, 'Il Tamtam – il tuo codice: ' + cod,
+    'Ciao' + (p.nome ? ' ' + p.nome : '') + ',\n\nil codice per il Tamtam è:\n\n    ' + cod +
     '\n\nVale 15 minuti. Se non l\'hai chiesto tu, puoi ignorare questa email.\n');
   return { ok: true };
 }
@@ -1794,7 +1795,7 @@ function cantiereManda(d) {
   // un problema arriva anche per email a chi gestisce l'app, con quello che serve per capirlo
   const a = String(voceRaduno('Email di chi organizza') || '').trim();
   if (tipo === 'problema' && /^\S+@\S+\.\S+$/.test(a)) try {
-    MailApp.sendEmail({ to: a, replyTo: String(r[0] || a), subject: 'Il Tamtam dei ritiri – un problema segnalato da ' + (nome || 'una persona'),
+    MailApp.sendEmail({ to: a, replyTo: String(r[0] || a), subject: 'Il Tamtam – un problema segnalato da ' + (nome || 'una persona'),
       body: testo + '\n\n--\nDa: ' + nome + ' (' + String(r[0] || '') + ')\nVersione dell\'app: ' + (Number(d.app) || '?') + ', del foglio: ' + VERSIONE + '\nDispositivo: ' + String(d.dispositivo || '').slice(0, 200) + '\n\nÈ anche nel cantiere dell\'app, dove Roberto può rispondere.\n' });
   } catch (e) { }   // resta comunque nel cantiere
   return cantiere(d.parola);
@@ -1840,7 +1841,7 @@ function cantiereDecidi(d) {
   if (cod && cod !== (CHI && CHI.cod)) {
     if (chiavePubblicaPush() && righeDi(F_TEL).some(t => String(t[1]) === cod)) mettiInCoda({ cosa: '*', a: [cod], t: "Roberto ti ha risposto nel cantiere", b: risposta, u: 'cantiere', ttl: 259200 });
     else { const ac = righeDi(F_ACCOUNT).find(r => String(r[1]) === cod); if (ac) try {
-      MailApp.sendEmail(String(ac[0]), 'Il Tamtam dei ritiri – una risposta per te', 'Ciao ' + String(ac[2] || '') + ',\n\nnel cantiere dell\'app avevi scritto:\n\n    ' + testoCella(x.r[4]) + '\n\nRoberto ti risponde:\n\n    ' + risposta + '\n\nLa trovi anche nell\'app: ingranaggio in alto a destra, «Il cantiere dell\'app».\n' + SITO_APP + '\n');
+      MailApp.sendEmail(String(ac[0]), 'Il Tamtam – una risposta per te', 'Ciao ' + String(ac[2] || '') + ',\n\nnel cantiere dell\'app avevi scritto:\n\n    ' + testoCella(x.r[4]) + '\n\nRoberto ti risponde:\n\n    ' + risposta + '\n\nLa trovi anche nell\'app: ingranaggio in alto a destra, «Il cantiere dell\'app».\n' + SITO_APP + '\n');
     } catch (e) { } }
   }
   return cantiere(d.parola);
@@ -2148,8 +2149,8 @@ function avvisaRichiesta(nome, email) {
   let a = v.filter(r => sc.indexOf(String(r[1])) >= 0);
   if (!a.length) a = v.filter(r => eo && normContatto(r[0]) === eo);
   a.forEach(r => { try {
-    MailApp.sendEmail(String(r[0]), 'Il Tamtam dei ritiri – ' + nome + ' chiede di entrare',
-      'Ciao ' + String(r[2] || '') + ',\n\n' + nome + ' (' + email + ') si è registrato nel Tamtam dei ritiri e aspetta la tua conferma.\n\nPer farlo entrare apri l\'app: trovi la richiesta in cima al Quadro e all\'Organizzazione, alla voce «Vogliono entrare»:\n\n    ' + SITO_APP + '\n\nFinché non confermi non può vedere niente. Dopo 30 giorni la richiesta si cancella da sola.\n');
+    MailApp.sendEmail(String(r[0]), 'Il Tamtam – ' + nome + ' chiede di entrare',
+      'Ciao ' + String(r[2] || '') + ',\n\n' + nome + ' (' + email + ') si è registrato nel Tamtam e aspetta la tua conferma.\n\nPer farlo entrare apri l\'app: trovi la richiesta in cima al Quadro e all\'Organizzazione, alla voce «Vogliono entrare»:\n\n    ' + SITO_APP + '\n\nFinché non confermi non può vedere niente. Dopo 30 giorni la richiesta si cancella da sola.\n');
   } catch (e) { } });   // se l'email non parte la richiesta resta comunque nel Quadro
   if (a.length) mettiInCoda({ cosa: '*', a: a.map(r => String(r[1])), t: nome + ' chiede di entrare', b: 'Aspetta la tua conferma nel Tamtam.', u: 'quadro', ttl: 86400 });
 }
@@ -2164,8 +2165,8 @@ function approvaIscrizione(d) {
     fraIPresenti(sh, i, chi ? String(chi[2] || chi[0]) : '');
     SpreadsheetApp.flush();
     try {
-      MailApp.sendEmail(email, 'Il Tamtam dei ritiri – la tua iscrizione è confermata',
-        'Ciao ' + nome + ',\n\nRoberto ha confermato la tua iscrizione al Tamtam dei ritiri. Ora puoi entrare con la tua email e la password che hai scelto:\n\n    ' + SITO_APP + '\n\nA presto.\n');
+      MailApp.sendEmail(email, 'Il Tamtam – la tua iscrizione è confermata',
+        'Ciao ' + nome + ',\n\nRoberto ha confermato la tua iscrizione al Tamtam. Ora puoi entrare con la tua email e la password che hai scelto:\n\n    ' + SITO_APP + '\n\nA presto.\n');
     } catch (e) { posta = false; }
   } else if (d.si === false) sh.deleteRow(i + 1);
   else return { ok: false, errore: 'Scegli se far entrare questa persona.' };
@@ -2532,7 +2533,7 @@ function provaNotifica(d) {
   const cod = personaDaChiave(d.parola), sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
   const a = cod && sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === cod) : [];
   if (!a.length) return { ok: false, errore: 'Prima attiva le notifiche su questo telefono.' };
-  const c = spedisci(a, { t: 'Le notifiche funzionano', b: 'Il Tamtam dei ritiri ti avviserà così.', u: 'oggi', ttl: 600, urgente: true });
+  const c = spedisci(a, { t: 'Le notifiche funzionano', b: 'Il Tamtam ti avviserà così.', u: 'oggi', ttl: 600, urgente: true });
   c.forEach((x, i) => { if (x === 404 || x === 410) togliTelefoni(r => r[0] === a[i][0]); });
   const buoni = c.filter(x => x >= 200 && x < 300).length;
   return buoni ? { ok: true, partiti: buoni } : { ok: false, errore: 'L\'avviso non è partito (risposta ' + c.join(', ') + '). Spegni e riaccendi le notifiche, poi riprova.' };

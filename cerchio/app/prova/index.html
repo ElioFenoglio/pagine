@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tamtam">
-<title>Il Tamtam dei ritiri</title>
+<title>Il Tamtam</title>
 <script>
 /* aspetto: chiaro, scuro o come il telefono. Qui in cima, così la pagina nasce già del colore giusto */
 function applicaTema(){let t="";try{t=localStorage.getItem("app-tema")||""}catch(e){}
@@ -1293,7 +1293,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <body>
 <header><div class="wrap">
   <h1 class="chalk" id="t" hidden></h1>
-  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il Tamtam dei ritiri</span><div class="riga2"><small id="saluto"></small><span class="ruolo" id="ruolo" hidden></span></div></div><button type="button" class="ingr" id="ingr" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 0 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.110l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.700 1.700 0 0 0-1.200-2.880H3a2 2 0 0 1 0-4h.09a1.700 1.700 0 0 0 1.110-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.700 1.700 0 0 0 2.880-1.200V3a2 2 0 0 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.110l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.700 1.700 0 0 0 1.200 2.880H21a2 2 0 0 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1.090z"/></svg></button></div>
+  <div class="marchio"><img src="icona-192.png" alt="" width="44" height="44"><div class="marchio-t"><span>Il Tamtam</span><div class="riga2"><small id="saluto"></small><span class="ruolo" id="ruolo" hidden></span></div></div><button type="button" class="ingr" id="ingr" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 0 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.110l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.700 1.700 0 0 0-1.200-2.880H3a2 2 0 0 1 0-4h.09a1.700 1.700 0 0 0 1.110-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.700 1.700 0 0 0 2.880-1.200V3a2 2 0 0 1 4 0v.09a1.700 1.700 0 0 0 2.910 1.110l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.700 1.700 0 0 0 1.200 2.880H21a2 2 0 0 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1.090z"/></svg></button></div>
   <div class="sub" id="sub">Caricamento…</div>
   <div class="subbar" id="subbar" hidden><button type="button" id="indietro" aria-label="Indietro">‹ <span id="ind-t">Il ritiro</span></button><b id="sub-t"></b></div>
   <nav role="tablist">
@@ -1320,7 +1320,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <main class="wrap">
 <section id="fermo" class="card" style="margin-top:28px" hidden><h2 style="margin-top:0">Non riesco a caricare i dati</h2><p>Può essere la rete del telefono, oppure il foglio non risponde in questo momento.</p><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="fermo-ri">Riprova</button><button class="btn ghost" type="button" id="fermo-es">Torna all'accesso</button></div></section>
 <section id="gate" hidden>
-  <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il Tamtam dei ritiri</h2><p class="lead">Entra con il tuo account.</p></div>
+  <div class="g-hero"><img src="icona-192.png" alt="" width="76" height="76"><h2>Il Tamtam</h2><p class="lead">Entra con il tuo account.</p></div>
   <form id="a-entra" class="list g-card" novalidate>
     <label class="lab" for="a-email">Email</label>
     <input type="email" id="a-email" autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="none">
@@ -2000,7 +2000,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
 </section>
 </main>
-<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam dei ritiri</h2>
+<div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam</h2>
   <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
   <button class="btn largo" type="button" id="bl-sblocca">🔓 Sblocca con impronta o volto</button>
   <button class="btn ghost largo" type="button" id="bl-pw">Entra con la password</button><div class="msg" id="bl-msg" role="status"></div></div></div>
@@ -2105,7 +2105,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 </div></dialog>
 <dialog id="inf-dlg" aria-labelledby="inf-t"><div class="ir-in priv-testo" id="inf-in">
   <div class="tit-f"><h2 id="inf-t"><span class="vi" data-ic="aiuto"></span>Informazioni e aiuto</h2><button type="button" id="inf-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
-  <div class="ca-c"><div id="inf-v"><div><b>Il Tamtam dei ritiri</b><span class="versioni"></span></div><button class="btn small" type="button" id="opz-agg">Controlla aggiornamenti</button></div>
+  <div class="ca-c"><div id="inf-v"><div><b>Il Tamtam</b><span class="versioni"></span></div><button class="btn small" type="button" id="opz-agg">Controlla aggiornamenti</button></div>
     <div class="msg" id="opz-agg-msg" role="status"></div></div>
   <button type="button" class="opz-r" id="opz-priv"><span class="vi" data-ic="lucchetto"></span><span>Sicurezza e privacy<small>Quali dati ci sono, chi li vede, come toglierli</small></span><i>›</i></button>
   <button type="button" class="opz-r" data-inst data-inst-w hidden><span class="vi" data-ic="scarica"></span><span>Installa l'app<small>Per aprirla con la sua icona, a tutto schermo</small></span><i>›</i></button>
@@ -2420,8 +2420,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.12.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=42;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.12.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=43;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2882,7 +2882,7 @@ function contattiHtml(p){const em=String(p.email||"").trim(),c=String(p.contatto
   const base=contattiTel(p);if(!em||em===c||/@/.test(c))return base;
   return base+`<a class="porto" href="mailto:${esc(em)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}">Scrivi una email</a>`}
 function contattiTel(p){const s=String(p.contatto||"").trim();if(!s)return "";
-  const testo=`Ciao ${p.nome}, ho visto nel Tamtam dei ritiri ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
+  const testo=`Ciao ${p.nome}, ho visto nel Tamtam ${p.tipo==="offro"?"il tuo passaggio":"che cerchi un passaggio"} da ${p.da} per ${D.raduno.titolo||"il ritiro"}.`;
   if(/@/.test(s))return `<a class="porto" href="mailto:${esc(s)}?subject=${encodeURIComponent("Passaggio per "+(D.raduno.titolo||"il ritiro"))}&body=${encodeURIComponent(testo)}">Scrivi una email</a>`;
   let n=s.replace(/[^\d+]/g,"");if(n.startsWith("00"))n="+"+n.slice(2);
   if(!n.startsWith("+")&&/^[03]\d{5,10}$/.test(n))n="+39"+n;
@@ -3113,7 +3113,7 @@ function waPassaggi(){
     return `• ${p.nome} da ${p.da} (${rTratta[p.tratta]})${q?" – "+q:""} – ${p.tipo==="offro"?(Math.max(L2.andata,L2.ritorno)>0?pl(Math.max(L2.andata,L2.ritorno),"posto libero","posti liberi"):"pieno"):pl(p.posti,"persona","persone")}`};
   L.push("*OFFRONO UN PASSAGGIO*");P.filter(p=>p.tipo==="offro").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="offro"))L.push("• nessuno, per ora");
   L.push("","*CERCANO UN PASSAGGIO*");P.filter(p=>p.tipo==="cerco").forEach(p=>L.push(riga(p)));if(!P.some(p=>p.tipo==="cerco"))L.push("• nessuno, per ora");
-  L.push("","Per offrire, cercare o salire: Il Tamtam dei ritiri → Passaggi");
+  L.push("","Per offrire, cercare o salire: Il Tamtam → Passaggi");
   return L.join("\n")}
 $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi());$("r-copy").textContent="Copiato ✓"}catch(e){$("r-copy").textContent="Copia non riuscita"}setTimeout(()=>$("r-copy").textContent="Copia i passaggi per WhatsApp",2500)};
 
@@ -3332,7 +3332,7 @@ $("st-csv").onclick=()=>{if(!ST)return;const per={};ST.Partecipazioni.forEach(a=
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const righe=ST.Persone.filter(p=>p["Codice persona"]).map(p=>[p.Nome,p.Contatto,p.Email||"",(per[p["Codice persona"]]||[]).length,(per[p["Codice persona"]]||[]).join("; "),p["Prima iscrizione"],p["Ultima iscrizione"],p["Consenso a tenere i dati alimentari"],p.Alimentazione,p.Intolleranze,p["Gravità"],p.Note]);
   const blob=new Blob(["\ufeff"+[H].concat(righe).map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-tamtam-dei-ritiri.csv";document.body.appendChild(a);a.click();a.remove()};
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persone-tamtam.csv";document.body.appendChild(a);a.click();a.remove()};
 /* ---- sezioni delle schede lunghe: la scheda scorre tutta, una sezione dopo l'altra; la barra verde
    resta in alto e i pulsanti portano alla sezione; mentre scorri si accende quello della sezione in cui sei ---- */
 function initSezioni(){document.querySelectorAll("[role=tabpanel]").forEach(panel=>{
@@ -3575,7 +3575,7 @@ function mostraInstalla(){const b=$("installa"),si=!installata();if(!b)return;
   b.hidden=!si||!!mem.get("cerchio-no-installa2")||!$("gate").hidden;
   $("installa-t").textContent=suIOS||suAndroid?"Metti il Tamtam sulla schermata Home":"Metti il Tamtam tra le app del computer"}
 function comeInstallare(){const ua=navigator.userAgent,L=x=>"<ol style=\"margin:0 0 12px;padding-left:22px\"><li style=\"margin-bottom:8px\">"+x.join("</li><li style=\"margin-bottom:8px\">")+"</li></ol>",
-  gia="<p class=\"hint\">Se è già installata, il browser non propone di farlo di nuovo: cerca l'icona del tamburo, «Tamtam», tra le tue app.</p>";
+  gia="<p class=\"hint\">Se è già installata, il browser non propone di farlo di nuovo: cerca l'icona del tamburo, «Il Tamtam», tra le tue app.</p>";
   if(suIOS)return L(["Apri questa pagina con <b>Safari</b>.","Tocca <b>Condividi</b>, il quadrato con la freccia in su.","Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>."]);
   if(suAndroid)return L(["Se hai aperto la pagina da un'altra app, per esempio da un messaggio, tocca prima i tre puntini <b>⋮</b> e <b>Apri in Chrome</b>.","In Chrome tocca i tre puntini <b>⋮</b> in alto a destra.","<b>Scorri il menu verso il basso</b>, sotto «Traduci»: la voce non si vede subito.","Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>), poi <b>Installa</b>."])+"<div style=\"margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(26,45,35,.07)\"><b>La voce non c'è proprio?</b> Chrome la toglie, su tutti i siti, quando non riesce a mettere icone sulla schermata Home del telefono. Prova così, un passo alla volta:"+L(["Riavvia il telefono e riapri questa pagina in Chrome.","Se manca ancora, cerca «app Home» o «app predefinite» nelle Impostazioni del telefono, controlla che sia scelta la schermata Home del telefono, poi riavvia.","Aggiorna Chrome dal Play Store."])+"</div>"+gia;
   if(/edg\//i.test(ua))return L(["Apri il menu <b>⋯</b> in alto a destra.","Scegli <b>App</b> (a volte è dentro «Altri strumenti»), poi <b>Installa questo sito come app</b>."])+gia;
@@ -4024,12 +4024,12 @@ $("dt-annulla").onclick=()=>{["dt-tit","dt-quando","dt-testo","dt-link","dt-mat"
 $("gr-ok").onclick=()=>pubblica({tipo:"gruppo",titolo:$("gr-tit").value,link:$("gr-link").value.trim()},["gr-tit","gr-link"],"Gruppo aggiunto.");
 function scaricaIcs(x){const d=daIsoLocale(x.quando);if(!d)return;const f=t=>t.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
   const fine=new Date(d.getTime()+(x.durata||(x.tipo==="incontro"?90:20))*60000),t=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,m=>"\\"+m);
-  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Il Tamtam dei ritiri//IT","BEGIN:VEVENT","UID:"+x.id+"@cerchio-dei-ritiri","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(fine),
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Il Tamtam//IT","BEGIN:VEVENT","UID:"+x.id+"@cerchio-dei-ritiri","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(fine),
     x.ripeti==="settimana"?"RRULE:FREQ=WEEKLY":x.ripeti==="mese"?"RRULE:FREQ=MONTHLY":"","SUMMARY:"+t(x.titolo||(x.tipo==="incontro"?"Incontro con Roberto":"Meditazione")),"DESCRIPTION:"+t((x.testo?x.testo+"\n\n":"")+(x.tipo==="incontro"&&linkOk(x.link)?"Meet: "+x.link+"\n\n":"")+location.href.split("#")[0]+(x.tipo==="incontro"?"#iscrizione":"#cerchio")),
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(x.titolo||"Meditazione"),"TRIGGER:-P1D","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(x.titolo||"Meditazione"),"TRIGGER:-PT10M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download=x.tipo==="incontro"?"incontro.ics":"meditazione.ics";document.body.appendChild(a);a.click();a.remove()}
 async function condividi(testo){const url=location.href.split("#")[0];
-  try{if(navigator.share){await navigator.share({title:"Il Tamtam dei ritiri",text:testo,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{if(navigator.share){await navigator.share({title:"Il Tamtam",text:testo,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   open("https://wa.me/?text="+encodeURIComponent(testo+"\n\n"+url),"_blank","noopener")}
 const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],[data-ics],[data-medita],[data-cartolina],[data-modrc],[data-moddt],[data-modct]");if(!b)return;
   const trova=id=>(CONT.contenuti||[]).find(x=>x.id===id);
@@ -4578,7 +4578,7 @@ async function drawBio(){const ok=await bioPossibile(),on=!!bioId();
   $("opz-bio-s").textContent=!ok?"Non disponibile qui":on?"Attivo":"Spento";$("bio-on").hidden=!ok||on;$("bio-off").hidden=!on}
 $("bio-on").onclick=async()=>{try{
     const P=CAM&&CAM.persona||{},em=mem.get("cerchio-email")||P.email||"persona";
-    const c=await navigator.credentials.create({publicKey:{challenge:casuale(32),rp:{name:"Il Tamtam dei ritiri"},
+    const c=await navigator.credentials.create({publicKey:{challenge:casuale(32),rp:{name:"Il Tamtam"},
       user:{id:casuale(16),name:em,displayName:P.nome||em},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
     mem.set("cerchio-bio",b64(c.rawId));aMsg("bio-msg","Fatto: da ora l'app si apre con la tua impronta o il volto ✓",true);drawBio()}

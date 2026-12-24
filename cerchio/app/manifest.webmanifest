@@ -1,7 +1,7 @@
 {
-  "name": "Il Tamtam dei ritiri",
-  "short_name": "Tamtam",
-  "description": "Ritiri, iscrizioni, passaggi e il tuo cammino nel Tamtam.",
+  "name": "Il Tamtam",
+  "short_name": "Il Tamtam",
+  "description": "Ritiri, iscrizioni, passaggi e il tuo cammino.",
   "lang": "it",
   "id": "/pagine/cerchio/app/",
   "start_url": "./",

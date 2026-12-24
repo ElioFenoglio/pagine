@@ -1,7 +1,7 @@
-/* Il Tamtam dei ritiri – service worker (fase 1 dell'app).
+/* Il Tamtam – service worker (fase 1 dell'app).
    La pagina si apre anche con poca rete: prima prova la rete, se non risponde usa l'ultima copia salvata.
    I dati (foglio Google) non passano da qui: li gestisce la pagina con la sua copia sul telefono. */
-const CASSA = 'cerchio-v42';
+const CASSA = 'cerchio-v43';
 const BASE = ['./', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maschera.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CASSA).then(c => Promise.all([c.addAll(BASE), c.add('NOVITA.md').catch(() => { })])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (err) { }
-  e.waitUntil(self.registration.showNotification(m.t || 'Il Tamtam dei ritiri', { body: m.b || "C'è qualcosa di nuovo: apri l'app.",
+  e.waitUntil(self.registration.showNotification(m.t || 'Il Tamtam', { body: m.b || "C'è qualcosa di nuovo: apri l'app.",
     icon: 'icona-192.png', badge: 'icona-192.png', lang: 'it', data: { u: /^[a-z]+$/.test(m.u || '') ? m.u : 'oggi' } }));
 });
 self.addEventListener('notificationclick', e => {
