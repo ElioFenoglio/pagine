@@ -5,6 +5,13 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.15.0] - 2026-12-24
+### Novità
+- APP: Chi vuole provare entra come novizio: due meditazioni sempre pronte, quelle aperte anche ai novizi, chi è Roberto e quando sono i ritiri
+- UI: Il novizio ha la sua testata, bianco caldo; le parti che si apriranno più avanti sono in grigio
+- GESTIONE: Chi chiede di entrare si accoglie come novizio o come studente, e da novizio si passa a studente con un tocco
+- GESTIONE: Una meditazione si può aprire anche ai novizi; nel Profilo lo sciamano scrive la sua presentazione
+
 ## [1.14.0] - 2026-12-24
 ### Novità
 - GESTIONE: Dal menu del ruolo si passa a Organizzatore, con la sua barra: Organizza, Iscritti, Cambusa, Passaggi, Contributi

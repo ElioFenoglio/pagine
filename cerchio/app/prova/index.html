@@ -563,6 +563,15 @@ header{border-bottom:5px solid var(--sez,#4f8a63)}
 body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
 body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}
 .tz-s{display:block;width:58px;max-width:90%;height:22px;border-radius:7px;margin:3px auto 5px;--ru:#863d1f}[data-blu] .tz-s{--ru:#1b6074}.tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}.tz-s.pieno{background:var(--ru)}.tz-s.verde{background:#1a2d23}
+body[data-ruolo=nov] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 45%,#d9cfb8 80%,#f3ecdc 100%)}body[data-ruolo=nov] .ingr{color:#33402f}body[data-ruolo=nov] .marchio .riga2 .ruolo{background:#f3ecdc;color:#3a3427}
+/* il novizio: al posto delle schede degli studenti ci sono le sue (.nv-p) */
+.nv-p{display:none}body[data-nov] .nv-p{display:block}body[data-nov] :is(#v-g,#v-i,#v-a,#v-o)>:not(.nv-p),body[data-nov] #m-dia>.sz:not([data-sz=Diario]),body[data-nov] #nt-cose label:has([value=passaggi]){display:none!important}
+body[data-nov] #sotto :is([data-vai=a],[data-vai=o]){opacity:.72}
+.passo{background:#f3ecdc;border-radius:18px;padding:18px;margin:0 0 14px}.passo h2{margin:0;color:#2c281e;font-family:Caveat,cursive;font-size:34px;line-height:1.05}.passo p{margin:6px 0 0;color:#4b4231}.passo .tools{margin:12px 0 0}
+.chiuso{background:#ece9e1;color:#5f655f;border-radius:16px;padding:14px 16px;margin:0 0 10px;display:flex;gap:12px;align-items:center}.chiuso b{display:block;font-size:16.5px;line-height:1.25}.chiuso small{display:block;font-size:14px}.chiuso .fi{background:none;border:1.8px solid #7a807a;color:#5f655f}
+.nv-nota{font-size:15px;color:var(--mute);margin:14px 0}.ocard p.nv-ok{background:#dcefe2;color:#1f5a38;border-radius:12px;padding:11px 14px;margin:12px 0 0;font-weight:700}
+.pill-n{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;margin-left:8px;background:#f3ecdc;color:#3a3427;border:1px solid #d9cfb8;vertical-align:2px}.btn.b-nov{background:#f3ecdc;color:#3a3427;border:1.5px solid #cdbf9f}
+.ca-g label:has(input:disabled){background:#ece9e1;color:#6a6f6b;cursor:default}
 body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 body[data-g=ritiri]{--sez:#2f6b45}body[data-g=ascolta]{--sez:#2a5b7c}body[data-g=cerchio]{--sez:#9c4527}body[data-g=cerchio][data-o=med]{--sez:#6a4a85}body[data-g=cerchio][data-o=gr]{--sez:#4c5a54}body[data-g=diario]{--sez:#a37a1f}
 body:not(.admin)[data-g=ritiri] nav.sotto button[aria-current=true],body[data-g=ascolta] nav.sotto button[aria-current=true],body[data-g=cerchio] nav.sotto button[aria-current=true]{color:var(--sez)!important}
@@ -1110,6 +1119,19 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}
 :where(html[data-tema=scuro]) .tz-s.pieno{background:var(--ru)}
 :where(html[data-tema=scuro]) .tz-s.verde{background:#1a2d23}
+:where(html[data-tema=scuro]) body[data-ruolo=nov] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 45%,#d9cfb8 80%,#f3ecdc 100%)}
+:where(html[data-tema=scuro]) body[data-ruolo=nov] .ingr{color:#33402f}
+:where(html[data-tema=scuro]) body[data-ruolo=nov] .marchio .riga2 .ruolo{background:#f3ecdc;color:#3a3427}
+:where(html[data-tema=scuro]) .passo{background:#3c3524}
+:where(html[data-tema=scuro]) .passo h2{color:#d6d0c3}
+:where(html[data-tema=scuro]) .passo p{color:#cdc3af}
+:where(html[data-tema=scuro]) .chiuso{background:#2f3832;color:#b1b8b1}
+:where(html[data-tema=scuro]) .chiuso .fi{background:none;border:1.8px solid #7a807a;color:#b1b8b1}
+:where(html[data-tema=scuro]) .nv-nota{color:var(--mute-t)}
+:where(html[data-tema=scuro]) .ocard p.nv-ok{background:#2a3c30;color:#94d0a8}
+:where(html[data-tema=scuro]) .pill-n{background:#3c3524;color:#d1caba;border:1px solid #4f4733}
+:where(html[data-tema=scuro]) .btn.b-nov{background:#3c3524;color:#d1caba;border:1.5px solid #52462a}
+:where(html[data-tema=scuro]) .ca-g label:has(input:disabled){background:#2f3832;color:#aeb3af}
 :where(html[data-tema=scuro]) body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}
 :where(html[data-tema=scuro]) body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
 :where(html[data-tema=scuro]) body[data-g=ritiri]{--sez-b:#2f6b45;--sez-t:#8cca9f;--sez-l:#5a966d}
@@ -1308,6 +1330,9 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #v-m .altro{border-top:1px solid var(--line-l,#4c473c)}
 :where(html[data-tema=scuro]) .sh .gt{color:color-mix(in srgb,var(--t) 55%,#fff)}
 :where(html[data-tema=scuro]) .teg{color:color-mix(in srgb,var(--t) 50%,#fff)}
+:where(html[data-tema=scuro]) .passo{background:#38342a}:where(html[data-tema=scuro]) .passo h2{color:#f3ecdc}:where(html[data-tema=scuro]) .passo p{color:#d6ccb6}
+:where(html[data-tema=scuro]) .chiuso{background:#262b28;color:#a3aaa4}:where(html[data-tema=scuro]) .chiuso .fi{background:none;border-color:#7a807a;color:#a3aaa4}
+:where(html[data-tema=scuro]) .ca-g label:has(input:disabled){background:#262b28;color:#a3aaa4}
 </style>
 </head>
 <body>
@@ -1378,7 +1403,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <div class="g-link"><button type="button" class="link" id="a-n-indietro">‹ Torna a Entra</button></div>
   </form>
   <p class="priv">La password la sai solo tu: nel foglio c'è solo la sua impronta, mai la password. Questo telefono poi si ricorda che sei entrato.</p>
-  <p class="priv" id="g-demo" hidden>Pagina di prova: entra con un'email qualsiasi e una password di almeno 8 caratteri. Con <b>roberto@prova.it</b> sei Roberto, con <b>organizza@prova.it</b> sei chi organizza con la delega di Roberto. Per creare l'account o cambiare la password il codice è <b>123456</b>.</p>
+  <p class="priv" id="g-demo" hidden>Pagina di prova: entra con un'email qualsiasi e una password di almeno 8 caratteri. Con <b>roberto@prova.it</b> sei Roberto, con <b>organizza@prova.it</b> sei chi organizza con la delega di Roberto, con <b>novizio@prova.it</b> provi l'app da novizio. Per creare l'account o cambiare la password il codice è <b>123456</b>.</p>
   <div hidden>
 
   <h2>Benvenuto</h2>
@@ -1683,6 +1708,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
       <fieldset><label class="lab" for="md-ripeti">Si ripete</label><select id="md-ripeti"><option value="">Una volta sola</option><option value="settimana">Ogni settimana</option><option value="mese">Ogni mese, stesso giorno</option></select></fieldset></div>
     <fieldset><label class="lab" for="md-testo">Come si fa <span class="hint">(la guida che si legge durante la meditazione)</span></label><textarea id="md-testo" rows="3"></textarea></fieldset>
     <fieldset><label class="lab" for="md-link">Audio guida <span class="hint">(facoltativo)</span></label><input type="url" id="md-link" placeholder="https://"></fieldset>
+    <label class="opt" style="margin:0 0 14px"><input type="checkbox" id="md-nov"><span>Aperta anche ai novizi<small>Senza la spunta la vedono solo gli studenti</small></span></label>
     <div class="tools" style="margin:0"><button class="btn" type="button" id="md-ok">Pubblica la meditazione</button></div></div>
   <div id="md-lista"></div>
 </div>
@@ -2019,6 +2045,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <label class="opt"><input type="radio" name="pr-ce" value="numero"><span>Solo quanti sono</span></label>
     <label class="opt"><input type="radio" name="pr-ce" value="niente"><span>Niente<small>Lo sai solo tu</small></span></label>
     <div class="msg" id="pr-ce-msg" role="status"></div></div>
+  <div class="ocard" id="pr-pres-w"><div class="k">La tua presentazione</div><h3>Che cosa legge un novizio di te?</h3><label class="hint" for="pr-pres" style="display:block;margin:0 0 8px">La tua strada, che cosa proponi, come si lavora insieme. La legge chi sta provando l'app, in Oggi.</label>
+    <textarea id="pr-pres" rows="5" maxlength="2000"></textarea><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" id="pr-pres-ok">Salva</button></div><div class="msg" id="pr-pres-msg" role="status"></div></div>
   <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
 </section>
 </main>
@@ -2131,6 +2159,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <p id="cant-lead">Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.</p>
   <div class="msg" id="cant-msg" role="status"></div>
   <div class="ca-c" id="cant-f"><fieldset class="ca-g due" style="margin:0"><legend>Scrivi al cantiere</legend><label><input type="radio" name="cant-t" value="idea">Ho un'idea</label><label><input type="radio" name="cant-t" value="problema">C'è un problema</label></fieldset>
+    <p class="nv-nota" id="cant-nv" hidden style="margin:10px 0 0">Le idee per l'app le propongono gli studenti. Se qualcosa non funziona, invece, segnalalo pure.</p>
     <div id="cant-w" hidden><textarea id="cant-x" rows="4" maxlength="2000" aria-label="Il tuo messaggio" style="margin-top:10px"></textarea>
     <p class="hint" id="cant-h" style="margin:6px 0 10px"></p><button class="btn" type="button" id="cant-manda">Invia</button></div></div>
   <div id="cant-su"></div>
@@ -2453,8 +2482,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.14.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=46;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.15.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=47;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3652,7 +3681,7 @@ function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new 
   if(d&&d.a==="cantiereVota")x.voti[io]=d.si?"si":"no";
   if(d&&d.a==="cantiereDecidi")Object.assign(x,{stato:d.si?"si":"no",risposta:d.risposta});
   if(d)mem.set("cerchio-cant-demo",JSON.stringify(L));
-  return {ok:true,guida,voci:L.map(y=>{const mio=y.da===io,v=Object.values(y.voti||{}),z={id:y.id,tipo:y.tipo,stato:y.stato,fine:y.fine||"",aperta:y.stato==="voto"&&y.fine>ora};if(!guida&&!mio&&!y.fine)return null;
+  return {ok:true,guida,voci:L.map(y=>{const mio=y.da===io,v=Object.values(y.voti||{}),z={id:y.id,tipo:y.tipo,stato:y.stato,fine:y.fine||"",aperta:y.stato==="voto"&&y.fine>ora};if(!guida&&!mio&&(!y.fine||demoRuoli().includes("novizio")))return null;
     if(y.fine){const s=y.s+v.filter(q=>q==="si").length,n=y.n+v.filter(q=>q==="no").length;Object.assign(z,{domanda:y.domanda,votanti:s+n,voto:y.voti[io]||""});if(!z.aperta||guida)Object.assign(z,{si:s,no:n})}
     if(guida||mio)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida)z.nome=y.nome;return z}).filter(Boolean)}}
 async function cantPost(d){const r=API_URL?await apiPostRete(d):cantDemo(d);if(!r.ok)throw new Error(r.errore||"Non è andata, riprova.");if(API_URL&&d.a!=="cantiereVota")ntManda();CANT=r;cantAperto="";drawCantiere();cantInvito();return r}
@@ -3660,7 +3689,8 @@ const cantMsg=(t,ok)=>{const m=$("cant-msg");m.textContent=t;m.className="msg "+
 async function apriCantiere(){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg","inf-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;if(k==="inf-dlg")infTorna=false;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
   document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=!!$("cant-x").value.trim()&&i.checked);CANT=API_URL?null:cantDemo();drawCantiere();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
   if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}}
-function cantTipo(){const c=document.querySelector("input[name=cant-t]:checked"),p=!!c&&c.value==="problema",g=!!(CANT&&CANT.guida);$("cant-w").hidden=!c;$("cant-manda").textContent=p?"Segnala il problema":"Manda l'idea";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
+function cantTipo(){const nv=!!RUO.novizio,rI=document.querySelector("input[name=cant-t][value=idea]");rI.disabled=nv;$("cant-nv").hidden=!nv;if(nv)document.querySelector("input[name=cant-t][value=problema]").checked=true;
+  const c=document.querySelector("input[name=cant-t]:checked"),p=!!c&&c.value==="problema",g=!!(CANT&&CANT.guida);$("cant-w").hidden=!c;$("cant-manda").textContent=p?"Segnala il problema":"Manda l'idea";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
   $("cant-h").textContent=g?(p?"Resta qui tra le cose da decidere. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"Resta qui tra le cose da decidere, e puoi metterla ai voti. Gli altri non vedono chi l'ha proposta."):p?"Lo legge Roberto con il tuo nome. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
 const cantStato=x=>x.stato==="nuovo"?["Roberto non ha ancora risposto",""]:x.stato==="voto"?[x.aperta?"Ai voti":"Votazione finita, Roberto deve decidere","voto"]:x.stato==="si"?[x.tipo==="problema"?"Presa in carico":"Approvata","si"]:[x.tipo==="problema"?"Chiusa":"Non approvata","no"];
 const cantEsito=x=>x.si===undefined?"":x.votanti?`<div class="ca-b" role="img" aria-label="${x.si} sì, ${x.no} no"><i style="width:${Math.round(100*x.si/x.votanti)}%"></i></div><p class="hint"><b>${x.si} sì</b>, ${x.no} no</p>`:`<p class="hint" style="margin-top:8px">Nessuno ha ${x.aperta?"ancora ":""}votato.</p>`;
@@ -3680,7 +3710,7 @@ function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${x.mio?"Da 
   return h+"</div>"}
 const quandoB=s=>{const g=s.slice(0,10),o=isoLoc(new Date()).slice(0,10);return g===o?"oggi alle "+s.slice(11,16):dataCorta(g)};
 function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio);cantTipo();
-  $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta. Puoi scrivere anche tu.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
+  $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta. Puoi scrivere anche tu.":RUO.novizio?"Qualcosa non funziona? Scrivilo qui. Roberto legge tutto e ti risponde.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
   if(g){const da=V.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta),fin=V.filter(x=>x.stato==="si"||x.stato==="no");
     $("cant-su").innerHTML=bl("Da decidere",da)+(da.length?"":CANT?'<p class="hint" style="margin-top:14px">Niente da decidere, per ora.</p>':"")+bl("Si vota adesso",ap);
     $("cant-giu").innerHTML=fin.length?`<details><summary>Già decise (${fin.length})</summary>${fin.slice(0,60).map(cantVoce).join("")}</details>`:""}
@@ -3706,7 +3736,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cantiere]"
 function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave();
   const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
   box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
-  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":"Un'idea, un problema, le votazioni"}
+  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":RUO.novizio?"Qualcosa non funziona? Segnalalo":"Un'idea, un problema, le votazioni"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
 async function leggiNovita(){const out=[];let v=null,fix=false;
   for(const raw of (await (await fetch("NOVITA.md")).text()).split("\n")){const l=raw.trim(),m=/^## \[(.+?)\]\s*-\s*(\d{4})-(\d{2})-(\d{2})$/.exec(l);
@@ -3810,7 +3840,7 @@ const DEMO_CONT={ok:true,chiCe:"numero",ora:"R-2027-03-19",
     {id:"d1",tipo:"messaggio",titolo:"Dopo il fuoco",testo:"Grazie a tutti per il cerchio. Portate con voi il silenzio del bosco: ogni mattina, prima di prendere il telefono, tre respiri lenti.",scritto:"2026-12-20T09:12",risp:{"":17}},
     {id:"d21",tipo:"messaggio",titolo:"La notte più lunga",testo:"Si avvicina il solstizio. Accendete una candela e lasciate andare una cosa dell'anno che finisce.",scritto:"2026-12-10T18:00",risp:{"":22}},
     {id:"d22",tipo:"messaggio",titolo:"Bentornati a casa",testo:"Il ritiro non finisce al cancello. Tenete vicino il sasso che avete raccolto.",scritto:"2026-09-29T09:00",risp:{"":19}},
-    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",testo:"Trova una posizione comoda, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
+    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",novizi:true,testo:"Trova una posizione comoda, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
     {id:"d3",tipo:"ricordo",ritiro:"R-2026-09-25",titolo:"Porta con te il silenzio del bosco.",testo:"Tre giorni intorno al fuoco, il tamburo all'alba e il cerchio di chiusura sotto il castagno.",link:""},
     {id:"d4",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Tamburo dell'alba",testo:"Roberto",link:"https://www.youtube.com/"},
     {id:"d5",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Canto intorno al fuoco",testo:"il cerchio",link:"https://open.spotify.com/"},
@@ -3834,10 +3864,11 @@ function demoCont(d){const L=DEMO_CONT.contenuti;
   if(d.a==="rispondi"){const x=L.find(y=>y.id===d.id),io=mem.get("cerchio-nome-demo")||"Chiara Bianchi",g=d.data;x.mie=(x.mie||[]).filter(y=>y!==g).concat(d.si?[g]:[]);x.risp={...x.risp,[g]:((x.risp||{})[g]||0)+(d.si?1:-1)};
     if(g)x.chi={...x.chi,[g]:((x.chi||{})[g]||[]).filter(n=>n!==io).concat(d.si?[io]:[]).sort((a,b)=>a.localeCompare(b,"it"))};return demoNascondi({...DEMO_CONT,contenuti:L.slice()})}
   if(d.a==="togliContenuto"){const i=L.findIndex(x=>x.id===d.id);if(i>=0)L.splice(i,1)}
-  else{const x={id:d.id||"d"+Date.now(),tipo:d.tipo,ritiro:d.ritiro||"",titolo:d.titolo||"",testo:d.testo||"",link:d.link||"",quando:d.quando||"",ripeti:d.ripeti||"",durata:Number(d.durata)||0,materiali:d.materiali||"",scritto:isoLoc(new Date())};
+  else{const x={id:d.id||"d"+Date.now(),tipo:d.tipo,ritiro:d.ritiro||"",titolo:d.titolo||"",testo:d.testo||"",link:d.link||"",quando:d.quando||"",ripeti:d.ripeti||"",durata:Number(d.durata)||0,materiali:d.materiali||"",novizi:d.tipo==="meditazione"&&!!d.novizi,scritto:isoLoc(new Date())};
     const i=L.findIndex(y=>y.id===x.id);if(i>=0)L[i]={...x,risp:L[i].risp,mie:L[i].mie,chi:L[i].chi};else L.push(x)}
   return {...DEMO_CONT,contenuti:L.slice()}}
-function demoNascondi(c){c={...c,contenuti:c.contenuti.map(x=>({...x}))};if(codScrive())return c;const ora=isoLoc(new Date()).slice(0,16);
+function demoNascondi(c){c={...c,contenuti:c.contenuti.map(x=>({...x}))};if(codScrive())return c;
+  if(demoRuoli().includes("novizio"))return {...c,ritiri:{},contenuti:c.contenuti.map(x=>x.tipo==="meditazione"&&x.novizi?{...x,chi:undefined}:x.tipo==="ritiro"?x:["incontro","audio","video","scritto"].includes(x.tipo)?{id:x.id,tipo:x.tipo,titolo:x.titolo,scritto:x.scritto,chiuso:true}:null).filter(Boolean)};const ora=isoLoc(new Date()).slice(0,16);
   return {...c,contenuti:c.contenuti.map(x=>["audio","video","scritto"].includes(x.tipo)&&x.quando&&x.quando>ora?{...x,link:"",testo:"",programmato:true}:x)}}
 async function contPost(d){if(!API_URL)return demoCont(d);const r=await apiPostRete({...d,codice:codScrive(),avvisa:$("pb-avvisa").checked});if(r&&r.ok&&d.a==="contenuto")ntManda();return r}
 /* ---------- l'immagine di un ritiro: paesaggio della stagione, un altro paesaggio, o una foto scelta da chi lo guida ----------
@@ -4433,19 +4464,25 @@ drawPresenza();
 })();
 /* i ruoli dell'ultima lettura dal foglio: org = vede l'Organizzazione, delega = può delegare (Roberto, proprietario), proprietario = email di chi organizza */
 var RUO={};
+var NOVIZI=[];   // chi sta provando: lo vede Roberto
 var ATT=[],attLette=Date.now();   // chi si è registrato e aspetta il sì di Roberto
-function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano)}}
+function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};if(Array.isArray(r.novizi))NOVIZI=r.novizi}
 /** Sciamano >> organizzatore >> studente: ognuno può tutto quello che può chi viene dopo, più le sue cose.
     Solo dello sciamano: delega, immagine del ritiro, nuovo ritiro, titolo, date e luogo, cifre dei contributi. */
 const guidaLui=()=>!!RUO.guida;
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 const demoDeleghe=()=>{const b={"organizza@prova.it":"data il 20/12/2026 da Roberto"};try{return {...b,...JSON.parse(mem.get("cerchio-deleghe-demo")||"{}")}}catch(e){return b}};   // solo nella prova: email → data della delega
-const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^foglio@/i.test(em)||demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])];
+const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^foglio@/i.test(em)||demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])].concat(!/^(roberto|foglio)@/i.test(em)&&!demoDeleghe()[String(em).toLowerCase()]&&demoNovizi().some(n=>n.email===String(em).toLowerCase())?["novizio"]:[]);
+const demoNovizi=()=>{try{const x=JSON.parse(mem.get("cerchio-novizi-demo")||"null");if(x)return x}catch(e){}return [{id:"P-giu",nome:"Giulia Serra",email:"novizio@prova.it",dal:isoLoc(new Date(Date.now()-3*864e5)).slice(0,10),vorrebbe:false}]};   // solo nella prova
+const salvaDemoNovizi=n=>mem.set("cerchio-novizi-demo",JSON.stringify(n));
 const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null");if(x)return x}catch(e){}   // solo nella prova: due richieste d'esempio
   const g=n=>isoLoc(new Date(Date.now()-n*864e5)).slice(0,10);return [{id:"att-1",nome:"Lucia Ferri",email:"lucia.ferri@esempio.it",dal:g(0),noto:false},{id:"att-2",nome:"Paolo Riva",email:"paolo.riva@esempio.it",dal:g(2),noto:true}]};
 const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
+const demoPres=()=>mem.get("cerchio-pres-demo")||"Qui Roberto si presenta con parole sue: la sua strada, che cosa propone, come si lavora insieme.";
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),org=ru.length>0,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.delega)i.attese=demoAtt();
+function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
+  if(nov){const R=DEMO.raduno,io=(mem.get("cerchio-email")||"").toLowerCase();return {ok:true,ritiro:DEMO.ritiro,ruoli:ru,novizio:true,vorrei:demoNovizi().some(n=>n.email===io&&n.vorrebbe),presentazione:demoPres(),immagini:DEMO.immagini,
+    raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0}}}
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
   return i}
 /* i ruoli arrivano dal foglio con i dati (info): chi organizza e Roberto usano la loro chiave personale come "password di ruolo" */
@@ -4539,9 +4576,9 @@ $("u-intol").addEventListener("change",e=>{const i=e.target;if(!i||i.name!=="u-i
 async function profilo(forza){
   if(!CAM||forza){if(!API_URL)CAM=demoCam();else{const r=await apiGet("a=cammino");if(!r.ok)throw new Error(r.errore||"Non riesco a leggere il profilo.");CAM=r}}
   return CAM.persona||{}}
-const NOME_RUOLO={sciamano:"Sciamano",organizzatore:"Organizzatore"};
+const NOME_RUOLO={novizio:"Novizio",sciamano:"Sciamano",organizzatore:"Organizzatore"};
 function scriviChi(P){$("u-chi").textContent=P.nome||"";$("u-mail").textContent=P.email||mem.get("cerchio-email")||"";
-  const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=`<span class="chip verde">Studente</span>`+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("")}
+  const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=(ru.includes("novizio")?"":`<span class="chip verde">Studente</span>`)+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("")}
 async function drawChi(){try{scriviChi(await profilo())}catch(err){}}
 async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aMsg("u-msg",err.message||"Il foglio non risponde.");return}
   scriviChi(P);
@@ -4659,8 +4696,9 @@ const DEMO_ACC=[{email:"foglio@prova.it",codice:"P-org",nome:"Elio",ruoli:["orga
   {email:"roberto@prova.it",codice:"P-rob",nome:"Roberto",ruoli:["sciamano"],ultimo:"21/12/2026"},
   {email:"chiara@esempio.it",codice:"P-chi",nome:"Chiara Bianchi",ruoli:[],ultimo:"20/12/2026"},
   {email:"marta.rossi@esempio.it",codice:"P-mar",nome:"Marta Rossi",ruoli:[],ultimo:"18/12/2026"},
+  {email:"novizio@prova.it",codice:"P-giu",nome:"Giulia Serra",ruoli:[],ultimo:"23/12/2026"},
   {email:"sara.verdi@esempio.it",codice:"P-sar",nome:"Sara Verdi",ruoli:[],ultimo:"15/12/2026"}];
-const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:a.fisso||g[a.email]?["organizzatore"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
+const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:a.fisso||g[a.email]?["organizzatore"]:demoNovizi().some(n=>n.email===a.email)?["novizio"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
 async function caricaAccount(){$("ru-msg").className="msg";if(!ACC)$("ru-lista").innerHTML='<p class="hint" style="padding:12px 16px;margin:0">Carico…</p>';
   try{if(!API_URL)ACC=demoAccount();else{const r=await apiGet("a=account&codice="+encodeURIComponent(chiave()));if(!r.ok)throw new Error(r.errore);ACC=r.account||[]}}
   catch(e){ACC=ACC||[];aMsg("ru-msg",e.message&&!/fetch|JSON/i.test(e.message)?e.message:"Non riesco a leggere gli account. Riprova tra poco.")}drawAccount()}
@@ -4668,7 +4706,7 @@ function drawAccount(){if(!ACC)return;const q=$("ru-cerca").value.trim().toLower
   const chi=a=>`<b>${esc(a.nome||a.email)}${a.io?" (tu)":""}</b>`,vuoto=t=>`<p class="hint" style="padding:12px 16px;margin:0">${t}</p>`;
   const O=ACC.filter(a=>org(a)||sci(a)||a.fisso).sort((a,b)=>(sci(b)-sci(a))||(!!b.fisso-!!a.fisso));
   $("del-ora").innerHTML=O.map(a=>`<div class="del-riga"><span>${chi(a)}<small>${sci(a)?"Guida i ritiri: vede sempre l'Organizzazione":a.fisso?"Gestisce il foglio: resta sempre organizzatore":"Delega "+esc(a.delega||"attiva")}</small></span>${org(a)&&!a.fisso&&!sci(a)?`<button type="button" class="btn ghost small rosso-t" data-deltogli="${esc(a.codice)}">Togli la delega</button>`:""}</div>`).join("")||vuoto("Nessuno, per ora.");
-  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.fisso),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
+  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.fisso&&!a.ruoli.includes("novizio")),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
   $("ru-lista").innerHTML=L.length?L.slice(0,q?40:12).map(a=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}${a.ultimo?" · ultimo accesso "+esc(a.ultimo):""}</small></span><button type="button" class="btn ghost small" data-deldai="${esc(a.codice)}">Abilita come organizzatore</button></div>`).join("")+(!q&&L.length>12?vuoto(`Altri ${L.length-12}: cercali per nome.`):"")
     :vuoto(S.length?"Nessuno con questo nome.":"Nessuno studente ha ancora creato l'account.");
   // solo il proprietario del foglio dice chi è lo sciamano
@@ -4709,9 +4747,9 @@ TABS.q="quadro";TABS.pb="pubblica";TABS.ca="agenda";TABS.ar="pubblicati";TABS.pr
 const SC_TABS=["q","pb","ca","ar","pr","u"];
 var AREA=null;   // null = fuori dall'Organizzazione; "" = la sua pagina iniziale; altrimenti la voce aperta
 const puoOrg=()=>!!RUO.org;
-function modiDisp(){return [...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),"st"]}
+function modiDisp(){return RUO.novizio?["st"]:[...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),"st"]}
 function modoIniziale(reset){const M=modiDisp();let m=reset?"":mem.get("cerchio-modo");if(M.includes(m))return m;m=M[0];if(reset||!mem.get("cerchio-modo"))mem.set("cerchio-modo",m);return m}
-const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",st:"Studente"});
+const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",st:RUO.novizio?"Novizio":"Studente"});
 const DESC_MODO={sc:"Pubblica, calendario, organizza",or:"Iscritti, cambusa, passaggi, contributi",st:"L'app come la vedono i partecipanti"};
 let PRIMA_MODO="sc";
 function applicaModo(){document.body.dataset.modo=MODO;if(MODO!=="st")PRIMA_MODO=MODO;aggiornaTesta();
@@ -4724,7 +4762,7 @@ function controllaPannello(){if(!$("gate").hidden||AREA!==null)return;const k=Ob
 // l'intestazione: il ruolo in uso, toccandolo si cambia
 const aggT=aggiornaTesta;
 aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;{const v=mem.get("cerchio-modo");if(M.includes(v))MODO=v;else if(!M.includes(MODO))MODO=M[0]}
-  const org=MODO==="or"||o&&!sciamano(),dentro=$("gate").hidden;const te=testataScelta();document.body.dataset.testata=te;document.body.dataset.ruolo=!dentro||te==="verde"?"st":org?"org":MODO==="sc"?"sc":"st";
+  const org=MODO==="or"||o&&!sciamano(),dentro=$("gate").hidden;const te=testataScelta();document.body.dataset.testata=te;const nov=dentro&&!!RUO.novizio;document.body.toggleAttribute("data-nov",nov);document.body.dataset.ruolo=nov?"nov":!dentro||te==="verde"?"st":org?"org":MODO==="sc"?"sc":"st";
   r.textContent=(org?"Organizzatore":NOME_MODO()[MODO])+(M.length>1?" ▾":"");r.classList.remove("org");r.setAttribute("role",M.length>1?"button":"note");r.tabIndex=M.length>1?0:-1;r.title=M.length>1?"Cambia ruolo":"Il tuo profilo";
   $("sotto").querySelector('[data-vai="r"]').hidden=true;document.body.classList.toggle("admin",o);
   $("vista-st").hidden=!(MODO==="st"&&sciamano()&&$("gate").hidden&&!o)};
@@ -4754,7 +4792,7 @@ Object.values(FORME).forEach(id=>$("pb-forme").appendChild($(id)));
 const CAMPI={ms:["ms-tit","ms-testo","ms-link"],md:["md-tit","md-quando","md-testo","md-link"],br:["br-tit","br-chi","br-link"],tm:["tm-tit","tm-testo","tm-link"],gr:["gr-tit","gr-link"],rt:["rt-tit","rt-dal","rt-al","rt-luogo"]};
 const OKT={ms:["ms-ok","Pubblica nell'app"],md:["md-ok","Pubblica la meditazione"],br:["br-ok","Aggiungi la musica"],tm:["tm-ok","Aggiungi il tema"],gr:["gr-ok","Aggiungi"],rt:["rt-ok","Metti nel calendario"]};
 const EDIT={};
-function setEdit(k,id){EDIT[k]=id||"";$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
+function setEdit(k,id){EDIT[k]=id||"";if(k==="md"&&!id)$("md-nov").checked=false;$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
 Object.keys(OKT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.id=k+"-ann";b.textContent="Annulla";b.hidden=true;$(OKT[k][0]).after(b);
   b.onclick=()=>{CAMPI[k].forEach(i=>$(i).value="");setEdit(k,"")}});
 function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=false;$("pb-avvisa-w").hidden=k==="gr";$("pb-avvisa").checked=true;Object.entries(FORME).forEach(([kk,id])=>$(id).classList.toggle("attivo",kk===k));
@@ -4769,7 +4807,7 @@ $("pb-torna").onclick=()=>{mostraScelte();scrollTo(0,0)};
 const fatto=(k,ok)=>{if(ok)setEdit(k,"")};
 $("ms-ok").onclick=async()=>fatto("ms",await pubblica({tipo:"messaggio",id:EDIT.ms||"",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},CAMPI.ms,EDIT.ms?"Messaggio aggiornato.":"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo WhatsApp da Calendario → Pubblicati."));
 $("md-ok").onclick=async()=>{if(!$("md-quando").value)return oMsg("Scegli il giorno e l'ora della meditazione.");
-  fatto("md",await pubblica({tipo:"meditazione",id:EDIT.md||"",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim()},CAMPI.md,EDIT.md?"Meditazione aggiornata.":"Meditazione pubblicata: è nel calendario di tutti."))};
+  fatto("md",await pubblica({tipo:"meditazione",id:EDIT.md||"",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim(),novizi:$("md-nov").checked},CAMPI.md,EDIT.md?"Meditazione aggiornata.":"Meditazione pubblicata: è nel calendario di tutti."))};
 $("br-ok").onclick=async()=>fatto("br",await pubblica({tipo:"brano",id:EDIT.br||"",ritiro:$("rc-rit").value,titolo:$("br-tit").value,testo:$("br-chi").value,link:$("br-link").value.trim()},CAMPI.br,EDIT.br?"Musica aggiornata.":"Musica aggiunta alla cartolina del ritiro."));
 $("tm-ok").onclick=async()=>{if(!$("tm-tit").value.trim())return oMsg("Scrivi il tema.");fatto("tm",await pubblica({tipo:"tema",id:EDIT.tm||"",ritiro:$("rc-rit").value,titolo:$("tm-tit").value,testo:$("tm-testo").value,link:$("tm-link").value.trim()},CAMPI.tm,EDIT.tm?"Tema aggiornato.":"Tema aggiunto al ritiro."))};
 $("gr-ok").onclick=async()=>fatto("gr",await pubblica({tipo:"gruppo",id:EDIT.gr||"",titolo:$("gr-tit").value,link:$("gr-link").value.trim()},CAMPI.gr,EDIT.gr?"Gruppo aggiornato.":"Gruppo aggiunto."));
@@ -4781,7 +4819,7 @@ function modifica(x){const t=x.tipo,fill=m=>Object.entries(m).forEach(([i,v])=>$
   else if(t==="incontro"){apriForma("dt");finto("moddt",x.id)}
   else if(t==="ricordo"){apriForma("rc");$("rc-rit").value=x.ritiro;riempiRc()}
   else if(t==="messaggio"){apriForma("ms");fill({"ms-tit":x.titolo,"ms-testo":x.testo,"ms-link":x.link});setEdit("ms",x.id)}
-  else if(t==="meditazione"){apriForma("md");fill({"md-tit":x.titolo,"md-quando":x.quando,"md-durata":x.durata||20,"md-ripeti":x.ripeti||"","md-testo":x.testo,"md-link":x.link});setEdit("md",x.id)}
+  else if(t==="meditazione"){apriForma("md");fill({"md-tit":x.titolo,"md-quando":x.quando,"md-durata":x.durata||20,"md-ripeti":x.ripeti||"","md-testo":x.testo,"md-link":x.link});setEdit("md",x.id);$("md-nov").checked=!!x.novizi}
   else if(t==="brano"||t==="tema"){apriForma("rc");$("rc-rit").value=x.ritiro;riempiRc();if(t==="brano"){fill({"br-tit":x.titolo,"br-chi":x.testo,"br-link":x.link});setEdit("br",x.id);setTimeout(()=>$("br-tit").scrollIntoView({block:"center"}),30)}
     else{fill({"tm-tit":x.titolo,"tm-testo":x.testo,"tm-link":x.link});setEdit("tm",x.id);setTimeout(()=>$("tm-tit").scrollIntoView({block:"center"}),30)}}
   else if(t==="gruppo"){apriForma("gr");fill({"gr-tit":x.titolo,"gr-link":x.link});setEdit("gr",x.id)}
@@ -4796,18 +4834,29 @@ const quandoBreve=x=>x.tipo==="ritiro"?(()=>{const d=String(x.quando).slice(0,10
 // Chi si è registrato e aspetta: in cima al Quadro e all'Organizzazione
 let attMsg="";
 function drawAttese(){const h=ATT.length||attMsg?`<div class="ocard att"><div class="k">Vogliono entrare${ATT.length?` · ${ATT.length}`:""}</div>${attMsg}
-    ${ATT.length?`<p class="hint" style="margin:4px 0 0">Finché non li confermi non vedono niente. Chi fai entrare riceve un'email.</p>`:""}
+    ${ATT.length?`<p class="hint" style="margin:4px 0 0">Finché non li confermi non vedono niente. Chi fai entrare riceve un'email. Un novizio prova qualche meditazione; uno studente vede tutta l'app.</p>`:""}
     ${ATT.map(a=>`<div class="att-r"><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)}</small><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}${a.noto?`${a.dal?" · ":""}già nel tuo archivio`:""}</small>
-      <div class="tools"><button type="button" class="btn small" data-attsi="${esc(a.id)}">Fai entrare</button><button type="button" class="btn ghost small" data-attno="${esc(a.id)}">Non lo conosco</button></div></div>`).join("")}</div>`:"";
-  $("q-att").innerHTML=RUO.delega?h:"";$("r-att").innerHTML=RUO.delega?h:""}
-async function leggiAttese(){drawAttese();if(!API_URL){if(RUO.delega){ATT=demoAtt();drawAttese()}return}
-  if(!RUO.delega||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;drawAttese()}}catch(e){}}
-async function clicAttese(e){const b=e.target.closest("[data-attsi],[data-attno]");if(!b)return;const si=!!b.dataset.attsi,id=b.dataset.attsi||b.dataset.attno,a=ATT.find(x=>x.id===id);if(!a)return;
+      <div class="tools"><button type="button" class="btn small b-nov" data-attsi="${esc(a.id)}" data-come="novizio">Come novizio</button><button type="button" class="btn small" data-attsi="${esc(a.id)}" data-come="studente">Come studente</button><button type="button" class="btn ghost small" data-attno="${esc(a.id)}">Non lo conosco</button></div></div>`).join("")}</div>`:"";
+  const nv=NOVIZI.length||novMsg?`<div class="ocard att nov-l"><div class="k">I novizi${NOVIZI.length?` · ${NOVIZI.length}`:""}</div>${novMsg}${NOVIZI.map(n=>`<div class="att-r"><b>${esc(n.nome||n.email)}<span class="pill-n">Novizio</span></b><small>${esc(n.email)}${n.dal?" · dal "+dataCorta(n.dal):""}</small>${n.vorrebbe?`<p class="nv-ok" style="margin:8px 0 0">Vorrebbe partecipare a «${esc(D&&D.raduno&&D.raduno.titolo||"il prossimo ritiro")}»</p>`:""}
+      <div class="tools"><button type="button" class="btn small verde" data-novsi="${esc(n.id)}">Passa a studente</button></div></div>`).join("")}</div>`:"";
+  $("q-att").innerHTML=RUO.delega?h+nv:"";$("r-att").innerHTML=RUO.delega?h+nv:""}
+/* da novizio a studente e, per chi ha toccato per sbaglio, ritorno */
+var novMsg="";
+async function cambiaNov(b){const id=b.dataset.novsi||b.dataset.novno,nov=!!b.dataset.novno,n=NOVIZI.find(x=>x.id===id)||{id,nome:b.dataset.nome||"",email:b.dataset.email||""};b.disabled=true;
+  try{let r;if(!API_URL){const L=demoNovizi().filter(x=>x.id!==id);if(nov)L.push({...n,dal:isoLoc(new Date()).slice(0,10),vorrebbe:false});salvaDemoNovizi(L);r={ok:true,novizi:L}}else r=await apiPostRete({a:"novizio",persona:id,come:nov?"novizio":"studente"});
+    if(!r.ok)throw new Error(r.errore||"Non è andata: riprova.");NOVIZI=r.novizi||[];ACC=null;if(API_URL&&!nov)ntManda();
+    novMsg=nov?`<div class="msg ok" role="status">${esc(n.nome||n.email)} è di nuovo tra i novizi.</div>`:`<div class="msg ok" role="status">${esc(n.nome||n.email)} ora è tra gli studenti ✓ ${API_URL?"Riceve un avviso.":"Nella prova l'avviso non parte."} <button type="button" class="link" data-novno="${esc(id)}" data-nome="${esc(n.nome)}" data-email="${esc(n.email)}">Torna novizio</button></div>`}
+  catch(err){novMsg=`<div class="msg ko" role="status">${esc(errTxt(err))}</div>`}
+  drawAttese();novMsg=""}
+async function leggiAttese(){drawAttese();if(!API_URL){if(RUO.delega){ATT=demoAtt();NOVIZI=demoNovizi();drawAttese()}return}
+  if(!RUO.delega||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;NOVIZI=i.novizi||[];drawAttese()}}catch(e){}}
+async function clicAttese(e){const nb=e.target.closest("[data-novsi],[data-novno]");if(nb)return cambiaNov(nb);const b=e.target.closest("[data-attsi],[data-attno]");if(!b)return;const si=!!b.dataset.attsi,come=b.dataset.come||"studente",id=b.dataset.attsi||b.dataset.attno,a=ATT.find(x=>x.id===id);if(!a)return;
   if(!si&&!b.dataset.certo){b.dataset.certo="1";b.textContent="Sicuro? Togli la richiesta";b.classList.add("rosso-t");return}
   b.closest(".tools").querySelectorAll("button").forEach(x=>x.disabled=true);const n=esc(a.nome||a.email),m=(t,ok)=>`<div class="msg ${ok?"ok":"ko"}" role="status">${t}</div>`;
-  try{let r;if(!API_URL){salvaDemoAtt(demoAtt().filter(x=>x.id!==id));r={ok:true,posta:true,attese:demoAtt()}}else r=await apiPostRete({a:"approva",richiesta:id,si});
+  try{let r;if(!API_URL){salvaDemoAtt(demoAtt().filter(x=>x.id!==id));if(si&&come==="novizio")salvaDemoNovizi([...demoNovizi(),{id:"P-"+id,nome:a.nome,email:a.email,dal:isoLoc(new Date()).slice(0,10),vorrebbe:false}]);r={ok:true,posta:true,attese:demoAtt(),novizi:demoNovizi()}}else r=await apiPostRete({a:"approva",richiesta:id,si,come});
+    if(Array.isArray(r.novizi))NOVIZI=r.novizi;
     if(Array.isArray(r.attese))ATT=r.attese;ACC=null;
-    attMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):!si?m(`Richiesta di ${n} tolta. Non riceve nessun avviso.`,true):r.posta===false?m(`${n} ora può entrare, ma l'email non è partita: avvisa tu.`):m(`${n} ora può entrare ✓ ${API_URL?"Gli è partita l'email.":"Nella prova l'email non parte."}`,true)}
+    attMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):!si?m(`Richiesta di ${n} tolta. Non riceve nessun avviso.`,true):r.posta===false?m(`${n} ora può entrare come ${come}, ma l'email non è partita: avvisa tu.`):m(`${n} ora può entrare come ${come} ✓ ${API_URL?"Gli è partita l'email.":"Nella prova l'email non parte."}`,true)}
   catch(err){attMsg=m("Il foglio non risponde. Riprova tra poco.")}
   drawAttese();attMsg=""}
 $("q-att").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);
@@ -4831,7 +4880,7 @@ function drawQuadro(){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvit
   $("q-numeri").innerHTML=`<div class="ocard"><div class="k" style="margin-bottom:12px">Quello che hai pubblicato</div><div class="numeri">${Object.keys(FAM).map(f=>`<button type="button" data-fam="${f}" data-vsc2="ar" data-af2="${f}">${segno("",f)}<b>${f==="ritiri"?Object.keys(R).length:quanti(f)}</b><small>${FAM[f].toLowerCase()}</small></button>`).join("")}</div></div>`}
 // Calendario di Roberto
 function drawCalSc(){if(!CONT)return;const L=eventi(365);
-  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
+  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}${e.x.novizi?" Aperta anche ai novizi.":""}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
     :`<div class="vuoto">Niente in programma. Aggiungi una data con i pulsanti qui sopra.</div>`}
 // Pubblicati: quello che è già uscito. Una cosa sta in un posto solo: finché è «In programma» qui non compare
 const inProgramma=()=>new Set(eventi(365).filter(e=>e.x).map(e=>e.x.id));
@@ -4854,7 +4903,11 @@ $("ap-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-af]"
 const segnaCe=()=>{$("pr-ce").hidden=!sciamano();document.querySelectorAll("input[name=pr-ce]").forEach(i=>i.checked=i.value===vedeChi())};
 $("pr-ce").addEventListener("change",async e=>{const v=e.target.value;aMsg("pr-ce-msg","Salvo…",true);let t="";try{const r=await contPost({a:"chiCe",scelta:v});if(r&&r.ok){CONT=r;drawContenuti()}else t=(r&&r.errore)||"Non è andata: riprova."}catch(err){t="Il foglio non risponde. Riprova tra poco."}
   segnaCe();aMsg("pr-ce-msg",t||"Salvato ✓",!t)});
-function drawPr(){if(CONT)segnaCe();else caricaContenuti(true).then(segnaCe);$("pr-chi").textContent=$("u-chi").textContent||(sciamano()?"Roberto":"");$("pr-mail").textContent=mem.get("cerchio-email")||"";
+$("pr-pres-ok").onclick=async()=>{const b=$("pr-pres-ok"),v=$("pr-pres").value.trim();b.disabled=true;
+  try{if(API_URL){const r=await apiPostRete({a:"imposta",codice:chiave(),chiave:"Presentazione di chi guida",valore:v});if(!r.ok)throw new Error(r.errore);if(D&&D.raduno)D.raduno.tutto={...D.raduno.tutto,"Presentazione di chi guida":v}}else mem.set("cerchio-pres-demo",v);
+    aMsg("pr-pres-msg","Salvato ✓",true)}catch(e){aMsg("pr-pres-msg",errTxt(e))}finally{b.disabled=false}};
+function drawPr(){$("pr-pres-w").hidden=!sciamano();if(document.activeElement!==$("pr-pres"))$("pr-pres").value=API_URL?String(((D&&D.raduno||{}).tutto||{})["Presentazione di chi guida"]||""):demoPres();
+  if(CONT)segnaCe();else caricaContenuti(true).then(segnaCe);$("pr-chi").textContent=$("u-chi").textContent||(sciamano()?"Roberto":"");$("pr-mail").textContent=mem.get("cerchio-email")||"";
   if(!API_URL)$("pr-chi").textContent=sciamano()?"Roberto":"Elio";else if(conChiave())drawChi().then(()=>{if($("u-chi").textContent)$("pr-chi").textContent=$("u-chi").textContent})}
 $("v-pr").addEventListener("click",e=>{const b=e.target.closest("[data-prv]");if(!b)return;const k=b.dataset.prv;if(k==="dati"){tab("u");drawProfilo()}else vaiModo(k)});
 $("pr-esci").onclick=()=>$("m-esci").click();
@@ -4880,7 +4933,7 @@ drawContenuti=function(){dcSc();if(!CONT)return;if(MODO==="sc"){if(!$("v-q").hid
 // all'apertura: la vista del proprio ruolo
 const s2Sc=start2;
 start2=async function(){MODO=modoIniziale(false);applicaModo();const r=await s2Sc.apply(this,arguments);applicaModo();controllaPannello();return r};
-const esciSc=esci;esci=function(){chiudiArea();RUO={};ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
+const esciSc=esci;esci=function(){chiudiArea();RUO={};NOVIZI=[];document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
@@ -4919,11 +4972,11 @@ drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$(
 /* I ruoli si ricontrollano ogni mezzo minuto, al ritorno sull'app e ogni volta che si entra qui. Delega tolta: la pagina si ricarica, così dei dati non resta niente. */
 function avvisoApp(t){$("avviso-app-t").textContent=t;$("avviso-app").hidden=false}
 $("avviso-app-x").onclick=()=>{$("avviso-app").hidden=true};
-function ruoliNuovi(r){const prima=RUO,ora={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano)};
+function ruoliNuovi(r){const prima=RUO,ora={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};
   if(!Object.keys(ora).some(k=>!!prima[k]!==ora[k]))return;
   if(ora.org&&!prima.org&&!ora.sciamano&&!ora.proprietario){RUO=ora;aggiornaTesta();drawOggi();avvisoApp("Roberto ti ha affidato l'organizzazione del ritiro. Tocca il tuo ruolo, in alto, e scegli «Organizzatore».");return}
   chiudiArea();CACHE.clear();RUO=ora;mem.set("cerchio-modo","");
-  try{sessionStorage.setItem("cerchio-agg","1");sessionStorage.setItem("cerchio-avviso",prima.org&&!ora.org?"La delega a organizzare è stata tolta. L'app torna quella di prima.":"Il tuo ruolo è cambiato.")}catch(e){}
+  try{sessionStorage.setItem("cerchio-agg","1");if(!prima.novizio||ora.novizio)sessionStorage.setItem("cerchio-avviso",prima.org&&!ora.org?"La delega a organizzare è stata tolta. L'app torna quella di prima.":"Il tuo ruolo è cambiato.")}catch(e){}
   location.hash="";location.reload()}
 async function verificaRuoli(){if(!API_URL||!conChiave()||!D||!$("gate").hidden)return;
   try{silenzio=true;const q=apiGetRete("a=info");silenzio=false;const r=await q;if(r&&r.ok)ruoliNuovi(r)}catch(e){silenzio=false}}
@@ -5026,7 +5079,42 @@ $("og-mappa").addEventListener("click",e=>{const b=e.target.closest("[data-mp]")
 $("sotto").addEventListener("click",e=>{const b=e.target.closest("[data-vai]"),k=b&&b.dataset.vai;if(k==="i")paneRitiri("corso");else if(k==="o")paneTamtam("msg");else if(k==="m")paneDiario("dia")});
 document.body.dataset.o="msg";
 $("i-mazzo").innerHTML=["autunno","primavera"].map(s=>`<span>${paesaggio(s)}</span>`).join("");
-const tabFam=tab;tab=function(w){tabFam(w);if(w==="a")segnaVisti("didattica");if(w==="u"&&MODO==="st")paneDiario("prof")};
+/* ---------- il novizio: prova qualche meditazione, conosce Roberto, vede quando sono i ritiri. Il resto è chiuso (anche nel foglio, che non glielo manda) ---------- */
+["g","i","a","o"].forEach(k=>{const d=document.createElement("div");d.className="nv-p";d.id="nv-"+k;$("v-"+k).append(d)});
+const NV_PROVE=[{titolo:"Il primo respiro",durata:5,dice:"Una meditazione breve per cominciare. Quando vuoi, tutte le volte che vuoi.",testo:"Siediti con calma. Lascia che il respiro segua il cerchio: si allarga e inspiri, si raccoglie ed espiri."},
+  {titolo:"In ascolto",durata:10,dice:"Un po' più lunga, in silenzio.",testo:"Trova una posizione comoda e chiudi gli occhi quando vuoi. Ascolta i suoni vicini, poi quelli lontani, poi il silenzio che c'è sotto."}];
+let nvLeggi=false,nvMsg="";
+const nvTesta=(k,t,d)=>`<div class="sh" data-fam="${k}"><span class="fi">${ico(k)}</span><div><h2>${t}</h2><p>${d}</p></div></div>`;
+const nvChiuso=(k,s,t,d)=>`<div class="chiuso"><span class="fi">${ico(SEGNI[s]?s:k)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`;
+const nvPoi=t=>`<p class="nv-nota">${t} quando Roberto ti fa passare a studente. Prima puoi provare le meditazioni in Oggi.</p>`;
+function nvRitiro(){const R=D.raduno||{},f=String(R.al||R.dal||""),c=f?f>=isoLoc(new Date()).slice(0,10):!!(R.titolo&&R.quando);
+  return `<div class="ocard"><div class="k">Il prossimo ritiro</div>${!c?`<p>La data non c'è ancora. Quando Roberto la sceglie, la trovi qui.</p>`:`<h3>${esc(R.titolo||"Ritiro")}</h3><p>${esc(quandoEDove(R.dal,R.al,R.posto)||R.quando||"")}</p>${D.vorrei?`<p class="nv-ok" role="status">Roberto lo sa. Ti risponde lui.</p><div class="tools"><button type="button" class="btn ghost small" data-nv="nonpiu">Ci ho ripensato</button></div>`
+    :`<p>Per partecipare serve il sì di Roberto.</p><div class="tools"><button type="button" class="btn verde" data-nv="vorrei">Vorrei partecipare</button></div>`}${nvMsg?`<div class="msg ko" role="status">${esc(nvMsg)}</div>`:""}`}</div>`}
+function drawNov(){if(!RUO.novizio||!D)return;mem.set("cerchio-ero-nov",mem.get("cerchio-email")||"");const L=CONT?CONT.contenuti:[],ora=new Date(),pres=String(D.presentazione||"").trim();
+  const Md=L.filter(x=>x.tipo==="meditazione").map(x=>({...x,inizio:prossima(x)})).filter(x=>x.inizio&&new Date(x.inizio.getTime()+(x.durata||20)*60000)>ora).sort((a,b)=>a.inizio-b.inizio);
+  $("nv-g").innerHTML=`<div class="passo"><h2>Un primo passo</h2><p>Qui puoi provare una meditazione, conoscere Roberto e capire che cosa succede in un ritiro. Senza fretta.</p></div>
+    ${NV_PROVE.map((x,i)=>`<div data-fam="meditazioni" class="f-med"><div class="tondo"><b>${x.durata}</b><small>minuti</small></div><h4>${x.titolo}</h4><p>${x.dice}</p><div class="tools"><button type="button" class="btn fbtn" data-nvprova="${i}">Prova adesso</button></div></div>`).join("")}
+    ${Md.slice(0,3).map(x=>{const v=ora>=new Date(x.inizio.getTime()-15*60000);return `<div class="ocard" data-fam="meditazioni"><div class="k">Aperta anche ai novizi</div><h3>${esc(x.titolo||"Meditazione a distanza")}</h3><p>${v?"<b>Sta per cominciare</b> · ":""}${esc(quandoMedita(x.inizio))} · ${x.durata||20} minuti, ognuno da casa sua</p><div class="tools">${bRisp(x,"Ci sarai ✓","Ci sarò")}${v?`<button class="btn fbtn" type="button" data-nvmed="${esc(x.id)}">Medita ora</button>`:""}</div><p class="tt-v hint">${vedeChi()==="niente"?"Solo Roberto vede che ci sei.":"Roberto vede il tuo nome, gli altri solo quanti siete."}</p></div>`}).join("")}
+    <div class="ocard"><div class="k">Chi guida</div><h3>Roberto</h3>${pres?`<p style="white-space:pre-line">${nvLeggi?esc(pres):"La sua strada e che cosa propone."}</p><div class="tools"><button type="button" class="btn ghost small" data-nv="leggi" aria-expanded="${nvLeggi}">${nvLeggi?"Chiudi":"Leggi"}</button></div>`:"<p>Guida i ritiri e le meditazioni del Tamtam.</p>"}</div>${nvRitiro()}`;
+  const poi=L.filter(x=>x.tipo==="ritiro"&&String(x.quando).slice(0,10)>=isoLoc(ora).slice(0,10)).sort((a,b)=>String(a.quando).localeCompare(String(b.quando)));
+  $("nv-i").innerHTML=nvTesta("ritiri","Ritiri","Che cosa sono, quando sono")+`<div class="ocard"><div class="k">Che cos'è un ritiro</div><p>Qualche giorno insieme, in un luogo tranquillo. Si lavora in cerchio, si cucina e si mangia insieme, si dorme lì. Roberto spiega tutto prima di partire.</p></div>${nvRitiro()}
+    ${poi.length?`<div class="ocard"><div class="k">Più avanti</div>${poi.slice(0,4).map(x=>`<p><b>${esc(x.titolo||"Ritiro")}</b><br>${esc(dataCorta(String(x.quando).slice(0,10)))}${x.testo?", "+esc(x.testo):""}</p>`).join("")}</div>`:""}`+nvChiuso("ritiri","","I ritiri passati","Musiche, temi e cartoline di ogni ritiro. Si aprono per gli studenti.");
+  const Di=L.filter(x=>x.chiuso).sort((a,b)=>String(b.scritto).localeCompare(String(a.scritto))),NT={incontro:"Incontro su Meet",audio:"Audio",video:"Video",scritto:"Scritto"};
+  $("nv-a").innerHTML=nvTesta("didattica","Didattica","Audio, video, scritti, incontri su Meet")+(Di.length?Di.slice(0,12).map(x=>nvChiuso("didattica",x.tipo,x.titolo||NT[x.tipo],NT[x.tipo])).join("")+(Di.length>12?`<p class="hint">E altri ${Di.length-12}.</p>`:""):nvChiuso("didattica","","Audio, video e scritti","Quello che Roberto pubblica per gli studenti"))+nvPoi("Questi si aprono");
+  $("nv-o").innerHTML=nvTesta("messaggi","Tamtam","Il richiamo che ci tiene uniti tra un ritiro e un altro.")+nvChiuso("messaggi","","I messaggi di Roberto","Pensieri e avvisi per chi è nel gruppo")+nvChiuso("meditazioni","","Le meditazioni a distanza","Quelle aperte anche a te le trovi in Oggi")+nvPoi("Il Tamtam si apre")}
+document.querySelector("main").addEventListener("click",async e=>{const b=e.target.closest("[data-nv],[data-nvprova],[data-nvmed]");if(!b)return;
+  if(b.dataset.nvprova)return apriMedita(NV_PROVE[b.dataset.nvprova]);if(b.dataset.nvmed)return apriMedita(CONT.contenuti.find(x=>x.id===b.dataset.nvmed));
+  if(b.dataset.nv==="leggi"){nvLeggi=!nvLeggi;return drawNov()}if(b.dataset.nv==="grazie"){mem.set("cerchio-ero-nov","");$("og-accolto").remove();return}
+  const si=b.dataset.nv==="vorrei";b.disabled=true;nvMsg="";
+  try{if(API_URL){const r=await apiPostRete({a:"vorrei",si});if(!r.ok)throw new Error(r.errore);if(si)ntManda()}else{const io=(mem.get("cerchio-email")||"").toLowerCase();salvaDemoNovizi(demoNovizi().map(n=>n.email===io?{...n,vorrebbe:si}:n))}D.vorrei=si}
+  catch(err){nvMsg=errTxt(err)}drawNov()});
+const contNv=drawContenuti;drawContenuti=function(){return RUO.novizio?drawNov():contNv.apply(this,arguments)};
+const oggiNv=drawOggi;drawOggi=async function(){const acc=$("og-accolto");
+  if(RUO.novizio){aggiornaTesta();cantInvito();if(!CONT)caricaContenuti();return drawNov()}
+  const era=MODO==="st"&&!RUO.org&&!!D&&mem.get("cerchio-ero-nov")&&mem.get("cerchio-ero-nov")===mem.get("cerchio-email");
+  if(era&&!acc){const d=document.createElement("div");d.className="passo";d.id="og-accolto";d.innerHTML=`<h2>Sei tra gli studenti</h2><p>Roberto ti ha aperto il resto dell'app: didattica, Tamtam e ritiri. Il tuo diario è rimasto com'era.</p><div class="tools"><button type="button" class="btn small" data-nv="grazie">Va bene</button></div>`;$("v-g").prepend(d)}else if(!era&&acc)acc.remove();
+  return oggiNv.apply(this,arguments)};
+const tabFam=tab;tab=function(w){if(RUO.novizio&&!["g","i","a","o","m","u"].includes(w))w="g";tabFam(w);if(RUO.novizio)drawNov();if(w==="a")segnaVisti("didattica");if(w==="u"&&MODO==="st")paneDiario("prof")};
 }
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->
