@@ -1,0 +1,170 @@
+# Novità del Tamtam dei ritiri
+
+Si leggono nell'app: ingranaggio → Informazioni e aiuto → Novità.
+
+Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
+Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
+
+## [1.10.0] - 2026-12-24
+### Novità
+- UI: Nelle opzioni si sceglie la dimensione del testo: normale, grande o molto grande
+- UI: Nelle opzioni c'è «Informazioni e aiuto», con la versione, le novità, la privacy e il controllo degli aggiornamenti
+- APP: Ore di silenzio per le notifiche: gli avvisi aspettano la fine
+- APP: Si può segnalare un problema a chi gestisce l'app
+- APP: Un ritiro può avere come immagine una foto scelta da chi lo guida
+- UI: Notifiche e blocco con impronta sono passati dal profilo alle opzioni
+- GESTIONE: L'immagine del ritiro si sceglie da Organizza: un paesaggio o una tua foto, uguale per tutti
+
+## [1.9.0] - 2026-12-23
+### Novità
+- UI: Un ingranaggio in alto a destra apre le opzioni, con l'aspetto chiaro, scuro o come il telefono
+
+## [1.8.1] - 2026-12-23
+### Fix
+- GESTIONE: Calendario e Archivio sono in una voce sola: la barra di Roberto passa da sei a cinque pulsanti
+
+## [1.8.0] - 2026-12-23
+### Novità
+- GESTIONE: Il codice del foglio si può aggiornare a distanza, con copia di sicurezza e ritorno alla versione di prima
+### Fix
+- UI: Il titolo resta fermo in alto quando si scorre
+
+## [1.7.1] - 2026-12-23
+### Fix
+- APP: App e foglio controllano a vicenda la versione: un'app troppo vecchia si aggiorna prima di salvare
+
+## [1.7.0] - 2026-12-23
+### Novità
+- APP: Chi si registra entra quando Roberto conferma l'iscrizione
+
+## [1.6.0] - 2026-12-23
+### Novità
+- APP: Nel Tamtam si risponde «Ci sarò» a una meditazione e «Ti ho sentito» a un messaggio
+
+## [1.5.2] - 2026-12-23
+### Fix
+- UI: I pulsanti in cima alla pagina restano fermi quando si scorre
+
+## [1.5.1] - 2026-12-23
+### Fix
+- UI: Più colore e icone nella parte dei ritiri, con i paesaggi delle stagioni
+
+## [1.5.0] - 2026-12-23
+### Novità
+- UI: L'app è riordinata in quattro famiglie: Ritiri, Didattica, Meditazioni, Messaggi
+- UI: Oggi mostra tutto a colpo d'occhio
+
+## [1.4.2] - 2026-12-23
+### Fix
+- APP: Il pulsante «Installa l'app» si vede sempre, con le istruzioni per ogni dispositivo
+
+## [1.4.1] - 2026-12-23
+### Fix
+- APP: Ogni prova di notifica avvisa di nuovo
+
+## [1.4.0] - 2026-12-23
+### Novità
+- APP: Notifiche sul telefono, con la scelta di che cosa ricevere
+
+## [1.3.1] - 2026-12-23
+### Fix
+- APP: Corretto un blocco alla riapertura dell'app
+
+## [1.3.0] - 2026-12-22
+### Novità
+- APP: Passaggi rifatti: il tuo viaggio in cima, chi parte vicino a te, andata e ritorno separati
+
+## [1.2.0] - 2026-12-22
+### Novità
+- UI: L'app si chiama Il Tamtam dei ritiri
+- UI: Dalla pagina del ritiro si arriva ai ritiri precedenti
+
+## [1.1.0] - 2026-12-22
+### Novità
+- GESTIONE: Organizzazione in una pagina sola, con la delega a uno studente
+
+## [1.0.0] - 2026-12-22
+### Novità
+- APP: Due viste separate, una per chi guida e una per chi partecipa
+
+## [0.9.4] - 2026-12-22
+### Fix
+- UI: I temi trattati in un ritiro hanno un riquadro a parte
+
+## [0.9.3] - 2026-12-22
+### Fix
+- UI: Nei ritiri passati si sceglie il ritiro e si vede una sola cartolina, con temi e musiche
+
+## [0.9.2] - 2026-12-22
+### Fix
+- APP: Pulsante Esci nel Diario; il diario resta legato all'account sul telefono
+
+## [0.9.1] - 2026-12-22
+### Fix
+- APP: Audio, video e scritti possono uscire a una data scelta o a sorpresa
+
+## [0.9.0] - 2026-12-22
+### Novità
+- APP: Audio, video e scritti di Roberto
+- UI: Oggi diventa un cruscotto, con il calendario completo
+
+## [0.8.2] - 2026-12-22
+### Fix
+- APP: L'app si aggiorna da sola quando esce una versione nuova
+
+## [0.8.1] - 2026-12-22
+### Fix
+- UI: La barra in basso si vede anche riaprendo l'app
+
+## [0.8.0] - 2026-12-22
+### Novità
+- APP: Ritiri passati con cartolina, temi e musiche, e didattica su Meet
+
+## [0.7.0] - 2026-12-22
+### Novità
+- UI: Diario e profilo in una sola voce
+
+## [0.6.2] - 2026-12-22
+### Fix
+- APP: Informativa e conferma dei 18 anni quando si crea l'account; ricordare un ritiro nel cammino è facoltativo
+
+## [0.6.1] - 2026-12-22
+### Fix
+- APP: Dei passaggi dei ritiri finiti non restano nomi né contatti
+
+## [0.6.0] - 2026-12-22
+### Novità
+- APP: I dati di ogni ritiro si cancellano da soli, e ognuno può cancellare i suoi quando vuole
+
+## [0.5.1] - 2026-12-22
+### Fix
+- APP: I dati sulla salute si salvano solo con il consenso, e si può confermare la presenza senza condividere nulla
+
+## [0.5.0] - 2026-12-22
+### Novità
+- APP: Account personali con email e password, profilo e ruoli
+- APP: Blocco con impronta o volto
+
+## [0.4.1] - 2026-12-22
+### Fix
+- APP: La pagina dei passaggi si apre sempre
+
+## [0.4.0] - 2026-12-22
+### Novità
+- UI: Resta solo l'interfaccia nuova, senza le schede in alto
+
+## [0.3.1] - 2026-12-22
+### Fix
+- APP: L'acconto è tra le scelte del contributo
+
+## [0.3.0] - 2026-12-22
+### Novità
+- UI: Aspetto nuovo, con la barra in basso, la pagina Oggi e il saluto
+
+## [0.2.0] - 2026-12-22
+### Novità
+- APP: Messaggi, meditazioni a distanza, ricordi e musiche dei ritiri, diario e contributi
+
+## [0.1.0] - 2026-12-22
+### Novità
+- APP: Prima versione, nata dal Cerchio dei ritiri: si installa sul telefono e si entra con un codice via email

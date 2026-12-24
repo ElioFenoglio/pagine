@@ -1,9 +1,9 @@
 /* Il Tamtam dei ritiri – service worker (fase 1 dell'app).
    La pagina si apre anche con poca rete: prima prova la rete, se non risponde usa l'ultima copia salvata.
    I dati (foglio Google) non passano da qui: li gestisce la pagina con la sua copia sul telefono. */
-const CASSA = 'cerchio-v38';
+const CASSA = 'cerchio-v39';
 const BASE = ['./', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maschera.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CASSA).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CASSA).then(c => Promise.all([c.addAll(BASE), c.add('NOVITA.md').catch(() => { })])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cerchio-') && n !== CASSA).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 });

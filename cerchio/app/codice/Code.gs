@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.8 (23/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.9 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -52,6 +52,8 @@
 //         telefono con un'app ancora più vecchia non può salvare finché non si aggiorna (lo fa da solo). Nessun cambio nei fogli.
 //         3.8 aggiornamenti a distanza: chi gestisce il foglio lo aggiorna da Organizza, con copia di sicurezza e ritorno alla
 //         versione di prima se qualcosa non va. Si installano solo versioni firmate con la sua chiave. Va preparato una volta dal menu.
+//         3.9 foto dei ritiri scelta da Roberto o da chi organizza (foglio "Foto dei ritiri"); ore di silenzio per gli avvisi, telefono per
+//         telefono (colonna "Silenzio" del foglio Telefoni); "Segnala un problema" dall'app, per email a chi gestisce il foglio.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -115,7 +117,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 16;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza
+const VERSIONE = 17;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -442,6 +444,7 @@ function doGet(e) {
   MEMO_RUOLI = {};
   CHI = chiChiede(e && e.parameter && e.parameter.parola);
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
+  if (a === 'foto') return out(fotoRitiro(e.parameter.id));                            // la foto di un ritiro, scelta da chi lo guida
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
   if (a === 'contenuti') return out(leggiContenuti(puoScrivere(e.parameter.parola)));
@@ -487,6 +490,7 @@ function doPost(e) {
     if (d.a === 'aggiornamento') return out(aggiornamento(d, lock));   // il codice si aggiorna da solo, con la firma di chi lo gestisce
     if (d.a === 'telefono') return out(salvaTelefono(d));
     if (d.a === 'togliTelefono') return out(togliTelefono(d));
+    if (d.a === 'problema') return out(segnalaProblema(d));      // un'email a chi gestisce l'app
     if (d.a === 'provaNotifica') return out(provaNotifica(d));
     if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
@@ -505,6 +509,7 @@ function doPost(e) {
     if (d.a === 'cancellaIscritto') return out(cancellaIscritto(d));
     if (d.a === 'cancellaRiga') return out(cancellaRiga(d));     // cancellazione generica di una riga (solo admin)
     if (d.a === 'imposta') return out(impostaVoce(d));
+    if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: Roberto, o chi organizza per quello in corso
     if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
     if (d.a === 'chiCe') return out(scegliChiCe(d));                      // Roberto: nomi, numero o niente
     if (d.a === 'rispondi') return out(rispondi(d));                      // "Ci sarò", "Ti ho sentito"
@@ -639,7 +644,7 @@ function info() {
   const portare = ss.getSheetByName(F_PORTARE).getDataRange().getValues().slice(1)
     .filter(x => x[0]).map(x => ({ cosa: String(x[0]), chi: String(x[1]) }));
   return { ok: true, v: VERSIONE, ritiro: String(voceRaduno('ID ritiro') || ''), raduno: R, iscritti: righe.length, totali: totali, conti: conti, menu: menu, portare: portare,
-    dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi() };
+    dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi(), immagini: immaginiRitiri() };
 }
 
 /** Elenco completo degli iscritti con tutti i dati: solo per l'amministratore. */
@@ -1507,7 +1512,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['problema', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1677,6 +1682,66 @@ function togliContenuto(d) {
   const sh = foglioContenuti(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
   if (i > 0) { sh.deleteRow(i + 1); togliRisposte(r => String(r[0]) === String(d.id)); }
   return leggiContenuti(true);
+}
+
+/* ======================= L'immagine di un ritiro (dalla versione 3.9) =======================
+   Senza una scelta l'app mostra il paesaggio della stagione. Roberto (o chi organizza, per il ritiro in corso) può scegliere
+   un altro paesaggio o una foto sua, che vedono tutti. La foto arriva già rimpicciolita dal telefono e senza luogo dello scatto;
+   sta nel foglio "Foto dei ritiri", divisa in più celle perché una cella di Excel, se il foglio si scarica, tiene al massimo 32.767 caratteri.
+   Ogni pezzo comincia con "f:", così il foglio non lo scambia mai per una formula. */
+const F_FOTO = 'Foto dei ritiri';
+const INTEST_FOTO = ['ID ritiro', 'Immagine', 'Versione', 'Cambiata il', 'Foto 1', 'Foto 2', 'Foto 3', 'Foto 4', 'Foto 5'];
+const PAESAGGI = ['primavera', 'estate', 'autunno', 'inverno'], PEZZO_FOTO = 30000, PEZZI_FOTO = 5;
+/** { ID ritiro: { s: paesaggio o "foto", v: versione } }, senza le foto: ogni telefono le chiede solo quando cambiano. */
+function immaginiRitiri() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_FOTO), r = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(x => { if (x[0] && x[1]) r[String(x[0])] = { s: String(x[1]), v: String(x[2]) }; });
+  return r;
+}
+function fotoRitiro(id) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_FOTO);
+  const r = sh && sh.getDataRange().getValues().slice(1).find(x => String(x[0]) === String(id || '') && String(x[1]) === 'foto');
+  return r ? { ok: true, v: String(r[2]), foto: r.slice(4, 4 + PEZZI_FOTO).map(x => String(x).replace(/^f:/, '')).join('') } : { ok: false, errore: 'Questo ritiro non ha una foto.' };
+}
+/** { ritiro, scelta: '' (la stagione della data) | paesaggio | 'foto', foto: JPEG in base64 } */
+function salvaImmagine(d) {
+  const id = String(d.ritiro || '').trim(), scelta = String(d.scelta || ''), foto = String(d.foto || '');
+  if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: "L'immagine la sceglie Roberto o chi organizza." };
+  if (!puoScrivere(d.codice) && id !== idRitiro()) return { ok: false, errore: 'Chi organizza può cambiare solo l\'immagine del ritiro in corso.' };
+  const rs = SpreadsheetApp.getActive().getSheetByName(F_RITIRI);
+  if (id !== idRitiro() && !(rs && rs.getDataRange().getValues().slice(1).some(r => String(r[0]) === id))) return { ok: false, errore: 'Ritiro non trovato.' };
+  if (scelta && scelta !== 'foto' && !PAESAGGI.includes(scelta)) return { ok: false, errore: 'Immagine sconosciuta.' };
+  if (scelta === 'foto' && !/^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(foto)) return { ok: false, errore: 'La foto non è valida: sceglila di nuovo.' };
+  if (scelta === 'foto' && foto.length > PEZZO_FOTO * PEZZI_FOTO) return { ok: false, errore: 'La foto è troppo pesante: scegline un\'altra.' };
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(F_FOTO);
+  if (!sh) { sh = ss.insertSheet(F_FOTO); sh.getRange(1, 1, 1, INTEST_FOTO.length).setValues([INTEST_FOTO]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  const i = sh.getDataRange().getValues().findIndex((r, k) => k > 0 && String(r[0]) === id), pezzi = [];
+  for (let k = 0; k < PEZZI_FOTO; k++) { const x = scelta === 'foto' ? foto.slice(k * PEZZO_FOTO, (k + 1) * PEZZO_FOTO) : ''; pezzi.push(x ? 'f:' + x : ''); }
+  const riga = [id, scelta, 'v' + Utilities.getUuid().slice(0, 8), new Date()].concat(pezzi);
+  if (!scelta) { if (i > 0) sh.deleteRow(i + 1); }   // si torna alla stagione: la foto di prima non resta nel foglio
+  else if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
+  else sh.appendRow(riga);
+  return { ok: true, immagini: immaginiRitiri() };
+}
+
+/* ======================= Segnala un problema (dalla versione 3.9) =======================
+   Parte un'email a "Email di chi organizza". Nel foglio non resta niente. */
+function segnalaProblema(d) {
+  const cod = personaDaChiave(d.parola), t = (x, n) => String(x == null ? '' : x).trim().slice(0, n), testo = t(d.testo, 2000);
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  if (testo.length < 5) return { ok: false, errore: 'Scrivi che cosa non funziona.' };
+  const a = String(voceRaduno('Email di chi organizza') || '').trim();
+  if (!/^\S+@\S+\.\S+$/.test(a)) return { ok: false, errore: 'Nel foglio manca l\'email di chi gestisce l\'app: dillo a voce a Roberto.' };
+  const c = CacheService.getScriptCache(), k = 'problemi|' + cod, n = Number(c.get(k)) || 0;
+  if (n >= 5) return { ok: false, errore: 'Hai già mandato cinque segnalazioni: riprova tra qualche ora.' };
+  const r = foglioAccount().getDataRange().getValues().slice(1).find(x => String(x[1]) === cod) || [];
+  try {
+    MailApp.sendEmail({ to: a, replyTo: String(r[0] || a), subject: 'Il Tamtam dei ritiri – un problema segnalato da ' + (String(r[2] || '').replace(/\s+/g, ' ') || 'una persona'),
+      body: testo + '\n\n--\nDa: ' + String(r[2] || '') + ' (' + String(r[0] || '') + ')\nVersione dell\'app: ' + (Number(d.app) || '?') + ', del foglio: ' + VERSIONE + '\nDispositivo: ' + t(d.dispositivo, 200) + '\n\nPer rispondere basta rispondere a questa email.\n' });
+  } catch (e) { return { ok: false, errore: 'L\'email non è partita: riprova più tardi.' }; }
+  c.put(k, String(n + 1), 21600);
+  return { ok: true };
 }
 
 /* ======================= Risposte al Tamtam (dalla versione 3.5) =======================
@@ -2202,7 +2267,7 @@ function cancellaSalute(d) {
    La chiave privata resta nelle proprietà dello script: non sta nel foglio e non esce mai verso la pagina.
    Il testo di ogni avviso è cifrato per quel telefono (RFC 8291): Google e Apple lo consegnano senza poterlo leggere. */
 const F_TEL = 'Telefoni';
-const INTEST_TEL = ['Impronta', 'Codice persona', 'Indirizzo', 'Chiave del telefono', 'Segreto del telefono', 'Cosa riceve', 'Attivato il', 'Ultimo avviso'];
+const INTEST_TEL = ['Impronta', 'Codice persona', 'Indirizzo', 'Chiave del telefono', 'Segreto del telefono', 'Cosa riceve', 'Attivato il', 'Ultimo avviso', 'Silenzio'];
 const COSE_PUSH = ['roberto', 'promemoria', 'passaggi'];   // da Roberto · meditazioni e Meet · la mia auto
 const SITO_APP = 'https://eliofenoglio.github.io/pagine/cerchio/app/';
 /** Solo i veri servizi di notifica dei browser: questo codice non deve chiamare indirizzi qualsiasi. */
@@ -2211,7 +2276,18 @@ function foglioTelefoni() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_TEL);
   if (!sh) { sh = ss.insertSheet(F_TEL); sh.getRange(1, 1, 1, INTEST_TEL.length).setValues([INTEST_TEL]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_TEL.length) sh.getRange(1, 1, 1, INTEST_TEL.length).setValues([INTEST_TEL]).setFontWeight('bold');
   return sh;
+}
+/** Le ore di silenzio si scrivono "dalle 22 alle 8" (così il foglio non le scambia per una data). */
+const ORE_SILENZIO = /^dalle (\d{1,2}) alle (\d{1,2})$/;
+function silenzioValido(x) { const m = ORE_SILENZIO.exec(String(x || '').trim()); return m && m[1] < 24 && m[2] < 24 && Number(m[1]) !== Number(m[2]) ? m[0] : ''; }
+/** Vero se adesso (ora italiana) quel telefono non vuole essere disturbato. */
+function inSilenzio(x) {
+  const m = ORE_SILENZIO.exec(silenzioValido(x));
+  if (!m) return false;
+  const h = Number(oraRoma().slice(11, 13)), da = Number(m[1]), a = Number(m[2]);
+  return da < a ? h >= da && h < a : h >= da || h < a;
 }
 const propPush = () => PropertiesService.getScriptProperties();
 const chiavePubblicaPush = () => String(propPush().getProperty('PUSH_PUBBLICA') || '');
@@ -2252,9 +2328,11 @@ function salvaTelefono(d) {
   try { if (daB64u(au).length !== 16) throw 0; puntoDaBytes(daB64u(p)); } catch (e) { return { ok: false, errore: 'Il telefono non ha dato chiavi valide: riprova.' }; }
   const cose = COSE_PUSH.filter(k => (Array.isArray(d.cose) ? d.cose : COSE_PUSH).includes(k)).join(', ');
   const sh = foglioTelefoni(), v = sh.getDataRange().getValues(), h = impronta('tel|' + ind), i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
-  if (i > 0) sh.getRange(i + 1, 1, 1, 7).setValues([[h, cod, ind, p, au, cose, String(v[i][1]) === cod ? v[i][6] : new Date()]]);
-  else {
-    sh.appendRow([h, cod, ind, p, au, cose, new Date(), '']);
+  if (i > 0) {
+    sh.getRange(i + 1, 1, 1, 7).setValues([[h, cod, ind, p, au, cose, String(v[i][1]) === cod ? v[i][6] : new Date()]]);
+    if (d.silenzio !== undefined) sh.getRange(i + 1, 9).setValue(silenzioValido(d.silenzio));   // un'app più vecchia non lo manda: resta com'era
+  } else {
+    sh.appendRow([h, cod, ind, p, au, cose, new Date(), '', silenzioValido(d.silenzio)]);
     const suoi = sh.getDataRange().getValues().map((r, k) => [r, k]).filter(([r, k]) => k > 0 && String(r[1]) === cod);
     if (suoi.length > 5) sh.deleteRow(suoi[0][1] + 1);   // al massimo cinque telefoni a persona: via il più vecchio
   }
@@ -2274,7 +2352,8 @@ function togliTelefoni(scegli) {
 
 /* ---------- la coda: chi scrive mette in coda, la pagina (o il giro ogni 10 minuti) fa partire ---------- */
 function leggiPush(k, base) { try { return JSON.parse(propPush().getProperty(k) || '') || base; } catch (e) { return base; } }
-/** m = { cosa, a: [codici persona] oppure niente = tutti, non: codice da escludere, t: titolo, b: testo, u: pagina dell'app, ttl, urgente } */
+/** m = { cosa, a: [codici persona] oppure niente = tutti, non: codice da escludere, t: titolo, b: testo, u: pagina dell'app, ttl, urgente,
+ *  fino: dopo quest'ora non serve più, tDopo: titolo se arriva il giorno dopo (servono a chi è nelle ore di silenzio) } */
 function mettiInCoda(m) {
   try {
     if (!chiavePubblicaPush()) return;
@@ -2284,17 +2363,32 @@ function mettiInCoda(m) {
     propPush().setProperty('PUSH_CODA', JSON.stringify(q.slice(-12)));
   } catch (e) { }   // un avviso che non parte non deve mai bloccare quello che la persona sta salvando
 }
-/** Prende la coda (dentro il lucchetto) e la spedisce (fuori: gli altri non aspettano). */
+/** Prende la coda (dentro il lucchetto) e la spedisce (fuori: gli altri non aspettano).
+ *  Chi è nelle sue ore di silenzio riceve l'avviso quando finiscono: l'avviso aspetta in PUSH_DOPO, una volta per ogni orario
+ *  di silenzio (campo "per"). Se nel frattempo è passato (campo "fino") non parte più. */
 function spedisciCoda(lock) {
-  const q = leggiPush('PUSH_CODA', []);
+  const q = leggiPush('PUSH_CODA', []), dopo = leggiPush('PUSH_DOPO', []), ora = oraRoma();
   if (q.length) propPush().deleteProperty('PUSH_CODA');
-  const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL), tel = q.length && sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0]) : [];
+  const pronti = dopo.filter(m => !inSilenzio(m.per)), restano = dopo.filter(m => inSilenzio(m.per));
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
+  const tel = (q.length || pronti.length) && sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0]) : [];
+  const vuole = (r, m) => (m.cosa === '*' || String(r[5]).split(', ').includes(m.cosa)) && (!m.a || m.a.includes(String(r[1]))) && ![].concat(m.non || '').map(String).includes(String(r[1]));
+  const giri = q.map(m => {
+    const suoi = tel.filter(r => vuole(r, m)), zitti = suoi.filter(r => inSilenzio(r[8]));
+    [...new Set(zitti.map(r => String(r[8])))].forEach(per => restano.push(Object.assign({}, m, { per: per, giorno: ora.slice(0, 10) })));
+    return [m, suoi.filter(r => !zitti.includes(r))];
+  }).concat(pronti.filter(m => !m.fino || m.fino > ora).map(m =>
+    [m.tDopo && m.giorno !== ora.slice(0, 10) ? Object.assign({}, m, { t: m.tDopo }) : m, tel.filter(r => String(r[8]) === m.per && vuole(r, m))]));
+  if (dopo.length || restano.length) {
+    while (JSON.stringify(restano).length > 8500) restano.shift();   // una proprietà dello script tiene al massimo 9 KB
+    if (restano.length) propPush().setProperty('PUSH_DOPO', JSON.stringify(restano)); else propPush().deleteProperty('PUSH_DOPO');
+  }
   if (q.length) SpreadsheetApp.flush();
   lock.releaseLock();
   if (!tel.length) return { ok: true, partiti: 0 };
   let partiti = 0; const morti = {}, vivi = {};
-  q.forEach(m => {
-    const a = tel.filter(r => !morti[r[0]] && (m.cosa === '*' || String(r[5]).split(', ').includes(m.cosa)) && (!m.a || m.a.includes(String(r[1]))) && ![].concat(m.non || '').map(String).includes(String(r[1])));
+  giri.forEach(([m, telefoni]) => {
+    const a = telefoni.filter(r => !morti[r[0]]);
     spedisci(a, m).forEach((c, i) => { if (c >= 200 && c < 300) { partiti++; vivi[a[i][0]] = 1; } else if (c === 404 || c === 410) morti[a[i][0]] = 1; });
   });
   segnaTelefoni(morti, vivi);
@@ -2373,9 +2467,9 @@ function giroNotifiche() {
         if (!q) return;
         if (q <= oraRoma(30)) { if (segnaFatto(x.id + '|m|' + q)) {
           const n = x.tipo === 'meditazione' && x.risp && x.risp[q] || 0, sci = n ? codiciSciamani() : [];
-          mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Tra poco su Meet' : 'Tra poco meditiamo insieme', b: che + ', alle ' + q.slice(11), u: 'oggi', non: sci.length ? sci : '', ttl: 1800, urgente: true });
-          if (sci.length) mettiInCoda({ cosa: 'promemoria', a: sci, t: n === 1 ? 'Una persona medita con te' : n + ' persone meditano con te', b: che + ', alle ' + q.slice(11), u: 'oggi', ttl: 1800, urgente: true }); } }
-        else if (q <= oraRoma(1440) && q > oraRoma(1380)) { if (segnaFatto(x.id + '|g|' + q)) mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Domani su Meet' : 'Domani meditiamo insieme', b: che + ', ' + quandoDetto(q), u: 'oggi', ttl: 43200 }); }
+          mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Tra poco su Meet' : 'Tra poco meditiamo insieme', b: che + ', alle ' + q.slice(11), u: 'oggi', non: sci.length ? sci : '', ttl: 1800, urgente: true, fino: q });
+          if (sci.length) mettiInCoda({ cosa: 'promemoria', a: sci, t: n === 1 ? 'Una persona medita con te' : n + ' persone meditano con te', b: che + ', alle ' + q.slice(11), u: 'oggi', ttl: 1800, urgente: true, fino: q }); } }
+        else if (q <= oraRoma(1440) && q > oraRoma(1380)) { if (segnaFatto(x.id + '|g|' + q)) mettiInCoda({ cosa: 'promemoria', t: x.tipo === 'incontro' ? 'Domani su Meet' : 'Domani meditiamo insieme', b: che + ', ' + quandoDetto(q), u: 'oggi', ttl: 43200, fino: q, tDopo: x.tipo === 'incontro' ? 'Oggi su Meet' : 'Oggi meditiamo insieme' }); }
       } else if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando <= ora && x.quando > oraRoma(-360) && segnaFatto(x.id + '|u|' + x.quando))
         annunciaContenuto(Object.assign({}, x, { quando: '' }), '');
     });
