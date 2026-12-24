@@ -1,9 +1,17 @@
 # Novità del Tamtam dei ritiri
 
-Si leggono nell'app: ingranaggio → Informazioni e aiuto → Novità.
+Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
+
+## [1.12.0] - 2026-12-24
+### Novità
+- UI: «Informazioni e aiuto» ha una pagina sua, con le versioni e le novità
+- UI: Nel cantiere «Ho un'idea» e «C'è un problema» sono in cima, uno accanto all'altro
+- GESTIONE: Anche chi guida può scrivere nel cantiere un'idea o un problema, e metterli ai voti
+### Fix
+- UI: Una finestra aperta sopra un'altra, come la privacy, ora scorre con il dito
 
 ## [1.11.0] - 2026-12-24
 ### Novità

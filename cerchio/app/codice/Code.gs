@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.10 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.11 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -56,6 +56,7 @@
 //         telefono (colonna "Silenzio" del foglio Telefoni); "Segnala un problema" dall'app, per email a chi gestisce il foglio.
 //         3.10 il cantiere dell'app (fogli "Cantiere" e "Voti del cantiere"): idee e problemi delle persone, che Roberto approva, non
 //         approva o mette ai voti per 1, 2 o 3 giorni; chi ha scritto riceve sempre una risposta. Le segnalazioni passano da lì.
+//         3.11 nel cantiere scrive anche chi guida: per una cosa scritta da sé la risposta non è obbligatoria.
 /**
  * IL TAMTAM DEI RITIRI – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -119,7 +120,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 18;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app
+const VERSIONE = 19;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -1830,7 +1831,7 @@ function cantiereDecidi(d) {
   const x = rigaCantiere(d.id), risposta = String(d.risposta || '').trim().slice(0, 2000), si = d.si === true;
   if (!x) return { ok: false, errore: 'Non lo trovo più.' };
   if (!['nuovo', 'voto'].includes(String(x.r[6]))) return { ok: false, errore: 'È già stata decisa.' };
-  if (risposta.length < 2) return { ok: false, errore: 'Scrivi una risposta per chi l\'ha mandata.' };
+  if (risposta.length < 2 && String(x.r[1]) !== personaDaChiave(d.parola)) return { ok: false, errore: 'Scrivi una risposta per chi l\'ha mandata.' };
   const id = String(x.r[0]), cod = String(x.r[1]), voti = righeDi(F_CVOTI).filter(v => String(v[0]) === id), n = voti.filter(v => v[2] === 'si').length;
   x.sh.getRange(x.n, 7).setValue(si ? 'si' : 'no');
   x.sh.getRange(x.n, 10, 1, 4).setValues([[isoCella(x.r[8]) ? n : '', isoCella(x.r[8]) ? voti.length - n : '', testoFermo(risposta), new Date()]]);

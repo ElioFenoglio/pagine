@@ -333,8 +333,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#inf-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#inf-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -622,17 +622,21 @@ html[data-testo=molto] #opz-in .tema-sc label,html[data-testo=grande] #opz-in .t
 /* con una finestra davanti la pagina dietro sta ferma: si scorre solo la finestra */
 html:has(dialog[open]),html:has(body.bio-chiusa){overflow:hidden;scrollbar-gutter:stable}
 dialog,dialog .priv-testo{overscroll-behavior:contain}
-/* opzioni e cantiere: a tutto schermo, sotto la testata dell'app; il loro titolo resta in cima */
-#opz-dlg,#cant-dlg{position:fixed;inset:var(--tst,0px) 0 0 0;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto;scroll-padding-top:calc(74px*var(--tz,1))}
-#opz-dlg::backdrop,#cant-dlg::backdrop{background:transparent!important}
-#opz-in,#cant-in{max-width:640px;margin:0 auto;max-height:none!important;overflow:visible;padding:0 max(4vw,16px) calc(28px + env(safe-area-inset-bottom))}
+/* opzioni, cantiere e informazioni: a tutto schermo, sotto la testata dell'app; il loro titolo resta in cima */
+#opz-dlg,#cant-dlg,#inf-dlg{position:fixed;inset:var(--tst,0px) 0 0 0;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto;scroll-padding-top:calc(74px*var(--tz,1))}
+#opz-dlg::backdrop,#cant-dlg::backdrop,#inf-dlg::backdrop{background:transparent!important}
+#opz-in,#cant-in,#inf-in{max-width:640px;margin:0 auto;max-height:none!important;overflow:visible;padding:0 max(4vw,16px) calc(28px + env(safe-area-inset-bottom))}
 .tit-f{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}.tit-f h2{flex:1;margin:0!important;padding:0!important}
 .tit-f button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.tit-f button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 /* il cantiere dell'app: arancio dei coni */
 .opz-r{width:100%;font:inherit;color:inherit;text-align:left;border:1.5px solid var(--line);border-radius:14px;margin:10px 0 0;background:var(--card);display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:800;font-size:16px}.opz-r[hidden]{display:none}
-.opz-r .vi,#cant-t .vi{flex:none;display:flex;justify-content:center;font-size:24px;width:28px;color:#b4540a}.opz-r .vi svg,#cant-t .vi svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.opz-r .vi,#cant-t .vi,#inf-t .vi{flex:none;display:flex;justify-content:center;font-size:24px;width:28px;color:#b4540a}.opz-r .vi svg,#cant-t .vi svg,#inf-t .vi svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .opz-r small{display:block;font-weight:600;color:var(--mute);font-size:14px}.opz-r i{flex:none;margin-left:auto;font-style:normal;font-size:22px;color:var(--mute)}
-#cant-t{display:flex;align-items:center;gap:8px;padding-right:0}#cant-t .vi{font-size:34px;width:36px}
+#cant-t,#inf-t{display:flex;align-items:center;gap:8px;padding-right:0}#cant-t .vi,#inf-t .vi{font-size:34px;width:36px}
+#opz-info .vi,#inf-t .vi,#inf-dlg .opz-r .vi{color:#2f6b45}
+html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
+#inf-dlg h3{margin:22px 0 4px;font-size:17px}#inf-v{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}#inf-v b{display:block;font-size:20px}
+#cant-f .ca-g label{padding:13px 6px;font-size:16px}#cant-f .ca-g legend{font-size:17px}
 .ca-c{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:10px 0 0}.ca-c.vota{border-color:#b4540a}.ca-c .ca-k{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}.ca-c .ca-q{font-weight:800;font-size:16.5px;white-space:pre-line;overflow-wrap:anywhere}.ca-c .ca-x{white-space:pre-line;font-size:15.5px;overflow-wrap:anywhere}
 .ca-c .ca-ri{border-left:3px solid #2f6b45;padding:2px 0 2px 10px;margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere}.ca-st{display:inline-block;border-radius:999px;font-size:12.5px;font-weight:800;padding:2px 10px;margin:8px 0 0;background:#e9e5da;color:#4a514d}.ca-st.si{background:#d9ecd9;color:#24563a}.ca-st.no{background:#f6ddd6;color:#8c2f1a}.ca-st.voto{background:#fbe3cd;color:#8a3f06}
 .ca-c .tools{margin:12px 0 0}.ca-v{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.ca-v button{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;cursor:pointer}.ca-v button[aria-pressed=true]{background:#2f6b45;border-color:#2f6b45;color:#fff}
@@ -890,8 +894,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #carica .ca-bar i{background:#354c2f}
 :where(html[data-tema=scuro]) #attesa .at-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 :where(html[data-tema=scuro]) #attesa .at-giro{border:3px solid rgba(74,72,63,0.25);border-top-color:#3a4e34}
-:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
+:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #inf-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
 :where(html[data-tema=scuro]) .ir-x{border:0;background:none;color:var(--mute-t)}
 :where(html[data-tema=scuro]) #info-c section{background:var(--card-b);border:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) #info-c a{color:var(--board-t)}
@@ -1156,14 +1160,15 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .nv p>b{color:#8cca9f}
 :where(html[data-tema=scuro]) .nv p>b.fix{color:#f6987f}
 :where(html[data-tema=scuro]) .nv p>small{color:var(--mute-t)}
-:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #cant-dlg{box-shadow:none!important}
-:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop{background:transparent!important}
+:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #inf-dlg{box-shadow:none!important}
+:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop{background:transparent!important}
 :where(html[data-tema=scuro]) .tit-f{background:var(--bg-b);border-bottom:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) .tit-f button{border:0;background:none;color:var(--ink-t)}
 :where(html[data-tema=scuro]) .opz-r{color:inherit;border:1.5px solid var(--line-l);background:var(--card-b)}
-:where(html[data-tema=scuro]) .opz-r .vi,:where(html[data-tema=scuro]) #cant-t .vi{color:#ec9768}
+:where(html[data-tema=scuro]) .opz-r .vi,:where(html[data-tema=scuro]) #cant-t .vi,:where(html[data-tema=scuro]) #inf-t .vi{color:#ec9768}
 :where(html[data-tema=scuro]) .opz-r small{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .opz-r i{color:var(--mute-t)}
+:where(html[data-tema=scuro]) #opz-info .vi,:where(html[data-tema=scuro]) #inf-t .vi,:where(html[data-tema=scuro]) #inf-dlg .opz-r .vi{color:#8cca9f}
 :where(html[data-tema=scuro]) .ca-c{border:1.5px solid var(--line-l);background:var(--card-b)}
 :where(html[data-tema=scuro]) .ca-c.vota{border-color:#b4540a}
 :where(html[data-tema=scuro]) .ca-c .ca-k{color:var(--mute-t)}
@@ -2085,23 +2090,27 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <div class="tools" style="margin:0"><button class="btn" type="button" id="bio-on">Attiva il blocco</button><button class="btn ghost" type="button" id="bio-off" hidden>Disattiva</button></div>
     <div class="msg" id="bio-msg" role="status"></div>
   </div></details>
-  <button type="button" class="opz-r" id="opz-cant" data-cantiere=""><span class="vi" data-ic="cantiere"></span><span>Il cantiere dell'app<small id="opz-cant-s">Idee, votazioni, che cosa non va</small></span><i>›</i></button>
-  <details class="opz-v" id="opz-info"><summary><span class="vi" data-ic="aiuto"></span><span>Informazioni e aiuto<small id="opz-info-s">Versione, novità, aggiornamenti, privacy</small></span><i>›</i></summary><div>
-    <p class="versioni" style="margin:0"></p>
-    <div class="tools" style="margin:10px 0 0"><button class="btn ghost small" type="button" id="opz-nov">Novità</button><button class="btn ghost small" type="button" id="opz-agg">Controlla aggiornamenti</button><button class="btn ghost small" type="button" data-inst data-inst-w hidden>Installa l'app</button><button class="btn ghost small" type="button" id="opz-priv">Sicurezza e privacy</button></div>
-    <div class="msg" id="opz-agg-msg" role="status"></div>
-    <div class="tools" id="opz-prob" style="margin:10px 0 0"><button class="btn ghost small" type="button" data-cantiere="problema">Segnala un problema</button></div>
-  </div></details>
+  <button type="button" class="opz-r" id="opz-cant" data-cantiere=""><span class="vi" data-ic="cantiere"></span><span>Il cantiere dell'app<small id="opz-cant-s">Un'idea, un problema, le votazioni</small></span><i>›</i></button>
+  <button type="button" class="opz-r" id="opz-info"><span class="vi" data-ic="aiuto"></span><span>Informazioni e aiuto<small id="opz-info-s">Versione, novità, aggiornamenti, privacy</small></span><i>›</i></button>
 </div></dialog>
 <dialog id="cant-dlg" aria-labelledby="cant-t"><div class="ir-in priv-testo" id="cant-in">
   <div class="tit-f"><h2 id="cant-t"><span class="vi" data-ic="cantiere"></span>Il cantiere dell'app</h2><button type="button" id="cant-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
   <p id="cant-lead">Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.</p>
   <div class="msg" id="cant-msg" role="status"></div>
+  <div class="ca-c" id="cant-f"><fieldset class="ca-g due" style="margin:0"><legend>Scrivi al cantiere</legend><label><input type="radio" name="cant-t" value="idea">Ho un'idea</label><label><input type="radio" name="cant-t" value="problema">C'è un problema</label></fieldset>
+    <div id="cant-w" hidden><textarea id="cant-x" rows="4" maxlength="2000" aria-label="Il tuo messaggio" style="margin-top:10px"></textarea>
+    <p class="hint" id="cant-h" style="margin:6px 0 10px"></p><button class="btn" type="button" id="cant-manda">Invia</button></div></div>
   <div id="cant-su"></div>
-  <div class="ca-c" id="cant-f"><fieldset class="ca-g due" style="margin:0"><legend>Che cosa vuoi dire?</legend><label><input type="radio" name="cant-t" value="idea" checked>Ho un'idea</label><label><input type="radio" name="cant-t" value="problema">C'è un problema</label></fieldset>
-    <textarea id="cant-x" rows="4" maxlength="2000" aria-label="Il tuo messaggio" style="margin-top:10px"></textarea>
-    <p class="hint" id="cant-h" style="margin:6px 0 10px"></p><button class="btn" type="button" id="cant-manda">Invia</button></div>
   <div id="cant-giu"></div>
+</div></dialog>
+<dialog id="inf-dlg" aria-labelledby="inf-t"><div class="ir-in priv-testo" id="inf-in">
+  <div class="tit-f"><h2 id="inf-t"><span class="vi" data-ic="aiuto"></span>Informazioni e aiuto</h2><button type="button" id="inf-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
+  <div class="ca-c"><div id="inf-v"><div><b>Il Tamtam dei ritiri</b><span class="versioni"></span></div><button class="btn small" type="button" id="opz-agg">Controlla aggiornamenti</button></div>
+    <div class="msg" id="opz-agg-msg" role="status"></div></div>
+  <button type="button" class="opz-r" id="opz-priv"><span class="vi" data-ic="lucchetto"></span><span>Sicurezza e privacy<small>Quali dati ci sono, chi li vede, come toglierli</small></span><i>›</i></button>
+  <button type="button" class="opz-r" data-inst data-inst-w hidden><span class="vi" data-ic="scarica"></span><span>Installa l'app<small>Per aprirla con la sua icona, a tutto schermo</small></span><i>›</i></button>
+  <h3>Le versioni e le novità</h3><div id="inf-lista"></div>
+  <div class="tools" style="margin:12px 0 0"><button class="btn ghost small" type="button" id="inf-tutte" hidden>Mostra le versioni precedenti</button></div>
 </div></dialog>
 <dialog id="nov-dlg" aria-labelledby="nov-t"><div class="ir-in priv-testo">
   <h2 id="nov-t">Novità</h2><div id="nov-lista"></div>
@@ -2411,8 +2420,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.11.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=40;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.12.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=41;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3585,10 +3594,10 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
 /* ======================= Opzioni ======================= */
-/** voce: "opz-nt", "opz-bio" o "opz-info" per aprirne subito una. Senza account restano aspetto, testo e aiuto. */
+/** voce: "opz-nt" o "opz-bio" per aprirne subito una. Senza account restano aspetto, testo e aiuto. */
 function apriOpzioni(voce){const t=applicaTema(),g=applicaTesto(),io=conChiave();document.querySelectorAll("input[name=tema]").forEach(i=>i.checked=i.value===t);document.querySelectorAll("input[name=testo]").forEach(i=>i.checked=i.value===g);
-  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-prob").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;["opz-agg-msg","nt-msg","bio-msg"].forEach(k=>$(k).className="msg");$("opz-agg").textContent="Controlla aggiornamenti";$("opz-agg").onclick=controllaNuova;
-  document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio();cantInvito()}scriviVersioni();const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-dlg").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
+  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;["nt-msg","bio-msg"].forEach(k=>$(k).className="msg");
+  document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio();cantInvito()}const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-dlg").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
 $("ingr").onclick=()=>apriOpzioni();document.addEventListener("click",e=>{if(e.target.closest("[data-opz]"))apriOpzioni()});
 $("opz-testo").addEventListener("change",e=>{try{localStorage.setItem("app-testo",e.target.value)}catch(x){}applicaTesto()});
 $("opz-priv").onclick=()=>apriInformativa();
@@ -3611,15 +3620,14 @@ function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new 
     if(guida||mio)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida)z.nome=y.nome;return z}).filter(Boolean)}}
 async function cantPost(d){const r=API_URL?await apiPostRete(d):cantDemo(d);if(!r.ok)throw new Error(r.errore||"Non è andata, riprova.");if(API_URL&&d.a!=="cantiereVota")ntManda();CANT=r;cantAperto="";drawCantiere();cantInvito();return r}
 const cantMsg=(t,ok)=>{const m=$("cant-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko");if(t)m.scrollIntoView({block:"nearest"})};
-async function apriCantiere(tipo){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
-  if(tipo==="problema")document.querySelector("input[name=cant-t][value=problema]").checked=true;cantTipo();CANT=API_URL?null:cantDemo();drawCantiere();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
-  if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}
-  if(tipo==="problema"){$("cant-f").scrollIntoView({block:"start"});$("cant-x").focus()}}
-function cantTipo(){const p=document.querySelector("input[name=cant-t]:checked").value==="problema";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
-  $("cant-h").textContent=p?"Lo legge Roberto con il tuo nome. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
+async function apriCantiere(){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg","inf-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;if(k==="inf-dlg")infTorna=false;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
+  document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=!!$("cant-x").value.trim()&&i.checked);CANT=API_URL?null:cantDemo();drawCantiere();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
+  if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}}
+function cantTipo(){const c=document.querySelector("input[name=cant-t]:checked"),p=!!c&&c.value==="problema",g=!!(CANT&&CANT.guida);$("cant-w").hidden=!c;$("cant-manda").textContent=p?"Segnala il problema":"Manda l'idea";$("cant-x").placeholder=p?"Che cosa stavi facendo, e che cosa è successo?":"Che cosa ti piacerebbe trovare, o cambiare?";
+  $("cant-h").textContent=g?(p?"Resta qui tra le cose da decidere. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"Resta qui tra le cose da decidere, e puoi metterla ai voti. Gli altri non vedono chi l'ha proposta."):p?"Lo legge Roberto con il tuo nome. Arriva anche per email a chi gestisce l'app, con la tua email e il tipo di dispositivo.":"La legge Roberto con il tuo nome. Se la mette ai voti, gli altri non vedono chi l'ha proposta."}
 const cantStato=x=>x.stato==="nuovo"?["Roberto non ha ancora risposto",""]:x.stato==="voto"?[x.aperta?"Ai voti":"Votazione finita, Roberto deve decidere","voto"]:x.stato==="si"?[x.tipo==="problema"?"Presa in carico":"Approvata","si"]:[x.tipo==="problema"?"Chiusa":"Non approvata","no"];
 const cantEsito=x=>x.si===undefined?"":x.votanti?`<div class="ca-b" role="img" aria-label="${x.si} sì, ${x.no} no"><i style="width:${Math.round(100*x.si/x.votanti)}%"></i></div><p class="hint"><b>${x.si} sì</b>, ${x.no} no</p>`:`<p class="hint" style="margin-top:8px">Nessuno ha ${x.aperta?"ancora ":""}votato.</p>`;
-function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${esc(x.nome||"Account cancellato")}, ${x.scritto?quandoB(x.scritto):""}${x.tipo==="problema"?" · problema":""}`:x.mio?`Da te, ${quandoB(x.scritto)}`:"",ap=cantAperto.split("|"),mia=ap[0]===x.id?ap[1]:"",dec=g&&(x.stato==="nuovo"||x.stato==="voto"),pr=x.tipo==="problema";
+function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${x.mio?"Da te":esc(x.nome||"Account cancellato")}, ${x.scritto?quandoB(x.scritto):""}${x.tipo==="problema"?" · problema":""}`:x.mio?`Da te, ${quandoB(x.scritto)}`:"",ap=cantAperto.split("|"),mia=ap[0]===x.id?ap[1]:"",dec=g&&(x.stato==="nuovo"||x.stato==="voto"),pr=x.tipo==="problema";
   let h=`<div class="ca-c${x.aperta?" vota":""}">${chi?`<p class="ca-k">${chi}</p>`:""}`;
   if(x.testo&&(g||x.mio)&&x.testo!==x.domanda)h+=`<div class="ca-x">${esc(x.testo)}</div>`;
   if(x.fine)h+=`<div class="ca-q"${x.testo?' style="margin-top:10px"':""}>${esc(x.domanda)}</div>`;
@@ -3630,39 +3638,38 @@ function cantVoce(x){const g=CANT.guida,[st,cl]=cantStato(x),chi=g?`${esc(x.nome
   if(dec&&mia==="voto")h+=`<div class="ca-p"><label class="lab" for="ca-dom">La domanda <span class="hint">(la vedono tutti, senza il nome di chi l'ha proposta; si risponde sì o no)</span></label><textarea id="ca-dom" rows="3" maxlength="500">${esc(x.testo)}</textarea>
       <fieldset class="ca-g"><legend>Quanto dura</legend>${[1,2,3].map(n=>`<label><input type="radio" name="ca-gg" value="${n}"${n===1?" checked":""}>${n===1?"1 giorno":n+" giorni"}</label>`).join("")}</fieldset>
       <p class="hint" style="margin:8px 0 10px">Parte subito un avviso su tutti i telefoni con le notifiche attive.</p><button type="button" class="btn" data-cavia="voto" data-id="${esc(x.id)}">Apri la votazione</button></div>`;
-  else if(dec&&mia)h+=`<div class="ca-p"><label class="lab" for="ca-ris">La tua risposta <span class="hint">(arriva solo a ${esc((x.nome||"chi l'ha scritta").split(" ")[0])}${x.aperta?"; la votazione si chiude":""})</span></label><textarea id="ca-ris" rows="3" maxlength="2000">${esc(mia==="si"?(pr?"Grazie, ce ne occupiamo.":"Grazie, l'idea mi piace: la facciamo."):pr?"Grazie della segnalazione. Per ora resta così.":"Grazie per averci pensato. Per ora non la facciamo.")}</textarea>
-      <button type="button" class="btn" style="margin-top:10px" data-cavia="${mia}" data-id="${esc(x.id)}">${mia==="si"?(pr?"Prendi in carico":"Approva"):pr?"Chiudi":"Non approvare"} e rispondi</button></div>`;
+  else if(dec&&mia)h+=`<div class="ca-p"><label class="lab" for="ca-ris">${x.mio?"Una nota":"La tua risposta"} <span class="hint">(${x.mio?"se vuoi: resta qui":"arriva solo a "+esc((x.nome||"chi l'ha scritta").split(" ")[0])}${x.aperta?"; la votazione si chiude":""})</span></label><textarea id="ca-ris" rows="3" maxlength="2000"${x.mio?' data-mio="1"':""}>${x.mio?"":esc(mia==="si"?(pr?"Grazie, ce ne occupiamo.":"Grazie, l'idea mi piace: la facciamo."):pr?"Grazie della segnalazione. Per ora resta così.":"Grazie per averci pensato. Per ora non la facciamo.")}</textarea>
+      <button type="button" class="btn" style="margin-top:10px" data-cavia="${mia}" data-id="${esc(x.id)}">${mia==="si"?(pr?"Prendi in carico":"Approva"):pr?"Chiudi":"Non approvare"}${x.mio?"":" e rispondi"}</button></div>`;
   return h+"</div>"}
 const quandoB=s=>{const g=s.slice(0,10),o=isoLoc(new Date()).slice(0,10);return g===o?"oggi alle "+s.slice(11,16):dataCorta(g)};
-function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio);
-  $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
-  $("cant-f").hidden=g;
+function drawCantiere(){const V=CANT?CANT.voci:[],g=!!(CANT&&CANT.guida),bl=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(cantVoce).join(""):"",ap=V.filter(x=>x.aperta),fatte=V.filter(x=>!x.aperta&&x.fine&&!x.mio);cantTipo();
+  $("cant-lead").textContent=g?"Qui arrivano le idee e i problemi di chi usa l'app. Decidi subito, oppure mettili ai voti e decidi dopo. A chi ha scritto arriva sempre la tua risposta. Puoi scrivere anche tu.":"Un'idea, un consiglio, qualcosa che non funziona: scrivilo qui. Roberto legge tutto e ti risponde.";
   if(g){const da=V.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta),fin=V.filter(x=>x.stato==="si"||x.stato==="no");
     $("cant-su").innerHTML=bl("Da decidere",da)+(da.length?"":CANT?'<p class="hint" style="margin-top:14px">Niente da decidere, per ora.</p>':"")+bl("Si vota adesso",ap);
     $("cant-giu").innerHTML=fin.length?`<details><summary>Già decise (${fin.length})</summary>${fin.slice(0,60).map(cantVoce).join("")}</details>`:""}
   else{$("cant-su").innerHTML=bl("Si vota adesso",ap);$("cant-giu").innerHTML=bl("Quello che hai scritto",V.filter(x=>x.mio&&!x.aperta))+bl("Votazioni finite",fatte.slice(0,10))}}
-$("cant-dlg").addEventListener("change",e=>{if(e.target.name==="cant-t")cantTipo()});
+$("cant-dlg").addEventListener("change",e=>{if(e.target.name==="cant-t"){cantTipo();$("cant-x").focus()}});
 $("cant-dlg").addEventListener("click",async e=>{const b=e.target.closest("[data-cavoto],[data-cap],[data-cavia]");if(!b)return;const id=b.dataset.id;$("cant-msg").className="msg";
   if(b.dataset.cap){const k=id+"|"+b.dataset.cap;cantAperto=cantAperto===k?"":k;drawCantiere();const t=$("ca-ris")||$("ca-dom");if(t)t.closest(".ca-p").scrollIntoView({block:"nearest"});return}
   b.disabled=true;try{if(b.dataset.cavoto){await cantPost({a:"cantiereVota",id,si:b.dataset.cavoto==="si"});return}
     if(b.dataset.cavia==="voto"){const domanda=$("ca-dom").value.trim();if(domanda.length<5)throw new Error("Scrivi che cosa si vota.");await cantPost({a:"cantiereVotazione",id,domanda,giorni:Number(document.querySelector("input[name=ca-gg]:checked").value)});return cantMsg(API_URL?"Votazione aperta ✓ L'avviso sta partendo.":"Votazione aperta ✓ In questa prova gli avvisi non partono.",true)}
-    const risposta=$("ca-ris").value.trim();if(risposta.length<2)throw new Error("Scrivi una risposta.");await cantPost({a:"cantiereDecidi",id,si:b.dataset.cavia==="si",risposta});cantMsg("Fatto, risposta inviata ✓",true)}
+    const risposta=$("ca-ris").value.trim();const mio=!!$("ca-ris").dataset.mio;if(!mio&&risposta.length<2)throw new Error("Scrivi una risposta.");await cantPost({a:"cantiereDecidi",id,si:b.dataset.cavia==="si",risposta});cantMsg(mio?"Fatto ✓":"Fatto, risposta inviata ✓",true)}
   catch(err){cantMsg(errTxt(err),false);b.disabled=false}});
 $("cant-manda").onclick=async()=>{const b=$("cant-manda"),testo=$("cant-x").value.trim(),tipo=document.querySelector("input[name=cant-t]:checked").value;if(testo.length<5)return cantMsg("Scrivi qualche parola in più.",false);b.disabled=true;
-  try{await cantPost({a:"cantiereManda",tipo,testo,dispositivo:tipo==="problema"?navigator.userAgent.slice(0,180)+(installata()?" (installata)":""):""});$("cant-x").value="";cantMsg("Inviato, grazie ✓ La risposta arriva qui.",true)}
+  try{await cantPost({a:"cantiereManda",tipo,testo,dispositivo:tipo==="problema"?navigator.userAgent.slice(0,180)+(installata()?" (installata)":""):""});$("cant-x").value="";document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=false);cantTipo();cantMsg(CANT.guida?"Aggiunto ✓ È qui sotto, tra le cose da decidere.":"Inviato, grazie ✓ La risposta arriva qui.",true)}
   catch(e){cantMsg(errTxt(e),false)}finally{b.disabled=false}};
 $("cant-ok").onclick=()=>$("cant-dlg").close();
 $("cant-dlg").addEventListener("close",()=>{if(cantDaOpz&&conChiave()&&$("bio-lock").hidden)apriOpzioni();cantDaOpz=false});   // aperto dalle opzioni: si torna lì
 /* su alcuni telefoni la pagina dietro scorre lo stesso: il dito muove solo quello che sta nella finestra */
-document.addEventListener("touchmove",e=>{const d=[...document.querySelectorAll("dialog[open]")].pop();if(!d||e.touches.length>1||e.target.type==="range")return;
+document.addEventListener("touchmove",e=>{if(!document.querySelector("dialog[open]"))return;const d=e.target.closest("dialog[open]")||document.body;if(e.touches.length>1||e.target.type==="range")return;
   for(let n=e.target;n&&n!==document.documentElement;n=n.parentElement){if(d.contains(n)&&n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))return;if(n===d)break}
   if(e.cancelable)e.preventDefault()},{passive:false});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cantiere]");if(b)apriCantiere(b.dataset.cantiere)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cantiere]");if(b)apriCantiere()});
 /** Inviti in Oggi (si vota) e nel Quadro (cose da decidere), e il conto accanto alla voce nelle opzioni. */
 function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave();
   const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
   box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
-  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":"Idee, votazioni, che cosa non va"}
+  $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:c.voti?"C'è una votazione aperta":"Un'idea, un problema, le votazioni"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
 async function leggiNovita(){const out=[];let v=null,fix=false;
   for(const raw of (await (await fetch("NOVITA.md")).text()).split("\n")){const l=raw.trim(),m=/^## \[(.+?)\]\s*-\s*(\d{4})-(\d{2})-(\d{2})$/.exec(l);
@@ -3672,15 +3679,21 @@ async function leggiNovita(){const out=[];let v=null,fix=false;
   const guida=RUO.sciamano||RUO.org||RUO.proprietario;   // agli studenti non serve sapere che cosa cambia per chi organizza
   out.forEach(x=>x.voci=x.voci.filter(y=>y.area!=="GESTIONE"||guida));return out.filter(x=>x.voci.length)}
 const disegnaNovita=l=>l.map(v=>`<div class="nv"><h4>${esc(v.n)}<small>${esc(v.data)}</small>${v.n===APP_NUMERO&&l.length>1?"<b>installata</b>":""}</h4>${v.voci.map(y=>`<p><b${y.fix?' class="fix"':""}>${y.fix?"Fix":"New"}</b><small>${y.area==="GESTIONE"?"ORG":esc(y.area)}</small><span>${esc(y.testo)}</span></p>`).join("")}</div>`).join("");
-async function apriNovita(solo){try{const l=(await leggiNovita()).filter(v=>!solo||v.n===APP_NUMERO);if(!l.length){if(solo)return;throw 0}
-    $("nov-t").textContent=solo?"Novità della "+APP_NUMERO:"Novità";$("nov-lista").innerHTML=disegnaNovita(l);$("nov-dlg").showModal();$("nov-dlg").firstElementChild.scrollTop=0}
-  catch(e){if(!solo)aMsg("opz-agg-msg","Non riesco a leggere le novità. Guarda se c'è rete e riprova.")}}
-$("opz-nov").onclick=()=>apriNovita();$("nov-ok").onclick=()=>$("nov-dlg").close();
+async function apriNovita(){try{const l=(await leggiNovita()).filter(v=>v.n===APP_NUMERO);if(!l.length)return;
+    $("nov-t").textContent="Novità della "+APP_NUMERO;$("nov-lista").innerHTML=disegnaNovita(l);$("nov-dlg").showModal();$("nov-dlg").firstElementChild.scrollTop=0}catch(e){}}
+$("nov-ok").onclick=()=>$("nov-dlg").close();
+/** Informazioni e aiuto: una pagina a parte, aperta dalle opzioni (anche senza account). Prima le ultime tre versioni, poi tutte. */
+async function apriInfo(){const o=$("opz-dlg"),d=$("inf-dlg");if(o.open)o.close();$("opz-agg-msg").className="msg";$("opz-agg").textContent="Controlla aggiornamenti";$("opz-agg").onclick=controllaNuova;scriviVersioni();
+  $("inf-tutte").hidden=true;if(!d.open)d.showModal();d.scrollTop=0;
+  try{const l=await leggiNovita();if(!l.length)throw 0;$("inf-lista").innerHTML=disegnaNovita(l.slice(0,3));const b=$("inf-tutte");b.hidden=l.length<4;b.onclick=()=>{$("inf-lista").innerHTML=disegnaNovita(l);b.hidden=true}}
+  catch(e){$("inf-lista").innerHTML='<p class="hint">Non riesco a leggere le novità. Guarda se c\'è rete e riprova.</p>'}}
+$("opz-info").onclick=apriInfo;$("inf-ok").onclick=()=>$("inf-dlg").close();
+let infTorna=true;$("inf-dlg").addEventListener("close",()=>{if(infTorna&&$("bio-lock").hidden)apriOpzioni();infTorna=true});   // si torna alle opzioni
 /** Una volta sola dopo un aggiornamento, a chi era già dentro: a chi entra per la prima volta non c'è niente da raccontare. */
 const eraDentro=conChiave();
 function novitaDopoAggiornamento(){const vista=mem.get("cerchio-novita");if(vista===APP_NUMERO||!conChiave())return;
   if(document.querySelector("dialog[open]")||!$("bio-lock").hidden||staScrivendo())return;   // alla prossima apertura
-  mem.set("cerchio-novita",APP_NUMERO);if(vista||eraDentro)apriNovita(true)}
+  mem.set("cerchio-novita",APP_NUMERO);if(vista||eraDentro)apriNovita()}
 setTimeout(novitaDopoAggiornamento,2500);
 async function controllaNuova(){const b=$("opz-agg");b.disabled=true;
   try{const m=/cerchio-v(\d+)/.exec(await (await fetch("sw.js",{cache:"no-store"})).text());if(!m)throw 0;nuovaV=Math.max(nuovaV,Number(m[1]));
@@ -3689,7 +3702,7 @@ async function controllaNuova(){const b=$("opz-agg");b.disabled=true;
 
 $("opz-tema").addEventListener("change",e=>{try{localStorage.setItem("app-tema",e.target.value)}catch(x){}applicaTema()});
 $("opz-ok").onclick=()=>$("opz-dlg").close();/* un tocco sulla testata (anche di nuovo sull'ingranaggio) chiude */
-["opz-dlg","cant-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
+["opz-dlg","cant-dlg","inf-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
 /* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
 let AG=null,agVolo=false;
 const agDemo=()=>({ok:true,v:16,nome:"3.8",manca:[],permessiNuovi:0,ultimo:null,nuova:{v:17,nome:"3.9",novita:"Esempio: qui leggi che cosa cambia nella versione nuova.",impronta:"a1b2c3d4e5f6"}});
@@ -4157,6 +4170,7 @@ const SEGNI={
 Object.assign(SEGNI,{
   campana:'<path d="M6 16.500V11a6 6 0 0112 0v5.500l1.800 2H4.200z"/><path d="M10 21h4M12 5V3"/>',
   lucchetto:'<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 018 0v2.500M12 14.500v2"/>',
+  scarica:'<path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4.500 16.500v2.500a1.500 1.500 0 001.500 1.500h12a1.500 1.500 0 001.500-1.500v-2.500"/>',
   aiuto:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.700a2.600 2.600 0 115 .8c0 1.700-2.500 2-2.500 3.700M12 17v.3"/>',
   immagine:SEGNI.ricordo,
   cantiere:'<path d="M10.200 3.500h3.600l4 15H6.200z"/><path d="M8.900 8.500h6.200M7.500 13.500h9M3 20.500h18"/>',
@@ -4946,7 +4960,7 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if(h==="cantiere")return apriCantiere();if($("opz-dlg").open)$("opz-dlg").close();
+function apriPagina(h){if(h==="cantiere")return apriCantiere();if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
   if(h==="ritiripassati"){if(MODO==="st"){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(SUE.includes(k)){if(MODO==="sc")apriSc(k);return}
