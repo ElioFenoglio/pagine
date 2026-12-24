@@ -5,6 +5,13 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.16.0] - 2026-12-24
+### Novità
+- UI: Nelle opzioni c'è il Lab, con le funzioni sperimentali: tutti vedono quali sono accese
+- APP: Musica nelle meditazioni (dal Lab): con «Ci sarò» il telefono scarica il brano, e all'ora fissata parte per tutti insieme
+- APP: Se una meditazione a cui hai detto «Ci sarò» viene spostata, cambiata o tolta, ricevi un avviso e lo trovi in Oggi
+- GESTIONE: Il Lab lo accendono e lo spengono lo sciamano e chi organizza, per tutti; il brano lo carica lo sciamano nel modulo della meditazione
+
 ## [1.15.1] - 2026-12-24
 ### Fix
 - APP: Nella cambusa propone piatti e si segna per portare qualcosa solo chi ha confermato la presenza, e ognuno toglie solo il proprio nome

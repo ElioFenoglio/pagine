@@ -333,8 +333,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#inf-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#inf-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#lab-dlg,#inf-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#lab-dlg::backdrop,#inf-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -639,16 +639,21 @@ html[data-testo=molto] #opz-in .tema-sc label,html[data-testo=grande] #opz-in .t
 html:has(dialog[open]),html:has(body.bio-chiusa){overflow:hidden;scrollbar-gutter:stable}
 dialog,dialog .priv-testo{overscroll-behavior:contain}
 /* opzioni, cantiere e informazioni: a tutto schermo, sotto la testata dell'app; il loro titolo resta in cima */
-#opz-dlg,#cant-dlg,#inf-dlg{position:fixed;inset:var(--tst,0px) 0 0 0;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto;scroll-padding-top:calc(74px*var(--tz,1))}
-#opz-dlg::backdrop,#cant-dlg::backdrop,#inf-dlg::backdrop{background:transparent!important}
+#opz-dlg,#cant-dlg,#lab-dlg,#inf-dlg{position:fixed;inset:var(--tst,0px) 0 0 0;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto;scroll-padding-top:calc(74px*var(--tz,1))}
+#opz-dlg::backdrop,#cant-dlg::backdrop,#lab-dlg::backdrop,#inf-dlg::backdrop{background:transparent!important}
 #opz-in,#cant-in,#inf-in{max-width:640px;margin:0 auto;max-height:none!important;overflow:visible;padding:0 max(4vw,16px) calc(28px + env(safe-area-inset-bottom))}
 .tit-f{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}.tit-f h2{flex:1;margin:0!important;padding:0!important}
 .tit-f button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}.tit-f button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 /* il cantiere dell'app: arancio dei coni */
 .opz-r{width:100%;font:inherit;color:inherit;text-align:left;border:1.5px solid var(--line);border-radius:14px;margin:10px 0 0;background:var(--card);display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:800;font-size:16px}.opz-r[hidden]{display:none}
-.opz-r .vi,#cant-t .vi,#inf-t .vi{flex:none;display:flex;justify-content:center;font-size:24px;width:28px;color:#b4540a}.opz-r .vi svg,#cant-t .vi svg,#inf-t .vi svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.opz-r .vi,#cant-t .vi,#lab-t .vi,#inf-t .vi{flex:none;display:flex;justify-content:center;font-size:24px;width:28px;color:#b4540a}.opz-r .vi svg,#cant-t .vi svg,#lab-t .vi svg,#inf-t .vi svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.leva{flex:none;position:relative;width:54px;height:32px;cursor:pointer}.leva input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.leva i{position:absolute;inset:0;border-radius:16px;background:#a9b1ac;transition:background .15s;pointer-events:none}.leva i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.leva input:checked+i{background:#6a1b9a}.leva input:checked+i::after{transform:translateX(22px)}.leva input:focus-visible+i{outline:3px solid #d9a441;outline-offset:2px}.leva input:disabled{cursor:default}.leva input:disabled+i{opacity:.55}.leva[hidden]{display:none}
+.lab-r{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.lab-r h3{margin:0;font-size:18px}.lab-r p{margin:4px 0 0}.lab-st{flex:none;font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px;background:#eceeed;color:#4c5752}.lab-st.si{background:#efe3f6;color:#5a1684}.lab-e{margin:14px 0 0;padding:12px 0 0 20px;border-top:1px solid var(--line)}.lab-e li{margin:0 0 6px}#lab-t .vi,#opz-lab .vi{color:#6a1b9a}
+.br-ora{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:var(--bg)}.br-ora[hidden]{display:none}.br-ora span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.br-i svg,.br-r svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.br-pc{position:relative;height:34px;border-radius:10px;background:#ece6f1;overflow:hidden;margin:10px 0 0}.br-pc[hidden]{display:none}.br-pc i{position:absolute;inset:0 auto 0 0;width:0;background:#cdb7dc}.br-pc span{position:relative;display:block;padding:0 12px;font-weight:800;font-size:14.5px;line-height:34px;color:#3c2650}
+.br-r{font-size:15px;margin:8px 0 0}.br-r svg{margin-right:5px}#medita .me-br{margin:0;max-width:480px;color:#e8c76a}#medita .me-poi{margin:0 0 -12px;color:#b8d4b0}.cambio p{margin:4px 0 0}
 .opz-r small{display:block;font-weight:600;color:var(--mute);font-size:14px}.opz-r i{flex:none;margin-left:auto;font-style:normal;font-size:22px;color:var(--mute)}
-#cant-t,#inf-t{display:flex;align-items:center;gap:8px;padding-right:0}#cant-t .vi,#inf-t .vi{font-size:34px;width:36px}
+#cant-t,#lab-t,#inf-t{display:flex;align-items:center;gap:8px;padding-right:0}#cant-t .vi,#lab-t .vi,#inf-t .vi{font-size:34px;width:36px}
 #opz-info .vi,#inf-t .vi,#inf-dlg .opz-r .vi{color:#2f6b45}
 html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 #inf-dlg h3{margin:22px 0 4px;font-size:17px}#inf-v{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}#inf-v b{display:block;font-size:20px}
@@ -910,8 +915,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #carica .ca-bar i{background:#354c2f}
 :where(html[data-tema=scuro]) #attesa .at-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 :where(html[data-tema=scuro]) #attesa .at-giro{border:3px solid rgba(74,72,63,0.25);border-top-color:#3a4e34}
-:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #inf-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
+:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #lab-dlg,:where(html[data-tema=scuro]) #inf-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #lab-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
 :where(html[data-tema=scuro]) .ir-x{border:0;background:none;color:var(--mute-t)}
 :where(html[data-tema=scuro]) #info-c section{background:var(--card-b);border:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) #info-c a{color:var(--board-t)}
@@ -1204,12 +1209,26 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .nv p>b{color:#8cca9f}
 :where(html[data-tema=scuro]) .nv p>b.fix{color:#f6987f}
 :where(html[data-tema=scuro]) .nv p>small{color:var(--mute-t)}
-:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #inf-dlg{box-shadow:none!important}
-:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop{background:transparent!important}
+:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #lab-dlg,:where(html[data-tema=scuro]) #inf-dlg{box-shadow:none!important}
+:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #lab-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop{background:transparent!important}
 :where(html[data-tema=scuro]) .tit-f{background:var(--bg-b);border-bottom:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) .tit-f button{border:0;background:none;color:var(--ink-t)}
 :where(html[data-tema=scuro]) .opz-r{color:inherit;border:1.5px solid var(--line-l);background:var(--card-b)}
-:where(html[data-tema=scuro]) .opz-r .vi,:where(html[data-tema=scuro]) #cant-t .vi,:where(html[data-tema=scuro]) #inf-t .vi{color:#ec9768}
+:where(html[data-tema=scuro]) .opz-r .vi,:where(html[data-tema=scuro]) #cant-t .vi,:where(html[data-tema=scuro]) #lab-t .vi,:where(html[data-tema=scuro]) #inf-t .vi{color:#ec9768}
+:where(html[data-tema=scuro]) .leva i{background:#a9b1ac}
+:where(html[data-tema=scuro]) .leva i::after{background:#222a24}
+:where(html[data-tema=scuro]) .leva input:checked+i{background:#6a1b9a}
+:where(html[data-tema=scuro]) .leva input:focus-visible+i{outline:3px solid #d9a441;outline-offset:2px}
+:where(html[data-tema=scuro]) .lab-st{background:#2f3832;color:#b3c0ba}
+:where(html[data-tema=scuro]) .lab-st.si{background:#3d3343;color:#d9b1fe}
+:where(html[data-tema=scuro]) .lab-e{border-top:1px solid var(--line-l)}
+:where(html[data-tema=scuro]) #lab-t .vi,:where(html[data-tema=scuro]) #opz-lab .vi{color:#d5aafb}
+:where(html[data-tema=scuro]) .br-ora{border:1.5px solid var(--line-l);background:var(--bg-b)}
+:where(html[data-tema=scuro]) .br-pc{background:#3c3343}
+:where(html[data-tema=scuro]) .br-pc i{background:#53405f}
+:where(html[data-tema=scuro]) .br-pc span{color:#d9c0f4}
+:where(html[data-tema=scuro]) #medita .me-br{color:#e8c76a}
+:where(html[data-tema=scuro]) #medita .me-poi{color:#b8d4b0}
 :where(html[data-tema=scuro]) .opz-r small{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .opz-r i{color:var(--mute-t)}
 :where(html[data-tema=scuro]) #opz-info .vi,:where(html[data-tema=scuro]) #inf-t .vi,:where(html[data-tema=scuro]) #inf-dlg .opz-r .vi{color:#8cca9f}
@@ -1444,6 +1463,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 
 <div class="avviso-app" id="avviso-app" role="status" hidden><span id="avviso-app-t"></span><button type="button" id="avviso-app-x" aria-label="Chiudi">✕</button></div>
 <section id="v-g" role="tabpanel" aria-labelledby="tab-g" hidden>
+  <div id="og-avv"></div>
   <div class="ocard" id="og-risp" hidden></div><div class="ocard" id="og-cant" hidden></div>
   <h2 style="margin-top:4px">Cosa ti aspetta</h2>
   <div class="mappa" id="og-mappa"></div>
@@ -1711,6 +1731,12 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
       <fieldset><label class="lab" for="md-ripeti">Si ripete</label><select id="md-ripeti"><option value="">Una volta sola</option><option value="settimana">Ogni settimana</option><option value="mese">Ogni mese, stesso giorno</option></select></fieldset></div>
     <fieldset><label class="lab" for="md-testo">Come si fa <span class="hint">(la guida che si legge durante la meditazione)</span></label><textarea id="md-testo" rows="3"></textarea></fieldset>
     <fieldset><label class="lab" for="md-link">Audio guida <span class="hint">(facoltativo)</span></label><input type="url" id="md-link" placeholder="https://"></fieldset>
+    <fieldset id="md-br" hidden><label class="lab" for="md-file">Il brano da ascoltare insieme <span class="hint">(facoltativo, dal Lab)</span></label>
+      <div class="br-ora" id="md-br-ora" hidden><span class="br-i" data-ic="nota"></span><span id="md-br-n"></span><button type="button" class="link" id="md-br-no">Togli</button></div>
+      <input type="file" id="md-file" accept=".mp3,.ogg,.oga,.aac,.m4a,audio/mpeg,audio/ogg,audio/aac,audio/mp4">
+      <p class="hint" id="md-br-h" style="margin:6px 0 0">Mp3, m4a, aac oppure ogg, al massimo 30 MB. Un ogg può non sentirsi su alcuni iPhone: se puoi, scegli un mp3.</p>
+      <p class="hint" style="margin:6px 0 0">Scegli musica che puoi diffondere: per i brani di altri autori può servire un'autorizzazione.</p>
+      <div class="br-pc" id="md-br-pc" hidden><i></i><span role="status"></span></div></fieldset>
     <label class="opt" style="margin:0 0 14px"><input type="checkbox" id="md-nov"><span>Aperta anche ai novizi<small>Senza la spunta la vedono solo gli studenti</small></span></label>
     <div class="tools" style="margin:0"><button class="btn" type="button" id="md-ok">Pubblica la meditazione</button></div></div>
   <div id="md-lista"></div>
@@ -2101,7 +2127,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <h4>La tua password</h4>
   <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di Roberto o di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
   <h4>Questo telefono</h4>
-  <p>Dopo l'accesso il telefono conserva una chiave d'accesso, non la password. Nel foglio c'è solo l'impronta di quella chiave. Con «Esci» la chiave viene cancellata, e chi gestisce il foglio può togliere un accesso in qualunque momento. Il diario resta solo sul telefono e non arriva a nessuno.</p>
+  <p>Dopo l'accesso il telefono conserva una chiave d'accesso, non la password. Nel foglio c'è solo l'impronta di quella chiave. Il brano di una meditazione si scarica sul telefono quando tocchi «Ci sarò» e si cancella da solo quando non serve più. Con «Esci» la chiave viene cancellata, e chi gestisce il foglio può togliere un accesso in qualunque momento. Il diario resta solo sul telefono e non arriva a nessuno.</p>
   <h4>Impronta e volto</h4>
   <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né il foglio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
   <h4>Cosa l'app non fa</h4>
@@ -2156,6 +2182,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <div class="msg" id="bio-msg" role="status"></div>
   </div></details>
   <button type="button" class="opz-r" id="opz-cant" data-cantiere=""><span class="vi" data-ic="cantiere"></span><span>Il cantiere dell'app<small id="opz-cant-s">Un'idea, un problema, le votazioni</small></span><i>›</i></button>
+  <button type="button" class="opz-r" id="opz-lab"><span class="vi" data-ic="lab"></span><span>Lab<small id="opz-lab-s">Funzioni sperimentali</small></span><i>›</i></button>
   <button type="button" class="opz-r" id="opz-info"><span class="vi" data-ic="aiuto"></span><span>Informazioni e aiuto<small id="opz-info-s">Versione, novità, aggiornamenti, privacy</small></span><i>›</i></button>
 </div></dialog>
 <dialog id="cant-dlg" aria-labelledby="cant-t"><div class="ir-in priv-testo" id="cant-in">
@@ -2168,6 +2195,14 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <p class="hint" id="cant-h" style="margin:6px 0 10px"></p><button class="btn" type="button" id="cant-manda">Invia</button></div></div>
   <div id="cant-su"></div>
   <div id="cant-giu"></div>
+</div></dialog>
+<dialog id="lab-dlg" aria-labelledby="lab-t"><div class="ir-in priv-testo" id="lab-in">
+  <div class="tit-f"><h2 id="lab-t"><span class="vi" data-ic="lab"></span>Lab</h2><button type="button" id="lab-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
+  <p>Funzioni sperimentali, da provare insieme prima di renderle definitive. Valgono per tutti: quello che è acceso qui è acceso su ogni telefono.</p>
+  <p class="hint" id="lab-chi"></p>
+  <div class="msg" id="lab-msg" role="status"></div>
+  <div class="ca-c" id="lab-musica-c"><div class="lab-r"><div><h3>Musica nelle meditazioni</h3><p id="lab-musica-s"></p></div><label class="leva" id="lab-musica-l"><input type="checkbox" role="switch" id="lab-musica" aria-label="Musica nelle meditazioni"><i></i></label><span class="lab-st" id="lab-musica-st"></span></div>
+    <ul class="lab-e"><li>Roberto sceglie un brano quando pubblica una meditazione.</li><li>Chi tocca «Ci sarò» lo scarica subito, così all'ora fissata non serve aspettare.</li><li>Con la meditazione aperta sul telefono, il brano parte per tutti nello stesso momento. Chi arriva tardi entra al punto giusto.</li></ul></div>
 </div></dialog>
 <dialog id="inf-dlg" aria-labelledby="inf-t"><div class="ir-in priv-testo" id="inf-in">
   <div class="tit-f"><h2 id="inf-t"><span class="vi" data-ic="aiuto"></span>Informazioni e aiuto</h2><button type="button" id="inf-ok" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
@@ -2218,8 +2253,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 
 <dialog id="medita"><div class="in">
   <h2 id="me-tit"></h2>
-  <div id="me-fase1" style="display:contents"><div class="cerchio"></div><div class="tempo" id="me-tempo"></div><p class="guida" id="me-guida"></p>
-    <p id="me-audio"></p><div class="tools" style="justify-content:center"><button class="btn ghost" type="button" id="me-fine">Ho finito</button></div></div>
+  <div id="me-fase1" style="display:contents"><div class="cerchio"></div><p class="me-poi" id="me-poi" hidden>Si comincia tra</p><div class="tempo" id="me-tempo"></div><p class="guida" id="me-guida"></p>
+    <p id="me-audio"></p><p class="me-br" id="me-br" role="status" hidden></p><div class="tools" style="justify-content:center"><button class="btn ghost" type="button" id="me-musica" hidden></button><button class="btn ghost" type="button" id="me-fine">Ho finito</button></div></div>
   <div id="me-fase2" hidden style="width:100%;max-width:480px"><p>Come ti senti?</p><textarea id="me-sento" rows="3"></textarea>
     <div class="tools" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="me-salva">Scrivilo nel diario</button><button class="btn ghost" type="button" id="me-chiudi">Chiudi</button></div></div>
 </div></dialog>
@@ -2486,8 +2521,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.15.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=48;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.16.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=49;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3702,7 +3737,7 @@ function cantDemo(d){const ora=isoLoc(new Date()).slice(0,16),fra=n=>isoLoc(new 
     if(guida||mio||segnalato)Object.assign(z,{testo:y.testo,scritto:y.scritto,risposta:y.risposta||"",mio});if(guida||segnalato)z.nome=y.nome;return z}).filter(Boolean)}}
 async function cantPost(d){const r=API_URL?await apiPostRete(d):cantDemo(d);if(!r.ok)throw new Error(r.errore||"Non è andata, riprova.");if(API_URL&&d.a!=="cantiereVota")ntManda();CANT=r;cantAperto="";drawCantiere();cantInvito();return r}
 const cantMsg=(t,ok)=>{const m=$("cant-msg");m.textContent=t;m.className="msg "+(ok?"ok":"ko");if(t)m.scrollIntoView({block:"nearest"})};
-async function apriCantiere(){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg","inf-dlg"].forEach(k=>{if($(k).open){if(k==="opz-dlg")cantDaOpz=true;if(k==="inf-dlg")infTorna=false;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
+async function apriCantiere(){if(!conChiave())return;["opz-dlg","img-dlg","nov-dlg","inf-dlg","lab-dlg"].forEach(k=>{if($(k).open){if(k==="lab-dlg")labTorna=false;if(k==="opz-dlg")cantDaOpz=true;if(k==="inf-dlg")infTorna=false;$(k).close()}});$("cant-msg").className="msg";cantAperto="";
   document.querySelectorAll("input[name=cant-t]").forEach(i=>i.checked=!!$("cant-x").value.trim()&&i.checked);CANT=API_URL?null:cantDemo();cantApre=true;drawCantiere();cantApre=false;cantInvito();const d=$("cant-dlg");if(!d.open)d.showModal();$("cant-dlg").scrollTop=0;
   if(API_URL)try{const r=await apiGetRete("a=cantiere");if(!r.ok||!Array.isArray(r.voci))throw new Error(r.errore||"Il cantiere arriva con il prossimo aggiornamento del foglio.");CANT=r;drawCantiere();cantInvito()}catch(e){cantMsg(errTxt(e),false)}}
 function cantTipo(){const nv=!!RUO.novizio,rI=document.querySelector("input[name=cant-t][value=idea]");rI.disabled=nv;$("cant-nv").hidden=!nv;if(nv)document.querySelector("input[name=cant-t][value=problema]").checked=true;
@@ -3789,7 +3824,7 @@ async function controllaNuova(){const b=$("opz-agg");b.disabled=true;
 
 $("opz-tema").addEventListener("change",e=>{try{localStorage.setItem("app-tema",e.target.value)}catch(x){}applicaTema()});
 $("opz-ok").onclick=()=>$("opz-dlg").close();/* un tocco sulla testata (anche di nuovo sull'ingranaggio) chiude */
-["opz-dlg","cant-dlg","inf-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
+["opz-dlg","cant-dlg","lab-dlg","inf-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
 /* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
 let AG=null,agVolo=false;
 const agDemo=()=>({ok:true,v:16,nome:"3.8",manca:[],permessiNuovi:0,ultimo:null,nuova:{v:17,nome:"3.9",novita:"Esempio: qui leggi che cosa cambia nella versione nuova.",impronta:"a1b2c3d4e5f6"}});
@@ -3852,6 +3887,7 @@ let CONT=null;
 const prossimaLuna=()=>{const d=new Date();d.setDate(d.getDate()+3);d.setHours(21,0,0,0);return d};
 const isoLoc=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${oraDi(d)}`;
 const DEMO_NOMI=["Anna Ferri","Bruno Galli","Carla Monti","Davide Riva","Elena Serra","Fabio Conti","Giulia Marini","Ivano Leone","Laura Testa","Marco Villa","Nadia Costa","Paolo Greco","Sara Fontana","Teresa Bruni"];
+const DEMO_BRANO={id:"B-prova",n:"Campane, un brano di prova",t:"audio/wav",b:1,p:1,s:90};
 const DEMO_CONT={ok:true,chiCe:"numero",ora:"R-2027-03-19",
   ritiri:{"R-2027-03-19":{titolo:"Alleanze Evolutive",dal:"2027-03-19",al:"2027-03-21",posto:"Pian della Castagna"},
     "R-2026-09-25":{titolo:"Le porte dell'autunno",dal:"2026-09-25",al:"2026-09-27",posto:"Casa al Giogo"},
@@ -3860,7 +3896,7 @@ const DEMO_CONT={ok:true,chiCe:"numero",ora:"R-2027-03-19",
     {id:"d1",tipo:"messaggio",titolo:"Dopo il fuoco",testo:"Grazie a tutti per il cerchio. Portate con voi il silenzio del bosco: ogni mattina, prima di prendere il telefono, tre respiri lenti.",scritto:"2026-12-20T09:12",risp:{"":17}},
     {id:"d21",tipo:"messaggio",titolo:"La notte più lunga",testo:"Si avvicina il solstizio. Accendete una candela e lasciate andare una cosa dell'anno che finisce.",scritto:"2026-12-10T18:00",risp:{"":22}},
     {id:"d22",tipo:"messaggio",titolo:"Bentornati a casa",testo:"Il ritiro non finisce al cancello. Tenete vicino il sasso che avete raccolto.",scritto:"2026-09-29T09:00",risp:{"":19}},
-    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",novizi:true,testo:"Trova una posizione comoda, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
+    {id:"d2",tipo:"meditazione",titolo:"Meditazione della luna piena",quando:isoLoc(prossimaLuna()),durata:20,ripeti:"mese",novizi:true,brano:DEMO_BRANO,testo:"Trova una posizione comoda, con la schiena dritta. Segui il cerchio: inspira quando si allarga, espira quando si stringe. Lascia andare quello che non serve.",risp:{[isoLoc(prossimaLuna())]:14},chi:{[isoLoc(prossimaLuna())]:DEMO_NOMI}},
     {id:"d3",tipo:"ricordo",ritiro:"R-2026-09-25",titolo:"Porta con te il silenzio del bosco.",testo:"Tre giorni intorno al fuoco, il tamburo all'alba e il cerchio di chiusura sotto il castagno.",link:""},
     {id:"d4",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Tamburo dell'alba",testo:"Roberto",link:"https://www.youtube.com/"},
     {id:"d5",tipo:"brano",ritiro:"R-2026-09-25",titolo:"Canto intorno al fuoco",testo:"il cerchio",link:"https://open.spotify.com/"},
@@ -3883,11 +3919,15 @@ function demoCont(d){const L=DEMO_CONT.contenuti;
   if(d.a==="chiCe"){DEMO_CONT.chiCe=d.scelta;return {...DEMO_CONT,contenuti:L.slice()}}
   if(d.a==="rispondi"){const x=L.find(y=>y.id===d.id),io=mem.get("cerchio-nome-demo")||"Chiara Bianchi",g=d.data;x.mie=(x.mie||[]).filter(y=>y!==g).concat(d.si?[g]:[]);x.risp={...x.risp,[g]:((x.risp||{})[g]||0)+(d.si?1:-1)};
     if(g)x.chi={...x.chi,[g]:((x.chi||{})[g]||[]).filter(n=>n!==io).concat(d.si?[io]:[]).sort((a,b)=>a.localeCompare(b,"it"))};return demoNascondi({...DEMO_CONT,contenuti:L.slice()})}
-  if(d.a==="togliContenuto"){const i=L.findIndex(x=>x.id===d.id);if(i>=0)L.splice(i,1)}
+  if(d.a==="togliContenuto"){const i=L.findIndex(x=>x.id===d.id);if(i>=0){demoCambio(L[i],null);L.splice(i,1)}}
   else{const x={id:d.id||"d"+Date.now(),tipo:d.tipo,ritiro:d.ritiro||"",titolo:d.titolo||"",testo:d.testo||"",link:d.link||"",quando:d.quando||"",ripeti:d.ripeti||"",durata:Number(d.durata)||0,materiali:d.materiali||"",novizi:d.tipo==="meditazione"&&!!d.novizi,scritto:isoLoc(new Date())};
-    const i=L.findIndex(y=>y.id===x.id);if(i>=0)L[i]={...x,risp:L[i].risp,mie:L[i].mie,chi:L[i].chi};else L.push(x)}
-  return {...DEMO_CONT,contenuti:L.slice()}}
-function demoNascondi(c){c={...c,contenuti:c.contenuti.map(x=>({...x}))};if(codScrive())return c;
+    const i=L.findIndex(y=>y.id===x.id);x.brano=d.brano===undefined?(i>=0?L[i].brano:null):d.brano?DEMO_BRANI.get(d.brano):null;if(i>=0)demoCambio(L[i],x);if(i>=0)L[i]={...x,risp:L[i].risp,mie:L[i].mie,chi:L[i].chi};else L.push(x)}
+  return demoNascondi({...DEMO_CONT,contenuti:L.slice()})}
+const labDemo=()=>({musica:mem.get("cerchio-lab-demo")==="musica"}),DEMO_CAMBI=[],DEMO_BRANI=new Map([["B-prova",{id:"B-prova",n:"Campane, un brano di prova",t:"audio/wav",b:1,p:1,s:90}]]);
+function demoCambio(a,b){if(a.tipo!=="meditazione"||!(a.mie||[]).length)return;const g=quandoMedita(prossima(a)),n=`«${a.titolo||"Meditazione"}»`,sp=b&&b.quando!==a.quando,k=DEMO_CAMBI.findIndex(c=>c.cont===a.id);
+  const t=!b?`${n} di ${g} non si fa più.`:sp?`${n} è stata spostata: ora è ${quandoMedita(prossima(b))}.`:(b.brano&&b.brano.id)!==(a.brano&&a.brano.id)?`${n} di ${g}: ${b.brano?a.brano?"il brano è cambiato":"c'è un brano da ascoltare insieme":"non c'è più il brano"}.`:b.durata!==a.durata?`${n} di ${g}: ora dura ${b.durata} minuti.`:"";
+  if(!t)return;if(k>=0)DEMO_CAMBI.splice(k,1);DEMO_CAMBI.push({id:"A-"+Date.now(),cont:a.id,testo:t,riconferma:!!sp});if(sp)a.mie=[]}
+function demoNascondi(c){const lb=labDemo();c={...c,lab:lb,cambi:DEMO_CAMBI.slice(),contenuti:c.contenuti.map(x=>({...x,brano:lb.musica?x.brano||null:null}))};if(codScrive())return c;
   if(demoRuoli().includes("novizio"))return {...c,ritiri:{},contenuti:c.contenuti.map(x=>x.tipo==="meditazione"&&x.novizi?{...x,chi:undefined}:x.tipo==="ritiro"?x:["incontro","audio","video","scritto"].includes(x.tipo)?{id:x.id,tipo:x.tipo,titolo:x.titolo,scritto:x.scritto,chiuso:true}:null).filter(Boolean)};const ora=isoLoc(new Date()).slice(0,16);
   return {...c,contenuti:c.contenuti.map(x=>["audio","video","scritto"].includes(x.tipo)&&x.quando&&x.quando>ora?{...x,link:"",testo:"",programmato:true}:x)}}
 async function contPost(d){if(!API_URL)return demoCont(d);const r=await apiPostRete({...d,codice:codScrive(),avvisa:$("pb-avvisa").checked});if(r&&r.ok&&d.a==="contenuto")ntManda();return r}
@@ -3942,7 +3982,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-imm]");if(
 async function caricaContenuti(forza){
   if(!CONT||forza){
     if(!API_URL)CONT=demoNascondi({...DEMO_CONT,contenuti:DEMO_CONT.contenuti.slice()});
-    else try{silenzio=true;const q=apiGet("a=contenuti");silenzio=false;const r=await q;if(r.ok){CONT=r;contLetti=Date.now()}else throw 0}
+    else try{silenzio=true;const t0=Date.now(),q=apiGet("a=contenuti");silenzio=false;const r=await q;if(r.ok){CONT=r;orologio(r.adesso,t0,Date.now());contLetti=Date.now()}else throw 0}
       catch(e){silenzio=false;const m=$("o-msg");m.textContent="Non riesco a leggere quello che ha pubblicato Roberto. Riprova tra poco.";m.className="msg o-msg ko";return}}
   drawContenuti()}
 const tipo=t=>(CONT&&CONT.contenuti||[]).filter(x=>x.tipo===t);
@@ -3980,7 +4020,7 @@ const traQuanto=d=>{const n=Math.round((new Date(isoLoc(d).slice(0,10)+"T12:00")
 function drawRichiamo(M,Md){const x=Md[0],si=!!x&&mio(x),n=x?quanti(x):M[0]?quanti(M[0]):0;
   $("tt-richiamo").innerHTML=`<div class="tt-scena">${notte(n-(si?1:0),si,true)}${x?`<span class="manca-al">${traQuanto(x.inizio)}</span>`:""}</div>
     <div class="tt-in"><h2>Il Tamtam</h2><p class="tt-scopo">Il richiamo che ci tiene uniti tra un ritiro e un altro.</p>
-    ${x?`<div class="tt-ora"><div class="k">Meditiamo insieme</div><h3>${esc(x.titolo||"Meditazione")}</h3><p>${esc(x.inizio.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}, ore ${oraDi(x.inizio)}</p>
+    ${x?`<div class="tt-ora"><div class="k">Meditiamo insieme</div><h3>${esc(x.titolo||"Meditazione")}</h3><p>${esc(x.inizio.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}, ore ${oraDi(x.inizio)}</p>${rigaBrano(x)}
       ${bRisp(x,"Ci sarai ✓","Ci sarò","oro")}<p class="tt-n">${fuochiTesto(x)}</p>${chiCeSt(x)?`<p class="tt-chi">${chiCeSt(x)}</p>`:""}<p class="tt-v">${chiVede()}</p></div>`:""}</div>`;
   $("ms-lista").innerHTML=M.length?M.slice(0,1).map(m=>`<article class="lettera" id="x-${esc(m.id)}"><p class="quando">${esc(dataCorta(m.scritto))}</p>${m.titolo?`<h3>${esc(m.titolo)}</h3>`:""}<p class="corpo">${esc(m.testo||"")}</p><p class="firma">Roberto</p>
       ${linkOk(m.link)?`<div class="tools"><a class="btn small fbtn" href="${esc(m.link)}" target="_blank" rel="noopener">Ascolta la sua voce</a></div>`:""}
@@ -4012,9 +4052,9 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
   drawRichiamo(M,Md);
   $("md-lista").innerHTML=Md.length?Md.map(x=>{const fine=new Date(x.inizio.getTime()+(x.durata||20)*60000),vicina=ora>=new Date(x.inizio.getTime()-15*60000)&&ora<=fine;
     return `<div class="f-med" data-fam="meditazioni" id="x-${esc(x.id)}"><div class="m-scena">${notte(quanti(x)-(mio(x)?1:0),mio(x),false)}</div><div class="tondo"><small>${esc(x.inizio.toLocaleDateString("it-IT",{weekday:"long"}))}</small><b>${x.inizio.getDate()}</b><small>${esc(x.inizio.toLocaleDateString("it-IT",{month:"long"}))}</small></div>
-      <h4>${esc(x.titolo||"Meditazione")}</h4><p class="quando">${vicina?"<b>Sta per cominciare</b> · ":""}ore ${oraDi(x.inizio)} · ${x.durata||20} minuti${siRipete(x)}</p>${x.testo?`<p>${esc(x.testo)}</p>`:""}
+      <h4>${esc(x.titolo||"Meditazione")}</h4><p class="quando">${vicina?"<b>Sta per cominciare</b> · ":""}ore ${oraDi(x.inizio)} · ${x.durata||20} minuti${siRipete(x)}</p>${x.testo?`<p>${esc(x.testo)}</p>`:""}${rigaBrano(x)}
       <div class="tools">${bRisp(x,"Ci sarai ✓","Ci sarò")}</div><p class="m-n">${fuochiTesto(x)}</p>${chiCeSt(x)?`<p>${chiCeSt(x)}</p>`:""}<p class="tt-v">${chiVede()}</p>
-      <div class="tools"><button class="btn small ${vicina?"fbtn":"ghost"}" type="button" data-medita="${esc(x.id)}">Medita ora</button><button class="btn ghost small" type="button" data-ics="${esc(x.id)}">Metti in calendario</button></div></div>`}).join("")
+      <div class="tools"><button class="btn small ${vicina?"fbtn":"ghost"}" type="button" data-medita="${esc(x.id)}">${vicina&&x.brano?"Entra":"Medita ora"}</button><button class="btn ghost small" type="button" data-ics="${esc(x.id)}">Metti in calendario</button></div></div>`}).join("")
     :`<div class="vuoto">Nessuna meditazione in programma, per ora.</div>`;
   // ricordi: una cartolina per ritiro (frase, foto, riassunto, musiche)
   const R=tipo("ricordo"),B=tipo("brano"),T=tipo("tema"),info=id=>(CONT.ritiri||{})[id]||{},oggiI=isoLoc(new Date()).slice(0,10);
@@ -4138,14 +4178,38 @@ $("v-o").addEventListener("click",clickContenuti);$("v-a").addEventListener("cli
 function paneRitiri(k){$("v-i").dataset.pane=k;document.querySelectorAll("#i-seg [data-pane]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.pane===k)));if(k!=="corso")caricaContenuti();daCapo("i-seg")}
 $("i-seg").addEventListener("click",e=>{const b=e.target.closest("[data-pane]");if(b)paneRitiri(b.dataset.pane)});
 /* la meditazione a schermo pieno: il cerchio che respira, il tempo, la guida; alla fine "come ti senti?" */
-let meT=0,meX=null;
-function apriMedita(x){meX=x;$("me-tit").textContent=x.titolo||"Meditazione";$("me-guida").textContent=x.testo||"";
+let meT=0,meX=null,meIni=0,meFine=0,meMuto=false,meVisto=false,meLuce=null;const meAu=new Audio();meAu.preload="auto";
+const SILENZIO="data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQEAAACA";
+/* Con un brano e all'ora fissata si medita insieme: fino all'inizio c'è il conto alla rovescia, poi ogni telefono è allo stesso punto. Senza brano, o fuori orario, ognuno ha il suo tempo. */
+function apriMedita(x){const d=x.quando?prossima(x):null,ora=oraVera(),dur=(x.durata||20)*60000,insieme=!!(x.brano&&d&&ora>=d.getTime()-15*60000&&ora<d.getTime()+dur);
+  meX={...x,insieme};meIni=insieme?d.getTime():ora;meFine=meIni+dur;meMuto=meVisto=false;$("me-tit").textContent=x.titolo||"Meditazione";$("me-guida").textContent=x.testo||"";
   $("me-audio").innerHTML=linkOk(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">▶ Ascolta la guida di Roberto</a>`:"";
-  $("me-fase1").hidden=false;$("me-fase1").style.display="contents";$("me-fase2").hidden=true;$("me-sento").value="";
-  const fine=Date.now()+(x.durata||20)*60000;clearInterval(meT);
-  const tic=()=>{const s=Math.max(0,Math.round((fine-Date.now())/1000));$("me-tempo").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(!s)fineMedita()};
-  tic();meT=setInterval(tic,1000);$("medita").showModal()}
-function fineMedita(){clearInterval(meT);$("me-fase1").style.display="none";$("me-fase2").hidden=false}
+  $("me-fase1").hidden=false;$("me-fase1").style.display="contents";$("me-fase2").hidden=true;$("me-sento").value="";clearInterval(meT);
+  if(x.brano){scaricaBrano(x);const s=BRANI.get(x.brano.id);meAu.pause();meAu.muted=true;meAu.src=s&&s.u||SILENZIO;meAu.dataset.b=s&&s.u?x.brano.id:"";   // questo tocco dà il permesso di suonare anche più tardi
+    const p=meAu.play();if(p)p.then(()=>{if(oraVera()<meIni)meAu.pause()}).catch(()=>{});luce(true);if(insieme)setTimeout(rileggiMedita,300)}
+  ticMedita();meT=setInterval(ticMedita,1000);if(!$("medita").open)$("medita").showModal()}
+function ticMedita(){const o=oraVera(),prima=o<meIni,s=Math.max(0,Math.ceil(((prima?meIni:meFine)-o)/1000));$("me-tempo").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");$("me-poi").hidden=!prima;
+  if(!prima&&!s)return fineMedita();if(prima&&s<=60&&!meVisto){meVisto=true;rileggiMedita()}if(prima&&meIni-o<1100)setTimeout(ticBrano,meIni-o);ticBrano()}
+/* il brano: sempre al punto in cui deve essere adesso, anche per chi arriva tardi o torna dopo una telefonata */
+function ticBrano(){const e=$("me-br"),b=meX&&meX.brano,bt=$("me-musica");e.hidden=!b;bt.hidden=true;if(!b||!$("medita").open&&meT)return;const s=BRANI.get(b.id)||{},t=(oraVera()-meIni)/1000;
+  if(s.stato!=="pronto"){e.textContent=s.stato==="errore"?"Il brano non è arrivato. Puoi meditare lo stesso, seguendo il cerchio.":`Il brano sta arrivando${s.pc?` (${s.pc}%)`:""}: entra da solo, al punto giusto.`;return}
+  if(meAu.dataset.b!==b.id){meAu.src=s.u;meAu.dataset.b=b.id}
+  if(meAu.error){e.textContent="Questo telefono non riesce a suonare il brano. Puoi meditare lo stesso, seguendo il cerchio.";return}
+  if(t<0){e.textContent=`${b.n}: pronto, parte da solo.`;return}
+  if(isFinite(meAu.duration)&&meAu.duration>0&&t>=meAu.duration-.2){meAu.pause();e.textContent="Il brano è finito. Resta in silenzio finché vuoi.";return}
+  bt.hidden=false;bt.textContent=meMuto?"Rimetti il brano":"Togli il brano";e.textContent=b.n;meAu.muted=meMuto;
+  if(!meAu.seeking&&meAu.readyState&&Math.abs(meAu.currentTime-t)>1.2)meAu.currentTime=t;
+  if(meAu.paused){const p=meAu.play();if(p)p.catch(()=>{if($("me-br").hidden)return;bt.hidden=false;bt.textContent="Fai partire il brano"})}
+  if("mediaSession" in navigator&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:meX.titolo||"Meditazione",artist:"Il Tamtam"})}catch(x){}}
+$("me-musica").onclick=()=>{if(meAu.paused)meMuto=false;else meMuto=!meMuto;ticBrano()};
+/* poco prima dell'inizio si rilegge il foglio: Roberto può aver cambiato qualcosa all'ultimo */
+async function rileggiMedita(){const v=meX;if(!v||!v.insieme||!API_URL)return;await caricaContenuti(true).catch(()=>{});if(meX!==v||!$("medita").open||!CONT||$("me-fase1").hidden)return;const n=CONT.contenuti.find(y=>y.id===v.id);
+  if(!n){$("me-guida").textContent="Roberto ha tolto questa meditazione. Puoi restare lo stesso, da te.";return}if(n.versione!==v.versione||!!n.brano!==!!v.brano){const m=meVisto;apriMedita(n);meVisto=m}}
+async function luce(si){try{if(si&&"wakeLock" in navigator){if(!meLuce)meLuce=await navigator.wakeLock.request("screen");meLuce.addEventListener("release",()=>{meLuce=null})}else if(!si&&meLuce){const l=meLuce;meLuce=null;await l.release()}}catch(e){meLuce=null}}   // lo schermo resta acceso: se si spegne prima dell'inizio il telefono addormenta l'app
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if($("medita").open&&meX&&meX.brano&&!$("me-fase1").hidden){luce(true);ticMedita()}});
+function zittoMedita(){clearInterval(meT);meT=0;meAu.pause();luce(false)}
+function fineMedita(){zittoMedita();$("me-fase1").style.display="none";$("me-fase2").hidden=false;$("me-fase1").hidden=true}
+$("medita").addEventListener("close",zittoMedita);
 $("me-fine").onclick=fineMedita;
 $("me-chiudi").onclick=()=>{clearInterval(meT);$("medita").close()};
 $("medita").addEventListener("cancel",()=>clearInterval(meT));
@@ -4261,6 +4325,8 @@ Object.assign(SEGNI,{
   scarica:'<path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4.500 16.500v2.500a1.500 1.500 0 001.500 1.500h12a1.500 1.500 0 001.500-1.500v-2.500"/>',
   aiuto:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.700a2.600 2.600 0 115 .8c0 1.700-2.500 2-2.500 3.700M12 17v.3"/>',
   immagine:SEGNI.ricordo,
+  lab:'<path d="M8.500 3.500h7M10 3.500v6.200L4.400 18a1.700 1.700 0 001.400 2.700h12.400a1.700 1.700 0 001.400-2.700L14 9.700V3.500"/><path d="M7.200 14.500h9.600"/>',
+  nota:'<path d="M9 17.500V5.500l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15" r="2.500"/>',
   cantiere:'<path d="M10.200 3.500h3.600l4 15H6.200z"/><path d="M8.900 8.500h6.200M7.500 13.500h9M3 20.500h18"/>',
   calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h2M14 14h2M8 17.200h2"/>',
   orologio:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/>',
@@ -4501,9 +4567,9 @@ const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null"
 const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
 const demoPres=()=>mem.get("cerchio-pres-demo")||"Qui Roberto si presenta con parole sue: la sua strada, che cosa propone, come si lavora insieme.";
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
+function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,lab:labDemo(),ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
   if(nov){const R=DEMO.raduno,io=(mem.get("cerchio-email")||"").toLowerCase();return {ok:true,ritiro:DEMO.ritiro,ruoli:ru,novizio:true,vorrei:demoNovizi().some(n=>n.email===io&&n.vorrebbe),presentazione:demoPres(),immagini:DEMO.immagini,
-    raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0}}}
+    raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0},lab:labDemo()}}
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
   return i}
 /* i ruoli arrivano dal foglio con i dati (info): chi organizza e Roberto usano la loro chiave personale come "password di ruolo" */
@@ -4624,7 +4690,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
-function esci(){ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
+function esci(){BRANI.clear();if(window.caches)caches.delete("brani-tamtam").catch(()=>{});ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=esci;$("m-esci").onclick=esci;
@@ -4813,7 +4879,7 @@ Object.values(FORME).forEach(id=>$("pb-forme").appendChild($(id)));
 const CAMPI={ms:["ms-tit","ms-testo","ms-link"],md:["md-tit","md-quando","md-testo","md-link"],br:["br-tit","br-chi","br-link"],tm:["tm-tit","tm-testo","tm-link"],gr:["gr-tit","gr-link"],rt:["rt-tit","rt-dal","rt-al","rt-luogo"]};
 const OKT={ms:["ms-ok","Pubblica nell'app"],md:["md-ok","Pubblica la meditazione"],br:["br-ok","Aggiungi la musica"],tm:["tm-ok","Aggiungi il tema"],gr:["gr-ok","Aggiungi"],rt:["rt-ok","Metti nel calendario"]};
 const EDIT={};
-function setEdit(k,id){EDIT[k]=id||"";if(k==="md"&&!id)$("md-nov").checked=false;$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
+function setEdit(k,id){EDIT[k]=id||"";if(k==="md"&&!id){$("md-nov").checked=false;branoForma(null)}$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
 Object.keys(OKT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.id=k+"-ann";b.textContent="Annulla";b.hidden=true;$(OKT[k][0]).after(b);
   b.onclick=()=>{CAMPI[k].forEach(i=>$(i).value="");setEdit(k,"")}});
 function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=false;$("pb-avvisa-w").hidden=k==="gr";$("pb-avvisa").checked=true;Object.entries(FORME).forEach(([kk,id])=>$(id).classList.toggle("attivo",kk===k));
@@ -4828,7 +4894,7 @@ $("pb-torna").onclick=()=>{mostraScelte();scrollTo(0,0)};
 const fatto=(k,ok)=>{if(ok)setEdit(k,"")};
 $("ms-ok").onclick=async()=>fatto("ms",await pubblica({tipo:"messaggio",id:EDIT.ms||"",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},CAMPI.ms,EDIT.ms?"Messaggio aggiornato.":"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo WhatsApp da Calendario → Pubblicati."));
 $("md-ok").onclick=async()=>{if(!$("md-quando").value)return oMsg("Scegli il giorno e l'ora della meditazione.");
-  fatto("md",await pubblica({tipo:"meditazione",id:EDIT.md||"",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim(),novizi:$("md-nov").checked},CAMPI.md,EDIT.md?"Meditazione aggiornata.":"Meditazione pubblicata: è nel calendario di tutti."))};
+  fatto("md",await pubblica({tipo:"meditazione",id:EDIT.md||"",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim(),novizi:$("md-nov").checked,...await branoDaPubblicare()},CAMPI.md,EDIT.md?"Meditazione aggiornata.":"Meditazione pubblicata: è nel calendario di tutti."))};
 $("br-ok").onclick=async()=>fatto("br",await pubblica({tipo:"brano",id:EDIT.br||"",ritiro:$("rc-rit").value,titolo:$("br-tit").value,testo:$("br-chi").value,link:$("br-link").value.trim()},CAMPI.br,EDIT.br?"Musica aggiornata.":"Musica aggiunta alla cartolina del ritiro."));
 $("tm-ok").onclick=async()=>{if(!$("tm-tit").value.trim())return oMsg("Scrivi il tema.");fatto("tm",await pubblica({tipo:"tema",id:EDIT.tm||"",ritiro:$("rc-rit").value,titolo:$("tm-tit").value,testo:$("tm-testo").value,link:$("tm-link").value.trim()},CAMPI.tm,EDIT.tm?"Tema aggiornato.":"Tema aggiunto al ritiro."))};
 $("gr-ok").onclick=async()=>fatto("gr",await pubblica({tipo:"gruppo",id:EDIT.gr||"",titolo:$("gr-tit").value,link:$("gr-link").value.trim()},CAMPI.gr,EDIT.gr?"Gruppo aggiornato.":"Gruppo aggiunto."));
@@ -4840,7 +4906,7 @@ function modifica(x){const t=x.tipo,fill=m=>Object.entries(m).forEach(([i,v])=>$
   else if(t==="incontro"){apriForma("dt");finto("moddt",x.id)}
   else if(t==="ricordo"){apriForma("rc");$("rc-rit").value=x.ritiro;riempiRc()}
   else if(t==="messaggio"){apriForma("ms");fill({"ms-tit":x.titolo,"ms-testo":x.testo,"ms-link":x.link});setEdit("ms",x.id)}
-  else if(t==="meditazione"){apriForma("md");fill({"md-tit":x.titolo,"md-quando":x.quando,"md-durata":x.durata||20,"md-ripeti":x.ripeti||"","md-testo":x.testo,"md-link":x.link});setEdit("md",x.id);$("md-nov").checked=!!x.novizi}
+  else if(t==="meditazione"){apriForma("md");fill({"md-tit":x.titolo,"md-quando":x.quando,"md-durata":x.durata||20,"md-ripeti":x.ripeti||"","md-testo":x.testo,"md-link":x.link});setEdit("md",x.id);$("md-nov").checked=!!x.novizi;branoForma(x.brano)}
   else if(t==="brano"||t==="tema"){apriForma("rc");$("rc-rit").value=x.ritiro;riempiRc();if(t==="brano"){fill({"br-tit":x.titolo,"br-chi":x.testo,"br-link":x.link});setEdit("br",x.id);setTimeout(()=>$("br-tit").scrollIntoView({block:"center"}),30)}
     else{fill({"tm-tit":x.titolo,"tm-testo":x.testo,"tm-link":x.link});setEdit("tm",x.id);setTimeout(()=>$("tm-tit").scrollIntoView({block:"center"}),30)}}
   else if(t==="gruppo"){apriForma("gr");fill({"gr-tit":x.titolo,"gr-link":x.link});setEdit("gr",x.id)}
@@ -5082,7 +5148,7 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if(h==="cantiere")return apriCantiere();if(h==="piatti"&&puoOrg()){if($("opz-dlg").open)$("opz-dlg").close();return apriOrg("c")}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
+function apriPagina(h){if($("lab-dlg").open){labTorna=false;$("lab-dlg").close()}if(h==="cantiere")return apriCantiere();if(h==="piatti"&&puoOrg()){if($("opz-dlg").open)$("opz-dlg").close();return apriOrg("c")}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
   if(h==="ritiripassati"){if(MODO==="st"){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(MODO==="or"){if(SUE.includes(k)?!sciamano():sciamano()||["i","p","c","d"].includes(k))return;vaiModo(SUE.includes(k)?"sc":"st")}   // un avviso toccato mentre si organizza
@@ -5113,9 +5179,9 @@ function nvRitiro(){const R=D.raduno||{},f=String(R.al||R.dal||""),c=f?f>=isoLoc
     :`<p>Per partecipare serve il sì di Roberto.</p><div class="tools"><button type="button" class="btn verde" data-nv="vorrei">Vorrei partecipare</button></div>`}${nvMsg?`<div class="msg ko" role="status">${esc(nvMsg)}</div>`:""}`}</div>`}
 function drawNov(){if(!RUO.novizio||!D)return;mem.set("cerchio-ero-nov",mem.get("cerchio-email")||"");const L=CONT?CONT.contenuti:[],ora=new Date(),pres=String(D.presentazione||"").trim();
   const Md=L.filter(x=>x.tipo==="meditazione").map(x=>({...x,inizio:prossima(x)})).filter(x=>x.inizio&&new Date(x.inizio.getTime()+(x.durata||20)*60000)>ora).sort((a,b)=>a.inizio-b.inizio);
-  $("nv-g").innerHTML=`<div class="passo"><h2>Un primo passo</h2><p>Qui puoi provare una meditazione, conoscere Roberto e capire che cosa succede in un ritiro. Senza fretta.</p></div>
+  $("nv-g").innerHTML=`${avvisiMed()}<div class="passo"><h2>Un primo passo</h2><p>Qui puoi provare una meditazione, conoscere Roberto e capire che cosa succede in un ritiro. Senza fretta.</p></div>
     ${NV_PROVE.map((x,i)=>`<div data-fam="meditazioni" class="f-med"><div class="tondo"><b>${x.durata}</b><small>minuti</small></div><h4>${x.titolo}</h4><p>${x.dice}</p><div class="tools"><button type="button" class="btn fbtn" data-nvprova="${i}">Prova adesso</button></div></div>`).join("")}
-    ${Md.slice(0,3).map(x=>{const v=ora>=new Date(x.inizio.getTime()-15*60000);return `<div class="ocard" data-fam="meditazioni"><div class="k">Aperta anche ai novizi</div><h3>${esc(x.titolo||"Meditazione a distanza")}</h3><p>${v?"<b>Sta per cominciare</b> · ":""}${esc(quandoMedita(x.inizio))} · ${x.durata||20} minuti, ognuno da casa sua</p><div class="tools">${bRisp(x,"Ci sarai ✓","Ci sarò")}${v?`<button class="btn fbtn" type="button" data-nvmed="${esc(x.id)}">Medita ora</button>`:""}</div><p class="tt-v hint">${vedeChi()==="niente"?"Solo Roberto vede che ci sei.":"Roberto vede il tuo nome, gli altri solo quanti siete."}</p></div>`}).join("")}
+    ${Md.slice(0,3).map(x=>{const v=ora>=new Date(x.inizio.getTime()-15*60000);return `<div class="ocard" data-fam="meditazioni"><div class="k">Aperta anche ai novizi</div><h3>${esc(x.titolo||"Meditazione a distanza")}</h3><p>${v?"<b>Sta per cominciare</b> · ":""}${esc(quandoMedita(x.inizio))} · ${x.durata||20} minuti, ognuno da casa sua</p>${rigaBrano(x)}<div class="tools">${bRisp(x,"Ci sarai ✓","Ci sarò")}${v?`<button class="btn fbtn" type="button" data-nvmed="${esc(x.id)}">${x.brano?"Entra":"Medita ora"}</button>`:""}</div><p class="tt-v hint">${vedeChi()==="niente"?"Solo Roberto vede che ci sei.":"Roberto vede il tuo nome, gli altri solo quanti siete."}</p></div>`}).join("")}
     <div class="ocard"><div class="k">Chi guida</div><h3>Roberto</h3>${pres?`<p style="white-space:pre-line">${nvLeggi?esc(pres):"La sua strada e che cosa propone."}</p><div class="tools"><button type="button" class="btn ghost small" data-nv="leggi" aria-expanded="${nvLeggi}">${nvLeggi?"Chiudi":"Leggi"}</button></div>`:"<p>Guida i ritiri e le meditazioni del Tamtam.</p>"}</div>${nvRitiro()}`;
   const poi=L.filter(x=>x.tipo==="ritiro"&&String(x.quando).slice(0,10)>=isoLoc(ora).slice(0,10)).sort((a,b)=>String(a.quando).localeCompare(String(b.quando)));
   $("nv-i").innerHTML=nvTesta("ritiri","Ritiri","Che cosa sono, quando sono")+`<div class="ocard"><div class="k">Che cos'è un ritiro</div><p>Qualche giorno insieme, in un luogo tranquillo. Si lavora in cerchio, si cucina e si mangia insieme, si dorme lì. Roberto spiega tutto prima di partire.</p></div>${nvRitiro()}
@@ -5136,6 +5202,101 @@ const oggiNv=drawOggi;drawOggi=async function(){const acc=$("og-accolto");
   if(era&&!acc){const d=document.createElement("div");d.className="passo";d.id="og-accolto";d.innerHTML=`<h2>Sei tra gli studenti</h2><p>Roberto ti ha aperto il resto dell'app: didattica, Tamtam e ritiri. Il tuo diario è rimasto com'era.</p><div class="tools"><button type="button" class="btn small" data-nv="grazie">Va bene</button></div>`;$("v-g").prepend(d)}else if(!era&&acc)acc.remove();
   return oggiNv.apply(this,arguments)};
 const tabFam=tab;tab=function(w){if(RUO.novizio&&!["g","i","a","o","m","u"].includes(w))w="g";tabFam(w);if(RUO.novizio)drawNov();if(w==="a")segnaVisti("didattica");if(w==="u"&&MODO==="st")paneDiario("prof")};
+
+/* ======================= Il Lab =======================
+   Funzioni sperimentali: l'interruttore sta sul foglio e vale per tutti. Lo muovono Roberto e chi organizza, gli altri lo vedono. */
+function LAB(){return CONT&&CONT.lab||D&&D.lab||{}}
+function drawLab(){const L=LAB(),p=puoOrg();$("opz-lab-s").textContent=L.musica?"Musica nelle meditazioni: accesa":"Funzioni sperimentali, per ora spente";
+  $("lab-chi").textContent=p?"Le accendono e le spengono Roberto e chi organizza. Il cambio vale per tutti.":"Le accendono e le spengono Roberto e chi organizza. Qui vedi quali sono accese.";
+  $("lab-musica").checked=!!L.musica;$("lab-musica-l").hidden=!p;const st=$("lab-musica-st");st.hidden=p;st.textContent=L.musica?"Accesa":"Spenta";st.className="lab-st"+(L.musica?" si":"");
+  $("lab-musica-s").textContent=L.musica?"Accesa per tutti.":"Spenta per tutti. Le meditazioni si fanno senza brano.";$("md-br").hidden=!L.musica}
+/* il Lab letto con altri dati: se è cambiato si rileggono le meditazioni */
+function labNuovo(l){if(!l)return;const prima=LAB();if(D)D.lab=l;if(CONT&&CONT.lab&&!!CONT.lab.musica!==!!l.musica){CONT.lab=l;caricaContenuti(true)}else if(!!prima.musica!==!!l.musica)drawLab()}
+const ruoliLab=ruoliNuovi;ruoliNuovi=function(r){labNuovo(r.lab);return ruoliLab(r)};
+var labTorna=true;
+$("opz-lab").onclick=()=>{$("opz-dlg").close();$("lab-msg").className="msg";drawLab();$("lab-dlg").showModal();$("lab-dlg").scrollTop=0;verificaRuoli()};
+$("lab-ok").onclick=()=>$("lab-dlg").close();$("lab-dlg").addEventListener("close",()=>{if(labTorna&&$("bio-lock").hidden)apriOpzioni();labTorna=true});
+$("lab-musica").onchange=async()=>{const e=$("lab-musica"),si=e.checked,m=$("lab-msg");e.disabled=true;m.className="msg";
+  try{let r;if(!API_URL){mem.set("cerchio-lab-demo",si?"musica":"");r={ok:true,lab:labDemo()}}else r=await apiPostRete({a:"lab",funzione:"musica",attiva:si});if(!r.ok)throw new Error(r.errore||"Non è andata: riprova.");
+    if(D)D.lab=r.lab;if(CONT)CONT.lab=r.lab;await caricaContenuti(true);m.textContent=si?"Accesa per tutti ✓":"Spenta per tutti ✓ Le meditazioni con un brano restano, e si fanno senza.";m.className="msg ok"}
+  catch(x){m.textContent=errTxt(x);m.className="msg ko"}
+  e.disabled=false;drawLab()};
+const opzLab=apriOpzioni;apriOpzioni=function(v){$("opz-lab").hidden=!conChiave();drawLab();return opzLab(v)};
+
+/* ---------- l'ora vera: un telefono con l'orologio sbagliato di più di tre secondi segue quello del foglio ---------- */
+var SCARTO=0;
+function orologio(f,t0,t1){if(!f)return;const s=f-(t0+t1)/2;SCARTO=Math.abs(s)>Math.max(3000,(t1-t0)/2+500)?s:0}
+function oraVera(){return Date.now()+(SCARTO||0)}
+
+/* ---------- i brani: si scaricano prima, a pezzi, e restano sul telefono finché servono ---------- */
+var BRANI=new Map();   // ID del brano → { stato: scarico | pronto | errore, pc, u }
+const CASSA_BR="brani-tamtam",secB=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+function testoBrano(b,ci){const s=BRANI.get(b.id)||{};return s.stato==="pronto"?"pronto su questo telefono ✓":s.stato==="scarico"?`si sta scaricando${s.pc?`, ${s.pc}%`:""}`:s.stato==="errore"?"non è ancora arrivato, riprovo da solo":ci?"si scarica tra poco":"si scarica quando tocchi «Ci sarò»"}
+function rigaBrano(x){const b=x.brano;return b?`<p class="br-r" data-brano="${esc(b.id)}" data-ci="${mio(x)?1:""}">${ico("nota")}<b>${esc(b.n)}</b>${b.s?` · ${secB(b.s)}`:""} · <span>${testoBrano(b,mio(x))}</span></p>`:""}
+function statoBrano(id,o){const s={...(BRANI.get(id)||{}),...o};BRANI.set(id,s);document.querySelectorAll("[data-brano]").forEach(e=>{if(e.dataset.brano===id)e.querySelector("span").textContent=testoBrano({id},!!e.dataset.ci)})}
+const esa=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),impronta256=async b=>esa(await crypto.subtle.digest("SHA-256",b));
+const daB64=t=>{const s=atob(t),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+async function scaricaBrano(x){const b=x.brano;if(!b)return;const s=BRANI.get(b.id);if(s&&(s.stato!=="errore"||Date.now()-s.t<20000))return;statoBrano(b.id,{stato:"scarico",pc:0});
+  try{const c=window.caches?await caches.open(CASSA_BR).catch(()=>null):null,k="brano/"+b.id;let f=null;
+    if(!API_URL)f=campaneDemo();
+    const h=!f&&c&&await c.match(k);if(h)f=await h.blob();
+    if(!f){const pz=[];
+      for(let n=0;n<b.p;n++){let a=null;const q=c&&await c.match(k+"/"+n);if(q)a=new Uint8Array(await q.arrayBuffer());
+        for(let giro=0;!a;giro++)try{silenzio=true;const w=apiGetRete(`a=brano&id=${encodeURIComponent(x.id)}&b=${b.id}&n=${n}`);silenzio=false;const r=await w;if(!r.ok)throw {fine:true};a=daB64(r.dati);if(c)await c.put(k+"/"+n,new Response(a)).catch(()=>{})}
+          catch(e){silenzio=false;if(e.fine||giro>=3)throw e;await new Promise(z=>setTimeout(z,2000*(giro+1)+Math.random()*1500))}
+        pz.push(a);statoBrano(b.id,{pc:Math.round((n+1)/b.p*100)})}
+      f=new Blob(pz,{type:b.t});const via=async()=>{if(c)for(let n=0;n<b.p;n++)await c.delete(k+"/"+n)};
+      if(f.size!==b.b||await impronta256(await f.arrayBuffer())!==b.h){await via();throw 0}
+      if(c){await c.put(k,new Response(f,{headers:{"Content-Type":b.t}})).catch(()=>{});await via()}}
+    statoBrano(b.id,{stato:"pronto",pc:100,u:URL.createObjectURL(f)})}
+  catch(e){statoBrano(b.id,{stato:"errore",t:Date.now()})}
+  if($("medita").open)ticBrano()}
+/* dopo ogni lettura: si scaricano i brani delle meditazioni a cui ci sarò, e si buttano quelli che non servono più */
+function preparaBrani(){if(!CONT||!conChiave())return;const M=CONT.contenuti.filter(x=>x.tipo==="meditazione"&&x.brano);M.filter(x=>mio(x)).forEach(scaricaBrano);
+  const vivi=new Set(M.map(x=>x.brano.id)),inUso=$("medita").open&&meX&&meX.brano&&meX.brano.id;for(const [id,s] of BRANI)if(!vivi.has(id)&&id!==inUso&&s.stato!=="scarico"){if(s.u)URL.revokeObjectURL(s.u);BRANI.delete(id)}
+  if(LAB().musica&&API_URL&&window.caches)caches.open(CASSA_BR).then(async c=>{for(const q of await c.keys()){const m=/brano\/(B-[0-9a-f]+)/.exec(q.url);if(m&&!vivi.has(m[1])&&m[1]!==inUso)await c.delete(q)}}).catch(()=>{})}
+/* solo nella pagina di prova: qualche rintocco sintetizzato qui, senza musica di altri */
+let campane=null;function campaneDemo(){if(campane)return campane;const f=11025,n=f*90,a=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>a.setUint8(o+i,c.charCodeAt(0)));w(0,"RIFF");a.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");a.setUint32(16,16,true);a.setUint16(20,1,true);a.setUint16(22,1,true);a.setUint32(24,f,true);a.setUint32(28,f*2,true);a.setUint16(32,2,true);a.setUint16(34,16,true);w(36,"data");a.setUint32(40,n*2,true);
+  const N=[196,261.6,293.7,392],v=new Float32Array(n);for(let k=0;k<15;k++){const h=N[(k*3)%4],i0=k*6*f;for(let i=0;i<8*f&&i0+i<n;i++){const t=i/f,e=Math.exp(-t*.7)*Math.min(1,t*60);v[i0+i]+=e*(Math.sin(6.2832*h*t)*.5+Math.sin(6.2832*h*2.76*t)*.18*Math.exp(-t)+Math.sin(6.2832*h*5.4*t)*.06*Math.exp(-2*t))}}
+  for(let i=0;i<n;i++)a.setInt16(44+i*2,Math.max(-1,Math.min(1,v[i]*.6))*32000,true);return campane=new Blob([a],{type:"audio/wav"})}
+
+/* ---------- Roberto: il brano nel modulo della meditazione ---------- */
+var brStato={file:null,id:undefined};   // id: undefined = come prima, "" = tolto
+function branoForma(b){brStato={file:null,id:undefined};$("md-file").value="";$("md-br-ora").hidden=!b;$("md-br-n").textContent=b?`${b.n}${b.s?" · "+secB(b.s):""}`:"";$("md-br-pc").hidden=true}
+$("md-br-no").onclick=()=>{branoForma(null);brStato.id=""};
+const TIPI_BR={mp3:"audio/mpeg",ogg:"audio/ogg",oga:"audio/ogg",aac:"audio/aac",m4a:"audio/mp4"};
+const durataFile=f=>new Promise(z=>{const a=new Audio(),u=URL.createObjectURL(f),fine=s=>{URL.revokeObjectURL(u);z(s)};a.preload="metadata";a.onloadedmetadata=()=>fine(isFinite(a.duration)?Math.round(a.duration):0);a.onerror=()=>fine(-1);setTimeout(()=>fine(0),6000);a.src=u});
+$("md-file").onchange=async()=>{const f=$("md-file").files[0];if(!f)return;const est=(f.name.split(".").pop()||"").toLowerCase(),t=TIPI_BR[est]||Object.values(TIPI_BR).find(v=>v===f.type);
+  const no=m=>{$("md-file").value="";oMsg(m)};if(!t)return no("Serve un file mp3, m4a, aac oppure ogg.");if(f.size>30000000)return no("Il brano è troppo pesante: al massimo 30 MB. Un mp3 a 128 kbit/s di mezz'ora ci sta.");if(f.size<1000)return no("Il file è vuoto.");
+  const s=await durataFile(f);if(s<0)return no("Questo telefono non riesce a leggere il file: prova con un mp3.");
+  brStato={file:f,t,s,n:f.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim()||"Brano",id:undefined};$("md-br-ora").hidden=false;$("md-br-n").textContent=`${brStato.n}${s?" · "+secB(s):""}${t==="audio/ogg"?" · ogg, su alcuni iPhone può non sentirsi":""}`};
+/** Carica il file scelto, a pezzi. Torna quello che va aggiunto alla meditazione; se non riesce avvisa e ferma la pubblicazione. */
+async function branoDaPubblicare(){if(!LAB().musica)return {};if(!brStato.file)return brStato.id===undefined?{}:{brano:brStato.id};const {file:f,t,s,n}=brStato;
+  if(!API_URL){const id="B-"+Date.now();DEMO_BRANI.set(id,{id,n,t,b:f.size,p:1,s});BRANI.set(id,{stato:"pronto",pc:100,u:URL.createObjectURL(f)});return {brano:id}}
+  const w=$("md-br-pc"),pc=(p,m)=>{w.hidden=false;w.firstElementChild.style.width=p+"%";w.lastElementChild.textContent=m},manda=async d=>{for(let g=0;;g++)try{silenzio=true;const q=apiPostRete({a:"brano",...d});silenzio=false;const r=await q;if(!r.ok)throw Object.assign(new Error(r.errore||"Non è andata: riprova."),{fine:true});return r}catch(e){silenzio=false;if(e.fine||g>=3)throw e;await new Promise(z=>setTimeout(z,2000*(g+1)))}};
+  $("md-ok").disabled=true;pc(0,"Preparo il brano…");
+  try{const dati=await f.arrayBuffer(),r=await manda({passo:"inizio",nome:n,tipo:t,byte:f.size,secondi:s,impronta:await impronta256(dati)});
+    for(let k=0;k<r.pezzi;k++){pc(Math.round(k/r.pezzi*100),`Carico il brano, ${Math.round(k/r.pezzi*100)}%. Resta su questa pagina.`);
+      const b64=await new Promise((si,no)=>{const l=new FileReader();l.onload=()=>si(String(l.result).split(",")[1]);l.onerror=()=>no(new Error("Il file non si legge più: sceglilo di nuovo."));l.readAsDataURL(f.slice(k*1500000,(k+1)*1500000))});await manda({passo:"pezzo",id:r.id,n:k,dati:b64})}
+    await manda({passo:"fine",id:r.id});pc(100,"Brano caricato ✓");brStato={file:null,id:r.id};if(window.caches)caches.open(CASSA_BR).then(c=>c.put("brano/"+r.id,new Response(dati,{headers:{"Content-Type":t}}))).catch(()=>{});return {brano:r.id}}
+  catch(e){w.hidden=true;oMsg(errTxt(e));throw e}finally{$("md-ok").disabled=false}}
+const mdPubblica=$("md-ok").onclick;$("md-ok").onclick=async()=>{try{await mdPubblica()}catch(e){}};   // il motivo è già scritto sotto il modulo
+
+/* ---------- in Oggi: una meditazione cambiata o tolta, e quella che sta per cominciare ---------- */
+function avvisiMed(){if(!CONT)return "";const o=oraVera();
+  const C=(CONT.cambi||[]).map(c=>{const x=c.riconferma&&CONT.contenuti.find(y=>y.id===c.cont),d=x&&prossima(x);return `<div class="ocard att cambio" data-cambio="${esc(c.id)}"><div class="k">Una meditazione è cambiata</div><p>${esc(c.testo)}</p><div class="tools" style="margin:10px 0 0">${d&&!mio(x)?`<button type="button" class="btn small" data-risp="${esc(x.id)}" data-g="${esc(gDi(x))}" data-lscambio="${esc(c.id)}">Ci sarò lo stesso</button><button type="button" class="btn ghost small" data-letto="${esc(c.id)}">Questa volta no</button>`:`<button type="button" class="btn small" data-letto="${esc(c.id)}">Ho capito</button>`}</div></div>`});
+  const E=CONT.contenuti.filter(x=>x.tipo==="meditazione"&&x.brano&&mio(x)).map(x=>({x,d:prossima(x)})).filter(({x,d})=>d&&o>=d.getTime()-15*60000&&o<d.getTime()+(x.durata||20)*60000).map(({x,d})=>`<div class="ocard att"><div class="k">${o<d.getTime()?"Sta per cominciare":"È cominciata"}</div><h3>${esc(x.titolo||"Meditazione")}</h3><p>Alle ${oraDi(d)}, con un brano da ascoltare insieme. ${o<d.getTime()?"Entra adesso e tieni l'app aperta: parte da sola.":"Entri al punto in cui sono gli altri."}</p>${rigaBrano(x)}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn" data-entra="${esc(x.id)}">Entra</button></div></div>`);
+  return E.concat(C).join("")}
+document.addEventListener("click",async e=>{const n=e.target.closest("[data-entra]");if(n){const x=CONT.contenuti.find(y=>y.id===n.dataset.entra);if(x)apriMedita(x);return}
+  const b=e.target.closest("[data-letto],[data-lscambio]");if(!b||!CONT)return;const id=b.dataset.letto||b.dataset.lscambio,prima=CONT.cambi;CONT.cambi=(prima||[]).filter(c=>c.id!==id);
+  if(!API_URL){const k=DEMO_CAMBI.findIndex(c=>c.id===id);if(k>=0)DEMO_CAMBI.splice(k,1)}drawAvvisi();
+  if(API_URL&&b.dataset.letto)try{const r=await apiPostRete({a:"cambioLetto",id});if(!r.ok)throw 0}catch(x){CONT.cambi=prima;drawAvvisi()}});
+function drawAvvisi(){if(RUO&&RUO.novizio)return drawNov();$("og-avv").innerHTML=MODO==="st"?avvisiMed():""}
+const contLab=drawContenuti;drawContenuti=function(){const r=contLab.apply(this,arguments);if(CONT){if(D&&CONT.lab)D.lab=CONT.lab;drawLab();drawAvvisi();preparaBrani()}return r};
+const oggiLab=drawOggi;drawOggi=async function(){const r=await oggiLab.apply(this,arguments);if(!(RUO&&RUO.novizio))drawAvvisi();return r};
+/* le app si accorgono dei cambi quando si riaprono, quando si torna sull'app e poco prima di una meditazione a cui ci sarò */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("gate").hidden)rinfresca()});
+setInterval(()=>{if(document.hidden||!CONT||!conChiave()||!$("gate").hidden)return;const o=oraVera(),vicina=CONT.contenuti.some(x=>{const d=x.tipo==="meditazione"&&mio(x)&&prossima(x);return d&&d.getTime()-o<20*60000});if(!vicina)return;if(API_URL&&Date.now()-contLetti>120000){contLetti=Date.now();caricaContenuti(true)}else drawAvvisi()},30000);
 }
 </script>
 <!-- ===== NATALE: neve e slitta nella testata, solo il 25 dicembre ===== -->

@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.15 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.16 (24/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -65,6 +65,8 @@
 //         3.15 niente più email di avviso: notifica sul telefono, e l'avviso resta nell'app finché serve. Per email restano solo il codice di accesso e
 //         l'iscrizione confermata (chi la riceve non è ancora nell'app). Il piatto da approvare va a chi ha la delega a organizzare, senza delegati allo sciamano.
 //         Piatti e cose da portare solo da chi ha confermato la presenza; ognuno toglie solo il proprio nome. L'email del proprietario non esce più con i dati.
+//         3.16 Lab: funzioni sperimentali accese per tutti da chi guida o organizza; la prima è un brano nelle meditazioni, che i telefoni scaricano prima
+//         e fanno partire insieme (file a parte «Il Tamtam – brani», nessun permesso in più). Meditazione cambiata o tolta: lo sa chi aveva detto «Ci sarò».
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -127,7 +129,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 23;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 24;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -457,6 +459,7 @@ function doGet(e) {
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (CHI.novizio && !NOVIZIO_LEGGE.includes(a)) return out({ ok: false, errore: SOLO_STUDENTI });
   if (a === 'foto') return out(fotoRitiro(e.parameter.id));                            // la foto di un ritiro, scelta da chi lo guida
+  if (a === 'brano') return out(pezzoBrano(e.parameter.id, e.parameter.b, e.parameter.n));   // un pezzo del brano di una meditazione
   if (a === 'cantiere') return out(cantiere(e.parameter.parola));
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
@@ -471,6 +474,7 @@ function doGet(e) {
   const i = JSON.parse(JSON.stringify(infoVeloce())), ru = ruoliDi(e.parameter.parola);
   if (CHI.novizio) return out(infoNovizio(i, e.parameter.parola));
   i.ruoli = ru;
+  i.lab = leggiLab();
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;              // vede l'Organizzazione
   if (puoDelegare(e.parameter.parola)) i.delega = true;                 // conferma le iscrizioni (Roberto, proprietario)
   if (soloSciamano(e.parameter.parola)) i.guida = true;                 // delega, immagine, nuovo ritiro, titolo, date e luogo
@@ -532,6 +536,9 @@ function doPost(e) {
     if (d.a === 'imposta') return out(impostaVoce(d));
     if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: solo lo sciamano
     if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
+    if (d.a === 'lab') return out(salvaLab(d));                           // funzioni sperimentali: accese o spente per tutti
+    if (d.a === 'brano') return out(caricaBrano(d));                      // Roberto: il brano di una meditazione, a pezzi
+    if (d.a === 'cambioLetto') return out(cambioLetto(d));                // ho letto che la meditazione è cambiata
     if (d.a === 'chiCe') return out(scegliChiCe(d));                      // Roberto: nomi, numero o niente
     if (d.a === 'rispondi') return out(rispondi(d));                      // "Ci sarò", "Ti ho sentito"
     if (d.a === 'togliContenuto') return out(togliContenuto(d));
@@ -1036,6 +1043,7 @@ function installaTimer() {
 function controlloGiornaliero() {
   try { pulisciDatiVecchi(); } catch (e) { }
   try { pulisciCopia(); } catch (e) { }
+  try { pulisciBrani(); } catch (e) { }
   const ss = SpreadsheetApp.getActive(), oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
   // archivi con dati sulla salute: via dopo 30 giorni
   const limite = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
@@ -1526,7 +1534,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['cantiereManda', 'cantiereVotazione', 'cantiereVota', 'cantiereDecidi', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'novizio', 'vorrei', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['brano', 'cambioLetto', 'cantiereManda', 'cantiereVotazione', 'cantiereVota', 'cantiereDecidi', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'novizio', 'vorrei', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -1637,7 +1645,7 @@ function cambiaPasswordSciamano(d) {
    Un solo foglio "Contenuti", una riga per cosa: messaggio di Roberto, meditazione a distanza,
    ricordo di un ritiro (frase della cartolina, riassunto, foto), brano delle musiche del ritiro, gruppo WhatsApp. */
 const F_CONT = 'Contenuti';
-const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il', 'Materiali', 'Aperta ai novizi'];
+const INTEST_CONT = ['ID', 'Tipo', 'ID ritiro', 'Titolo', 'Testo', 'Link', 'Quando', 'Ripeti', 'Durata (minuti)', 'Scritto il', 'Materiali', 'Aperta ai novizi', 'Versione', 'Brano'];
 const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo', 'tema', 'incontro', 'audio', 'video', 'scritto', 'ritiro'];   // ritiro = date di un ritiro messe da Roberto; tema = tema trattato in un ritiro; incontro = didattica su Meet; audio/video/scritto = contenuti (Ascolta)
 function foglioContenuti() {
   const ss = SpreadsheetApp.getActive();
@@ -1648,19 +1656,20 @@ function foglioContenuti() {
 }
 /** scrive = Roberto o chi organizza: vede anche testo e link dei contenuti programmati prima che escano. */
 function leggiContenuti(scrive) {
-  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {};
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {}, lab = leggiLab();
   const rs = ss.getSheetByName(F_RITIRI);
   if (rs) rs.getDataRange().getValues().slice(1).forEach(x => titoli[String(x[0])] = { titolo: String(x[1] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || '') });
   const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd HH:mm').replace(' ', 'T') : String(x == null ? '' : x);
   const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1]))).map(r => ({
     id: String(r[0]), tipo: String(r[1]), ritiro: String(r[2] || ''), titolo: String(r[3] || ''), testo: String(r[4] || ''), link: String(r[5] || ''),
-    quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]), materiali: String(r[10] || ''), novizi: String(r[1]) === 'meditazione' && /^s/i.test(String(r[11] || '')) })) : [];
+    quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]), materiali: String(r[10] || ''), novizi: String(r[1]) === 'meditazione' && /^s/i.test(String(r[11] || '')), versione: String(r[12] || ''), brano: String(r[1]) === 'meditazione' && lab.musica ? leggiBrano(r[13]) : null })) : [];
   // contenuti programmati (audio, video, scritti con giorno e ora): prima dell'uscita gli altri vedono solo titolo e data
   const adesso = Utilities.formatDate(new Date(), 'Europe/Rome', "yyyy-MM-dd'T'HH:mm");
   lista.forEach(x => { if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando > adesso) { x.programmato = true; if (!scrive) { x.link = ''; x.testo = ''; x.materiali = ''; } } });
   aggiungiRisposte(lista, adesso);
-  if (CHI && CHI.novizio) return contenutiNovizio(lista);
-  return { ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro(), chiCe: chiCe() };
+  const extra = { lab: lab, cambi: cambiDi(CHI && CHI.cod), adesso: Date.now() };   // adesso: l'ora del foglio, per far partire i brani insieme anche sui telefoni con l'orologio sbagliato
+  if (CHI && CHI.novizio) return Object.assign(contenutiNovizio(lista), extra);
+  return Object.assign({ ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro(), chiCe: chiCe() }, extra);
 }
 function salvaContenuto(d) {
   if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto può pubblicare qui.' };
@@ -1682,8 +1691,23 @@ function salvaContenuto(d) {
   if (!t(d.titolo, 200) && !t(d.testo, 5000)) return { ok: false, errore: 'Scrivi almeno il titolo o il testo.' };
   const sh = foglioContenuti(), v = sh.getDataRange().getValues();
   const id = t(d.id, 40) || ('C-' + Utilities.getUuid().slice(0, 8));
-  const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date(), materiali, tipo === 'meditazione' && d.novizi === true ? 'sì' : ''];
+  const riga = [id, tipo, t(d.ritiro, 40), t(d.titolo, 200), t(d.testo, 5000), link, t(d.quando, 16), t(d.ripeti, 20), Number(d.durata) || '', new Date(), materiali, tipo === 'meditazione' && d.novizi === true ? 'sì' : '', '', ''];
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id);
+  if (tipo === 'meditazione') {
+    // il brano: d.brano = ID appena caricato, '' = toglilo, assente = resta quello di prima
+    let br = i > 0 ? String(v[i][13] || '') : '';
+    if (d.brano !== undefined && leggiLab().musica) {
+      const nuovo = t(d.brano, 20);
+      if (!nuovo) br = '';
+      else if (!(leggiBrano(br) && leggiBrano(br).id === nuovo)) { const m = metaBrano(nuovo); if (!m || !m.pronto) return { ok: false, errore: 'Il brano non è arrivato tutto: caricalo di nuovo.' };
+        br = JSON.stringify({ id: m.id, n: m.n, t: m.t, b: m.b, p: m.p, s: m.s, h: m.h }); }
+    }
+    riga[13] = br;
+    // la versione cambia solo se cambia qualcosa che conta per chi medita
+    const firma = r => [r[3], r[4], r[5], isoCella(r[6]).slice(0, 16), r[7], Number(r[8]) || 20, r[13] || ''].join('|');
+    riga[12] = i > 0 && v[i][12] && firma(v[i]) === firma(riga) ? String(v[i][12]) : 'v' + Utilities.getUuid().slice(0, 8);
+    if (i > 0 && firma(v[i]) !== firma(riga)) avvisaCambio(v[i], riga, d.avvisa !== false);
+  }
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
   else {
     sh.appendRow(riga);
@@ -1695,8 +1719,155 @@ function salvaContenuto(d) {
 function togliContenuto(d) {
   if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto può togliere i contenuti.' };
   const sh = foglioContenuti(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
+  if (i > 0 && String(v[i][1]) === 'meditazione') avvisaCambio(v[i], null, d.avvisa !== false);
   if (i > 0) { sh.deleteRow(i + 1); togliRisposte(r => String(r[0]) === String(d.id)); }
   return leggiContenuti(true);
+}
+
+/* ======================= Meditazioni cambiate o tolte (dalla versione 3.16) =======================
+   I dati di una meditazione stanno solo qui: le app li rileggono. Chi aveva detto «Ci sarò» riceve un avviso sul telefono e, siccome può non
+   arrivare, trova in Oggi una riga che resta finché non la chiude. Una riga per persona e meditazione: vale l'ultimo cambio. */
+const F_CAMBI = 'Avvisi alle persone';
+const INTEST_CAMBI = ['ID', 'Codice persona', 'ID contenuto', 'Testo', 'Data', 'Scritto il', 'Da riconfermare'];
+/** prima e dopo sono righe di Contenuti; dopo = null se la meditazione è stata tolta. */
+function avvisaCambio(prima, dopo, manda) {
+  const id = String(prima[0]), ora = oraRoma(), q0 = isoCella(prima[6]).slice(0, 16), durata = Number(prima[8]) || 20;
+  if (!q0) return;
+  const chi = {};   // persona → la prossima volta per cui aveva risposto
+  righeDi(F_RISP).filter(r => String(r[0]) === id).forEach(r => { const g = isoCella(r[1]).slice(0, 16), c = String(r[2]); if (g && spostaOra(g, durata) >= ora && (!chi[c] || g < chi[c])) chi[c] = g; });
+  const inSospeso = {};   // chi non ha ancora riconfermato dopo un cambio di prima
+  righeDi(F_CAMBI).filter(r => String(r[2]) === id && r[6] && spostaOra(isoCella(r[4]).slice(0, 16), durata) >= ora).forEach(r => { const c = String(r[1]); if (!chi[c]) { chi[c] = isoCella(r[4]).slice(0, 16); inSospeso[c] = 1; } });
+  const vale = g => !!dopo && prossimoInizio(isoCella(dopo[6]).slice(0, 16), String(dopo[7] || ''), spostaOra(g, -1)) === g;
+  if (dopo) togliRisposte(r => String(r[0]) === id && isoCella(r[1]) && spostaOra(isoCella(r[1]).slice(0, 16), durata) >= ora && !vale(isoCella(r[1]).slice(0, 16)));   // la risposta valeva per un'altra ora
+  const nome = '«' + (String((dopo || prima)[3] || '').trim() || 'Meditazione') + '»', nuova = dopo ? prossimoInizio(isoCella(dopo[6]).slice(0, 16), String(dopo[7] || ''), ora) : '';
+  const cose = [], b0 = leggiBrano(prima[13]), b1 = dopo && leggiBrano(dopo[13]), musica = leggiLab().musica;
+  if (dopo) {
+    if ((Number(dopo[8]) || 20) !== durata) cose.push('ora dura ' + (Number(dopo[8]) || 20) + ' minuti');
+    if (musica && (b0 && b0.id) !== (b1 && b1.id)) cose.push(!b1 ? 'non c\'è più il brano' : b0 ? 'il brano è cambiato' : 'c\'è un brano da ascoltare insieme');
+    if (String(dopo[3]) !== String(prima[3])) cose.push('il titolo è cambiato');
+    if (String(dopo[4]) !== String(prima[4]) || String(dopo[5]) !== String(prima[5])) cose.push('la guida è cambiata');
+  }
+  const gruppi = {}, sh = foglioCon(F_CAMBI, INTEST_CAMBI);
+  Object.keys(chi).filter(c => c !== (CHI && CHI.cod)).forEach(c => {
+    const g = chi[c], spostata = !dopo || !vale(g) || !!inSospeso[c];
+    const testo = !dopo ? nome + ' di ' + quandoDetto(g) + ' non si fa più.' : spostata ? nome + (nuova ? ' è stata spostata: ora è ' + quandoDetto(nuova) : ' di ' + quandoDetto(g) + ' non si fa più') + (nuova && cose.length ? ', e ' + cose.join(', ') : '') + '.'
+      : cose.length ? nome + ' di ' + quandoDetto(g) + ': ' + cose.join(', ') + '.' : '';
+    if (!testo) return;
+    const v = sh.getDataRange().getValues(), k = v.findIndex((r, j) => j > 0 && String(r[1]) === c && String(r[2]) === id), dariconf = !!dopo && !!nuova && spostata;
+    const riga = ['A-' + Utilities.getUuid().slice(0, 8), c, id, testoFermo(testo), nuova || g, new Date(), dariconf ? 'sì' : ''];
+    if (k > 0) sh.getRange(k + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+    (gruppi[testo] = gruppi[testo] || { a: [], g: spostata }).a.push(c);
+  });
+  if (manda) Object.keys(gruppi).forEach(t => mettiInCoda({ cosa: '*', a: gruppi[t].a, t: !dopo ? 'Meditazione annullata' : gruppi[t].g ? 'Meditazione spostata' : 'Meditazione cambiata', b: t, u: 'oggi', ttl: 172800 }));
+}
+function cambiDi(cod) {
+  return cod ? righeDi(F_CAMBI).filter(r => String(r[1]) === cod).map(r => ({ id: String(r[0]), cont: String(r[2]), testo: testoCella(r[3]), riconferma: !!r[6] })) : [];
+}
+function togliCambi(scegli) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_CAMBI);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+}
+/** { id }: la persona ha letto l'avviso. Ognuno chiude solo i suoi. */
+function cambioLetto(d) {
+  const cod = CHI && CHI.cod;
+  if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  togliCambi(r => String(r[0]) === String(d.id || '') && String(r[1]) === cod);
+  return { ok: true, cambi: cambiDi(cod) };
+}
+
+/* ======================= Il Lab (dalla versione 3.16) =======================
+   Funzioni sperimentali. Tutti vedono quali ci sono e quali sono accese; le accende e le spegne chi guida o organizza, per tutti insieme.
+   Spenta la musica, una meditazione con un brano resta e si fa senza: il brano torna se si riaccende. */
+const VOCE_LAB = 'Lab', FUNZIONI_LAB = ['musica'];
+function leggiLab() {
+  const accese = String(voceRaduno(VOCE_LAB) || '').split(',').map(x => x.trim()), r = {};
+  FUNZIONI_LAB.forEach(f => r[f] = accese.indexOf(f) >= 0);
+  return r;
+}
+/** { funzione, attiva } */
+function salvaLab(d) {
+  if (!passwordOrgGiusta(d.parola)) return { ok: false, errore: 'Il Lab lo cambiano solo Roberto e chi organizza.' };
+  if (FUNZIONI_LAB.indexOf(d.funzione) < 0) return { ok: false, errore: 'Funzione sconosciuta.' };
+  const r = leggiLab(); r[d.funzione] = d.attiva === true;
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_LAB, FUNZIONI_LAB.filter(f => r[f]).join(', '));
+  svuotaCache();
+  return { ok: true, lab: leggiLab() };
+}
+
+/* ---------- i brani delle meditazioni ----------
+   Non è una trasmissione dal vivo: ogni telefono scarica il brano prima e lo fa partire all'ora fissata.
+   I brani stanno in un file a parte nel Drive di chi gestisce il foglio, «Il Tamtam – brani»: una scheda per brano, divisa in pezzi.
+   Un foglio e non un mp3 perché così basta il permesso sui fogli, che c'è già; l'accesso a tutto Drive non serve.
+   Prima riga = i dati del brano; poi righe di 40.000 caratteri (il massimo di una cella è 50.000), 50 per ogni pezzo da 1.500.000 byte.
+   Ogni cella comincia con "f:", così il foglio non la scambia mai per una formula. */
+const PEZZO_BRANO = 1500000, CELLA_BRANO = 40000, RIGHE_PEZZO = 50, MAX_BRANO = 30000000;
+const TIPI_BRANO = ['audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/mp4'];
+function leggiBrano(x) {
+  try { const b = JSON.parse(String(x || '')); return b && /^B-[0-9a-f]{8}$/.test(b.id) ? b : null; } catch (e) { return null; }
+}
+function libroBrani(crea) {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('BRANI_ID');
+  if (id) try { return SpreadsheetApp.openById(id); } catch (e) { }   // tolto a mano: se ne fa uno nuovo
+  if (!crea) return null;
+  const l = SpreadsheetApp.create('Il Tamtam – brani (lo usa l\'app, non modificarlo)');
+  p.setProperty('BRANI_ID', l.getId());
+  return l;
+}
+const schedaBrano = id => { const l = /^B-[0-9a-f]{8}$/.test(String(id || '')) && libroBrani(false); return l ? l.getSheets().find(s => s.getName() === id) || null : null; };
+function metaBrano(id) { const sh = schedaBrano(id); try { return sh ? JSON.parse(String(sh.getRange(1, 1).getValue()).slice(2)) : null; } catch (e) { return null; } }
+/** Roberto carica un brano a pezzi: { passo: 'inizio', nome, tipo, byte, secondi, impronta } → { id, pezzi }, poi { passo: 'pezzo', id, n, dati }, poi { passo: 'fine', id }. */
+function caricaBrano(d) {
+  if (!puoScrivere(d.parola)) return { ok: false, errore: 'I brani li carica Roberto.' };
+  if (!leggiLab().musica) return { ok: false, errore: 'La musica nelle meditazioni è spenta: si accende dal Lab.' };
+  if (d.passo === 'inizio') {
+    const b = Number(d.byte) || 0;
+    if (TIPI_BRANO.indexOf(d.tipo) < 0) return { ok: false, errore: 'Serve un file mp3, ogg, aac o m4a.' };
+    if (b < 1000 || b > MAX_BRANO) return { ok: false, errore: b > MAX_BRANO ? 'Il brano è troppo pesante: al massimo 30 MB.' : 'Il file è vuoto.' };
+    if (!/^[0-9a-f]{64}$/.test(String(d.impronta || ''))) return { ok: false, errore: 'Il file non si legge bene: riprova.' };
+    pulisciBrani();
+    const m = { id: 'B-' + Utilities.getUuid().slice(0, 8), n: String(d.nome || 'Brano').replace(/[\r\n]+/g, ' ').trim().slice(0, 120), t: d.tipo, b: b, p: Math.ceil(b / PEZZO_BRANO), s: Math.max(0, Math.round(Number(d.secondi) || 0)), h: d.impronta, dal: Date.now(), pronto: false };
+    const sh = libroBrani(true).insertSheet(m.id), servono = 1 + m.p * RIGHE_PEZZO, ci = sh.getMaxRows();
+    if (ci < servono) sh.insertRowsAfter(ci, servono - ci);
+    sh.getRange(1, 1).setValue('f:' + JSON.stringify(m));
+    return { ok: true, id: m.id, pezzi: m.p };
+  }
+  const m = metaBrano(d.id), sh = schedaBrano(d.id);
+  if (!m) return { ok: false, errore: 'Il caricamento è scaduto: ricomincia.' };
+  if (m.pronto) return { ok: false, errore: 'Questo brano è già completo.' };
+  if (d.passo === 'pezzo') {
+    const n = Number(d.n), dati = String(d.dati || ''), byte = n === m.p - 1 ? m.b - n * PEZZO_BRANO : PEZZO_BRANO, celle = [];
+    if (!(n >= 0 && n < m.p) || n % 1 || !/^[A-Za-z0-9+\/]+={0,2}$/.test(dati) || dati.length !== Math.ceil(byte / 3) * 4) return { ok: false, errore: 'Un pezzo del brano è arrivato rovinato: riprova.' };
+    for (let k = 0; k < dati.length; k += CELLA_BRANO) celle.push(['f:' + dati.slice(k, k + CELLA_BRANO)]);
+    sh.getRange(2 + n * RIGHE_PEZZO, 1, celle.length, 1).setValues(celle);
+    return { ok: true };
+  }
+  if (d.passo === 'fine') {
+    for (let n = 0; n < m.p; n++) if (!String(sh.getRange(2 + n * RIGHE_PEZZO, 1).getValue())) return { ok: false, manca: n, errore: 'Manca un pezzo del brano: riprova.' };
+    m.pronto = true; sh.getRange(1, 1).setValue('f:' + JSON.stringify(m));
+    return { ok: true, id: m.id };
+  }
+  return { ok: false, errore: 'Richiesta sconosciuta' };
+}
+/** Un pezzo del brano di una meditazione. Lo riceve solo chi quella meditazione la vede. */
+function pezzoBrano(id, brano, n) {
+  const r = righeDi(F_CONT).find(x => String(x[0]) === String(id || '') && String(x[1]) === 'meditazione'), b = r && leggiBrano(r[13]);
+  if (!leggiLab().musica || !b || b.id !== String(brano || '') || CHI.novizio && !/^s/i.test(String(r[11] || ''))) return { ok: false, errore: 'Questo brano non c\'è più.' };
+  const sh = schedaBrano(b.id); n = Number(n);
+  if (!sh || !(n >= 0 && n < b.p) || n % 1) return { ok: false, errore: 'Questo brano non c\'è più.' };
+  const byte = n === b.p - 1 ? b.b - n * PEZZO_BRANO : PEZZO_BRANO;
+  return { ok: true, dati: sh.getRange(2 + n * RIGHE_PEZZO, 1, Math.ceil(Math.ceil(byte / 3) * 4 / CELLA_BRANO), 1).getValues().map(x => String(x[0]).slice(2)).join('') };
+}
+/** Via i brani che non servono più: caricamenti lasciati a metà, meditazioni tolte, meditazioni finite da due giorni. */
+function pulisciBrani() {
+  const l = libroBrani(false);
+  if (!l) return;
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_CONT), v = sh ? sh.getDataRange().getValues() : [], usati = {}, prima = oraRoma(-2880);
+  v.forEach((r, k) => { const b = k > 0 && leggiBrano(r[13]); if (!b) return;
+    if (!String(r[7] || '') && isoCella(r[6]).slice(0, 16) < prima) sh.getRange(k + 1, 14).setValue(''); else usati[b.id] = 1; });
+  l.getSheets().forEach(s => { const id = s.getName(); if (!/^B-/.test(id) || usati[id]) return;
+    const m = metaBrano(id); if (!m || Date.now() - m.dal > 864e5) l.deleteSheet(s); });
 }
 
 /* ======================= L'immagine di un ritiro (dalla versione 3.9) =======================
@@ -1918,6 +2089,7 @@ function rispondi(d) {
   const sh = foglioRisposte(), i = sh.getDataRange().getValues().findIndex((x, k) => k > 0 && String(x[0]) === id && isoCella(x[1]) === data && String(x[2]) === cod);
   if (d.si === true && i < 0) sh.appendRow([id, data, cod, new Date(), data && d.nomi === true && chiCe() === 'nomi' ? 'sì' : 'no']);
   if (d.si !== true && i > 0) sh.deleteRow(i + 1);
+  if (data && d.si === true) togliCambi(r => String(r[1]) === cod && String(r[2]) === id);   // ha riconfermato
   return leggiContenuti(puoScrivere(d.parola));
 }
 /** A ogni messaggio e meditazione: risp = quante risposte per data, mie = le date a cui ha risposto chi chiede,
@@ -2175,8 +2347,8 @@ function approvaIscrizione(d) {
 /* ---------- novizi (dalla versione 3.14) ----------
    Un primo passo per chi vuole provare. Serve comunque il sì di Roberto. Sciamano >> organizzatore >> studente >> novizio.
    Che cosa può leggere e scrivere un novizio è scritto qui: tutto il resto è chiuso, anche quello che si aggiungerà. */
-const NOVIZIO_LEGGE = ['info', 'foto', 'cantiere', 'cammino', 'contenuti'];
-const NOVIZIO_SCRIVE = ['mandaAvvisi', 'telefono', 'togliTelefono', 'provaNotifica', 'cantiereManda', 'rispondi', 'profilo', 'cambiaPassword', 'cancellaSalute', 'cancellaAccount', 'vorrei'];
+const NOVIZIO_LEGGE = ['info', 'foto', 'brano', 'cantiere', 'cammino', 'contenuti'];
+const NOVIZIO_SCRIVE = ['mandaAvvisi', 'telefono', 'togliTelefono', 'provaNotifica', 'cantiereManda', 'rispondi', 'profilo', 'cambiaPassword', 'cancellaSalute', 'cancellaAccount', 'vorrei', 'cambioLetto'];
 const SOLO_STUDENTI = 'Questa parte si apre quando Roberto ti fa passare a studente.';
 const eNovizio = r => /(^|,)\s*novizio\s*(,|$)/.test(String(r[4] || '')) && !/sciamano|organizzatore/.test(String(r[4] || '')) && normContatto(r[0]) !== emailOrganizzatore();
 function codiciNovizi() { return righeDi(F_ACCOUNT).filter(r => !inAttesa(r) && eNovizio(r)).map(r => String(r[1])); }
@@ -2194,7 +2366,7 @@ function infoNovizio(i, chiave) {
     raduno: { tutto: {}, titolo: R.titolo, argomento: R.argomento, quando: R.quando, dal: R.dal, al: R.al, posto: R.posto, ritrovo: '', mappa: '', indirizzo: '', accessibilita: '', note: '', cosaPortare: '',
       dispensaAggiornata: '', pasti: [], quota: '', whatsapp: false, nascoste: [], spente: [] },
     iscritti: 0, totali: {}, conti: {}, menu: [], portare: [], dispensa: [], ingredienti: {}, passaggi: [], immagini: im,
-    cantiere: cantiereInBreve(chiave), push: { pub: pp, pronte: !!pp } };
+    cantiere: cantiereInBreve(chiave), lab: leggiLab(), push: { pub: pp, pronte: !!pp } };
 }
 /** Le meditazioni aperte anche a loro, le date dei ritiri e, della didattica, solo i titoli. Nessun nome di chi c'è. */
 function contenutiNovizio(lista) {
@@ -2368,6 +2540,7 @@ function pulisciDatiVecchi() {
   // risposte alle meditazioni passate da più di 30 giorni
   const lim30 = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
   togliRisposte(r => r[1] !== '' && isoCella(r[1]).slice(0, 10) < lim30);
+  togliCambi(r => !(new Date(r[5]) > new Date(Date.now() - 30 * 864e5)));   // avvisi mai chiusi
   // richieste di iscrizione rimaste senza risposta
   const sa0 = ss.getSheetByName(F_ACCOUNT);
   if (sa0) { const v = sa0.getDataRange().getValues(), lim = new Date(Date.now() - GIORNI_ATTESA * 864e5);
@@ -2420,7 +2593,7 @@ function eliminaAccount(cod) {
     if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
       if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }
   }
-  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_PERSONE, 0, cod);
+  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_PERSONE, 0, cod);
   MEMO_RUOLI = {};
   svuotaCache();
 }
