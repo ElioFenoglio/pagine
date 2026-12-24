@@ -414,7 +414,7 @@ main.wrap{padding-top:16px}
 .sotto{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .sotto[hidden]{display:none}
 .sotto button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:#8a948f;padding:4px 0;cursor:pointer;max-width:110px}
-body[data-area] .a-chi-partecipa,body:not([data-area]) .a-chi-organizza,body:not([data-area]) #c-piatti{display:none}#c-piatti .k{display:none}#chi .chips+.count{margin-top:10px}
+body[data-area] .a-chi-partecipa,body:not([data-area]) .a-chi-organizza,body:not([data-area]) #c-piatti{display:none}#c-piatti .k{display:none}.mrow{scroll-margin-bottom:130px}#chi .chips+.count{margin-top:10px}
 .sotto button[hidden]{display:none}.sotto button{position:relative}.sotto .quanti{position:absolute;top:-1px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b3401e;color:#fff;font:800 11.5px/18px inherit;font-family:inherit;font-style:normal;text-align:center}.og-n{font-weight:800;color:#863d1f;margin:4px 0 0}
 .sotto button[aria-current=true]{color:var(--board)}.sotto button.adm{color:#b3261e}
 .sotto svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -1647,7 +1647,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <h2 style="margin-top:22px">Da portare</h2>
     <div class="mg" id="p-rows"></div>
     <div class="tools"><button class="btn ghost small" type="button" id="p-add">+ Aggiungi una voce</button></div>
-    <div class="tools" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" type="button" id="m-save">Salva</button><button class="btn ghost" type="button" id="m-cancel2">Annulla</button></div>
+    <div class="tools" style="position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:10px 0"><button class="btn" type="button" id="m-save">Salva</button><button class="btn ghost" type="button" id="m-cancel2">Annulla</button></div>
     <div class="msg" id="m-msg" role="status"></div>
   </div>
 </section>
@@ -2523,8 +2523,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.16.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=50;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.16.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=51;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
