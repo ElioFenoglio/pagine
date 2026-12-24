@@ -374,7 +374,7 @@ input[type=url],input[type=number],input[type=datetime-local],select{width:100%;
 .contr{background:var(--card);border:1.5px solid var(--board);border-radius:14px;padding:16px;margin:22px 0}.contr h3{margin:0 0 6px}.contr .btn{text-decoration:none;display:inline-flex;align-items:center}
 .diario{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}.diario .d{color:var(--mute);font-size:13px}.diario p{margin:2px 0 0;white-space:pre-line}
 .diario button{float:right;border:0;background:none;color:var(--mute);cursor:pointer}
-.ct-riga{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ct-riga:last-child{border-bottom:0}.ct-riga b{flex:1}.ct-riga .st{font-size:13px;color:var(--mute)}
+.ct-riga{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.ct-riga:last-child{border-bottom:0}.ct-riga .chi{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.ct-riga .chi b,.ct-riga .chi .st{display:block}.ct-riga .az{display:flex;flex-wrap:wrap;gap:8px}.ct-riga .az .btn{white-space:nowrap}.ct-riga .st{font-size:13px;color:var(--mute)}
 .ct-riga .ok{color:var(--ok);font-weight:800}
 #medita{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--board);color:var(--chalk)}
 #medita .in{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;text-align:center;gap:18px}
@@ -2420,8 +2420,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.12.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=41;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.12.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=42;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -4106,7 +4106,7 @@ async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
   const ric=isc.filter(x=>(per[x.codice]||{}).stato==="ricevuto").length;$("ct-a-conti").textContent=isc.length?`(${ric} ricevuti su ${isc.length})`:"";
   L.innerHTML=isc.length?isc.map(x=>{const p=per[x.codice]||{},ok=p.stato==="ricevuto";
     const acc=p.come==="acconto online"&&!ok&&p.stato!=="acconto ricevuto, resto al ritiro";
-    return `<div class="ct-riga"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span>${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div>`}).join("")
+    return `<div class="ct-riga"><div class="chi"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span></div><div class="az">${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div></div>`}).join("")
     :`<p class="hint">Ancora nessuno ha confermato la presenza.</p>`}
 $("ct-a-lista").addEventListener("click",async e=>{const b=e.target.closest("[data-ric]");if(!b)return;
   if(!API_URL){b.closest(".ct-riga").querySelector(".st").textContent=b.dataset.acc?"acconto ricevuto, resto al ritiro":b.dataset.v?"ricevuto ✓":"da ricevere al ritiro";if(b.dataset.acc)b.remove();return}

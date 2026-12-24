@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.12.1] - 2026-12-24
+### Fix
+- GESTIONE: Nei contributi il nome non si sovrappone più allo stato del versamento sugli schermi stretti
+
 ## [1.12.0] - 2026-12-24
 ### Novità
 - UI: «Informazioni e aiuto» ha una pagina sua, con le versioni e le novità
