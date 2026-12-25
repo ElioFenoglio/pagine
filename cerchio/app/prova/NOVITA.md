@@ -5,6 +5,11 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.18.0] - 2026-12-25
+### Novità
+- APP: Se cambiano le date, il posto o il ritrovo del ritiro, chi ha confermato la presenza riceve un avviso e lo trova in Oggi finché non lo chiude
+- GESTIONE: Quando salvi il cambio, l'app dice a quante persone parte l'avviso e chi va avvisato a voce perché non ha un account
+
 ## [1.17.0] - 2026-12-25
 ### Novità
 - GESTIONE: La prima voce della barra si chiama Dashboard e raccoglie tutto quello che aspetta te: chi vuole entrare, piatti da approvare, contributi da controllare, messaggi del cantiere

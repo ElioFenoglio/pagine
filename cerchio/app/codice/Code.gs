@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.17 (25/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.18 (25/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -69,6 +69,7 @@
 //         e fanno partire insieme (file a parte «Il Tamtam – brani», nessun permesso in più). Meditazione cambiata o tolta: lo sa chi aveva detto «Ci sarò».
 //         3.17 a chi organizza arrivano tre avvisi nuovi: presenza confermata, contributo versato online, richiesta di entrare (che conferma Roberto).
 //         Gli stessi eventi contano nei numeri sulla barra e nella Dashboard.
+//         3.18 se cambiano date, posto o ritrovo del ritiro in corso lo sa chi ha confermato la presenza.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -131,7 +132,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 25;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 26;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -758,8 +759,10 @@ function impostaVoce(d) {
   const chiave = String(d.chiave || '').trim();
   if (!chiave || RADUNO_SEGRETE.test(chiave) || RADUNO_FISSE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
   if (!vocePermessa(chiave, d.codice)) return { ok: false, errore: 'Questa voce la cambia solo ' + (VOCI_PROPRIETARIO.test(chiave) ? 'il proprietario del foglio.' : VOCI_SCIAMANO.test(chiave) ? 'lo sciamano.' : 'Roberto.') };
+  const prima = dateERitrovo();
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
-  return { ok: true, info: info() };
+  const avviso = avvisaRitiroCambiato(prima);
+  return { ok: true, info: info(), avviso: avviso };
 }
 
 function laMia(codice) {
@@ -962,7 +965,7 @@ function salvaRaduno(d) {
   for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
   if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
   if (x.dal && x.al && x.al < x.dal) return { ok: false, errore: 'La data di fine viene prima di quella di inizio.' };
-  const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO);
+  const rad = SpreadsheetApp.getActive().getSheetByName(F_RADUNO), prima = dateERitrovo();
   CAMPI_RADUNO.forEach(([k, riga]) => {
     if (!vocePermessa(riga, d.codice)) return;   // per esempio l'email del proprietario
     let val = (k === 'aperte' || k === 'whatsapp') ? (/^no/i.test(String(x[k] || '')) ? 'no' : 'sì')
@@ -980,7 +983,8 @@ function salvaRaduno(d) {
   if (x.tutto) Object.keys(x.tutto).forEach(k => { k = String(k).trim();
     if (k && !RADUNO_SEGRETE.test(k) && !RADUNO_FISSE.test(k) && note.indexOf(k) < 0 && vocePermessa(k, d.codice)) scriviVoce(rad, k, String(x.tutto[k] == null ? '' : x.tutto[k]).slice(0, 2000)); });
   idRitiro(); aggiornaRitiro();
-  return { ok: true, v: VERSIONE, dati: datiRaduno(d.codice).dati, info: info() };
+  const avviso = avvisaRitiroCambiato(prima);
+  return { ok: true, v: VERSIONE, dati: datiRaduno(d.codice).dati, info: info(), avviso: avviso };
 }
 
 /** Schede che l'amministratore può spegnere per i partecipanti (lui le vede sempre). Nel foglio: "Passaggi, Dispensa". */
@@ -1766,8 +1770,38 @@ function avvisaCambio(prima, dopo, manda) {
   });
   if (manda) Object.keys(gruppi).forEach(t => mettiInCoda({ cosa: '*', a: gruppi[t].a, t: !dopo ? 'Meditazione annullata' : gruppi[t].g ? 'Meditazione spostata' : 'Meditazione cambiata', b: t, u: 'oggi', ttl: 172800 }));
 }
+/* Il ritiro in corso cambia date, posto o ritrovo (dalla versione 3.18): lo sa chi ha confermato la presenza, con un avviso sul telefono e una riga
+   in Oggi che resta finché non la chiude. Una riga sola per persona: se cambia ancora prima che la legga, dice tutto quello che è cambiato.
+   Nella colonna "ID contenuto": ritiro|ID del ritiro|cose cambiate. */
+function dateERitrovo() {
+  const t = k => String(voceRaduno(k) || '').trim();
+  return { date: quandoEDove({ 'Dal': voceRaduno('Dal'), 'Al': voceRaduno('Al') }), posto: t('Posto'), ritrovo: t('Ritrovo') };
+}
+/** prima = dateERitrovo() letto prima di salvare. Dice quante persone sono avvisate e chi, senza account, va avvisato a voce; null se non è cambiato niente. */
+function avvisaRitiroCambiato(prima) {
+  const ora = dateERitrovo(), cose = ['date', 'posto', 'ritrovo'].filter(k => ora[k] && ora[k] !== prima[k]), al = dataIso(voceRaduno('Al')) || dataIso(voceRaduno('Dal'));
+  if (!cose.length || (al && al < oggiIso())) return null;
+  const io = CHI && CHI.cod, id = 'ritiro|' + idRitiro() + '|', conAccount = righeDi(F_ACCOUNT).filter(r => !inAttesa(r)).map(r => String(r[1]));
+  const iscr = righeDi(F_ISCR).filter(r => r[1] && !(io && String(r[11]) === io)), a = [];
+  iscr.forEach(r => { const c = String(r[11] || ''); if (c && conAccount.indexOf(c) >= 0 && a.indexOf(c) < 0) a.push(c); });
+  const nome = '«' + (String(voceRaduno('Titolo') || '').trim() || 'Il ritiro') + '»', FRASE = { date: 'nuove date, ', posto: 'il posto è ', ritrovo: 'il ritrovo è ' };
+  const testo = L => nome + ': ' + L.map(k => FRASE[k] + ora[k].replace(/[.\s]+$/, '')).join('; ') + '.';
+  if (a.length) {
+    const sh = foglioCon(F_CAMBI, INTEST_CAMBI), v = sh.getDataRange().getValues(), nuove = [];
+    a.forEach(c => {
+      const k = v.findIndex((r, j) => j > 0 && String(r[1]) === c && String(r[2]).indexOf(id) === 0), gia = k > 0 ? String(v[k][2]).split('|')[2].split(',') : [];
+      const tutte = ['date', 'posto', 'ritrovo'].filter(x => ora[x] && (cose.indexOf(x) >= 0 || gia.indexOf(x) >= 0));
+      const riga = ['A-' + Utilities.getUuid().slice(0, 8), c, id + tutte.join(','), testoFermo(testo(tutte)), al, new Date(), ''];
+      if (k > 0) sh.getRange(k + 1, 1, 1, riga.length).setValues([riga]); else nuove.push(riga);
+    });
+    if (nuove.length) sh.getRange(sh.getLastRow() + 1, 1, nuove.length, INTEST_CAMBI.length).setValues(nuove);
+    mettiInCoda({ cosa: '*', a: a, t: cose[0] === 'date' ? 'Cambiano le date del ritiro' : cose[0] === 'posto' ? 'Cambia il posto del ritiro' : 'Cambia il ritrovo del ritiro', b: testo(cose), u: 'oggi', ttl: 259200 });
+  }
+  return { avvisati: a.length, senza: iscr.filter(r => a.indexOf(String(r[11] || '')) < 0).map(r => String(r[2])).slice(0, 30) };
+}
 function cambiDi(cod) {
-  return cod ? righeDi(F_CAMBI).filter(r => String(r[1]) === cod).map(r => ({ id: String(r[0]), cont: String(r[2]), testo: testoCella(r[3]), riconferma: !!r[6] })) : [];
+  const rit = cod ? 'ritiro|' + idRitiro() + '|' : '';   // di un ritiro finito non serve più
+  return cod ? righeDi(F_CAMBI).filter(r => String(r[1]) === cod && (!/^ritiro\|/.test(String(r[2])) || String(r[2]).indexOf(rit) === 0)).map(r => ({ ritiro: /^ritiro\|/.test(String(r[2])), id: String(r[0]), cont: String(r[2]), testo: testoCella(r[3]), riconferma: !!r[6] })) : [];
 }
 function togliCambi(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_CAMBI);

@@ -2311,7 +2311,7 @@ const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"
 const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
 const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
   return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
-const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&["sali","togliPassaggio","proponi","iscrivi"].includes(d.a))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&(["sali","togliPassaggio","proponi","iscrivi"].includes(d.a)||r.avviso&&r.avviso.avvisati))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
 const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
 let precInCorso=null;
 function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
@@ -2525,8 +2525,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.17.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=53;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.18.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=54;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3274,7 +3274,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   if(dati.dal&&dati.al&&dati.al<dati.dal){m.textContent="La data di fine viene prima di quella di inizio.";m.className="msg ko";return}
   $("ra-save").disabled=true;
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,argomento:dati.argomento,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true}}
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));const p0={...D.raduno};raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,argomento:dati.argomento,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true};demoRitiroCambio(p0,D.raduno)}
     else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cerchio-codice-org"),dati});
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del ritiro continua a entrare con la nuova
@@ -3282,6 +3282,7 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(r.info)D=r.info;drawCambusa();drawRaduno();
     m.textContent=API_URL?"Salvato nel foglio ✓":"Salvato ✓ (pagina di prova: il foglio non cambia)";m.className="msg ok";
+    const av=r.avviso;if(av){if(av.avvisati)m.textContent+=av.avvisati===1?" L'avviso del cambio parte per una persona che ha confermato.":` L'avviso del cambio parte per ${av.avvisati} persone che hanno confermato.`;if(av.senza.length)m.textContent+=` Non ${av.senza.length===1?"ha":"hanno"} un account, avvisa tu: ${av.senza.join(", ")}.`;m.scrollIntoView({block:"center"})}
   }catch(err){m.textContent=err.message||"Connessione non riuscita. Riprova.";m.className="msg ko"}
   $("ra-save").disabled=false});
 /* ---- nuovo ritiro e archivio (Il cerchio dei ritiri) ---- */
@@ -3954,6 +3955,8 @@ const labDemo=()=>({musica:mem.get("cerchio-lab-demo")==="musica"}),DEMO_CAMBI=[
 function demoCambio(a,b){if(a.tipo!=="meditazione"||!(a.mie||[]).length)return;const g=quandoMedita(prossima(a)),n=`«${a.titolo||"Meditazione"}»`,sp=b&&b.quando!==a.quando,k=DEMO_CAMBI.findIndex(c=>c.cont===a.id);
   const t=!b?`${n} di ${g} non si fa più.`:sp?`${n} è stata spostata: ora è ${quandoMedita(prossima(b))}.`:(b.brano&&b.brano.id)!==(a.brano&&a.brano.id)?`${n} di ${g}: ${b.brano?a.brano?"il brano è cambiato":"c'è un brano da ascoltare insieme":"non c'è più il brano"}.`:b.durata!==a.durata?`${n} di ${g}: ora dura ${b.durata} minuti.`:"";
   if(!t)return;if(k>=0)DEMO_CAMBI.splice(k,1);DEMO_CAMBI.push({id:"A-"+Date.now(),cont:a.id,testo:t,riconferma:!!sp});if(sp)a.mie=[]}
+function demoRitiroCambio(a,b){const F={quando:"nuove date, ",posto:"il posto è ",ritrovo:"il ritrovo è "},q=x=>({quando:quandoEDove(x.dal,x.al,""),posto:x.posto||"",ritrovo:x.ritrovo||""}),A=q(a),B=q(b),k=DEMO_CAMBI.findIndex(c=>c.ritiro),L=Object.keys(F).filter(z=>B[z]&&(B[z]!==A[z]||k>=0&&DEMO_CAMBI[k].cose.includes(z)));
+  if(!Object.keys(F).some(z=>B[z]&&B[z]!==A[z]))return;if(k>=0)DEMO_CAMBI.splice(k,1);DEMO_CAMBI.push({id:"A-"+Date.now(),ritiro:true,cose:L,cont:"ritiro",testo:`«${b.titolo}»: ${L.map(z=>F[z]+B[z].replace(/[.\s]+$/,"")).join("; ")}.`});if(CONT)CONT.cambi=DEMO_CAMBI.slice()}
 function demoNascondi(c){const lb=labDemo();c={...c,lab:lb,cambi:DEMO_CAMBI.slice(),contenuti:c.contenuti.map(x=>({...x,brano:lb.musica?x.brano||null:null}))};if(codScrive())return c;
   if(demoRuoli().includes("novizio"))return {...c,ritiri:{},contenuti:c.contenuti.map(x=>x.tipo==="meditazione"&&x.novizi?{...x,chi:undefined}:x.tipo==="ritiro"?x:["incontro","audio","video","scritto"].includes(x.tipo)?{id:x.id,tipo:x.tipo,titolo:x.titolo,scritto:x.scritto,chiuso:true}:null).filter(Boolean)};const ora=isoLoc(new Date()).slice(0,16);
   return {...c,contenuti:c.contenuti.map(x=>["audio","video","scritto"].includes(x.tipo)&&x.quando&&x.quando>ora?{...x,link:"",testo:"",programmato:true}:x)}}
@@ -5315,10 +5318,10 @@ const mdPubblica=$("md-ok").onclick;$("md-ok").onclick=async()=>{try{await mdPub
 
 /* ---------- in Oggi: una meditazione cambiata o tolta, e quella che sta per cominciare ---------- */
 function avvisiMed(){if(!CONT)return "";const o=oraVera();
-  const C=(CONT.cambi||[]).map(c=>{const x=c.riconferma&&CONT.contenuti.find(y=>y.id===c.cont),d=x&&prossima(x);return `<div class="ocard att cambio" data-cambio="${esc(c.id)}"><div class="k">Una meditazione è cambiata</div><p>${esc(c.testo)}</p><div class="tools" style="margin:10px 0 0">${d&&!mio(x)?`<button type="button" class="btn small" data-risp="${esc(x.id)}" data-g="${esc(gDi(x))}" data-lscambio="${esc(c.id)}">Ci sarò lo stesso</button><button type="button" class="btn ghost small" data-letto="${esc(c.id)}">Questa volta no</button>`:`<button type="button" class="btn small" data-letto="${esc(c.id)}">Ho capito</button>`}</div></div>`});
+  const C=(CONT.cambi||[]).filter(c=>!c.ritiro||API_URL||iscritto()).map(c=>{if(c.ritiro)return `<div class="ocard att cambio" data-cambio="${esc(c.id)}"><div class="k">Il ritiro è cambiato</div><p>${esc(c.testo)}</p><p class="hint" style="margin:6px 0 0">Se non puoi più esserci, cambia la tua presenza nella pagina del ritiro.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-letto="${esc(c.id)}">Ho capito</button><button type="button" class="btn ghost small" data-rit="">Guarda il ritiro</button></div></div>`;const x=c.riconferma&&CONT.contenuti.find(y=>y.id===c.cont),d=x&&prossima(x);return `<div class="ocard att cambio" data-cambio="${esc(c.id)}"><div class="k">Una meditazione è cambiata</div><p>${esc(c.testo)}</p><div class="tools" style="margin:10px 0 0">${d&&!mio(x)?`<button type="button" class="btn small" data-risp="${esc(x.id)}" data-g="${esc(gDi(x))}" data-lscambio="${esc(c.id)}">Ci sarò lo stesso</button><button type="button" class="btn ghost small" data-letto="${esc(c.id)}">Questa volta no</button>`:`<button type="button" class="btn small" data-letto="${esc(c.id)}">Ho capito</button>`}</div></div>`});
   const E=CONT.contenuti.filter(x=>x.tipo==="meditazione"&&x.brano&&mio(x)).map(x=>({x,d:prossima(x)})).filter(({x,d})=>d&&o>=d.getTime()-15*60000&&o<d.getTime()+(x.durata||20)*60000).map(({x,d})=>`<div class="ocard att"><div class="k">${o<d.getTime()?"Sta per cominciare":"È cominciata"}</div><h3>${esc(x.titolo||"Meditazione")}</h3><p>Alle ${oraDi(d)}, con un brano da ascoltare insieme. ${o<d.getTime()?"Entra adesso e tieni l'app aperta: parte da sola.":"Entri al punto in cui sono gli altri."}</p>${rigaBrano(x)}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn" data-entra="${esc(x.id)}">Entra</button></div></div>`);
   return E.concat(C).join("")}
-document.addEventListener("click",async e=>{const n=e.target.closest("[data-entra]");if(n){const x=CONT.contenuti.find(y=>y.id===n.dataset.entra);if(x)apriMedita(x);return}
+document.addEventListener("click",async e=>{if(e.target.closest("[data-rit]")){$("tab-i").click();paneRitiri("corso");return}const n=e.target.closest("[data-entra]");if(n){const x=CONT.contenuti.find(y=>y.id===n.dataset.entra);if(x)apriMedita(x);return}
   const b=e.target.closest("[data-letto],[data-lscambio]");if(!b||!CONT)return;const id=b.dataset.letto||b.dataset.lscambio,prima=CONT.cambi;CONT.cambi=(prima||[]).filter(c=>c.id!==id);
   if(!API_URL){const k=DEMO_CAMBI.findIndex(c=>c.id===id);if(k>=0)DEMO_CAMBI.splice(k,1)}drawAvvisi();
   if(API_URL&&b.dataset.letto)try{const r=await apiPostRete({a:"cambioLetto",id});if(!r.ok)throw 0}catch(x){CONT.cambi=prima;drawAvvisi()}});
