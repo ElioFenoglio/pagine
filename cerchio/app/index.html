@@ -213,8 +213,7 @@ body.fermo [id^="v-"]{display:none!important}
 .linkb{border:0;background:none;color:var(--board);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .prop{font-size:14px;color:var(--mute);line-height:1.5}
 .prop b{color:var(--ink)}.prop .ko{color:var(--warn);font-weight:700}
-.appr{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ok);background:transparent;color:var(--ok);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.appr[aria-pressed=true]{background:var(--ok);color:#fff}
+.mrow .appr{grid-column:1/4;width:100%;min-height:50px;font-size:17px;background:#2f6b45;color:#fff;margin:4px 0 6px}.m-salva{position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:10px 0}.appr-ok{grid-column:1/4;margin:4px 0 6px;font-weight:800;color:var(--ok)}@media(max-width:600px){.mrow .appr,.appr-ok{grid-column:1/-1}}
 .inew{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 8px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
 .inew select,#pf select{font:inherit;font-size:15px;padding:7px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:40px}
 #pf select{width:100%;font-size:16px;min-height:46px}
@@ -525,7 +524,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 nav.sotto button.adm,body nav.sotto button.adm{color:#8a948f!important}body nav.sotto button.adm[aria-current=true]{color:var(--board)!important}
 .adm-iscr{border:0;background:#efe6cf;color:#5a4a1e}.adm-iscr .btn{border-color:#5a4a1e;color:#5a4a1e}.adm-elenco{border:1px solid var(--line,#e3ddd0);margin-top:0}
 #v-r .fuori{display:none!important}
-body:not([data-area=isc]) #i-conf,#i-conf [data-iscr],body[data-modo=sc] #r-cant,body[data-modo=sc] #r-att{display:none}body[data-area=isc] #i-conf{order:-2}
+body:not([data-area=isc]) #i-conf,#i-conf [data-iscr]{display:none}#q-org{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 16px;border:0;border-radius:18px;background:#1b6074;color:#fff;font:inherit;text-align:left;cursor:pointer}#q-org[hidden]{display:none}#q-org b{flex:none;min-width:44px;height:44px;padding:0 8px;border-radius:22px;background:#b3401e;color:#fff;font-size:21px;line-height:44px;text-align:center}#q-org span{flex:1;min-width:0}#q-org strong{display:block;font-size:18px}#q-org small{display:block;font-size:14px;color:#dcebf0}#q-org i{font-style:normal;font-size:26px}body[data-area=isc] #i-conf{order:-2}
 body[data-area=isc] #v-i>*:not(.sz):not(#i-presenza):not(#i-conf),body[data-area=isc] #v-i>.sz>*:not(#adm-elenco):not(#i-modulo){display:none!important}
 body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] #v-i[hidden]{display:none}body[data-area=isc] #v-i>.sz[data-sz=Iscritti]{order:-1}
 .avviso-app{background:#1a2d23;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;display:flex;gap:10px;align-items:center}.avviso-app[hidden]{display:none}.avviso-app span{flex:1}.avviso-app button{border:0;background:none;color:#cfe0d4;font:inherit;font-weight:800;cursor:pointer}
@@ -834,8 +833,9 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .prop{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .prop b{color:var(--ink-t)}
 :where(html[data-tema=scuro]) .prop .ko{color:var(--warn-t)}
-:where(html[data-tema=scuro]) .appr{border:1.5px solid var(--ok-l);background:transparent;color:var(--ok-t)}
-:where(html[data-tema=scuro]) .appr[aria-pressed=true]{background:var(--ok-b);color:#ffffff}
+:where(html[data-tema=scuro]) .mrow .appr{background:#2f6b45;color:#fff}
+:where(html[data-tema=scuro]) .m-salva{background:var(--bg-b)}
+:where(html[data-tema=scuro]) .appr-ok{color:var(--ok-t)}
 :where(html[data-tema=scuro]) .inew{border-top:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) .inew select,:where(html[data-tema=scuro]) #pf select{border:1.5px solid var(--line-l);background:var(--bg-b);color:var(--ink-t)}
 :where(html[data-tema=scuro]) .list{background:var(--card-b);border:1px solid var(--line-l)}
@@ -1076,6 +1076,9 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .adm-iscr{border:0;background:#3f3725;color:#d1bf90}
 :where(html[data-tema=scuro]) .adm-iscr .btn{border-color:#968558;color:#d1bf90}
 :where(html[data-tema=scuro]) .adm-elenco{border:1px solid var(--line-l,#4c473c)}
+:where(html[data-tema=scuro]) #q-org{border:0;background:#1b6074;color:#fff}
+:where(html[data-tema=scuro]) #q-org b{background:#a93713;color:#fff}
+:where(html[data-tema=scuro]) #q-org small{color:#dcebf0}
 :where(html[data-tema=scuro]) .avviso-app{background:#2e493a;color:#fff}
 :where(html[data-tema=scuro]) .avviso-app button{border:0;background:none;color:#cfe0d4}
 :where(html[data-tema=scuro]) .del-riga+.del-riga{border-top:1px solid var(--line-l,#4c473c)}
@@ -1378,7 +1381,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <button role="tab" data-g="oggi" id="tab-k" aria-selected="false" aria-controls="v-k" hidden>Calendario</button>
     <button role="tab" data-g="gestione" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Gestione ritiro</button>
     <button role="tab" data-g="gestione" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Statistiche</button>
-    <button role="tab" data-g="quadro" id="tab-q" aria-selected="false" aria-controls="v-q" hidden>Dashboard</button>
+    <button role="tab" data-g="quadro" id="tab-q" aria-selected="false" aria-controls="v-q" hidden>Lavagna</button>
     <button role="tab" data-g="pubblica" id="tab-pb" aria-selected="false" aria-controls="v-pb" hidden>Pubblica</button>
     <button role="tab" data-g="agenda" id="tab-ca" aria-selected="false" aria-controls="v-ca" hidden>Calendario</button>
     <button role="tab" data-g="pubblicati" id="tab-ar" aria-selected="false" aria-controls="v-ar" hidden>Pubblicati</button>
@@ -1649,7 +1652,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <h2 style="margin-top:22px">Da portare</h2>
     <div class="mg" id="p-rows"></div>
     <div class="tools"><button class="btn ghost small" type="button" id="p-add">+ Aggiungi una voce</button></div>
-    <div class="tools" style="position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:10px 0"><button class="btn" type="button" id="m-save">Salva</button><button class="btn ghost" type="button" id="m-cancel2">Annulla</button></div>
+    <div class="tools m-salva"><button class="btn" type="button" id="m-save">Salva</button><button class="btn ghost" type="button" id="m-cancel2">Annulla</button></div>
     <div class="msg" id="m-msg" role="status"></div>
   </div>
 </section>
@@ -1884,7 +1887,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <div id="r-home">
-  <h2 id="r-tit">Organizzazione</h2>
+  <h2>Dashboard</h2>
   <div id="r-att"></div><div id="r-conf"></div><div id="r-piatti"></div><div id="r-ctr"></div><div class="ocard att" id="r-cant" hidden></div>
   <div class="ocard" id="r-ora"></div>
   <div class="voci" id="r-voci">
@@ -2030,11 +2033,11 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
 <section id="v-q" role="tabpanel" aria-labelledby="tab-q" hidden>
-  <h2>Dashboard</h2>
+  <h2>Lavagna</h2>
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div id="q-att"></div><div id="q-conf"></div><div id="q-piatti"></div><div id="q-ctr"></div><div class="ocard att" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <button type="button" id="q-org" hidden><b id="q-org-n"></b><span><strong id="q-org-t"></strong><small id="q-org-c"></small></span><i aria-hidden="true">›</i></button><div id="q-att"></div><div class="ocard att" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -2044,7 +2047,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <label class="opt" id="pb-avvisa-w" style="margin:0 0 14px"><input type="checkbox" id="pb-avvisa" checked><span>Avvisa sul telefono chi ha attivato le notifiche<small>Se scegli un giorno di uscita, l'avviso parte in quel momento</small></span></label>
     <div id="pb-forme">
       <div class="scrivi" id="rt-scrivi"><h3>Le date di un ritiro</h3>
-        <p class="hint" style="margin:0 0 10px">Le date compaiono nel calendario di tutti. Iscrizioni, pasti e contributi del ritiro in corso sono in «Organizza».</p>
+        <p class="hint" style="margin:0 0 10px">Le date compaiono nel calendario di tutti. Iscrizioni, pasti e contributi del ritiro in corso sono nel ruolo Organizzatore.</p>
         <fieldset><label class="lab" for="rt-tit">Titolo del ritiro</label><input type="text" id="rt-tit" maxlength="200" placeholder="Il fuoco di primavera"></fieldset>
         <div class="two"><fieldset><label class="lab" for="rt-dal">Primo giorno</label><input type="date" id="rt-dal"></fieldset><fieldset><label class="lab" for="rt-al">Ultimo giorno</label><input type="date" id="rt-al"></fieldset></div>
         <fieldset><label class="lab" for="rt-luogo">Dove <span class="hint">(facoltativo)</span></label><input type="text" id="rt-luogo" maxlength="200"></fieldset>
@@ -2097,10 +2100,9 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <button type="button" data-vai="r" class="adm" hidden><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
 </nav>
 <nav class="sotto" id="sotto-sc" aria-label="Strumenti di Roberto">
-  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Dashboard</button>
+  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Lavagna</button>
   <button type="button" data-vsc="pb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pubblica</button>
   <button type="button" data-vsc="ca"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
-  <button type="button" data-vsc="r"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
   <button type="button" data-vsc="pr"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profilo</button>
 </nav>
 <nav class="sotto" id="sotto-or" aria-label="Strumenti di chi organizza">
@@ -2525,8 +2527,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.18.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=54;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.19.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=55;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2566,7 +2568,7 @@ const passaggiAperti=()=>!!mem.get("cerchio-codice-org")||!!iscritto();
 /* piatti e cose da portare: solo chi ha confermato la presenza, o chi organizza (lo controlla anche il foglio) */
 const inCambusa=()=>passaggiAperti()||!!(RUO&&RUO.org);
 const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());segnaEventi()};
-/* Gli eventi che aspettano qualcuno (voluto da Elio, 25/12): ogni scheda della barra porta il numero dei suoi, la prima a sinistra, la Dashboard, il totale.
+/* Gli eventi che aspettano qualcuno (voluto da Elio, 25/12): ogni scheda della barra porta il numero dei suoi, la prima a sinistra (Dashboard per chi organizza, Lavagna per lo sciamano) il totale.
    A ogni numero corrisponde un riquadro nella pagina, che resta finché serve: l'avviso sul telefono può non arrivare.
    MIO = i piatti toccano a questa persona (chi ha la delega; senza delegati lo sciamano). Restano qui, perché dopo un salvataggio D arriva senza. */
 var CTRN=0,MIO=false,CANTB=null,CANTN=0,CONF=[],ATTL=[];
@@ -2577,11 +2579,14 @@ function quantiEventi(){const org=!!(RUO&&RUO.org),del=!!(RUO&&RUO.delega);
   const n={att:del?ATT.length+NOVIZI.filter(x=>x.vorrebbe).length:org?ATTL.length:0,isc:org?confNuove().length:0,c:org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare").length:0,ct:org?CTRN:0,cant:CANTN};
   n.org=n.isc+n.c+n.ct;n.tutti=n.org+n.att+n.cant;return n}
 function segnaEventi(){const q=quantiEventi(),n=q.c,L=n?D.menu.filter(m=>m.stato==="da approvare"):[];
-  $("r-piatti").innerHTML=$("q-piatti").innerHTML=$("c-piatti").innerHTML=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${n===1?"Un piatto da approvare":`${n} piatti da approvare`}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p>${MIO?"":`<p class="hint" style="margin:6px 0 0">Se ne occupa già un'altra persona, ma puoi farlo anche tu.</p>`}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
+  $("r-piatti").innerHTML=$("c-piatti").innerHTML=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${n===1?"Un piatto da approvare":`${n} piatti da approvare`}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p>${MIO?"":`<p class="hint" style="margin:6px 0 0">Se ne occupa già un'altra persona, ma puoi farlo anche tu.</p>`}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
   const C=q.isc?confNuove():[];
-  $("r-conf").innerHTML=$("q-conf").innerHTML=$("i-conf").innerHTML=q.isc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${q.isc===1?"Una nuova presenza confermata":`${q.isc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${q.isc>4?`<br>e altre ${q.isc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"";
-  $("r-ctr").innerHTML=$("q-ctr").innerHTML=$("ct-a-ctr").innerHTML=q.ct?`<div class="ocard att"><div class="k">Contributi</div><h3>${q.ct===1?"Un contributo da controllare":`${q.ct} contributi da controllare`}</h3><p>Chi ha versato online aspetta la conferma.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-contr="">Guarda e conferma</button></div></div>`:"";
-  const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti,"#sotto-sc [data-vsc=r]":q.org};   // chi vuole entrare e il cantiere stanno solo nella Dashboard
+  $("r-conf").innerHTML=$("i-conf").innerHTML=q.isc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${q.isc===1?"Una nuova presenza confermata":`${q.isc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${q.isc>4?`<br>e altre ${q.isc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"";
+  $("r-ctr").innerHTML=$("ct-a-ctr").innerHTML=q.ct?`<div class="ocard att"><div class="k">Contributi</div><h3>${q.ct===1?"Un contributo da controllare":`${q.ct} contributi da controllare`}</h3><p>Chi ha versato online aspetta la conferma.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-contr="">Guarda e conferma</button></div></div>`:"";
+  const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti};
+  // la Lavagna dello sciamano: di ciò che riguarda l'organizzazione c'è solo un pulsante, che porta al ruolo Organizzatore (voluto da Elio, 25/12)
+  $("q-org").hidden=!q.org;$("q-org-n").textContent=q.org;$("q-org-t").textContent=q.org===1?"cosa da organizzare":"cose da organizzare";
+  $("q-org-c").textContent=[q.isc&&(q.isc===1?"una presenza nuova":q.isc+" presenze nuove"),q.c&&(q.c===1?"un piatto da approvare":q.c+" piatti da approvare"),q.ct&&(q.ct===1?"un contributo da controllare":q.ct+" contributi da controllare")].filter(Boolean).join(", ")
   Object.entries(V).forEach(([k,v])=>{const b=document.querySelector(k);let e=b.querySelector(".quanti");if(!v){if(e)e.remove();return}
     if(!e){e=document.createElement("i");e.className="quanti";b.append(e)}e.textContent=v>99?"99+":v;e.setAttribute("aria-label",v===1?"una cosa da guardare":v+" cose da guardare")});
   const o=$("og-org-n"),k=q.org+q.att;o.hidden=!k;o.textContent=k===1?"C'è una cosa da guardare.":k?`Ci sono ${k} cose da guardare.`:""}
@@ -2886,7 +2891,7 @@ function drawEditor(){
     ${r.via?`<button type="button" class="rimetti" data-mnon="${i}">Rimetti</button>`:`<button type="button" class="x" data-mdel="${i}" aria-label="Togli">×</button>`}
     <input class="full" aria-label="Ingredienti" placeholder="Ingredienti, separati da virgola" data-i="${i}" data-k="ingredienti" value="${esc(r.ingredienti||"")}">
     <div class="prop full" id="mp-${i}">${rowProp(r)}</div>
-    <div class="sig">${SIG.map(x=>`<button type="button" data-i="${i}" data-s="${x}" aria-pressed="${r.adatto.includes(x)}">${x}</button>`).join("")}${r.stato==="da approvare"?`<button type="button" class="appr" data-ap="${i}">Approva</button>`:""}</div></div>`).join("")}
+    <div class="sig">${SIG.map(x=>`<button type="button" data-i="${i}" data-s="${x}" aria-pressed="${r.adatto.includes(x)}">${x}</button>`).join("")}</div>${r.stato==="da approvare"?`<button type="button" class="btn verde appr" data-ap="${i}">✓ Approva</button>`:r.fatto?`<p class="appr-ok" role="status">Approvato ✓ Ora tocca Salva.</p>`:""}</div>`).join("")}
     <button type="button" class="btn ghost small" data-madd="${esc(p)}" style="margin-top:6px">+ Aggiungi un piatto</button></div>`).join("");
   drawNuovi();
   $("p-rows").innerHTML=pRows.map((r,i)=>`<div class="prow${r.via?" via":""}"><input aria-label="Cosa" placeholder="Cosa" data-j="${i}" data-k="cosa" value="${esc(r.cosa)}"><div><input aria-label="Chi" placeholder="Chi lo porta" data-j="${i}" data-k="chi" value="${esc(r.chi)}">${ddChi("p",i,r.chi,"Scegli chi lo porta")}</div>${r.via?`<button type="button" class="rimetti" data-pnon="${i}">Rimetti</button>`:`<button type="button" class="x" data-pdel="${i}" aria-label="Togli">×</button>`}</div>`).join("")||"<p>Elenco vuoto.</p>";
@@ -2919,7 +2924,7 @@ $("m-groups").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)retu
 $("p-rows").addEventListener("input",e=>{const t=e.target;if(t.dataset.k)pRows[t.dataset.j][t.dataset.k]=t.value});
 $("m-groups").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.s){const r=mRows[b.dataset.i];r.adatto=toggleSig(r.adatto,b.dataset.s);r.man=true;drawEditor();return}
-  if(b.dataset.ap){mRows[b.dataset.ap].stato="approvato";drawEditor();return}
+  if(b.dataset.ap){Object.assign(mRows[b.dataset.ap],{stato:"approvato",fatto:true});drawEditor();return}
   if(b.dataset.mdel){const r=mRows[Number(b.dataset.mdel)];if(!r.portata.trim()&&!r.piatto.trim()&&!(r.ingredienti||"").trim())mRows.splice(Number(b.dataset.mdel),1);else r.via=true;drawEditor();return}
   if(b.dataset.mnon){mRows[Number(b.dataset.mnon)].via=false;drawEditor();return}
   if(b.dataset.madd){const p=b.dataset.madd;let at=-1;mRows.forEach((r,i)=>{if(r.pasto===p)at=i});mRows.splice(at+1,0,{pasto:p,portata:"",piatto:"",chi:"",adatto:[],ingredienti:"",stato:"approvato",man:false});drawEditor()}});
@@ -2943,7 +2948,7 @@ $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-co
   try{const r=await apiPost({a:"codice",codice:c});if(r.ok){setOrg(c);startMenu()}else{m.textContent="Password sbagliata.";m.className="msg ko"}}
   catch(err){m.textContent="Connessione non riuscita. Riprova.";m.className="msg ko"}});
 $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").disabled=true;
-  const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
+  const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,fatto,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
     else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
@@ -4871,7 +4876,7 @@ const puoOrg=()=>!!RUO.org;
 function modiDisp(){return RUO.novizio?["st"]:[...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),"st"]}
 function modoIniziale(reset){const M=modiDisp();let m=reset?"":mem.get("cerchio-modo");if(M.includes(m))return m;m=M[0];if(reset||!mem.get("cerchio-modo"))mem.set("cerchio-modo",m);return m}
 const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",st:RUO.novizio?"Novizio":"Studente"});
-const DESC_MODO={sc:"Pubblica, calendario, organizza",or:"Iscritti, cambusa, passaggi, contributi",st:"L'app come la vedono i partecipanti"};
+const DESC_MODO={sc:"Lavagna, pubblica, calendario",or:"Iscritti, cambusa, passaggi, contributi",st:"L'app come la vedono i partecipanti"};
 let PRIMA_MODO="sc";
 function applicaModo(){document.body.dataset.modo=MODO;if(MODO!=="st")PRIMA_MODO=MODO;aggiornaTesta();
   const sb=$("u-salute-box");if(sb)sb.open=MODO!=="sc";
@@ -4905,7 +4910,7 @@ const tabSc=tab;
 tab=function(w){tabSc(w);document.querySelectorAll("#sotto-sc [data-vsc]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vsc===(w==="ar"?"ca":w)||(w==="u"&&b.dataset.vsc==="pr"))));
   if(MODO==="sc"&&w==="u"){$("ind-t").textContent="Profilo";$("indietro").onclick=()=>apriSc("pr")}};
 function apriSc(k){tab(k);rinfresca();if(!CONT)caricaContenuti(true);if(k==="q")drawQuadro();else if(k==="pb")mostraScelte();else if(k==="ca")drawCalSc();else if(k==="ar")drawArch();else if(k==="pr")drawPr()}
-$("sotto-sc").addEventListener("click",e=>{const b=e.target.closest("[data-vsc]");if(!b)return;if(b.dataset.vsc==="r")apriOrg("");else{chiudiArea();apriSc(b.dataset.vsc)}});
+$("sotto-sc").addEventListener("click",e=>{const b=e.target.closest("[data-vsc]");if(!b)return;chiudiArea();apriSc(b.dataset.vsc)});
 $("sotto-or").addEventListener("click",e=>{const b=e.target.closest("[data-vor]");if(b)apriOrg(b.dataset.vor)});   // la barra di chi organizza
 // Pubblica: un solo punto, i moduli di prima
 const FORME={ct2:"ct2-scrivi",ms:"ms-scrivi",md:"md-scrivi",dt:"dt-scrivi",rt:"rt-scrivi",rc:"rc-scrivi",gr:"gr-scrivi"};
@@ -5001,7 +5006,7 @@ function drawQuadro(){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvit
   $("q-numeri").innerHTML=`<div class="ocard"><div class="k" style="margin-bottom:12px">Quello che hai pubblicato</div><div class="numeri">${Object.keys(FAM).map(f=>`<button type="button" data-fam="${f}" data-vsc2="ar" data-af2="${f}">${segno("",f)}<b>${f==="ritiri"?Object.keys(R).length:quanti(f)}</b><small>${FAM[f].toLowerCase()}</small></button>`).join("")}</div></div>`}
 // Calendario di Roberto
 function drawCalSc(){if(!CONT)return;const L=eventi(365);
-  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}${e.x.novizi?" Aperta anche ai novizi.":""}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono in «Organizza».</p>`)
+  $("ca-lista").innerHTML=L.length?calLista(L,e=>e.x?`<button type="button" data-mod="${esc(e.x.id)}">Modifica</button>${e.x.tipo==="incontro"?`<button type="button" data-wa="${esc(e.x.id)}">WhatsApp</button>`:""}<button type="button" data-togli="${esc(e.x.id)}">${e.x.ripeti?"Togli tutte":"Togli"}</button>${e.tipo==="meditazione"?`<p class="hint" style="flex-basis:100%;margin:6px 0 0">${((e.x.chi||{})[isoLoc(e.inizio)]||[]).length?`Ci saranno: ${esc(elenco(e.x.chi[isoLoc(e.inizio)]))}`:"Ancora nessuna risposta."}${e.x.novizi?" Aperta anche ai novizi.":""}</p>`:""}`:`<p class="hint" style="margin:0">È il ritiro in corso: date e iscrizioni sono nel ruolo Organizzatore.</p>`)
     :`<div class="vuoto">Niente in programma. Aggiungi una data con i pulsanti qui sopra.</div>`}
 // Pubblicati: quello che è già uscito. Una cosa sta in un posto solo: finché è «In programma» qui non compare
 const inProgramma=()=>new Set(eventi(365).filter(e=>e.x).map(e=>e.x.id));
@@ -5062,12 +5067,12 @@ const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Pass
 var ZITTO=false,CACHE_DEL=0;const CIFRE_T=$("ct-a-cifre").querySelector(".lead").textContent;
 function chiudiArea(){if(AREA===null)return;AREA=null;delete document.body.dataset.area;ZITTO=true;try{mem.set("cerchio-codice-org","");showOrgTab()}finally{ZITTO=false}
   $("m-editor").hidden=$("d-editor").hidden=true;$("c-view").hidden=$("c-piatti").hidden=false;$("i-modulo").hidden=true;const m=iscritto();if(m)fill(m);$("subbar").hidden=true;aggiornaTesta();drawContributo()}
-function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"&&!sciamano()){MODO="or";mem.set("cerchio-modo","or");applicaModo()}   // gli strumenti di chi organizza stanno solo nel suo ruolo
+function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"){MODO="or";mem.set("cerchio-modo","or");applicaModo()}   // gli strumenti di chi organizza stanno solo nel suo ruolo, anche per lo sciamano
   const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if(["del","nr"].includes(k)&&!guidaLui()||["fo","gu"].includes(k)&&!RUO.proprietario)k="";
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
   $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del"||k==="gu")caricaAccount();if(k==="fo")agStato()}
-function vestiOrg(){const k=AREA,V=VORG[k];$("r-tit").textContent=MODO==="or"?"Dashboard":"Organizzazione";if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent=MODO==="or"?"Dashboard":"Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
+function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Dashboard";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   const vo=k==="d"?"c":["isc","c","p","ct"].includes(k)?k:"";document.querySelectorAll("#sotto-or [data-vor]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vor===vo)));
   $("r-home").classList.toggle("fuori",!!k);$("v-r").querySelectorAll(":scope>.sz,#ra-f>.sz").forEach(x=>x.classList.toggle("fuori",!(k&&V.slice(2).includes(x.dataset.sz))));$("ra-esci").parentNode.classList.add("fuori");
@@ -5087,7 +5092,7 @@ tab=function(w){if(ZITTO)return;
   if(AREA!==null&&!["r","s","i","p","c","d"].includes(w)){chiudiArea();
     if(MODO==="or"){MODO=sciamano()&&SC_TABS.includes(w)?"sc":"st";mem.set("cerchio-modo",MODO);applicaModo()}}   // una pagina fuori dall'Organizzazione: si cambia ruolo
   tabOrg(w);if(AREA!==null)vestiOrg()};
-$("og-org-b").onclick=()=>apriOrg("");
+$("og-org-b").onclick=()=>apriOrg("");$("q-org").onclick=()=>vaiModo("or");
 const oggiOrg=drawOggi;
 drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$("og-org").querySelector(".k").textContent=RUO.proprietario?"Organizzi tu":"Organizzi tu, con la delega di Roberto";if(v)$("og-org-t").textContent=(D&&D.raduno&&D.raduno.titolo)||"Il ritiro in corso";return oggiOrg.apply(this,arguments)};
 /* I ruoli si ricontrollano ogni mezzo minuto, al ritorno sull'app e ogni volta che si entra qui. Delega tolta: la pagina si ricarica, così dei dati non resta niente. */
