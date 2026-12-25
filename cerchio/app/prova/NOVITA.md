@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.19.1] - 2026-12-25
+### Fix
+- UI: Quando apri le opzioni la testata si riduce, come quando scorri la pagina, e poi compare la finestra
+
 ## [1.19.0] - 2026-12-25
 ### Novità
 - GESTIONE: La prima scheda dello sciamano si chiama Lavagna. Le cose da organizzare sono in un solo pulsante con il loro numero, che porta al ruolo Organizzatore

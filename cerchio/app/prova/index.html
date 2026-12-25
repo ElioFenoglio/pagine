@@ -678,7 +678,9 @@ html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 .tema-sc svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:340px){.marchio>img{display:none}}
 /* la testata con il titolo resta ferma in alto; i tab salgono con la pagina e si fermano subito sotto (--tst: altezza della testata) */
-header{position:sticky;top:0;z-index:25}
+header{position:sticky;top:0;z-index:25;transition:margin-top .2s ease-out}
+/* con opzioni, cantiere, Lab o informazioni aperti la testata è ridotta come dopo lo scorrimento (--ridotta: quanto manca) */
+html.testa-ridotta,html.testa-torna{overflow-anchor:none}html.testa-ridotta header{margin-top:calc(-1*var(--ridotta,0px))}@media(prefers-reduced-motion:reduce){header{transition:none}}
 html{scroll-padding-top:calc(var(--tst,0px) + 70px)}
 @media(max-height:430px){header{position:relative;top:0!important}}   /* telefono di traverso: lo spazio serve alla pagina */
 .seg,.filtri,#r-filtro{--lato:max(4vw,14px);position:sticky;top:var(--tst,0px);z-index:20;background:var(--bg);margin-left:calc(-1*var(--lato));margin-right:calc(-1*var(--lato))}
@@ -2527,8 +2529,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.19.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=55;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.19.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=56;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3857,6 +3859,15 @@ async function controllaNuova(){const b=$("opz-agg");b.disabled=true;
 
 $("opz-tema").addEventListener("change",e=>{try{localStorage.setItem("app-tema",e.target.value)}catch(x){}applicaTema()});
 $("opz-ok").onclick=()=>$("opz-dlg").close();/* un tocco sulla testata (anche di nuovo sull'ingranaggio) chiude */
+/* prima la testata si riduce, poi compare la finestra; chiusa la finestra, la testata torna com'era */
+{const F=["opz-dlg","cant-dlg","lab-dlg","inf-dlg"].map($),R=document.documentElement,ferma=matchMedia("(prefers-reduced-motion:reduce)");let t=0;
+  const guarda=()=>{const d=F.find(x=>x.open);clearTimeout(t);
+    if(!d){if(R.classList.contains("testa-ridotta"))t=setTimeout(()=>{R.classList.replace("testa-ridotta","testa-torna");t=setTimeout(()=>R.classList.remove("testa-torna"),300)},80);return}   // si aspetta: dal cantiere o dalle informazioni si torna alle opzioni
+    if(R.classList.contains("testa-ridotta"))return;
+    const c=getComputedStyle(document.querySelector("header")),manca=c.position==="sticky"?-(parseFloat(c.top)||0)-scrollY:0;if(manca<=0)return;
+    R.style.setProperty("--ridotta",manca+"px");R.classList.remove("testa-torna");R.classList.add("testa-ridotta");
+    if(!ferma.matches&&d.animate)d.animate([{opacity:0},{opacity:0,offset:.65},{opacity:1}],{duration:320})};
+  F.forEach(d=>new MutationObserver(guarda).observe(d,{attributes:true,attributeFilter:["open"]}))}
 ["opz-dlg","cant-dlg","lab-dlg","inf-dlg"].forEach(k=>$(k).addEventListener("click",e=>{const d=$(k);if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()}));
 /* ======================= Aggiornare il foglio a distanza (solo chi lo gestisce) ======================= */
 let AG=null,agVolo=false;
