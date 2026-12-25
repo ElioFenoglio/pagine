@@ -525,7 +525,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 nav.sotto button.adm,body nav.sotto button.adm{color:#8a948f!important}body nav.sotto button.adm[aria-current=true]{color:var(--board)!important}
 .adm-iscr{border:0;background:#efe6cf;color:#5a4a1e}.adm-iscr .btn{border-color:#5a4a1e;color:#5a4a1e}.adm-elenco{border:1px solid var(--line,#e3ddd0);margin-top:0}
 #v-r .fuori{display:none!important}
-body[data-area=isc] #v-i>*:not(.sz):not(#i-presenza),body[data-area=isc] #v-i>.sz>*:not(#adm-elenco):not(#i-modulo){display:none!important}
+body:not([data-area=isc]) #i-conf,#i-conf [data-iscr],body[data-modo=sc] #r-cant,body[data-modo=sc] #r-att{display:none}body[data-area=isc] #i-conf{order:-2}
+body[data-area=isc] #v-i>*:not(.sz):not(#i-presenza):not(#i-conf),body[data-area=isc] #v-i>.sz>*:not(#adm-elenco):not(#i-modulo){display:none!important}
 body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] #v-i[hidden]{display:none}body[data-area=isc] #v-i>.sz[data-sz=Iscritti]{order:-1}
 .avviso-app{background:#1a2d23;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;display:flex;gap:10px;align-items:center}.avviso-app[hidden]{display:none}.avviso-app span{flex:1}.avviso-app button{border:0;background:none;color:#cfe0d4;font:inherit;font-weight:800;cursor:pointer}
 .del-riga{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}.del-riga+.del-riga{border-top:1px solid var(--line,#e3ddd0)}.del-riga>span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.del-riga small{display:block;color:var(--mute);font-size:13px}
@@ -1377,7 +1378,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <button role="tab" data-g="oggi" id="tab-k" aria-selected="false" aria-controls="v-k" hidden>Calendario</button>
     <button role="tab" data-g="gestione" id="tab-r" class="adm" aria-selected="false" aria-controls="v-r" hidden>Gestione ritiro</button>
     <button role="tab" data-g="gestione" id="tab-s" class="adm" aria-selected="false" aria-controls="v-s" hidden>Statistiche</button>
-    <button role="tab" data-g="quadro" id="tab-q" aria-selected="false" aria-controls="v-q" hidden>Quadro</button>
+    <button role="tab" data-g="quadro" id="tab-q" aria-selected="false" aria-controls="v-q" hidden>Dashboard</button>
     <button role="tab" data-g="pubblica" id="tab-pb" aria-selected="false" aria-controls="v-pb" hidden>Pubblica</button>
     <button role="tab" data-g="agenda" id="tab-ca" aria-selected="false" aria-controls="v-ca" hidden>Calendario</button>
     <button role="tab" data-g="pubblicati" id="tab-ar" aria-selected="false" aria-controls="v-ar" hidden>Pubblicati</button>
@@ -1479,6 +1480,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <section id="v-i" role="tabpanel" aria-labelledby="tab-i" data-pane="corso" hidden>
 <div class="seg" id="i-seg" role="tablist" aria-label="Ritiri"><button type="button" role="tab" data-pane="corso" aria-selected="true">Il prossimo</button><button type="button" role="tab" data-pane="passati" aria-selected="false">I passati</button></div>
 <div class="sz" data-sz="Informazioni">  <section class="infobox" id="i-infobox" aria-labelledby="i-info-t"><div id="i-scena"></div><h3 id="i-info-t">Informazioni sul ritiro</h3><p id="i-info-arg" hidden></p><div id="i-info-c"></div></section></div>
+<div id="i-conf"></div>
 <div class="ocard" id="i-presenza"></div>
 <div class="ocard" id="i-conferma" hidden>
   <div class="k">Conferma la presenza</div><h3 id="cf-tit"></h3>
@@ -1882,9 +1884,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 </section>
 <section id="v-r" role="tabpanel" aria-labelledby="tab-r" hidden>
   <div id="r-home">
-  <h2>Organizzazione</h2>
-  <div id="r-piatti"></div>
-  <div id="r-att"></div><div class="ocard" id="r-cant" hidden></div>
+  <h2 id="r-tit">Organizzazione</h2>
+  <div id="r-att"></div><div id="r-conf"></div><div id="r-piatti"></div><div id="r-ctr"></div><div class="ocard att" id="r-cant" hidden></div>
   <div class="ocard" id="r-ora"></div>
   <div class="voci" id="r-voci">
     <button type="button" data-org="isc"><span class="vi" data-ic="persona"></span><span><b>Iscritti</b><small>Chi ha confermato, come mangia, cosa ha condiviso</small></span><i>›</i></button>
@@ -1937,7 +1938,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <h3 class="grp" hidden>Parola d'accesso del ritiro</h3>
     <fieldset hidden><label class="lab" for="ra-parola">Parola d'accesso <span class="hint">(la dai ai partecipanti; puoi cambiarla a ogni ritiro)</span></label><input type="text" id="ra-parola" autocomplete="off" autocapitalize="none"></fieldset>
     <h3 class="grp">Schede per i partecipanti</h3>
-    <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. In «Organizza» restano sempre visibili.</p>
+    <p class="priv" style="margin-top:0">Togli la spunta per <b>spegnere</b> una scheda: i partecipanti non la vedono più. Per chi organizza restano sempre visibili.</p>
     <div class="opts schede-on" id="ra-schede"></div>
     <h3 class="grp">WhatsApp</h3>
     <label class="opt"><input type="checkbox" id="ra-wa" checked><span>Mostra i collegamenti a WhatsApp<small>pulsante "WhatsApp" accanto a chi offre o cerca un passaggio, "Copia i passaggi per WhatsApp". Senza spunta spariscono: restano "Chiama" e l'email.</small></span></label>
@@ -1989,6 +1990,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 <div class="sz" data-sz="Guida"><div id="ru-sci"></div></div>
 <div class="sz" data-sz="Contributi">
   <h2>Contributi</h2>
+  <div id="ct-a-ctr"></div>
   <div id="ct-a-cifre"><p class="lead">I contributi li riceve Roberto. Scrivi le cifre e il link di pagamento online (per esempio un Payment Link di Stripe): chi partecipa li vede dopo aver confermato la presenza.</p>
   <div class="list" style="padding:16px">
     <div class="two"><fieldset><label class="lab" for="ct-a-tot">Contributo</label><input type="text" id="ct-a-tot" placeholder="200 €"></fieldset>
@@ -1998,7 +2000,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <div class="tools" style="margin:0"><button class="btn" type="button" id="ct-a-ok">Salva</button></div>
     <div class="msg" id="ct-a-msg" role="status"></div>
   </div></div>
-  <h3 class="grp" style="font-size:18px;margin-top:22px">Chi ha contribuito <span class="count" id="ct-a-conti"></span></h3>
+  <h3 class="grp" id="ct-a-chi" style="font-size:18px;margin-top:22px">Chi ha contribuito <span class="count" id="ct-a-conti"></span></h3>
   <div class="list" style="padding:6px 16px" id="ct-a-lista"><p class="hint">Carico…</p></div>
 </div>
 <div class="sz" data-sz="Accesso" hidden>
@@ -2028,11 +2030,11 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
 <section id="v-q" role="tabpanel" aria-labelledby="tab-q" hidden>
-  <h2>Il tuo quadro</h2>
+  <h2>Dashboard</h2>
   <p class="lead">Quello che arriva nei prossimi giorni e quello che manca da completare.</p>
   <button class="btn largo" type="button" data-pubblica="" style="margin:0 0 16px">＋ Pubblica qualcosa</button>
   <div class="msg o-msg" role="status"></div>
-  <div id="q-piatti"></div><div id="q-att"></div><div class="ocard" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
+  <div id="q-att"></div><div id="q-conf"></div><div id="q-piatti"></div><div id="q-ctr"></div><div class="ocard att" id="q-cant" hidden></div><div class="ocard" id="q-nt" hidden></div><div id="q-chi"></div><div id="q-arrivo"></div><div id="q-manca"></div><div id="q-numeri"></div>
 </section>
 <section id="v-pb" role="tabpanel" aria-labelledby="tab-pb" hidden>
   <h2>Pubblica</h2>
@@ -2095,14 +2097,14 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <button type="button" data-vai="r" class="adm" hidden><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
 </nav>
 <nav class="sotto" id="sotto-sc" aria-label="Strumenti di Roberto">
-  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Quadro</button>
+  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Dashboard</button>
   <button type="button" data-vsc="pb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pubblica</button>
   <button type="button" data-vsc="ca"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
   <button type="button" data-vsc="r"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
   <button type="button" data-vsc="pr"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profilo</button>
 </nav>
 <nav class="sotto" id="sotto-or" aria-label="Strumenti di chi organizza">
-  <button type="button" data-vor=""><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.500M14.5 17.5h1.500"/></svg>Organizza</button>
+  <button type="button" data-vor=""><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Dashboard</button>
   <button type="button" data-vor="isc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></svg>Iscritti</button>
   <button type="button" data-vor="c"><svg viewBox="0 0 24 24"><path d="M5 10.500h14V17a3 3 0 01-3 3H8a3 3 0 01-3-3zM2.500 10.500h19M9 7c0-1.300 1.200-1.300 1.200-2.800M14 7c0-1.300 1.200-1.300 1.200-2.800"/></svg>Cambusa</button>
   <button type="button" data-vor="p"><svg viewBox="0 0 24 24"><path d="M3.500 16.500v-4l2.200-5.300h12.600l2.200 5.300v4zM3.500 12.500h17"/><circle cx="7.500" cy="17" r="1.800"/><circle cx="16.500" cy="17" r="1.800"/></svg>Passaggi</button>
@@ -2309,7 +2311,7 @@ const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"
 const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
 const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
   return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
-const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&["sali","togliPassaggio","proponi"].includes(d.a))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&["sali","togliPassaggio","proponi","iscrivi"].includes(d.a))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
 const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
 let precInCorso=null;
 function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
@@ -2523,8 +2525,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.16.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=52;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.17.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=53;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2563,15 +2565,32 @@ function iscritto(){if(!mem.get("cerchio-codice"))return null;try{const d=JSON.p
 const passaggiAperti=()=>!!mem.get("cerchio-codice-org")||!!iscritto();
 /* piatti e cose da portare: solo chi ha confermato la presenza, o chi organizza (lo controlla anche il foglio) */
 const inCambusa=()=>passaggiAperti()||!!(RUO&&RUO.org);
-const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());segnaPiatti()};
-/* i piatti da approvare: un numero nella barra e una riga in evidenza finché non sono approvati, perché l'avviso sul telefono può non arrivare.
-   D.approva = tocca a questa persona (chi ha la delega; senza delegati lo sciamano) */
-function segnaPiatti(){const org=!!(RUO&&RUO.org),L=org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare"):[],n=L.length,mio=!!(D&&D.approva),
-  t=n===1?"Un piatto da approvare":`${n} piatti da approvare`,h=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${t}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
-  $("r-piatti").innerHTML=$("c-piatti").innerHTML=h;$("q-piatti").innerHTML=mio?h:"";
-  document.querySelectorAll('#sotto-or [data-vor=""],#sotto-or [data-vor=c],#sotto-sc [data-vsc=r]').forEach(b=>{const v=b.dataset.vsc&&!mio?0:n;let q=b.querySelector(".quanti");if(!v){if(q)q.remove();return}
-    if(!q){q=document.createElement("i");q.className="quanti";b.append(q)}q.textContent=v>9?"9+":v;q.setAttribute("aria-label",t)});
-  const o=$("og-org-n");o.hidden=!n||!mio;o.textContent=n?t+".":""}
+const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());segnaEventi()};
+/* Gli eventi che aspettano qualcuno (voluto da Elio, 25/12): ogni scheda della barra porta il numero dei suoi, la prima a sinistra, la Dashboard, il totale.
+   A ogni numero corrisponde un riquadro nella pagina, che resta finché serve: l'avviso sul telefono può non arrivare.
+   MIO = i piatti toccano a questa persona (chi ha la delega; senza delegati lo sciamano). Restano qui, perché dopo un salvataggio D arriva senza. */
+var CTRN=0,MIO=false,CANTB=null,CANTN=0,CONF=[],ATTL=[];
+/* le presenze confermate da poco: contano finché su questo telefono non si tocca «Visto» */
+const kConf=()=>"cerchio-conf-viste|"+String(mem.get("cerchio-email")||"").trim().toLowerCase(),confViste=()=>String(mem.get(kConf())||"").split(","),confNuove=()=>CONF.filter(x=>!confViste().includes(x.c)),
+  confVisto=l=>mem.set(kConf(),[...l,...confViste()].filter(Boolean).slice(0,200).join(","));
+function quantiEventi(){const org=!!(RUO&&RUO.org),del=!!(RUO&&RUO.delega);
+  const n={att:del?ATT.length+NOVIZI.filter(x=>x.vorrebbe).length:org?ATTL.length:0,isc:org?confNuove().length:0,c:org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare").length:0,ct:org?CTRN:0,cant:CANTN};
+  n.org=n.isc+n.c+n.ct;n.tutti=n.org+n.att+n.cant;return n}
+function segnaEventi(){const q=quantiEventi(),n=q.c,L=n?D.menu.filter(m=>m.stato==="da approvare"):[];
+  $("r-piatti").innerHTML=$("q-piatti").innerHTML=$("c-piatti").innerHTML=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${n===1?"Un piatto da approvare":`${n} piatti da approvare`}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p>${MIO?"":`<p class="hint" style="margin:6px 0 0">Se ne occupa già un'altra persona, ma puoi farlo anche tu.</p>`}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
+  const C=q.isc?confNuove():[];
+  $("r-conf").innerHTML=$("q-conf").innerHTML=$("i-conf").innerHTML=q.isc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${q.isc===1?"Una nuova presenza confermata":`${q.isc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${q.isc>4?`<br>e altre ${q.isc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"";
+  $("r-ctr").innerHTML=$("q-ctr").innerHTML=$("ct-a-ctr").innerHTML=q.ct?`<div class="ocard att"><div class="k">Contributi</div><h3>${q.ct===1?"Un contributo da controllare":`${q.ct} contributi da controllare`}</h3><p>Chi ha versato online aspetta la conferma.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-contr="">Guarda e conferma</button></div></div>`:"";
+  const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti,"#sotto-sc [data-vsc=r]":q.org};   // chi vuole entrare e il cantiere stanno solo nella Dashboard
+  Object.entries(V).forEach(([k,v])=>{const b=document.querySelector(k);let e=b.querySelector(".quanti");if(!v){if(e)e.remove();return}
+    if(!e){e=document.createElement("i");e.className="quanti";b.append(e)}e.textContent=v>99?"99+":v;e.setAttribute("aria-label",v===1?"una cosa da guardare":v+" cose da guardare")});
+  const o=$("og-org-n"),k=q.org+q.att;o.hidden=!k;o.textContent=k===1?"C'è una cosa da guardare.":k?`Ci sono ${k} cose da guardare.`:""}
+/* gli eventi letti di nuovo dal foglio, senza ricaricare la pagina */
+function eventiNuovi(i){if(!i||!i.ok||!D)return;const prima=JSON.stringify([ATT,NOVIZI,ATTL]);if(Array.isArray(i.conferme))CONF=i.conferme;if(Array.isArray(i.richieste))ATTL=i.richieste;if(Array.isArray(i.menu))D.menu=i.menu;MIO=!!i.approva;if(typeof i.daControllare==="number")CTRN=i.daControllare;
+  if(i.cantiere){CANTB=i.cantiere;if(!$("cant-dlg").open)CANT=null}if(Array.isArray(i.attese))ATT=i.attese;if(Array.isArray(i.novizi))NOVIZI=i.novizi;
+  if(JSON.stringify([ATT,NOVIZI,ATTL])!==prima)drawAttese();cantInvito()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-iscr]"))apriOrg("isc");else if(e.target.closest("[data-visto]")){confVisto(confNuove().map(x=>x.c));segnaEventi()}});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-contr]"))return;apriOrg("ct");$("ct-a-chi").scrollIntoView({block:"start"})});
 document.addEventListener("click",e=>{if(!e.target.closest("[data-piatti]"))return;apriOrg("c");if(!isOrg())return;
   const vai=()=>{const a=document.querySelector("#m-groups .appr");if(a&&!$("m-editor").hidden)a.closest(".mrow").scrollIntoView({block:"center"})};
   const y0=(startMenu(),vai(),scrollY);NOMI_OK.then(()=>{if(Math.abs(scrollY-y0)<60)vai()})});   // dritto al primo piatto da approvare
@@ -2731,7 +2750,7 @@ $("f").addEventListener("submit",async e=>{
     if(!API_URL){await new Promise(z=>setTimeout(z,500));r={ok:true,codice:"prova",aggiornata:!!mem.get("cerchio-codice")}}
     else{r=await apiPost(v)}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
-    if(v.nuova){if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
+    if(v.nuova){confVisto([r.codice]);if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
       moduloAdmin();caricaElenco();m.textContent=`Iscrizione di ${v.nome} aggiunta ✓ Il modulo è pronto per la persona successiva.`;m.className="msg ok";scrollTo(0,0);return}
     mem.set("cerchio-codice",r.codice);mem.set("cerchio-dati",JSON.stringify(v));aggiornaTabPassaggi();CAM=null;setTimeout(drawContributo,0);
     if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
@@ -3536,7 +3555,7 @@ function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();co
   Object.keys(NOMI_SCHEDE).forEach(k=>{const b=$("tab-"+k),sp=off.includes(k);b.hidden=(sp||k==="r")&&!org;b.classList.toggle("spenta",sp&&org);b.title=sp?"Scheda spenta: i partecipanti non la vedono":"";
     // per l'amministratore la scheda spenta resta visibile ma tutta grigia; riaccesa torna com'era (è solo una classe)
     const v=$("v-"+k);if(!v.querySelector(":scope>.spenta-avviso")){const a=document.createElement("div");a.className="spenta-avviso";
-      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: Organizzazione → Impostazioni del ritiro.";v.prepend(a)}
+      a.textContent="Scheda spenta: i partecipanti non la vedono. Per riaccenderla: Impostazioni del ritiro.";v.prepend(a)}
     v.classList.toggle("spenta-adm",sp&&org)});
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
@@ -3567,7 +3586,7 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cerchio-codice-org");
   const porta=cp?`<div class="porta-box">${tegola("zaino","#7d5208")}<div><h4>Materiale per il ritiro</h4><p>${esc(cp)}</p></div></div>`
-    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il ritiro</h4><p>Ancora vuoto: scrivilo in <b>Organizzazione → Impostazioni del ritiro</b>, campo “Materiale per il ritiro”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
+    :org?`<div class="porta-box vuota"><h4>🎒 Materiale per il ritiro</h4><p>Ancora vuoto: scrivilo nelle <b>Impostazioni del ritiro</b>, campo “Materiale per il ritiro”. I partecipanti lo vedranno qui, in evidenza.</p></div>`:"";
   $("i-info-c").innerHTML=(blocchi.map(([k,v])=>`<div class="ib">${tegola(...(SEGNO_INFO[k]||["foglia","#1f665c"]))}<div><h4>${esc(k)}</h4><p>${v}</p></div></div>`).join("")
     ||`<p class="priv">Le informazioni le aggiunge presto chi organizza.</p>`)+porta}
 /* ricerca del posto (OpenStreetMap, senza chiavi) e link a Google Maps */
@@ -3793,9 +3812,12 @@ const kLetti=()=>"cerchio-cant-letti|"+String(mem.get("cerchio-email")||"").trim
 const cantRisposte=V=>V.filter(x=>x.mio&&x.risposta&&(x.stato==="si"||x.stato==="no")).map(x=>x.id),cantProblemi=(V,g)=>g?[]:V.filter(x=>!x.mio&&x.nome&&x.stato==="nuovo").map(x=>x.id);
 function cantLetto(V){if(!$("cant-dlg").open&&!cantApre||!CANT)return;const n=[...cantRisposte(V),...cantProblemi(V,CANT.guida)].filter(i=>!letti().includes(i));if(n.length)mem.set(kLetti(),[...n,...letti()].filter(Boolean).slice(0,80).join(","))}
 /** Inviti in Oggi (si vota) e nel Quadro (cose da decidere), e il conto accanto alla voce nelle opzioni. */
-function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0,risposte:cantRisposte(CANT.voci),problemi:cantProblemi(CANT.voci,CANT.guida)}:D&&D.cantiere||{voti:0,nuovi:0},io=conChiave(),nonLetti=l=>(l||[]).filter(i=>!letti().includes(i)).length,ri=nonLetti(c.risposte),pb=nonLetti(c.problemi);
+function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).length,nuovi:CANT.guida?CANT.voci.filter(x=>x.stato==="nuovo"||x.stato==="voto"&&!x.aperta).length:0,risposte:cantRisposte(CANT.voci),problemi:cantProblemi(CANT.voci,CANT.guida)}:CANTB||{voti:0,nuovi:0},io=conChiave(),nonLetti=l=>(l||[]).filter(i=>!letti().includes(i)).length,ri=nonLetti(c.risposte),pb=nonLetti(c.problemi);
   const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
-  box("og-risp",io&&ri,ri===1?"Roberto ti ha risposto":`Roberto ha risposto a ${ri} tuoi messaggi`,"Leggi la risposta");box("r-cant",io&&pb,pb===1?"Un problema segnalato":`${pb} problemi segnalati`,"Apri il cantiere");box("og-cant",io&&c.voti,c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,"Vai a votare");box("q-cant",io&&c.nuovi,c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,"Apri il cantiere");
+  const T={nuovi:c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,pb:pb===1?"Un problema segnalato":`${pb} problemi segnalati`,voti:c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,ri:ri===1?"Roberto ti ha risposto":`Roberto ha risposto a ${ri} tuoi messaggi`};
+  box("og-risp",io&&ri,T.ri,"Leggi la risposta");box("og-cant",io&&c.voti,T.voti,"Vai a votare");
+  const tutte=[c.nuovi&&T.nuovi,pb&&T.pb,c.voti&&T.voti,ri&&T.ri].filter(Boolean).join("<br>");["r-cant","q-cant"].forEach(k=>box(k,io&&tutte,tutte,"Apri il cantiere"));
+  CANTN=io?c.nuovi+pb+c.voti+ri:0;segnaEventi();
   $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:ri?"Roberto ti ha risposto":pb?`Problemi segnalati: ${pb}`:c.voti?"C'è una votazione aperta":RUO.novizio?"Qualcosa non funziona? Segnalalo":"Un'idea, un problema, le votazioni"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
 async function leggiNovita(){const out=[];let v=null,fix=false;
@@ -4246,27 +4268,31 @@ async function sceltaContributo(come,versato){const m=$("ct-msg");m.className="m
   try{const r=!API_URL?{ok:true,contributo:{come:{online:"online",acconto:"acconto online",ritiro:"al ritiro"}[come],stato:come==="ritiro"?"da ricevere al ritiro":come==="acconto"?(versato?"acconto versato, da controllare":"acconto online, non ancora versato"):(versato?"versato online, da controllare":"online, non ancora versato")}}
       :await apiPostRete({a:"contributo",codice:cod,come,versato:!!versato});
     if(!r.ok){m.textContent=r.errore||"Non sono riuscito a salvare.";m.className="msg ko";return}
-    if(!API_URL)mem.set("cerchio-contr-demo",JSON.stringify(r.contributo));drawContributo()}catch(e){m.textContent="Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}}
+    if(versato)ntManda();if(!API_URL)mem.set("cerchio-contr-demo",JSON.stringify(r.contributo));drawContributo()}catch(e){m.textContent="Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}}
 $("ct-online").onclick=()=>{const l=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("online")};
 $("ct-acconto").onclick=()=>{const l=voceR("Link acconto online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("acconto")};
 $("ct-ritiro").onclick=()=>sceltaContributo("ritiro");
 $("ct-versato").onclick=()=>sceltaContributo(CTR&&CTR.come==="acconto online"?"acconto":"online",true);
 /* chi organizza: cifre, link e chi ha contribuito; password di Roberto */
+const demoCtr=()=>window._demoCtr||(window._demoCtr=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"],["R-demo",DEMO_ISCR[2].codice,DEMO_ISCR[2].nome,"acconto online","acconto versato, da controllare"]]);   // solo nella prova
+const daContr=st=>/da controllare/.test(st||"");
 async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
   $("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
   const L=$("ct-a-lista");let isc=[],righe=[];
-  try{if(!API_URL){isc=DEMO_ISCR;righe=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"],["R-demo",DEMO_ISCR[2].codice,DEMO_ISCR[2].nome,"acconto online","acconto versato, da controllare"]]}
+  try{if(!API_URL){isc=DEMO_ISCR;righe=demoCtr()}
     else{const c=encodeURIComponent(mem.get("cerchio-codice-org"));silenzio=true;const q1=apiGet("a=iscrittiAdmin&codice="+c),q2=apiGet("a=foglio&codice="+c+"&nome=Contributi");silenzio=false;
       const [a,b]=await Promise.all([q1,q2]);isc=a.ok?a.iscritti:[];righe=b.ok?b.righe.filter(r=>String(r[0])===String(D.ritiro||"")):[]}}
   catch(e){silenzio=false;L.innerHTML=`<p class="hint">Non riesco a leggere i contributi.</p>`;return}
   const per={};righe.forEach(r=>per[String(r[1])]={come:String(r[3]),stato:String(r[4])});
+  const st1=x=>daContr((per[x.codice]||{}).stato);CTRN=isc.filter(st1).length;segnaEventi();isc=[...isc.filter(st1),...isc.filter(x=>!st1(x))];   // prima quelli da controllare
   const ric=isc.filter(x=>(per[x.codice]||{}).stato==="ricevuto").length;$("ct-a-conti").textContent=isc.length?`(${ric} ricevuti su ${isc.length})`:"";
   L.innerHTML=isc.length?isc.map(x=>{const p=per[x.codice]||{},ok=p.stato==="ricevuto";
     const acc=p.come==="acconto online"&&!ok&&p.stato!=="acconto ricevuto, resto al ritiro";
     return `<div class="ct-riga"><div class="chi"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span></div><div class="az">${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div></div>`}).join("")
     :`<p class="hint">Ancora nessuno ha confermato la presenza.</p>`}
 $("ct-a-lista").addEventListener("click",async e=>{const b=e.target.closest("[data-ric]");if(!b)return;
-  if(!API_URL){b.closest(".ct-riga").querySelector(".st").textContent=b.dataset.acc?"acconto ricevuto, resto al ritiro":b.dataset.v?"ricevuto ✓":"da ricevere al ritiro";if(b.dataset.acc)b.remove();return}
+  if(!API_URL){const L=demoCtr(),x=L.find(y=>y[1]===b.dataset.ric),st=b.dataset.acc?"acconto ricevuto, resto al ritiro":b.dataset.v?"ricevuto":x&&x[3]==="online"?"versato online, da controllare":x&&x[3]==="acconto online"?"acconto versato, da controllare":"da ricevere al ritiro";
+    if(x)x[4]=st;else L.push(["R-demo",b.dataset.ric,"","al ritiro",st]);return caricaContributiAdmin()}
   try{const r=await apiPost({a:"contributoStato",codiceOrg:mem.get("cerchio-codice-org"),codiceIscr:b.dataset.ric,ricevuto:!!b.dataset.v,soloAcconto:!!b.dataset.acc});if(r.ok)caricaContributiAdmin()}catch(err){}});
 $("ct-a-ok").onclick=async()=>{const m=$("ct-a-msg");m.className="msg";const link=$("ct-a-link").value.trim(),linkAcc=$("ct-a-linkacc").value.trim();
   if((link&&!linkOk(link))||(linkAcc&&!linkOk(linkAcc))){m.textContent="Il link deve cominciare con https://";m.className="msg ko";return}
@@ -4558,7 +4584,7 @@ drawPresenza();
 var RUO={};
 var NOVIZI=[];   // chi sta provando: lo vede Roberto
 var ATT=[],attLette=Date.now();   // chi si è registrato e aspetta il sì di Roberto
-function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};if(Array.isArray(r.novizi))NOVIZI=r.novizi}
+function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}MIO=!!r.approva;CTRN=Number(r.daControllare)||0;CONF=r.conferme||[];ATTL=r.richieste||[];CANTB=r.cantiere||null;RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};if(Array.isArray(r.novizi))NOVIZI=r.novizi}
 /** Sciamano >> organizzatore >> studente: ognuno può tutto quello che può chi viene dopo, più le sue cose.
     Solo dello sciamano: delega, immagine del ritiro, nuovo ritiro, titolo, date e luogo, cifre dei contributi. */
 const guidaLui=()=>!!RUO.guida;
@@ -4572,7 +4598,7 @@ const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null"
 const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
 const demoPres=()=>mem.get("cerchio-pres-demo")||"Qui Roberto si presenta con parole sue: la sua strada, che cosa propone, come si lavora insieme.";
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,lab:labDemo(),ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
+function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,lab:labDemo(),ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(org)i.conferme=DEMO_ISCR.slice(1,3).map(x=>({c:x.codice,nome:x.nome}));if(org&&!i.delega)i.richieste=demoAtt().map(a=>({nome:a.nome,dal:a.dal}));if(org)i.daControllare=demoCtr().filter(x=>daContr(x[4])).length;if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
   if(nov){const R=DEMO.raduno,io=(mem.get("cerchio-email")||"").toLowerCase();return {ok:true,ritiro:DEMO.ritiro,ruoli:ru,novizio:true,vorrei:demoNovizi().some(n=>n.email===io&&n.vorrebbe),presentazione:demoPres(),immagini:DEMO.immagini,
     raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0},lab:labDemo()}}
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
@@ -4925,13 +4951,13 @@ const elenco=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-
 const quandoBreve=x=>x.tipo==="ritiro"?(()=>{const d=String(x.quando).slice(0,10),a=new Date(d+"T12:00");a.setDate(a.getDate()+Math.max(1,Math.round((x.durata||1440)/1440))-1);return quandoEDove(d,dataIsoDi(a),"")})():dataCorta(quandoX(x));
 // Chi si è registrato e aspetta: in cima al Quadro e all'Organizzazione
 let attMsg="";
-function drawAttese(){const h=ATT.length||attMsg?`<div class="ocard att"><div class="k">Vogliono entrare${ATT.length?` · ${ATT.length}`:""}</div>${attMsg}
+function drawAttese(){segnaEventi();const h=ATT.length||attMsg?`<div class="ocard att"><div class="k">Vogliono entrare${ATT.length?` · ${ATT.length}`:""}</div>${attMsg}
     ${ATT.length?`<p class="hint" style="margin:4px 0 0">Finché non li confermi non vedono niente. Chi fai entrare riceve un'email. Un novizio prova qualche meditazione; uno studente vede tutta l'app.</p>`:""}
     ${ATT.map(a=>`<div class="att-r"><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)}</small><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}${a.noto?`${a.dal?" · ":""}già nel tuo archivio`:""}</small>
       <div class="tools"><button type="button" class="btn small b-nov" data-attsi="${esc(a.id)}" data-come="novizio">Come novizio</button><button type="button" class="btn small" data-attsi="${esc(a.id)}" data-come="studente">Come studente</button><button type="button" class="btn ghost small" data-attno="${esc(a.id)}">Non lo conosco</button></div></div>`).join("")}</div>`:"";
-  const nv=NOVIZI.length||novMsg?`<div class="ocard att nov-l"><div class="k">I novizi${NOVIZI.length?` · ${NOVIZI.length}`:""}</div>${novMsg}${NOVIZI.map(n=>`<div class="att-r"><b>${esc(n.nome||n.email)}<span class="pill-n">Novizio</span></b><small>${esc(n.email)}${n.dal?" · dal "+dataCorta(n.dal):""}</small>${n.vorrebbe?`<p class="nv-ok" style="margin:8px 0 0">Vorrebbe partecipare a «${esc(D&&D.raduno&&D.raduno.titolo||"il prossimo ritiro")}»</p>`:""}
+  const nv=NOVIZI.length||novMsg?`<div class="ocard${NOVIZI.some(n=>n.vorrebbe)?" att":""} nov-l"><div class="k">I novizi${NOVIZI.length?` · ${NOVIZI.length}`:""}</div>${novMsg}${NOVIZI.map(n=>`<div class="att-r"><b>${esc(n.nome||n.email)}<span class="pill-n">Novizio</span></b><small>${esc(n.email)}${n.dal?" · dal "+dataCorta(n.dal):""}</small>${n.vorrebbe?`<p class="nv-ok" style="margin:8px 0 0">Vorrebbe partecipare a «${esc(D&&D.raduno&&D.raduno.titolo||"il prossimo ritiro")}»</p>`:""}
       <div class="tools"><button type="button" class="btn small verde" data-novsi="${esc(n.id)}">Passa a studente</button></div></div>`).join("")}</div>`:"";
-  $("q-att").innerHTML=RUO.delega?h+nv:"";$("r-att").innerHTML=RUO.delega?h+nv:""}
+  ["q-att","r-att"].forEach(k=>$(k).innerHTML=RUO.delega?h+nv:RUO.org&&ATTL.length?`<div class="ocard att"><div class="k">Vogliono entrare · ${ATTL.length}</div><p class="hint" style="margin:4px 0 0">Li conferma Roberto: qui li vedi soltanto.</p>${ATTL.map(a=>`<div class="att-r"><b>${esc(a.nome)}</b><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}</small></div>`).join("")}</div>`:"")}
 /* da novizio a studente e, per chi ha toccato per sbaglio, ritorno */
 var novMsg="";
 async function cambiaNov(b){const id=b.dataset.novsi||b.dataset.novno,nov=!!b.dataset.novno,n=NOVIZI.find(x=>x.id===id)||{id,nome:b.dataset.nome||"",email:b.dataset.email||""};b.disabled=true;
@@ -4941,7 +4967,7 @@ async function cambiaNov(b){const id=b.dataset.novsi||b.dataset.novno,nov=!!b.da
   catch(err){novMsg=`<div class="msg ko" role="status">${esc(errTxt(err))}</div>`}
   drawAttese();novMsg=""}
 async function leggiAttese(){drawAttese();if(!API_URL){if(RUO.delega){ATT=demoAtt();NOVIZI=demoNovizi();drawAttese()}return}
-  if(!(RUO.delega||RUO.org)||Date.now()-attLette<30000)return;attLette=Date.now();try{const i=await apiGet("a=info");if(i.ok&&D&&Array.isArray(i.menu)){D.menu=i.menu;D.approva=!!i.approva;if(i.cantiere){D.cantiere=i.cantiere;cantInvito()}segnaPiatti()}if(i.ok&&Array.isArray(i.attese)){ATT=i.attese;NOVIZI=i.novizi||[];drawAttese()}}catch(e){}}
+  if(!(RUO.delega||RUO.org)||Date.now()-attLette<30000)return;attLette=Date.now();try{eventiNuovi(await apiGet("a=info"))}catch(e){}}
 async function clicAttese(e){const nb=e.target.closest("[data-novsi],[data-novno]");if(nb)return cambiaNov(nb);const b=e.target.closest("[data-attsi],[data-attno]");if(!b)return;const si=!!b.dataset.attsi,come=b.dataset.come||"studente",id=b.dataset.attsi||b.dataset.attno,a=ATT.find(x=>x.id===id);if(!a)return;
   if(!si&&!b.dataset.certo){b.dataset.certo="1";b.textContent="Sicuro? Togli la richiesta";b.classList.add("rosso-t");return}
   b.closest(".tools").querySelectorAll("button").forEach(x=>x.disabled=true);const n=esc(a.nome||a.email),m=(t,ok)=>`<div class="msg ${ok?"ok":"ko"}" role="status">${t}</div>`;
@@ -5025,7 +5051,7 @@ drawContenuti=function(){dcSc();if(!CONT)return;if(MODO==="sc"){if(!$("v-q").hid
 // all'apertura: la vista del proprio ruolo
 const s2Sc=start2;
 start2=async function(){MODO=modoIniziale(false);applicaModo();const r=await s2Sc.apply(this,arguments);applicaModo();controllaPannello();return r};
-const esciSc=esci;esci=function(){chiudiArea();RUO={};NOVIZI=[];document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
+const esciSc=esci;esci=function(){chiudiArea();RUO={};ATT=[];NOVIZI=[];CTRN=CANTN=0;CONF=[];ATTL=[];MIO=false;CANTB=null;segnaEventi();document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
@@ -5038,7 +5064,7 @@ function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"&&!sciamano()){MODO="or";m
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
   $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del"||k==="gu")caricaAccount();if(k==="fo")agStato()}
-function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
+function vestiOrg(){const k=AREA,V=VORG[k];$("r-tit").textContent=MODO==="or"?"Dashboard":"Organizzazione";if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent=MODO==="or"?"Dashboard":"Organizzazione";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   const vo=k==="d"?"c":["isc","c","p","ct"].includes(k)?k:"";document.querySelectorAll("#sotto-or [data-vor]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vor===vo)));
   $("r-home").classList.toggle("fuori",!!k);$("v-r").querySelectorAll(":scope>.sz,#ra-f>.sz").forEach(x=>x.classList.toggle("fuori",!(k&&V.slice(2).includes(x.dataset.sz))));$("ra-esci").parentNode.classList.add("fuori");
@@ -5071,8 +5097,8 @@ function ruoliNuovi(r){const prima=RUO,ora={org:!!r.org,delega:!!r.delega,propri
   try{sessionStorage.setItem("cerchio-agg","1");if(!prima.novizio||ora.novizio)sessionStorage.setItem("cerchio-avviso",prima.org&&!ora.org?"La delega a organizzare è stata tolta. L'app torna quella di prima.":"Il tuo ruolo è cambiato.")}catch(e){}
   location.hash="";location.reload()}
 async function verificaRuoli(){if(!API_URL||!conChiave()||!D||!$("gate").hidden)return;
-  try{silenzio=true;const q=apiGetRete("a=info");silenzio=false;const r=await q;if(r&&r.ok)ruoliNuovi(r)}catch(e){silenzio=false}}
-setInterval(()=>{if(AREA!==null&&!document.hidden)verificaRuoli()},30000);
+  try{silenzio=true;const q=apiGetRete("a=info");silenzio=false;const r=await q;if(r&&r.ok){ruoliNuovi(r);eventiNuovi(r)}}catch(e){silenzio=false}}
+setInterval(()=>{if((AREA!==null||MODO==="sc")&&!document.hidden)verificaRuoli()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificaRuoli()});
 const setOrgPrima=setOrg;
 setOrg=function(c){if(!c&&AREA!==null){chiudiArea();CACHE.clear();if($("gate").hidden){tab("g");verificaRuoli()}return}return setOrgPrima(c)};
@@ -5153,7 +5179,7 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if($("lab-dlg").open){labTorna=false;$("lab-dlg").close()}if(h==="cantiere")return apriCantiere();if(h==="piatti"&&puoOrg()){if($("opz-dlg").open)$("opz-dlg").close();return apriOrg("c")}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
+function apriPagina(h){if($("lab-dlg").open){labTorna=false;$("lab-dlg").close()}if(h==="cantiere")return apriCantiere();const VO={piatti:"c",iscritti:"isc",contributi:"ct",dashboard:""};if(h in VO){if(!puoOrg())return;["opz-dlg","inf-dlg"].forEach(k=>{if($(k).open){infTorna=false;$(k).close()}});if(h==="dashboard"&&sciamano())return vaiModo("sc");return apriOrg(VO[h])}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
   if(h==="ritiripassati"){if(MODO==="st"){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(MODO==="or"){if(SUE.includes(k)?!sciamano():sciamano()||["i","p","c","d"].includes(k))return;vaiModo(SUE.includes(k)?"sc":"st")}   // un avviso toccato mentre si organizza

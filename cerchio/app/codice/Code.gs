@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.16 (24/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.17 (25/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -67,6 +67,8 @@
 //         Piatti e cose da portare solo da chi ha confermato la presenza; ognuno toglie solo il proprio nome. L'email del proprietario non esce più con i dati.
 //         3.16 Lab: funzioni sperimentali accese per tutti da chi guida o organizza; la prima è un brano nelle meditazioni, che i telefoni scaricano prima
 //         e fanno partire insieme (file a parte «Il Tamtam – brani», nessun permesso in più). Meditazione cambiata o tolta: lo sa chi aveva detto «Ci sarò».
+//         3.17 a chi organizza arrivano tre avvisi nuovi: presenza confermata, contributo versato online, richiesta di entrare (che conferma Roberto).
+//         Gli stessi eventi contano nei numeri sulla barra e nella Dashboard.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -129,7 +131,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 24;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 25;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -481,6 +483,9 @@ function doGet(e) {
   if (proprietario(e.parameter.parola)) i.proprietario = true;
   if (i.delega) { i.attese = richiesteInAttesa(); i.novizi = elencoNovizi(); }   // chi aspetta di entrare, chi sta provando
   if (CHI.cod && i.org && chiApprovaPiatti().indexOf(CHI.cod) >= 0) i.approva = true;   // i piatti in attesa toccano a lui
+  if (i.org) i.daControllare = contributiDaControllare();               // chi ha versato online e aspetta la conferma
+  if (i.org) i.conferme = confermeRecenti();                            // le presenze confermate da poco
+  if (i.org && !i.delega) i.richieste = richiesteInAttesa().map(r => ({ nome: r.nome || 'Senza nome', dal: r.dal }));   // chi ha la delega vede i nomi, decide Roberto
   if (CHI.cod) i.cantiere = cantiereInBreve(e.parameter.parola);
   const pp = chiavePubblicaPush();
   i.push = { pub: CHI.cod ? pp : '', pronte: !!pp };                   // notifiche: la chiave pubblica serve al telefono per attivarle
@@ -816,6 +821,7 @@ function iscrivi(d) {
   // "Il mio cammino": la partecipazione si ricorda solo se la persona lo sceglie (2.3)
   if (d.cammino && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]); else togliPartecipazione(riga[1]);
   aggiornaRitiro();
+  if (idx < 0) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»' + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
   return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
 }
 
@@ -1106,7 +1112,7 @@ function rigaMenu(m, tab, stato) {
 }
 
 const SOLO_CONFERMATI = 'Prima conferma la presenza al ritiro: poi puoi proporre un piatto e segnarti per portare qualcosa.';
-/** Chi approva i piatti e riceve l'avviso: chi organizza con la delega; se non c'è nessuno, lo sciamano; se manca anche lui, il proprietario del foglio. */
+/** Chi approva i piatti e riceve gli avvisi di chi organizza (piatti, presenze, contributi, richieste): chi organizza con la delega; se non c'è nessuno, lo sciamano; se manca anche lui, il proprietario del foglio. */
 function chiApprovaPiatti() {
   const L = righeDi(F_ACCOUNT).filter(r => !inAttesa(r)), con = ruolo => L.filter(r => String(r[4] || '').split(',').some(t => t.trim() === ruolo)).map(r => String(r[1]));
   const chi = con('organizzatore').length ? con('organizzatore') : con('sciamano');
@@ -2130,6 +2136,20 @@ function rigaContributo(codIscr) {
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[1]) === String(codIscr));
   return { sh, v, i, id };
 }
+/** Chi ha confermato la presenza negli ultimi 14 giorni, tranne chi chiede. Il telefono sa quali ha già visto. */
+function confermeRecenti() {
+  const da = Date.now() - 14 * 864e5;
+  return SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().slice(1)
+    .filter(r => r[1] && r[0] instanceof Date && r[0].getTime() > da && !(CHI.cod && String(r[11]) === CHI.cod))
+    .sort((a, b) => b[0] - a[0]).slice(0, 60).map(r => ({ c: String(r[1]), nome: String(r[2]) }));
+}
+/** Quanti, tra gli iscritti di adesso, hanno versato online e aspettano che chi organizza controlli. */
+function contributiDaControllare() {
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONTR);
+  if (!sh) return 0;
+  const id = idRitiro(), iscritti = ss.getSheetByName(F_ISCR).getDataRange().getValues().slice(1).map(r => String(r[1]));
+  return sh.getDataRange().getValues().filter((r, k) => k > 0 && String(r[0]) === id && /da controllare/.test(String(r[4])) && iscritti.indexOf(String(r[1])) >= 0).length;
+}
 function mioContributo(codIscr) {
   if (!codIscr) return { ok: false };
   const x = rigaContributo(codIscr);
@@ -2146,6 +2166,8 @@ function scegliContributo(d) {
     ? (d.versato ? 'acconto versato, da controllare' : 'acconto online, non ancora versato')
     : (d.versato ? 'versato online, da controllare' : 'online, non ancora versato');
   const riga = [x.id, String(d.codice), String(iscr[2]), come, stato, new Date()];
+  if (/da controllare/.test(stato) && !(x.i > 0 && String(x.v[x.i][4]) === stato))
+    mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: 'Un contributo da controllare', b: String(iscr[2]) + ' ha versato ' + (come === 'online' ? 'il contributo' : 'l\'acconto') + ' online.', u: 'contributi', ttl: 172800 });
   if (x.i > 0) x.sh.getRange(x.i + 1, 1, 1, riga.length).setValues([riga]); else x.sh.appendRow(riga);
   return { ok: true, contributo: { come, stato } };
 }
@@ -2321,7 +2343,9 @@ function richiesteInAttesa() {
 /** Una richiesta nuova: un'email e un avviso sul telefono a Roberto; se Roberto non ha ancora l'account, a chi gestisce il foglio. */
 function avvisaRichiesta(nome) {   // la richiesta resta comunque in cima al Quadro e all'Organizzazione
   const sc = codiciSciamani(), a = sc.length ? sc : codiciProprietario();
-  if (a.length) mettiInCoda({ cosa: '*', a: a, t: nome + ' chiede di entrare', b: 'Aspetta la tua conferma nel Tamtam.', u: 'quadro', ttl: 172800 });
+  if (a.length) mettiInCoda({ cosa: '*', a: a, t: nome + ' chiede di entrare', b: 'Aspetta la tua conferma nel Tamtam.', u: sc.length ? 'quadro' : 'dashboard', ttl: 172800 });
+  const org = chiApprovaPiatti().filter(c => a.indexOf(c) < 0);   // chi ha la delega lo sa, ma conferma Roberto
+  if (org.length) mettiInCoda({ cosa: '*', a: org, t: nome + ' chiede di entrare', b: 'La conferma la dà Roberto.', u: 'dashboard', ttl: 172800 });
 }
 /** { richiesta, si, come }: sì = entra, come "novizio" o come studente, e riceve l'email di conferma; no = la richiesta si cancella, senza avvisi. */
 function approvaIscrizione(d) {

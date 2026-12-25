@@ -5,6 +5,12 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.17.0] - 2026-12-25
+### Novità
+- GESTIONE: La prima voce della barra si chiama Dashboard e raccoglie tutto quello che aspetta te: chi vuole entrare, piatti da approvare, contributi da controllare, messaggi del cantiere
+- GESTIONE: Ogni altra voce porta il numero delle sue cose, e nella pagina c'è il riquadro che le spiega
+- GESTIONE: Tre avvisi nuovi per chi organizza: presenza confermata, contributo versato online, richiesta di entrare
+
 ## [1.16.3] - 2026-12-24
 ### Fix
 - UI: Nel Lab lo stato di una funzione è scritto una volta sola, nel suo riquadro
