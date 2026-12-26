@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Claude Code al lavoro su Home Assistant</title>
+<meta name="description" content="Come dare a Claude Code l'accesso a Home Assistant su un Raspberry, con backup, mappa di rete, avvisi e protezioni.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f7,#0f181d);--card:light-dark(#fff,#17232a);--ink:light-dark(#14232c,#e3ecf0);--mute:light-dark(#4e616c,#9db0ba);--line:light-dark(#cfdae0,#2c3c45);--acc:light-dark(#00628a,#5cc3ee);--si:light-dark(#1d7040,#74d29b);--no:light-dark(#8f5200,#f0b25c);--code:#0e161b;--codeink:#d6e2e8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--acc)}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.pagina{max-width:1120px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+header{grid-column:1/-1;padding:56px 0 0}
+h1{font-size:clamp(34px,5.6vw,58px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0;max-width:16ch;text-wrap:balance}
+header p{font-size:20px;line-height:1.5;color:var(--mute);max-width:60ch;margin:20px 0 0}
+nav{position:sticky;top:24px;align-self:start;font-size:15px}
+nav ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+nav a{display:block;padding:9px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}nav a:hover{color:var(--acc)}
+section{margin:0 0 64px}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;margin:36px 0 8px}
+p,ul,ol,dl{max-width:68ch;margin:0 0 16px}li{margin:6px 0}
+code{font:.88em "IBM Plex Mono",monospace;background:light-dark(#e0e9ed,#22323b);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);color:var(--codeink);font:14px/1.6 "IBM Plex Mono",monospace;padding:16px 18px;border-radius:8px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;font:inherit;color:inherit;overflow-wrap:normal}
+pre u{text-decoration:none;color:#ffc46b}
+figure{margin:24px 0 28px}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+figure.stretta{max-width:400px}
+figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);margin-top:10px;max-width:68ch}
+.due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}.due figure{margin:16px 0 24px}
+.scorri{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14.5px}td:first-child{font-weight:500}
+.passi{list-style:none;counter-reset:p;padding:0;max-width:none}
+.passi>li{counter-increment:p;position:relative;padding:0 0 14px 52px;margin:0}
+.passi>li::before{content:counter(p);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:16px}
+.passi>li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:8px;width:2px;background:var(--line)}
+.passi h3{margin:0 0 8px;padding-top:2px}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 20px;max-width:none}.nota p:last-child{margin:0}
+.si{color:var(--si);font-weight:600;white-space:nowrap}.no{color:var(--no);font-weight:600;white-space:nowrap}
+details{border:1px solid var(--line);border-radius:8px;background:var(--card);margin:0 0 18px}
+summary{cursor:pointer;padding:12px 18px;font-weight:500}details pre{margin:0;border-radius:0 0 7px 7px}
+svg.schema{display:block;width:100%;height:auto}
+.schema rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.schema .host{fill:none;stroke:var(--acc);stroke-width:2}
+.schema text{fill:var(--ink);font:500 15px "IBM Plex Sans",sans-serif}.schema .s{fill:var(--mute);font-weight:400;font-size:13px}
+.schema path{fill:none;stroke:var(--acc);stroke-width:2}.schema marker path{fill:var(--acc);stroke:none}
+.frasi td{width:50%}
+footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:860px){.pagina{display:block}header{padding-top:36px;margin-bottom:28px}nav{position:static;margin-bottom:44px}nav ul{columns:2;column-gap:24px}nav li{break-inside:avoid;margin:0}.due{grid-template-columns:minmax(0,1fr);gap:0}h2{font-size:27px}.passi>li{padding-left:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="pagina">
+<header>
+<h1>Claude Code al lavoro su Home Assistant</h1>
+<p>Come far lavorare Claude Code su un Home Assistant installato in casa, senza aprire porte verso Internet, e cosa cambia dopo: plance, automazioni e ritocchi estetici si chiedono a parole, senza scrivere YAML.</p>
+</header>
+
+<nav aria-label="Indice"><ul>
+<li><a href="#schema">Com'è fatto</a></li>
+<li><a href="#parole">Senza scrivere YAML</a></li>
+<li><a href="#accesso">Dare l'accesso</a></li>
+<li><a href="#particolarita">Particolarità</a></li>
+<li><a href="#backup">Backup</a></li>
+<li><a href="#mappa">Mappa di rete</a></li>
+<li><a href="#eventi">Eventi e avvisi</a></li>
+<li><a href="#sicurezze">Sicurezze</a></li>
+<li><a href="#prove">Cosa è provato</a></li>
+<li><a href="#revoca">Togliere l'accesso</a></li>
+</ul></nav>
+
+<main>
+<section id="schema">
+<h2>Com'è fatto</h2>
+<p>Claude Code gira come servizio sullo stesso Raspberry che ospita Home Assistant. Si collega in uscita ai server di Anthropic e aspetta lavori: da telefono o computer gli si scrive nell'app Claude, e lui legge i file, modifica la configurazione ed esegue i comandi sul posto.</p>
+<figure>
+<svg class="schema" viewBox="0 0 800 330" role="img" aria-label="Il telefono parla con i server di Anthropic. Claude Code, sul Raspberry, si collega in uscita agli stessi server e lavora sui file di Home Assistant. Il Raspberry copia i backup su un server di casa.">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="10" y="30" width="170" height="64" rx="8"/><text x="26" y="58">App Claude</text><text class="s" x="26" y="78">telefono o computer</text>
+<rect x="315" y="30" width="170" height="64" rx="8"/><text x="331" y="58">Server Anthropic</text><text class="s" x="331" y="78">fanno da tramite</text>
+<path d="M180 62H309" marker-end="url(#f)"/>
+<rect class="host" x="180" y="150" width="440" height="165" rx="12"/><text class="s" x="446" y="174">Raspberry con Debian</text>
+<rect x="200" y="190" width="180" height="100" rx="8"/><text x="216" y="222">Claude Code</text><text class="s" x="216" y="244">servizio systemd,</text><text class="s" x="216" y="262">al massimo 2 sessioni</text>
+<rect x="430" y="190" width="170" height="100" rx="8"/><text x="446" y="222">Home Assistant</text><text class="s" x="446" y="244">in contenitori,</text><text class="s" x="446" y="262">file di configurazione</text>
+<path d="M290 190V130H400V100" marker-end="url(#f)"/><text class="s" x="412" y="132">HTTPS, solo in uscita</text>
+<path d="M380 240H424" marker-end="url(#f)"/>
+<rect x="660" y="190" width="130" height="100" rx="8"/><text x="674" y="222">Server</text><text class="s" x="674" y="244">riceve le copie</text><text class="s" x="674" y="262">di sicurezza</text>
+<path d="M620 240H654" marker-end="url(#f)"/>
+</svg>
+</figure>
+<p>La <a href="https://code.claude.com/docs/en/remote-control">documentazione di Remote Control</a> conferma che la sessione fa solo richieste HTTPS in uscita e non apre porte in ingresso. File e comandi restano sul Raspberry. La conversazione, compreso ciò che Claude legge, passa invece dai server di Anthropic.</p>
+
+<h3>Cosa serve</h3>
+<div class="scorri"><table>
+<tr><th>Cosa</th><th>Requisito</th><th>Installazione di riferimento</th></tr>
+<tr><td>Macchina</td><td>x64 o ARM64, almeno 4 GB di RAM</td><td>Raspberry Pi 4 da 8 GB</td></tr>
+<tr><td>Sistema</td><td>Debian 10 o successivo, Ubuntu 20.04 o successivo</td><td>Debian 13</td></tr>
+<tr><td>Home Assistant</td><td>File di configurazione leggibili dal sistema</td><td>Supervised, sopra Debian</td></tr>
+<tr><td>Account Claude</td><td>Pro, Max, Ultra, Team o Enterprise. Le chiavi API non bastano</td><td>Accesso con claude.ai</td></tr>
+</table></div>
+<p>Sul Raspberry di riferimento il servizio occupa circa 130 MB a riposo e 320 MB con una sessione aperta. Durante un lavoro leggero ha usato in media l'1% del processore.</p>
+</section>
+
+<section id="parole">
+<h2>Senza scrivere YAML</h2>
+<p>Con questo accesso non serve più programmare in YAML. Si descrive il risultato, come lo si direbbe a una persona, e Claude trova i file, prepara la modifica, la controlla e la applica. Vale per un'automazione, per una plancia intera e anche per il colore di un'etichetta.</p>
+<p>Gli esempi qui sotto sono richieste fatte davvero su questa installazione. Abbiamo corretto la battitura, accorciato qualche frase e tolto i nomi.</p>
+
+<h3>Ritocchi estetici</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Richiesta</th><th>Risultato</th></tr>
+<tr><td>«Non chiamarlo con il nome del PC, ma solo CPU Load. Usa le stesse convenzioni di colori per il carico della CPU, ovunque»</td><td>Stessa etichetta e stessa scala per i due PC, dal verde al giallo al rosso, nella vista d'insieme e nelle pagine di dettaglio</td></tr>
+<tr><td>«Raggruppa queste voci in una scheda entità»</td><td>Otto riquadri sparsi diventano una scheda sola, con lo stesso ordine</td></tr>
+<tr><td>«Non lo voglio circolare, un grafo ad albero classico, eventualmente espandibile»</td><td>La mappa di rete ridisegnata ad albero, con i rami che si aprono e si chiudono</td></tr>
+<tr><td>«Visualizza in piccolo, sotto il nome, anche l'indirizzo IP»</td><td>L'IP in grigio sotto ogni dispositivo della mappa</td></tr>
+</table></div>
+<figure><img src="img/prima-dopo-scheda.png" width="1800" height="910" loading="lazy" alt="Prima: otto riquadri separati per computer e rete. Dopo: le stesse otto voci in un'unica scheda."><figcaption>«Raggruppa queste voci»: prima e dopo. Le prese chiedono ancora conferma prima di spegnersi. Ricostruzione con valori di esempio.</figcaption></figure>
+<figure><img src="img/prima-dopo-colori.png" width="1800" height="556" loading="lazy" alt="Prima: carico della CPU senza colore e con il nome del PC. Dopo: etichetta CPU Load con sfondo verde al 12% e giallo al 58%."><figcaption>«Solo CPU Load, stessi colori ovunque»: prima e dopo. Ricostruzione con valori di esempio.</figcaption></figure>
+
+<h3>Funzioni nuove nell'interfaccia</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Richiesta</th><th>Risultato</th></tr>
+<tr><td>«Metti un selettore dove puoi vedere: albero, per tipologia di apparecchio, per stanza. Mostrami una preview prima di procedere»</td><td>Prima un'anteprima da approvare, poi le nuove viste nella <a href="#mappa">mappa di rete</a></td></tr>
+<tr><td>«Aggiungi un pulsante "aggiorna" che rieffettua la scansione»</td><td>Il pulsante Aggiorna in alto a destra nella mappa</td></tr>
+<tr><td>«Selezionare uno dei due programmi impostati di riscaldamento»</td><td>Un selettore del programma nella plancia principale</td></tr>
+<tr><td>«Aggiungili alla pagina del server, dove c'è già tutta la sensoristica»</td><td>Ventole, alimentazione, dischi e temperature nella pagina del server, più un avviso sul telefono se uno non va bene</td></tr>
+</table></div>
+
+<h3>Automazioni</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Richiesta</th><th>Risultato</th></tr>
+<tr><td>Un avviso prima che scatti la corrente</td><td>Due avvisi con soglie diverse, che elencano le prese che consumano di più</td></tr>
+<tr><td>«Correggi UPS»</td><td>Spegnimento del server ritardato, riaccensione a corrente stabile e avviso se qualcosa non torna</td></tr>
+<tr><td>Trovare errori in scenari e automazioni</td><td>Lette 34 automazioni e 9 script: cinque problemi trovati e nomi resi uniformi</td></tr>
+</table></div>
+
+<h3>Cosa resta da fare a una persona</h3>
+<p>Il YAML esiste ancora sotto, e chi vuole può leggerlo o modificarlo. Claude lo scrive, ne controlla la validità e tiene una copia di prima. A chi chiede restano tre cose:</p>
+<ul>
+<li><strong>Dire cosa vuole</strong>, meglio se con uno screenshot del punto da cambiare.</li>
+<li><strong>Dare il sì</strong> quando serve un riavvio o la modifica tocca qualcosa di delicato.</li>
+<li><strong>Guardare il risultato sullo schermo.</strong> Claude controlla file e registri, ma l'aspetto finale lo giudica chi usa la plancia.</li>
+</ul>
+</section>
+
+<section id="accesso">
+<h2>Dare l'accesso</h2>
+<p>I nomi in <code>MAIUSCOLO</code> sono segnaposto da sostituire. Password e codici si scrivono solo nel terminale, mai nella chat con Claude.</p>
+<ol class="passi">
+<li><h3>Preparare una chiave SSH dedicata</h3>
+<p>Serve per la prima installazione e come strada di riserva da un altro computer. Una chiave solo per Claude si può revocare senza toccare gli altri accessi. Da Windows, in PowerShell:</p>
+<pre tabindex="0"><code>ssh-keygen -t ed25519 -C claude-ha -f "$HOME\.ssh\claude_ha"
+
+Get-Content "$HOME\.ssh\claude_ha.pub" | ssh -p <u>PORTA</u> <u>UTENTE</u>@<u>IP_RASPBERRY</u> "umask 077; mkdir -p ~/.ssh; (echo; tr -d '\r') &gt;&gt; ~/.ssh/authorized_keys"</code></pre>
+<p>Il secondo comando chiede la password una volta sola. Il <code>tr</code> toglie i ritorni a capo di Windows, che renderebbero la chiave illeggibile.</p></li>
+
+<li><h3>Installare Claude Code sul Raspberry</h3>
+<pre tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash
+~/.local/bin/claude --version
+mkdir -p ~/claude-ha</code></pre>
+<p>La cartella <code>claude-ha</code> è il punto di partenza delle sessioni. Tenerla vuota evita di dare per scontato che tutta la cartella personale sia materiale di lavoro.</p></li>
+
+<li><h3>Fare il login, una volta</h3>
+<p>Un piccolo script evita di ricordare i passaggi. Va salvato come <code>~/claude-login</code> e reso eseguibile con <code>chmod +x</code>:</p>
+<pre tabindex="0"><code>#!/bin/bash
+export PATH="$HOME/.local/bin:$PATH"
+cd "$HOME/claude-ha" || exit 1
+claude auth login --claudeai || exit 1
+exec claude remote-control --name Raspberry --capacity 2 --no-create-session-in-dir</code></pre>
+<p>Si può lanciare anche dal telefono, dal componente Terminal di Home Assistant, con <code>ssh -t -p PORTA UTENTE@IP_RASPBERRY ./claude-login</code>. Compare un link da aprire nel browser. Al ritorno si risponde <code>y</code> alla richiesta di fidarsi della cartella: un servizio non può rispondere, quindi questo passaggio va fatto a mano.</p>
+<p>Quando Remote Control risulta attivo si preme Ctrl+C. Se resta aperto, il servizio del passo successivo non può prendere il suo posto.</p></li>
+
+<li><h3>Trasformarlo in un servizio</h3>
+<p>In <code>/etc/systemd/system/claude-remote.service</code>:</p>
+<pre tabindex="0"><code>[Unit]
+Description=Claude Code Remote Control
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/home/<u>UTENTE</u>/.claude/.credentials.json
+StartLimitIntervalSec=0
+
+[Service]
+User=<u>UTENTE</u>
+WorkingDirectory=/home/<u>UTENTE</u>/claude-ha
+Environment=HOME=/home/<u>UTENTE</u>
+Environment=PATH=/home/<u>UTENTE</u>/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/<u>UTENTE</u>/.local/bin/claude remote-control --name Raspberry --capacity 2 --no-create-session-in-dir
+Restart=always
+RestartSec=60
+Nice=10
+CPUWeight=20
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre tabindex="0"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now claude-remote</code></pre>
+<p>Le ultime tre righe di <code>[Service]</code> danno la precedenza a Home Assistant: se la memoria finisce, il sistema chiude prima Claude.</p></li>
+
+<li><h3>Provare in sola lettura</h3>
+<p>Il Raspberry compare nell'app Claude con il nome scelto. Il primo lavoro conviene che sia innocuo, per esempio: «Dimmi su quale macchina giri, la versione di Home Assistant e se riesci a leggere la configurazione. Non modificare nulla».</p></li>
+
+<li><h3>Permettere la ricarica senza riavvio</h3>
+<p>Ogni riavvio ferma la casa per qualche minuto. Per automazioni e template basta un webhook che accetta solo richieste locali e fa solo questo:</p>
+<pre tabindex="0"><code>- id: ricarica_automazioni_locale
+  alias: 'Home Assistant: ricarica automazioni (webhook)'
+  triggers:
+  - trigger: webhook
+    webhook_id: <u>ID_LUNGO_E_CASUALE</u>
+    allowed_methods: [POST]
+    local_only: true
+  actions:
+  - action: automation.reload
+  - action: template.reload</code></pre>
+<p>Lo script <code>/usr/local/sbin/ha-ricarica</code> controlla prima la configurazione. Se non è valida si ferma, e in casa resta attiva quella di prima. L'ID del webhook sta in un file leggibile solo da root:</p>
+<pre tabindex="0"><code>#!/bin/bash
+set -eu
+docker exec hassio_cli ha core check --no-progress
+curl -fsS -m 20 -o /dev/null -X POST \
+  "http://127.0.0.1:8123/api/webhook/$(cat /etc/ha-ricarica/webhook)"
+echo "Ricarica richiesta"</code></pre></li>
+</ol>
+<figure><img src="img/terminale-servizio.png" width="1600" height="396" loading="lazy" alt="Terminale: il servizio claude-remote è attivo e il comando ha-ricarica termina con Ricarica richiesta."><figcaption>Il servizio attivo e una ricarica riuscita. Ricostruzione con nomi generici.</figcaption></figure>
+</section>
+
+<section id="particolarita">
+<h2>Particolarità di questa installazione</h2>
+<p>Home Assistant qui non è il sistema operativo dedicato: gira in contenitori sopra una normale Debian, insieme ad altri servizi di casa. È ciò che permette di installare Claude Code accanto, ma porta alcune regole pratiche.</p>
+<div class="scorri"><table>
+<tr><th>Situazione</th><th>Come si gestisce</th></tr>
+<tr><td>Le plance create dall'interfaccia stanno in <code>.storage</code></td><td>Home Assistant può riscriverle mentre è acceso. La modifica si prepara prima e si applica a Home Assistant fermo, rileggendo il file in quel momento.</td></tr>
+<tr><td>Plance e script chiedono un riavvio</td><td>Le modifiche si raccolgono e si fa un riavvio solo, sempre dopo il sì di una persona e mai durante un backup.</td></tr>
+<tr><td>Due sessioni possono toccare lo stesso file</td><td>Si rilegge il file subito prima di scrivere e si cambia solo il proprio blocco, mai il file intero.</td></tr>
+<tr><td>Ogni sessione sul Raspberry parte senza memoria</td><td>Gli appunti stanno nella memoria del progetto Claude, e vengono passati nelle istruzioni del lavoro.</td></tr>
+<tr><td>Il limite di 2 sessioni conta anche quelle inattive</td><td>Si riprende una conversazione già aperta invece di crearne una nuova.</td></tr>
+<tr><td>I dispositivi cambiano indirizzo IP</td><td>Si riconoscono dal MAC. Per i computer conviene una prenotazione nel router.</td></tr>
+<tr><td>Un servizio può partire prima della rete</td><td>È successo a quello dell'UPS, che Home Assistant non vedeva più. Si risolve con <code>After=network-online.target</code>.</td></tr>
+<tr><td>Il contatore Wi-Fi aggiorna la potenza ogni 40 minuti circa</td><td>La potenza si stima dagli scatti dei kWh, molto più frequenti.</td></tr>
+</table></div>
+
+<h3>Il riquadro di controllo in Home Assistant</h3>
+<div class="due">
+<figure><img src="img/pannello.png" width="860" height="776" loading="lazy" alt="Riquadro Claude Code: stato attivo, conversazioni, memoria, CPU, scadenza del login e pulsante Riavvia servizio."><figcaption>Stato del servizio nella plancia. Ricostruzione con valori di esempio.</figcaption></figure>
+<div><p>Ogni minuto un timer scrive un piccolo file JSON con lo stato. Delle credenziali legge solo la data di scadenza.</p>
+<p>Il pulsante non dà a Home Assistant alcun comando di sistema. Crea un file vuoto, che un'unità systemd aspetta per riavviare quel solo servizio:</p>
+<pre tabindex="0"><code># claude-riavvio.path
+[Path]
+PathExists=<u>CONFIG</u>/claude_code/riavvia
+
+# claude-riavvio.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rm -f <u>CONFIG</u>/claude_code/riavvia
+ExecStart=/usr/bin/systemctl --no-block restart claude-remote.service</code></pre></div>
+</div>
+</section>
+
+<section id="backup">
+<h2>Backup</h2>
+<p>Home Assistant salva da solo i suoi backup, ma sulla stessa scheda SD che può rompersi. Due timer li portano su un server di casa, senza estrarre la scheda.</p>
+<div class="scorri"><table>
+<tr><th></th><th>Ogni giorno</th><th>Ogni settimana</th></tr>
+<tr><td>Cosa copia</td><td>Il backup automatico di Home Assistant, componenti aggiuntivi compresi</td><td>Tutta la scheda SD, come immagine avviabile</td></tr>
+<tr><td>A cosa serve</td><td>Rimediare a un errore di configurazione</td><td>Ripartire se la scheda muore</td></tr>
+<tr><td>Quante copie restano</td><td>7</td><td>3</td></tr>
+<tr><td>Dimensione</td><td>Circa 150 MB</td><td>Circa 22 GB</td></tr>
+<tr><td>Interruzione</td><td>Nessuna</td><td>Home Assistant fermo per circa 3 minuti</td></tr>
+<tr><td>Controllo</td><td>Impronta SHA-256 uguale all'originale</td><td>Controllo dei filesystem, dei file principali e del database dentro l'immagine</td></tr>
+</table></div>
+<h3>Come procede la copia settimanale</h3>
+<ol>
+<li>Aspetta che il server risponda, per un massimo di 15 minuti, e monta la cartella con traffico cifrato.</li>
+<li>Copia la scheda mentre tutto è acceso, con <a href="https://github.com/seamusdemora/RonR-RPi-image-utils">image-backup</a>. Se ci sono già tre immagini, aggiorna la più vecchia: è molto più veloce.</li>
+<li>Ferma Home Assistant e copia solo le ultime differenze, così il database è coerente.</li>
+<li>Riavvia Home Assistant, anche se qualcosa è andato storto.</li>
+<li>Apre l'immagine e la controlla. Solo se è buona le dà il nome definitivo.</li>
+<li>Comunica l'esito a Home Assistant, che avvisa sul telefono.</li>
+</ol>
+<figure><img src="img/terminale-backup.png" width="1600" height="594" loading="lazy" alt="Registro della copia settimanale: aggiornamento, fermo di Home Assistant, riavvio, controllo del database, completato in 5 minuti."><figcaption>Il registro di una copia riuscita. Ricostruzione dal registro reale, con date e nomi tolti.</figcaption></figure>
+<h3>Cosa abbiamo imparato</h3>
+<ul>
+<li>Riavviare il Raspberry durante la copia la interrompe. Il controllo delle copie troppo vecchie serve proprio a questo: avvisa se la giornaliera ha più di 26 ore o la completa più di 8 giorni.</li>
+<li>Con blocchi di rete da 4 MB la prima copia si è fermata per memoria insufficiente. Con <code>rsize=65536,wsize=65536</code> funziona.</li>
+<li>L'immagine completa contiene password e token in chiaro. La cartella sul server va limitata a chi ne ha davvero bisogno.</li>
+<li>I backup di Home Assistant sono cifrati. La chiave va salvata fuori dal Raspberry, con l'<a href="https://www.home-assistant.io/more-info/backup-emergency-kit/">emergency kit</a>: senza, non si ripristinano.</li>
+</ul>
+</section>
+
+<section id="mappa">
+<h2>Mappa di rete</h2>
+<p>Una scheda su misura per la plancia disegna l'albero della rete e mostra chi è collegato. Usa i dati dell'integrazione Nmap Tracker, senza altri programmi sul Raspberry, e si aggiorna circa ogni due minuti.</p>
+<figure><img src="img/mappa-albero.png" width="2200" height="815" loading="lazy" alt="Albero della rete: Internet, router, rami cavo e Wi-Fi con i dispositivi, e a destra i nuovi dispositivi in arancione."><figcaption>La scheda vera, con una casa inventata. Bordo verde: in rete. Tratteggio: non in rete. Arancione: mai visto prima.</figcaption></figure>
+<p>Lo stesso elenco si può guardare per tipologia o per stanza. La vista Confronto mostra cosa è cambiato tra due momenti: dispositivi nuovi, entrati, usciti o con un altro IP.</p>
+<figure><img src="img/mappa-stanza.png" width="2200" height="744" loading="lazy" alt="Gli stessi dispositivi raggruppati per stanza."><figcaption>La vista per stanza.</figcaption></figure>
+<div class="due">
+<figure><img src="img/mappa-modulo.png" width="900" height="1108" loading="lazy" alt="Modulo Nuovo dispositivo con nome, ramo e stanza, e il suggerimento: forse presa o luce smart."><figcaption>Un dispositivo sconosciuto si battezza una volta sola.</figcaption></figure>
+<div>
+<h3>Dispositivi nuovi</h3>
+<p>Quando la scansione trova un MAC mai visto arriva un avviso. Toccandolo si apre la mappa, dove si danno nome, ramo e stanza. Il nome resta legato al MAC, quindi vale anche se cambia l'IP.</p>
+<p>La scheda propone anche una tipologia, partendo dal produttore del dispositivo. L'elenco dei produttori è quello pubblico di Wireshark, copiato in locale: nessun MAC esce di casa.</p>
+<p>I telefoni recenti usano MAC casuali e possono ricomparire come nuovi.</p>
+</div></div>
+<details><summary>L'automazione che avvisa dei dispositivi nuovi</summary>
+<pre tabindex="0"><code>- id: avviso_nuovo_dispositivo_rete
+  alias: 'Rete: avviso nuovo dispositivo'
+  triggers:
+  - trigger: event
+    event_type: entity_registry_updated
+    event_data:
+      action: create
+  conditions:
+  - condition: template
+    value_template: &gt;-
+      {{ trigger.event.data.entity_id.startswith('device_tracker.')
+         and config_entry_id(trigger.event.data.entity_id) == '<u>ID_VOCE_NMAP</u>' }}
+  actions:
+  - action: notify.<u>TELEFONO</u>
+    data:
+      title: 'Rete di casa:'
+      message: 'Nuovo dispositivo: {{ trigger.event.data.entity_id }}'
+      data:
+        clickAction: /<u>PLANCIA</u>/mappa-rete
+  mode: queued</code></pre></details>
+</section>
+
+<section id="eventi">
+<h2>Eventi e avvisi</h2>
+<p>Gli avvisi arrivano sul telefono dall'app di Home Assistant. La regola comune è aspettare che il problema duri, per non segnalare ogni piccola interruzione del Wi-Fi.</p>
+<div class="scorri"><table>
+<tr><th>Evento</th><th>Quando avvisa</th></tr>
+<tr><td>Consumo alto</td><td>Oltre 3000 W per circa un minuto, con le prese che consumano di più</td></tr>
+<tr><td>Rischio distacco</td><td>Oltre 3800 W, subito e ad alta priorità. Soglie pensate per un contratto da 3 kW</td></tr>
+<tr><td>Contatore scollegato</td><td>Dopo 15 minuti</td></tr>
+<tr><td>Mancanza di corrente</td><td>Dopo 30 secondi, poi allo spegnimento del server e al ritorno della corrente</td></tr>
+<tr><td>Computer e server</td><td>Accesi o spenti da almeno un minuto</td></tr>
+<tr><td>Salute del server</td><td>Ventole, alimentazione, dischi o temperature non a posto da 5 minuti</td></tr>
+<tr><td>Batterie delle valvole</td><td>Al 30% e al 10%, oppure valvola offline da un'ora</td></tr>
+<tr><td>Backup</td><td>Copia fallita, copia mancante, copia completa riuscita</td></tr>
+<tr><td>Rete</td><td>Dispositivo mai visto prima</td></tr>
+<tr><td>VPN di casa</td><td>Nuova sessione aperta</td></tr>
+<tr><td>Claude Code</td><td>Servizio fermo da 5 minuti, oppure login che scade entro 7 giorni</td></tr>
+<tr><td>Riepilogo</td><td>Una volta a settimana: batterie, dispositivi scollegati, backup</td></tr>
+</table></div>
+<figure class="stretta"><img src="img/notifiche.png" width="860" height="1444" loading="lazy" alt="Cinque notifiche sul telefono: rischio distacco, UPS, nuovo dispositivo, backup completato, riepilogo settimanale."><figcaption>Come si presentano gli avvisi. Ricostruzione con i testi delle automazioni e valori inventati.</figcaption></figure>
+<p>C'è un limite: se il Raspberry si blocca del tutto, nessuno manda avvisi. Per coprire anche questo caso serve un controllo esterno.</p>
+</section>
+
+<section id="sicurezze">
+<h2>Sicurezze</h2>
+<h3>Regole date a Claude</h3>
+<ul>
+<li><strong>Conferma prima di modificare il server.</strong> È scritta nelle istruzioni del progetto, quindi vale per ogni conversazione. La sola lettura è libera.</li>
+<li><strong>Una copia prima di ogni modifica</strong>, in una cartella con la data. Tornare indietro vuol dire rimettere il file.</li>
+<li><strong>Prove su copie o dati simulati.</strong> Prese, contatore e computer non si azionano mai per prova.</li>
+<li><strong>Nessun segreto a schermo.</strong> Ciò che Claude legge resta nel registro della conversazione. I file con password e token si escludono o si mascherano già nel comando, e se qualcosa sfugge la password si cambia.</li>
+<li><strong>Riavvii solo con un sì scritto.</strong> La modalità automatica di Claude Code può comunque bloccare scritture e riavvii.</li>
+</ul>
+<div class="nota"><p><strong>Attenzione ai permessi.</strong> Claude può fare tutto ciò che può fare l'utente con cui gira. Le istruzioni guidano il suo comportamento, ma non sono un blocco tecnico. Il limite vero sta nei permessi: meglio un utente dedicato, con <code>sudo</code> consentito solo per i comandi necessari.</p></div>
+
+<h3>Accesso dall'esterno</h3>
+<ul>
+<li>Claude non ha bisogno di porte aperte sul router. Se una porta SSH era stata aperta per comodità, si può chiudere.</li>
+<li>Per raggiungere Home Assistant da fuori, meglio una VPN o HTTPS che la porta 8123 in chiaro.</li>
+<li>Vale la pena attivare la verifica in due passaggi e il blocco degli IP dopo alcune password sbagliate. Il blocco va controllato: senza una soglia impostata non scatta mai.</li>
+<li>I webhook interni usano <code>local_only: true</code> e accettano solo il metodo POST.</li>
+</ul>
+
+<h3>Mancanza di corrente</h3>
+<p>Raspberry, router e server sono sotto un gruppo di continuità, che Home Assistant legge con l'integrazione NUT.</p>
+<ol>
+<li>Dopo 30 secondi a batteria arriva il primo avviso.</li>
+<li>Dopo 5 minuti il server viene spento. Succede prima se la batteria scende sotto il 50% o l'autonomia sotto i 15 minuti.</li>
+<li>Se dopo altri 5 minuti il server risulta ancora acceso, arriva un avviso.</li>
+<li>Con 5 minuti di corrente stabile il server riparte, ma solo in una fascia oraria scelta e solo se lo aveva spento il blackout.</li>
+</ol>
+
+<h3>Comandi delicati</h3>
+<ul>
+<li>Le prese che alimentano computer e server chiedono conferma nella plancia.</li>
+<li>Gli interruttori di PC e VPN si riallineano da soli allo stato reale, ma inviano comandi solo se li tocca una persona. Un riavvio di Home Assistant non può quindi spegnere nulla per sbaglio.</li>
+<li>Il contatore generale si può solo leggere nelle automazioni: nessuna gli manda comandi, perché toglierebbe corrente alla casa.</li>
+</ul>
+</section>
+
+<section id="prove">
+<h2>Cosa è provato e cosa no</h2>
+<p>Una routine che non è mai scattata davvero resta una promessa. Questa è la situazione a dicembre 2026.</p>
+<div class="scorri"><table>
+<tr><th>Funzione</th><th>Esito</th><th>Dettaglio</th></tr>
+<tr><td>Servizio Claude Code e pulsante di riavvio</td><td class="si">Provato</td><td>Lavori veri completati dal Raspberry</td></tr>
+<tr><td>Ricarica senza riavvio</td><td class="si">Provato</td><td>Usata per più modifiche</td></tr>
+<tr><td>Copia giornaliera e copia completa</td><td class="si">Provato</td><td>Copie riuscite e controllate, avviso di errore ricevuto</td></tr>
+<tr><td>Ripristino da una copia completa</td><td class="no">Non provato</td><td>Serve una seconda scheda SD. Finché manca, il backup non è garantito</td></tr>
+<tr><td>Mappa di rete</td><td class="si">Provato</td><td>Disegnata con dati reali</td></tr>
+<tr><td>Avviso di consumo alto</td><td class="no">In parte</td><td>Notifica ricevuta, mai con un carico vero oltre soglia</td></tr>
+<tr><td>Sequenza dell'UPS</td><td class="no">Non provato</td><td>Solo simulata. Va provata staccando la spina dell'UPS dal muro</td></tr>
+<tr><td>Avviso di nuova sessione VPN</td><td class="no">In parte</td><td>Attivo, provato solo in simulazione e mai con un collegamento vero</td></tr>
+</table></div>
+</section>
+
+<section id="revoca">
+<h2>Togliere l'accesso</h2>
+<p>Per fermare Claude subito, e impedirgli di ripartire:</p>
+<pre tabindex="0"><code>sudo systemctl disable --now claude-remote
+~/.local/bin/claude auth logout</code></pre>
+<p>Poi si toglie la riga che finisce con <code>claude-ha</code> da <code>~/.ssh/authorized_keys</code>. Automazioni, backup e mappa continuano a funzionare: non dipendono da Claude.</p>
+</section>
+</main>
+
+<footer><p>Nomi, indirizzi, orari e dati di casa sono stati tolti o sostituiti con esempi. Gli indirizzi 192.0.2.x non esistono in nessuna rete reale.</p></footer>
+</div>
+</body>
+</html>
