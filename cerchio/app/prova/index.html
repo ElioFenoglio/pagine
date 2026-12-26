@@ -708,6 +708,19 @@ nav.sotto .fq .le{stroke:var(--l)}nav.sotto .fq .br{fill:#e2621b;stroke:none}nav
 @keyframes fq-sb4{0%{transform:translate(12px,16.9px) rotate(-82.39deg) scale(1,1);opacity:0.35;stroke:#fff3b8}7.75%{transform:translate(12.19px,15.58px) rotate(-81.5deg) scale(0.92,1);opacity:1;stroke:#fff3b8}15.5%{transform:translate(12.36px,14.47px) rotate(-80.22deg) scale(0.83,1);opacity:1;stroke:#ffd24d}23.25%{transform:translate(12.53px,13.6px) rotate(-78.22deg) scale(0.75,1);opacity:1;stroke:#ffd24d}31%{transform:translate(12.68px,12.94px) rotate(-74.66deg) scale(0.66,1);opacity:1;stroke:#ffae2b}38.75%{transform:translate(12.83px,12.51px) rotate(-66.7deg) scale(0.58,1);opacity:0.94;stroke:#f0801f}46.5%{transform:translate(12.96px,12.29px) rotate(-38.02deg) scale(0.51,1);opacity:0.62;stroke:#f0801f}54.25%{transform:translate(13.08px,12.3px) rotate(45.97deg) scale(0.51,1);opacity:0.31;stroke:#d9541a}62%{transform:translate(13.2px,12.54px) rotate(72.68deg) scale(0.59,1);opacity:0;stroke:#d9541a}62.1%,100%{transform:translate(12px,16.9px) rotate(-82.39deg) scale(1,1);opacity:0;stroke:#fff3b8}}
 @media(prefers-reduced-motion:no-preference){nav.sotto .fq .br{animation:fq-arde 1.6s ease-in-out infinite}nav.sotto .fq .ar{animation:fq-arde 2.3s ease-in-out infinite}nav.sotto .fq :is(.al,.cu){animation:fq-respiro 2.3s ease-in-out infinite}nav.sotto .fq .vv{animation-name:var(--k);animation-timing-function:linear;animation-iteration-count:infinite}}
 /* la voce aperta è più grande del 20%, icona e scritta (chiesto da Elio, 26/12): cresce al tocco e le vicine le fanno un po' di posto */
+/* il tamburo del Tamtam: batte due colpi e riposa, quando si risponde al richiamo per una meditazione o un Meet (Elio, 26/12) */
+nav.sotto .tb{--lt:#a85a2c;--pe:#f3dfb6;--co:#7a4320;--on:#c4571b;overflow:visible}nav.sotto .tb *{stroke-linecap:round;stroke-linejoin:round}
+nav.sotto .tb .cs{fill:var(--lt);stroke:var(--co);stroke-width:1.3}nav.sotto .tb .cd{fill:none;stroke:var(--pe);stroke-width:.9;opacity:.75}nav.sotto .tb .pl{fill:var(--pe);stroke:var(--co);stroke-width:1.3}nav.sotto .tb .on{fill:none;stroke:var(--on);stroke-width:1.9}nav.sotto .tb .o2{opacity:.45}
+nav.sotto .tb :is(.tu,.pl,.on){transform-box:fill-box}nav.sotto .tb .tu{transform-origin:50% 100%}nav.sotto .tb .pl{transform-origin:50% 50%}nav.sotto .tb .sx{transform-origin:100% 50%}nav.sotto .tb .dx{transform-origin:0 50%}
+@keyframes tb-tu{0%,9%,18%,32%,100%{transform:none}3%,21%{transform:scale(1.05,.92)}}@keyframes tb-pl{0%,9%,18%,30%,100%{transform:none}3%,21%{transform:translateY(.8px) scaleY(.5)}}
+@keyframes tb-o1{0%,1%{opacity:.15;transform:scale(.6)}5%{opacity:1;transform:none}14%,18%{opacity:.25;transform:none}23%{opacity:1;transform:scale(1.08)}48%,100%{opacity:.15;transform:none}}
+@keyframes tb-o2{0%,4%{opacity:0;transform:scale(.6)}10%{opacity:.85;transform:none}17%,21%{opacity:.05;transform:none}28%{opacity:.95;transform:scale(1.1)}58%,100%{opacity:0;transform:scale(1.15)}}
+@media(prefers-reduced-motion:no-preference){nav.sotto .tb .tu{animation:tb-tu 2.4s ease-out infinite}nav.sotto .tb .pl{animation:tb-pl 2.4s ease-out infinite}nav.sotto .tb .o1{animation:tb-o1 2.4s ease-out infinite}nav.sotto .tb .o2{animation:tb-o2 2.4s ease-out infinite}}
+html[data-tema=scuro] nav.sotto .tb{--on:#f2924e;--lt:#bb6a38}
+button.btn.risp.did{background:#2a5b7d;border-color:#2a5b7d}button.btn.risp.did[aria-pressed=true]{background:#fff;color:#234c69;border-color:#2a5b7d}
+.tt-ora+.tt-ora{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.22)}
+#prova-tt{position:fixed;left:8px;right:8px;z-index:60;max-width:560px;margin:auto;background:#fffdf6;color:#23312a;border:2px dashed #b9891f;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-size:14.5px;line-height:1.35}
+#prova-tt .pt-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}#prova-tt .pt-r{display:flex;gap:6px;margin-top:8px;align-items:stretch}#prova-tt button{font:inherit;min-height:44px;border-radius:10px;border:1px solid #2f6b45;background:none;color:inherit;padding:4px 10px;cursor:pointer}#prova-tt .pt-r button{flex:1}#prova-tt button[aria-pressed=true]{background:#1f5a38;color:#fff;font-weight:700}#prova-tt .pt-t button{border:0;text-decoration:underline;padding:0 4px;min-height:36px}#prova-tt p{margin:8px 0 0}
 nav.sotto button{transition:transform .22s ease-out,flex-grow .22s ease-out}
 nav.sotto button[aria-current=true]{transform:scale(1.2);flex-grow:1.3!important;z-index:1}
 @media(prefers-reduced-motion:reduce){nav.sotto button{transition:none}}
@@ -1342,6 +1355,15 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .entra summary em{background:#a93713;color:#fff}
 :where(html[data-tema=scuro]) nav.sotto button.centro [data-ic]{color:#8cca9f}
 :where(html[data-tema=scuro]) nav.sotto .fq{--l-b:#89552f;--l-t:#e1a77f;--l-l:#af7852;--fu-b:#5c6660;--fu-t:#a6b2ab;--fu-l:#6d7872}
+:where(html[data-tema=scuro]) nav.sotto .tb{--lt-b:#974b1b;--lt-t:#ec986a;--lt-l:#a85a2c;--pe-b:#483815;--pe-t:#f3dfb6;--pe-l:#544627;--co-b:#7a4320;--co-t:#ecac88;--co-l:#b27653;--on-b:#a14207;--on-t:#ea926a;--on-l:#c4571b}
+html:where([data-tema=scuro])[data-tema=scuro] nav.sotto .tb{--on-b:#f2924e;--on-t:#f2924e;--on-l:#f2924e;--lt-b:#984a13;--lt-t:#e59261;--lt-l:#bb6a38}
+:where(html[data-tema=scuro]) button.btn.risp.did{background:#2a5b7d;border-color:#5b8cb1}
+:where(html[data-tema=scuro]) button.btn.risp.did[aria-pressed=true]{background:#222a24;color:#9cc8ea;border-color:#5b8cb1}
+:where(html[data-tema=scuro]) .tt-ora+.tt-ora{border-top:1px solid rgba(66,74,68,0.22)}
+:where(html[data-tema=scuro]) #prova-tt{background:#222a24;color:#c2d3ca;border:2px dashed #b9891f;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+:where(html[data-tema=scuro]) #prova-tt button{border:1px solid #5a966d;background:none;color:inherit}
+:where(html[data-tema=scuro]) #prova-tt button[aria-pressed=true]{background:#1f5a38;color:#fff}
+:where(html[data-tema=scuro]) #prova-tt .pt-t button{border:0}
 :where(html[data-tema=scuro]) #mini{border:0;border-bottom:1px solid var(--line-l);background:var(--bg-b);color:inherit}
 :where(html[data-tema=scuro]) #mini:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
 :where(html[data-tema=scuro]) #mini small{color:var(--mute-t)}
@@ -3768,7 +3790,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificaMi
 
 /* ---------- schede ---------- */
 const TABS={g:"oggi",i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",o:"cerchio",a:"ascolta",m:"cammino",r:"gestione",s:"statistiche"};
-function tab(w){accendiFuoco();document.body.dataset.g=$("tab-"+w).dataset.g;document.querySelectorAll("#sotto [data-vai]").forEach(b=>b.setAttribute("aria-current",String(GRUPPO[b.dataset.vai]===document.body.dataset.g)));scrollTo(0,0);Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
+function tab(w){if(w==="o"||!$("v-o").hidden)vistoTb();accendiFuoco();document.body.dataset.g=$("tab-"+w).dataset.g;document.querySelectorAll("#sotto [data-vai]").forEach(b=>b.setAttribute("aria-current",String(GRUPPO[b.dataset.vai]===document.body.dataset.g)));scrollTo(0,0);Object.keys(TABS).forEach(k=>{$("tab-"+k).setAttribute("aria-selected",k===w);$("v-"+k).hidden=k!==w});setTimeout(()=>{const p=$("v-"+w);if(p&&p._sz)aggiornaBarra(p)},0);try{history.replaceState(null,"","#"+TABS[w])}catch(e){}}
 Object.keys(TABS).forEach(k=>$("tab-"+k).onclick=()=>{if(k==="p"&&!passaggiAperti()){passaggiChiusi();return}tab(k);if(k==="p"&&D)drawPassaggi();if(k==="m"){drawCammino();drawDiario()}if(k==="o"||k==="a")caricaContenuti();if(k==="g")drawOggi();if(k==="r")apriRaduno();else if(k==="s")caricaStorico()});
 $("go-d").onclick=e=>{e.preventDefault();tab("d");scrollTo(0,0)};
 const PAGINA_CHIESTA=location.hash.slice(1);   // da un avviso sul telefono o da un ricaricamento: si apre appena l'app è pronta (apriPagina)
@@ -4071,7 +4093,7 @@ const DEMO_CONT={ok:true,chiCe:"numero",ora:"R-2027-03-19",
     {id:"d18",tipo:"brano",ritiro:"R-2026-05-15",titolo:"Canto della sorgente",testo:"Roberto",link:"https://www.youtube.com/"},
     {id:"d19",tipo:"tema",ritiro:"R-2026-05-15",titolo:"Gli alberi maestri",testo:"Ascoltare un albero e lasciarsi guidare."},
     {id:"d10",tipo:"tema",ritiro:"R-2026-05-15",titolo:"Il respiro del bosco",testo:"Camminare in silenzio, ascoltare gli alberi."},
-    {id:"d11",tipo:"incontro",ritiro:"R-2027-03-19",titolo:"Gli animali di potere",testo:"Che cosa sono, come si incontrano, come chiedere il loro aiuto. Portate un quaderno.",quando:isoLoc(new Date(Date.now()+5*864e5)).slice(0,11)+"21:00",durata:90,link:"https://meet.google.com/"},
+    {id:"d11",tipo:"incontro",ritiro:"R-2027-03-19",titolo:"Gli animali di potere",testo:"Che cosa sono, come si incontrano, come chiedere il loro aiuto. Portate un quaderno.",quando:isoLoc(new Date(Date.now()+5*864e5)).slice(0,11)+"21:00",durata:90,link:"https://meet.google.com/",risp:{[isoLoc(new Date(Date.now()+5*864e5)).slice(0,11)+"21:00"]:6}},
     {id:"d12",tipo:"incontro",titolo:"Il viaggio sciamanico",testo:"Le tre dimensioni del viaggio e la preparazione al tamburo.",quando:"2026-11-12T21:00",durata:90,link:"https://meet.google.com/",materiali:"https://example.org/registrazione"},
     {id:"d13",tipo:"audio",titolo:"Il canto del mattino",testo:"Un canto breve per aprire la giornata, registrato al fuoco di settembre.",link:"https://drive.google.com/",scritto:"2026-12-10T10:00"},
     {id:"d14",tipo:"video",titolo:"Come si costruisce il tamburo",testo:"Roberto mostra le fasi, dal cerchio di legno alla pelle.",link:"https://www.youtube.com/",scritto:"2026-11-28T18:00"},
@@ -4174,7 +4196,7 @@ function notte(n,mio,tamburo){const id="nt"+(++nNotte),F=CASE.slice(0,Math.min(n
     <path d="M0 150l52-44 34 26 50-56 48 50 36-28 54 46 42-34 48 38 36-24v126H0z" fill="#33305c"/><path d="M0 172c70-26 130-18 200-6s140 6 200-10v94H0z" fill="#27433f"/><path d="M0 206c90-22 310-22 400 0v44H0z" fill="#1c332a"/>
     ${tamburo?TAMBURO:""}${F.map(([x,y],i)=>casaPic(x,y)).join("")}${mio?casaPic(...(tamburo?[132,226]:[122,166]),true):""}</svg>`}
 /* le risposte arrivano dal foglio: risp = quante per data, mie = le mie, chi = i nomi (se si possono vedere). La data vuota vale per i messaggi. */
-const gDi=x=>x.tipo==="meditazione"?(x.inizio?isoLoc(x.inizio):(d=>d?isoLoc(d):"")(prossima(x))):"";
+const gDi=x=>x.tipo==="incontro"?(d=>d?isoLoc(d):"")(daIsoLocale(x.quando)):x.tipo==="meditazione"?(x.inizio?isoLoc(x.inizio):(d=>d?isoLoc(d):"")(prossima(x))):"";
 const quanti=x=>(x.risp||{})[gDi(x)]||0,mio=x=>(x.mie||[]).includes(gDi(x)),vedeChi=()=>(CONT&&CONT.chiCe)||"numero";
 const richiamoTesto=x=>{const n=quanti(x),m=mio(x);if(vedeChi()==="niente"&&!sciamano())return m?"Hai risposto al richiamo":"Rispondi al richiamo";
   return m?(n>1?`Hai risposto al richiamo, insieme ${n===2?"a un'altra persona":`ad altri ${n-1}`}`:"La prima risposta al richiamo è la tua"):n===1?"Una persona ha già risposto al richiamo":n?`${n} persone hanno già risposto al richiamo`:"Il richiamo aspetta la prima risposta"};
@@ -4184,11 +4206,36 @@ const nomiPiu=(L,n)=>{const altri=n-L.length;return L.length?`Ci sono ${elenco(L
 const chiCeSt=x=>vedeChi()==="nomi"&&x.chi?nomiPiu(x.chi[gDi(x)]||[],quanti(x)):"";
 const bRisp=(x,si,no,cl)=>`<button type="button" class="btn risp ${cl||""}" data-risp="${esc(x.id)}" data-g="${esc(gDi(x))}" aria-pressed="${mio(x)}">${ico(FAM_T[x.tipo])}${mio(x)?si:no}</button>`;
 const traQuanto=d=>{const n=Math.round((new Date(isoLoc(d).slice(0,10)+"T12:00")-new Date(isoLoc(new Date()).slice(0,10)+"T12:00"))/864e5);return n<=0?"Oggi":n===1?"Domani":`Tra ${n} giorni`};
+/* il prossimo Meet si vede anche nel Tamtam: se il tamburo batte per un Meet, qui si trova perché */
+function meetTT(){const e=eventi(60).find(e=>e.tipo==="meet");if(!e)return "";const x=e.x;
+  return `<div class="tt-ora"><div class="k">Ci ritroviamo su Meet</div><h3>${esc(e.titolo)}</h3><p>${esc(e.inizio.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}, ore ${oraDi(e.inizio)}</p>${bRisp(x,"Ci sarai ✓","Ci sarò","oro")}<p class="tt-n">${richiamoTesto(x)}</p>${chiCeSt(x)?`<p class="tt-chi">${chiCeSt(x)}</p>`:""}</div>`}
+/* il tamburo: due regole da far scegliere a Elio. "io" = batte finché c'è un «Ci sarò» mio non ancora passato; "altri" = batte quando un'altra persona risponde, finché non apro il Tamtam */
+const kTb=()=>"cerchio-tb|"+String(mem.get("cerchio-email")||"").trim().toLowerCase(),regolaTb=()=>mem.get("cerchio-tb-regola")||"altri";
+const richiami=()=>CONT?unaVolta(eventi(60)).filter(e=>["meditazione","meet"].includes(e.tipo)).map(e=>e.tipo==="meet"?e.x:{...e.x,inizio:e.inizio}):[];
+const altriTb=()=>Object.fromEntries(richiami().map(x=>[x.id+"|"+gDi(x),quanti(x)-(mio(x)?1:0)]));
+const vistiTb=()=>{try{return JSON.parse(mem.get(kTb())||"{}")}catch(e){return {}}};
+function vistoTb(){if(CONT){mem.set(kTb(),JSON.stringify(altriTb()));battiTamburo()}}
+const TB=`<g class="tu"><path class="cs" d="M6.500 6c0 4.500 3 5.500 3.500 8l-1.300 6.500h6.600L14 14c.5-2.500 3.500-3.500 3.500-8z"/><path class="cd" d="M8.300 9.300L10.300 13M15.700 9.300L13.700 13M12 8.500V13M10.300 14.200h3.400"/><ellipse class="pl" cx="12" cy="6" rx="5.500" ry="2"/></g><path class="on o1 sx" d="M3.600 3.700c-1.100 1.700-1.100 3.900 0 5.600"/><path class="on o1 dx" d="M20.400 3.700c1.100 1.700 1.100 3.900 0 5.600"/><path class="on o2 sx" d="M.8 1.900c-2 2.800-2 6.400 0 9.200"/><path class="on o2 dx" d="M23.200 1.900c2 2.800 2 6.400 0 9.200"/>`;
+let tbFermo="";
+function battiTamburo(){const b=document.querySelector("#sotto [data-vai=o]"),g=b.querySelector("svg");if(!tbFermo)tbFermo=g.innerHTML;let batte="";
+  if(D&&CONT&&conChiave()){if(regolaTb()==="io")batte=richiami().some(mio)?"ci sarai":"";else{const v=vistiTb();batte=Object.entries(altriTb()).some(([k,n])=>n>(v[k]||0))?"qualcuno ha risposto al richiamo":""}}
+  if((g.dataset.batte||"")!==batte){g.dataset.batte=batte;g.classList.toggle("tb",!!batte);g.innerHTML=batte?TB:tbFermo;if(batte)b.setAttribute("aria-label","Tamtam, "+batte);else b.removeAttribute("aria-label")}provaTb()}
+/* SOLO PROVA: la striscia per confrontare le due regole */
+let ptChiusa=false;
+function provaTb(){let e=$("prova-tt");const nav=$("sotto");if(!e){e=document.createElement("div");e.id="prova-tt";e.setAttribute("role","region");e.setAttribute("aria-label","Prova del tamburo");document.body.append(e);
+    e.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.pt;if(k==="x"){ptChiusa=!ptChiusa;return provaTb()}
+      if(k==="io"||k==="altri"){mem.set("cerchio-tb-regola",k);if(k==="altri")mem.set(kTb(),JSON.stringify(altriTb()));return battiTamburo()}
+      const x=richiami().find(x=>x.tipo===k);if(!x)return;if(regolaTb()==="io")return rispondi(x.id,gDi(x));
+      const y=CONT.contenuti.find(z=>z.id===x.id),g=gDi(x);y.risp={...y.risp,[g]:((y.risp||{})[g]||0)+1};drawContenuti();battiTamburo()})}
+  e.hidden=nav.hidden||!nav.offsetParent&&getComputedStyle(nav).display==="none"||!CONT||!conChiave();if(e.hidden)return;
+  const R=regolaTb(),io=R==="io",m=t=>{const x=richiami().find(x=>x.tipo===t);return io&&x&&mio(x)},B=(k,t,p)=>`<button type="button" data-pt="${k}"${p===undefined?"":` aria-pressed="${!!p}"`}>${t}</button>`;
+  e.style.bottom=(nav.offsetHeight+18)+"px";
+  e.innerHTML=`<div class="pt-t"><span>Prova: quando batte il tamburo?</span>${B("x",ptChiusa?"Apri":"Riduci")}</div>`+(ptChiusa?"":`<div class="pt-r">${B("io","1. Rispondi tu",io)}${B("altri","2. Risponde qualcuno",!io)}</div><p>${io?"Batte dal tuo «Ci sarò» fino alla fine dell'incontro. Prova a rispondere:":"Batte finché non apri il Tamtam. Fai rispondere un'altra persona:"}</p><div class="pt-r">${B("meditazione",m("meditazione")?"Meditazione ✓":"Alla meditazione",io?m("meditazione"):undefined)}${B("incontro",m("incontro")?"Meet ✓":"Al Meet",io?m("incontro"):undefined)}</div>`)}
 function drawRichiamo(M,Md){const x=Md[0],si=!!x&&mio(x),n=x?quanti(x):M[0]?quanti(M[0]):0;
   $("tt-richiamo").innerHTML=`<div class="tt-scena">${notte(n-(si?1:0),si,true)}${x?`<span class="manca-al">${traQuanto(x.inizio)}</span>`:""}</div>
     <div class="tt-in"><h2>Il Tamtam</h2><p class="tt-scopo">Il richiamo che ci tiene uniti tra un ritiro e un altro.</p>
     ${x?`<div class="tt-ora"><div class="k">Meditiamo insieme</div><h3>${esc(x.titolo||"Meditazione")}</h3><p>${esc(x.inizio.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))}, ore ${oraDi(x.inizio)}</p>${rigaBrano(x)}
-      ${bRisp(x,"Ci sarai ✓","Ci sarò","oro")}<p class="tt-n">${richiamoTesto(x)}</p>${chiCeSt(x)?`<p class="tt-chi">${chiCeSt(x)}</p>`:""}<p class="tt-v">${chiVede()}</p></div>`:""}</div>`;
+      ${bRisp(x,"Ci sarai ✓","Ci sarò","oro")}<p class="tt-n">${richiamoTesto(x)}</p>${chiCeSt(x)?`<p class="tt-chi">${chiCeSt(x)}</p>`:""}<p class="tt-v">${chiVede()}</p></div>`:""}${meetTT()}</div>`;
   $("ms-lista").innerHTML=M.length?M.slice(0,1).map(m=>`<article class="lettera" id="x-${esc(m.id)}"><p class="quando">${esc(dataCorta(m.scritto))}</p>${m.titolo?`<h3>${esc(m.titolo)}</h3>`:""}<p class="corpo">${esc(m.testo||"")}</p><p class="firma">Roberto</p>
       ${linkOk(m.link)?`<div class="tools"><a class="btn small fbtn" href="${esc(m.link)}" target="_blank" rel="noopener">Ascolta la sua voce</a></div>`:""}
       <div class="l-fondo">${bRisp(m,"Sentito ✓","Ti ho sentito")}<span>${quanti(m)===1?"1 persona ha risposto":quanti(m)?quanti(m)+" persone hanno risposto":""}</span></div></article>`).join("")
@@ -4196,7 +4243,7 @@ function drawRichiamo(M,Md){const x=Md[0],si=!!x&&mio(x),n=x?quanti(x):M[0]?quan
     :`<div class="vuoto">Ancora nessun messaggio di Roberto.</div>`}
 /* un tocco: si vede subito, poi si salva; se il foglio non risponde torna com'era */
 async function rispondi(id,g){const x=CONT&&CONT.contenuti.find(y=>y.id===id);if(!x||x.attesa)return;
-  const si=!(x.mie||[]).includes(g),prima={risp:x.risp,mie:x.mie,chi:x.chi},conta=x.tipo!=="meditazione"||vedeChi()!=="niente"||sciamano();x.attesa=true;
+  const si=!(x.mie||[]).includes(g),prima={risp:x.risp,mie:x.mie,chi:x.chi},conta=x.tipo==="messaggio"||vedeChi()!=="niente"||sciamano();x.attesa=true;
   x.mie=si?[...(x.mie||[]),g]:x.mie.filter(y=>y!==g);if(conta)x.risp={...x.risp,[g]:Math.max(0,((x.risp||{})[g]||0)+(si?1:-1))};
   const ridisegna=()=>{const y=scrollY,ap=[...document.querySelectorAll("#ms-lista details[open]")].map(d=>d.id);drawContenuti();ap.forEach(k=>{if($(k))$(k).open=true});if(!$("v-k").hidden)drawCalendario();scrollTo(0,y)};
   ridisegna();let errore="";
@@ -4254,9 +4301,9 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
   const dataD=x=>x.tipo==="tema"?String(info(x.ritiro).al||info(x.ritiro).dal||x.scritto||""):uscita(x);
   const scheda=x=>{const f=futuro(x),d=daIsoLocale(x.quando),vicino=f&&x.tipo==="incontro"&&ora>=new Date(d.getTime()-15*60000);
     const quando=f?(x.tipo==="incontro"?(vicino?"Sta per cominciare":quandoMedita(d))+` · ${x.durata||90} minuti`:"Esce "+quandoMedita(d)):[dataCorta(dataD(x)),x.ritiro&&nomeRitiro(x.ritiro)].filter(Boolean).join(" · ");
-    const L=f?(x.tipo==="incontro"?(linkOk(x.link)?`<a class="btn small ${vicino?"fbtn":"ghost"}" href="${esc(x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:"")+`<button class="btn ghost small" type="button" data-ics="${esc(x.id)}">Metti in calendario</button>`+(linkOk(x.materiali)?`<a class="btn ghost small" href="${esc(x.materiali)}" target="_blank" rel="noopener">I materiali</a>`:""):"")
+    const L=f?(x.tipo==="incontro"?bRisp(x,"Ci sarai ✓","Ci sarò","small did")+(linkOk(x.link)?`<a class="btn small ${vicino?"fbtn":"ghost"}" href="${esc(x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:"")+`<button class="btn ghost small" type="button" data-ics="${esc(x.id)}">Metti in calendario</button>`+(linkOk(x.materiali)?`<a class="btn ghost small" href="${esc(x.materiali)}" target="_blank" rel="noopener">I materiali</a>`:""):"")
       :x.tipo==="incontro"?(linkOk(x.materiali)?`<a class="btn small fbtn" href="${esc(x.materiali)}" target="_blank" rel="noopener">Rivedi l'incontro</a>`:""):linkOk(x.link)?`<a class="btn small fbtn" href="${esc(x.link)}" target="_blank" rel="noopener">${({audio:"Ascolta",video:"Guarda"})[x.tipo]||"Leggi"}</a>`:"";
-    return `<div class="f-did${f?" attesa":""}" data-fam="didattica" id="x-${esc(x.id)}"><span class="costa">${ico(x.tipo)}</span><div class="in">${kfX(x)}<h4>${esc(x.titolo||UNO.didattica)}</h4><p class="quando">${esc(quando)}</p>${x.testo?`<p>${esc(x.testo)}</p>`:""}${L?`<div class="tools">${L}</div>`:""}</div></div>`};
+    return `<div class="f-did${f?" attesa":""}" data-fam="didattica" id="x-${esc(x.id)}"><span class="costa">${ico(x.tipo)}</span><div class="in">${kfX(x)}<h4>${esc(x.titolo||UNO.didattica)}</h4><p class="quando">${esc(quando)}</p>${x.testo?`<p>${esc(x.testo)}</p>`:""}${f&&x.tipo==="incontro"?`<p class="m-n">${richiamoTesto(x)}</p>`:""}${L?`<div class="tools">${L}</div>`:""}</div></div>`};
   const dF=DID.filter(futuro).sort((a,b)=>String(a.quando).localeCompare(String(b.quando))),dP=DID.filter(x=>!futuro(x)&&(x.tipo!=="tema"||finito(x.ritiro))).sort((a,b)=>dataD(b).localeCompare(dataD(a)));
   $("dd-arrivo").innerHTML=dF.length?`<h3 class="tit">In arrivo</h3>`+dF.map(scheda).join(""):"";
   $("dd-lista").innerHTML=(dF.length?`<h3 class="tit" style="margin-top:26px">Da riprendere quando vuoi</h3>`:"")+(dP.length?dP.map(scheda).join(""):`<div class="vuoto">${FIL?"Niente di questo tipo, per ora.":"Qui resteranno gli insegnamenti di Roberto."}</div>`);
@@ -4269,7 +4316,7 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
   // ritiri tra cui scegliere per il ricordo
   if(sc){const v=$("rc-rit").value,ri=Object.entries(CONT.ritiri||{}).sort((a,b)=>String(b[1].dal).localeCompare(String(a[1].dal)));
     $("rc-rit").innerHTML=ri.map(([id,x])=>`<option value="${esc(id)}">${esc(x.titolo||id)}${x.dal?" · "+esc(dataCorta(x.dal)):""}</option>`).join("");if(v)$("rc-rit").value=v}
-  if(!$("v-m").hidden)drawCammino();if(!$("v-g").hidden)drawOggi()}
+  battiTamburo();if(!$("v-m").hidden)drawCammino();if(!$("v-g").hidden)drawOggi()}
 const oMsg=(t,ok)=>{const m=[...document.querySelectorAll(".o-msg")].filter(x=>x.parentElement.offsetParent).pop()||$("o-msg");m.textContent=t;m.className="msg o-msg "+(ok?"ok":"ko");m.scrollIntoView({block:"nearest"})};
 async function pubblica(d,campi,fatto){try{const r=await contPost({a:"contenuto",...d});if(!r.ok)return oMsg(r.errore||"Non sono riuscito a salvare.");
     CONT=r;campi.forEach(k=>$(k).value="");drawContenuti();oMsg(fatto,true);return true}catch(e){oMsg("Il foglio non risponde. Riprova tra poco.")}}
@@ -4564,7 +4611,7 @@ const dataIsoDi=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-
 function azioniEv(e){const vicino=Date.now()>=e.inizio-15*60000&&Date.now()<=e.fine,ics=`<button class="btn ghost small" type="button" data-ev="ics" data-id="${esc(e.id)}">Metti in calendario</button>`;
   if(e.tipo==="ritiro")return e.annuncio?"":`<button class="btn small fbtn" type="button" data-ev="ritiro">Il ritiro</button>`;
   if(e.tipo==="contenuto")return `<button class="btn ghost small" type="button" data-ev="vai" data-id="${esc(e.id)}">In Didattica</button>`;
-  if(e.tipo==="meet")return (linkOk(e.x.link)?`<a class="btn small ${vicino?"fbtn":"ghost"}" href="${esc(e.x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:"")+ics;
+  if(e.tipo==="meet")return bRisp(e.x,"Ci sarai ✓","Ci sarò","small did")+(linkOk(e.x.link)?`<a class="btn small ${vicino?"fbtn":"ghost"}" href="${esc(e.x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:"")+ics+`<p class="tt-v" style="flex-basis:100%">${chiVede()}</p>`;
   return bRisp({...e.x,inizio:e.inizio},"Ci sarai ✓","Ci sarò","small med")+`<button class="btn small ${vicino?"fbtn":"ghost"}" type="button" data-ev="medita" data-id="${esc(e.id)}">Medita ora</button>`+ics+`<p class="tt-v" style="flex-basis:100%">${chiVede()}</p>`}
 function clickEv(ev){const b=ev.target.closest("[data-ev],[data-cal]");if(!b)return;if(b.hasAttribute("data-cal")){apriCalendario();return}
   const k=b.dataset.ev,x=(CONT&&CONT.contenuti||[]).find(y=>y.id===b.dataset.id);
@@ -4652,7 +4699,7 @@ function nodoC(e,x,sotto,ap,ev){const f=e?famEv(e):FAM_T[x.tipo],nv=!e&&uscita(x
   return `<div class="nodo${ap?" primo":""}" data-fam="${f}">${e?segnoEv(e):segno(x.tipo,f)}<div class="nc"><button type="button" class="nt" data-ev="${ev||"vai"}" data-id="${esc(e?e.id:x.id)}">${e?kfEv(e):kfX(x)}<b>${esc(e?e.titolo:x.titolo||UNO[f])}</b><small>${sotto}</small></button>
     ${prepara(e?e.x:x)||nv?`<div class="chips et">${prepara(e?e.x:x)?`<span class="chip prep">prepara al ritiro</span>`:""}${nv?`<span class="chip appena">nuovo</span>`:""}</div>`:""}${ap?`<div class="tools">${ap}</div>`:""}</div></div>`}
 function azioneC(e){const v=Date.now()>=e.inizio-15*60000&&Date.now()<=e.fine;
-  if(e.tipo==="meet")return v&&linkOk(e.x.link)?`<a class="btn small fbtn" href="${esc(e.x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:`<button class="btn ghost small" type="button" data-ev="ics" data-id="${esc(e.id)}">Metti in calendario</button>`;
+  if(e.tipo==="meet")return v&&linkOk(e.x.link)?`<a class="btn small fbtn" href="${esc(e.x.link)}" target="_blank" rel="noopener">Entra su Meet</a>`:bRisp(e.x,"Ci sarai ✓","Ci sarò","small did")+`<p class="tt-v" style="flex-basis:100%">${chiVede()}</p>`;
   return (v?`<button class="btn small fbtn" type="button" data-ev="medita" data-id="${esc(e.id)}">Medita ora</button>`:"")+bRisp({...e.x,inizio:e.inizio},"Ci sarai ✓","Ci sarò","small med")+`<p class="tt-v" style="flex-basis:100%">${chiVede()}</p>`}
 function camminoOggi(R,M){
   if(M.m==="durante"){const V=mioViaggio(),r=V.bordo.find(p=>vaR(aBordoDi(p).tratta))||(V.offro&&vaR(V.offro.tratta)?V.offro:null);
@@ -4689,7 +4736,7 @@ const novitaFuoco=()=>{if(!D||!D.raduno||!conChiave())return [];const st=D.radun
 function segnaFuoco(){const b=document.querySelector("#sotto .centro"),L=novitaFuoco();let e=b.querySelector(".quanti");if(!L.length){if(e)e.remove();b.removeAttribute("aria-description");return}
   if(!e){e=document.createElement("i");e.className="quanti";b.append(e)}e.textContent=L.length;b.setAttribute("aria-description",L.join(", "))}
 function fuocoVisto(){if(MODO!=="st"||!novitaFuoco().length)return;if(D.raduno.iscr==="aperte")mem.set(kVisto("isc-vista"),D.ritiro||"-");mem.set(kVisto("pres-vista"),"");segnaFuoco()}
-function accendiFuoco(){segnaFuoco();const b=document.querySelector("#sotto .centro"),i=b.querySelector("[data-ic]");if(!fuocoSpento){if(!i.querySelector("svg"))return;fuocoSpento=i.innerHTML}
+function accendiFuoco(){segnaFuoco();battiTamburo();const b=document.querySelector("#sotto .centro"),i=b.querySelector("[data-ic]");if(!fuocoSpento){if(!i.querySelector("svg"))return;fuocoSpento=i.innerHTML}
   const k=statoFuoco();if((i.dataset.fuoco||"")===k)return;i.dataset.fuoco=k;i.classList.toggle("fq",!!k);i.classList.toggle("acceso",k==="acceso");
   const fermo=matchMedia("(prefers-reduced-motion:reduce)").matches;
   i.innerHTML=k?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${fermo?DISEGNI_FUOCO[k].replace(/<animate [^>]*>/g,""):DISEGNI_FUOCO[k]}</svg>`:fuocoSpento;
