@@ -5,6 +5,12 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.21.0] - 2026-12-26
+### Novità
+- UI: Quando scorri Oggi, l'immagine del ritiro si riduce a una miniatura che resta in alto: un tocco ti riporta su
+- GESTIONE: «Cambia immagine» è sopra la foto del ritiro nella Lavagna, e la miniatura c'è anche lì
+- GESTIONE: La Lavagna ha una sua icona, una lavagna sul cavalletto
+
 ## [1.20.0] - 2026-12-26
 ### Novità
 - UI: Oggi si apre con il prossimo ritiro in grande, i passi per arrivarci e un solo pulsante: la prossima cosa da fare
