@@ -332,8 +332,8 @@ body.admin #adm-in{display:none}
 #attesa .at-giro{width:24px;height:24px;border-radius:50%;border:3px solid rgba(243,241,232,.25);border-top-color:#b8d4b0;animation:at-giro .8s linear infinite}
 @keyframes at-giro{to{transform:rotate(360deg)}}@keyframes at-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#attesa .at-giro{animation-duration:2s}}
-#info-r,#pw-ok,#isc-ok,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#lab-dlg,#inf-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#lab-dlg::backdrop,#inf-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
+#info-r,#pw-ok,#isc-ok,#rin-dlg,#priv-dlg,#del-dlg,#inst-dlg,#opz-dlg,#img-dlg,#nov-dlg,#cant-dlg,#lab-dlg,#inf-dlg,#nr-ok{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#info-r::backdrop,#pw-ok::backdrop,#isc-ok::backdrop,#rin-dlg::backdrop,#priv-dlg::backdrop,#del-dlg::backdrop,#inst-dlg::backdrop,#opz-dlg::backdrop,#img-dlg::backdrop,#nov-dlg::backdrop,#cant-dlg::backdrop,#lab-dlg::backdrop,#inf-dlg::backdrop,#nr-ok::backdrop{background:rgba(10,20,15,.55)}
 .ir-in{padding:22px 20px 20px;position:relative}.ir-in h2{margin-top:0;padding-right:40px}
 .ir-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
 #info-c section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -693,6 +693,8 @@ html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 .ult{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer}.ult .mini-s{flex:none;width:64px;height:50px;border:3px solid #fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(-4deg)}.ult .mini-s *{width:100%;height:100%;display:block;object-fit:cover}.ult>span:nth-child(2){flex:1;min-width:0}.ult b{display:block;font-size:16.5px}.ult small{color:var(--mute);font-size:14px}.ult>i{font-style:normal;font-size:22px;color:var(--mute)}
 .nodo.vuo .fi{background:#7d7a6e;font-weight:700}.nodo.vuo .nc{border:1.5px dashed #b9b4a4;border-radius:14px;padding:10px 14px}.nodo.vuo b{display:block;font-size:17px}.nodo.vuo small,.nodo.piu small{display:block;color:var(--mute);font-size:14px}.nodo.piu{padding-left:54px}
 .chi-d{margin:4px 0 0}.chi-d summary{cursor:pointer;color:var(--f);font-size:14.5px;min-height:28px}.chi-d .chips{margin:6px 0 0}.entra summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.entra summary::-webkit-details-marker{display:none}.entra summary span{flex:1;min-width:0}.entra summary b{display:block;font-size:17px}.entra summary small{display:block;color:var(--mute);font-size:14.5px}.entra summary em{flex:none;min-width:30px;height:30px;border-radius:15px;padding:0 8px;box-sizing:border-box;background:#b3401e;color:#fff;font-style:normal;font-weight:800;font-size:15px;line-height:30px;text-align:center}
+.linkb.rin{display:block;min-height:44px;margin:8px 0 -8px;padding:0 2px;font-size:15px}
+#rin-l{margin:12px 0;padding-left:20px}#rin-l li{margin:6px 0}#rin-dlg .tools{margin:18px 0 0;flex-direction:column;align-items:stretch}
 /* la barra: i ritiri al centro. Il fuoco è fermo; si accende e si muove per chi ha confermato la presenza al prossimo ritiro (Elio, 26/12) */
 nav.sotto button.centro [data-ic]{display:block;margin:-3.500px auto;color:#2f6b45;font-size:31px}nav.sotto button.centro svg{width:31px;height:31px;overflow:visible}
 .fiamma{transform-box:fill-box;transform-origin:50% 100%}.fiamma .int{display:none}
@@ -951,8 +953,8 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #carica .ca-bar i{background:#354c2f}
 :where(html[data-tema=scuro]) #attesa .at-in{background:var(--board-b);color:var(--chalk);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 :where(html[data-tema=scuro]) #attesa .at-giro{border:3px solid rgba(74,72,63,0.25);border-top-color:#3a4e34}
-:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #lab-dlg,:where(html[data-tema=scuro]) #inf-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #lab-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
+:where(html[data-tema=scuro]) #info-r,:where(html[data-tema=scuro]) #pw-ok,:where(html[data-tema=scuro]) #isc-ok,:where(html[data-tema=scuro]) #rin-dlg,:where(html[data-tema=scuro]) #priv-dlg,:where(html[data-tema=scuro]) #del-dlg,:where(html[data-tema=scuro]) #inst-dlg,:where(html[data-tema=scuro]) #opz-dlg,:where(html[data-tema=scuro]) #img-dlg,:where(html[data-tema=scuro]) #nov-dlg,:where(html[data-tema=scuro]) #cant-dlg,:where(html[data-tema=scuro]) #lab-dlg,:where(html[data-tema=scuro]) #inf-dlg,:where(html[data-tema=scuro]) #nr-ok{border:0;background:var(--bg-b);color:var(--ink-t);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+:where(html[data-tema=scuro]) #info-r::backdrop,:where(html[data-tema=scuro]) #pw-ok::backdrop,:where(html[data-tema=scuro]) #isc-ok::backdrop,:where(html[data-tema=scuro]) #rin-dlg::backdrop,:where(html[data-tema=scuro]) #priv-dlg::backdrop,:where(html[data-tema=scuro]) #del-dlg::backdrop,:where(html[data-tema=scuro]) #inst-dlg::backdrop,:where(html[data-tema=scuro]) #opz-dlg::backdrop,:where(html[data-tema=scuro]) #img-dlg::backdrop,:where(html[data-tema=scuro]) #nov-dlg::backdrop,:where(html[data-tema=scuro]) #cant-dlg::backdrop,:where(html[data-tema=scuro]) #lab-dlg::backdrop,:where(html[data-tema=scuro]) #inf-dlg::backdrop,:where(html[data-tema=scuro]) #nr-ok::backdrop{background:rgba(28,45,36,0.55)}
 :where(html[data-tema=scuro]) .ir-x{border:0;background:none;color:var(--mute-t)}
 :where(html[data-tema=scuro]) #info-c section{background:var(--card-b);border:1px solid var(--line-l)}
 :where(html[data-tema=scuro]) #info-c a{color:var(--board-t)}
@@ -2216,7 +2218,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <h4>Il cantiere dell'app</h4>
   <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce il foglio Google, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nel foglio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Con un problema segnalato si salvano anche la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
   <h4>Per quanto tempo</h4>
-  <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
+  <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Se dici che non puoi più venire, i dati che avevi condiviso per quel ritiro si cancellano subito; chi organizza vede il tuo nome, quello che lasci da coprire e l'eventuale contributo già versato, per 60 giorni al massimo. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
   <p style="margin-top:6px">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
   <h4>Cambiare o cancellare</h4>
   <p>Puoi cambiare o svuotare il profilo quando vuoi. In fondo a Diario → I miei dati ci sono due pulsanti: uno cancella i tuoi dati sulla salute, l'altro cancella l'account e tutti i tuoi dati.</p>
@@ -2310,6 +2312,13 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <h2 id="inst-t">Installa l'app</h2><div id="inst-come"></div>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="inst-ok">Ho capito</button></div>
 </div></dialog>
+<dialog id="rin-dlg" aria-labelledby="rin-t"><div class="ir-in">
+  <h2 id="rin-t">Non puoi più venire?</h2>
+  <p id="rin-chi"></p><ul id="rin-l"></ul>
+  <p class="hint" id="rin-poi">Se cambi idea puoi confermare di nuovo, finché il ritiro non comincia.</p>
+  <div class="msg" id="rin-msg" role="status"></div>
+  <div class="tools"><button class="btn" type="button" id="rin-si">Togli la mia presenza</button><button class="btn ghost" type="button" id="rin-no">Torna indietro</button></div>
+</div></dialog>
 <dialog id="isc-ok" aria-labelledby="isc-ok-t"><div class="ir-in" style="text-align:center">
   <h2 id="isc-ok-t">Congratulazioni! 🎉</h2>
   <p>Hai confermato la presenza al ritiro.</p>
@@ -2384,7 +2393,7 @@ const apiPostRete=d=>conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"
 const CACHE=new Map(),CACHABILE=/^a=(raduno|ritiri|foglio|iscrittiAdmin)&/;
 const apiGet=q=>{if(CACHABILE.test(q)&&CACHE.has(q))return Promise.resolve(CACHE.get(q));
   return apiGetRete(q).then(r=>{if(r&&r.ok&&CACHABILE.test(q))CACHE.set(q,r);return r})};
-const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&(["sali","togliPassaggio","proponi","iscrivi"].includes(d.a)||r.avviso&&r.avviso.avvisati))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
+const apiPost=d=>apiPostRete(d).then(r=>{if(r&&r.ok&&(["sali","togliPassaggio","proponi","iscrivi","rinuncia"].includes(d.a)||r.avviso&&r.avviso.avvisati))ntManda();if(r&&r.ok&&d.a!=="codice"){CACHE.clear();clearTimeout(apiPost.t);apiPost.t=setTimeout(()=>precaricaAdmin(false),1500)}return r});
 const NOMI_STAT=["Ritiri","Persone","Partecipazioni","Menu dei ritiri","Menu","Passaggi dei ritiri","Passaggi"];
 let precInCorso=null;
 function precaricaAdmin(barra){const c=mem.get("cerchio-codice-org");if(!API_URL||!c)return Promise.resolve();
@@ -2598,8 +2607,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.22.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=59;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.23.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=60;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2642,30 +2651,31 @@ const segnaCambusa=()=>{$("v-c").classList.toggle("da-confermare",!inCambusa());
 /* Gli eventi che aspettano qualcuno (voluto da Elio, 25/12): ogni scheda della barra porta il numero dei suoi, la prima a sinistra (Dashboard per chi organizza, Lavagna per lo sciamano) il totale.
    A ogni numero corrisponde un riquadro nella pagina, che resta finché serve: l'avviso sul telefono può non arrivare.
    MIO = i piatti toccano a questa persona (chi ha la delega; senza delegati lo sciamano). Restano qui, perché dopo un salvataggio D arriva senza. */
-var CTRN=0,MIO=false,CANTB=null,CANTN=0,CONF=[],ATTL=[];
+var CTRN=0,MIO=false,CANTB=null,CANTN=0,CONF=[],RINU=[],ATTL=[];
 /* le presenze confermate da poco: contano finché su questo telefono non si tocca «Visto» */
-const kConf=()=>"cerchio-conf-viste|"+String(mem.get("cerchio-email")||"").trim().toLowerCase(),confViste=()=>String(mem.get(kConf())||"").split(","),confNuove=()=>CONF.filter(x=>!confViste().includes(x.c)),
+const kConf=()=>"cerchio-conf-viste|"+String(mem.get("cerchio-email")||"").trim().toLowerCase(),confViste=()=>String(mem.get(kConf())||"").split(","),confNuove=()=>CONF.filter(x=>!confViste().includes(x.c)),rinNuove=()=>RINU.filter(x=>!confViste().includes(x.c)),
   confVisto=l=>mem.set(kConf(),[...l,...confViste()].filter(Boolean).slice(0,200).join(","));
 function quantiEventi(){const org=!!(RUO&&RUO.org),del=!!(RUO&&RUO.delega);
-  const n={att:del?ATT.length+NOVIZI.filter(x=>x.vorrebbe).length:org?ATTL.length:0,isc:org?confNuove().length:0,c:org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare").length:0,ct:org?CTRN:0,cant:CANTN};
+  const n={att:del?ATT.length+NOVIZI.filter(x=>x.vorrebbe).length:org?ATTL.length:0,isc:org?confNuove().length+rinNuove().length:0,c:org&&D&&D.menu?D.menu.filter(m=>m.stato==="da approvare").length:0,ct:org?CTRN:0,cant:CANTN};
   n.org=n.isc+n.c+n.ct;n.tutti=n.org+n.att+n.cant;return n}
 function segnaEventi(){const q=quantiEventi(),n=q.c,L=n?D.menu.filter(m=>m.stato==="da approvare"):[];
   $("r-piatti").innerHTML=$("c-piatti").innerHTML=n?`<div class="ocard att piatti"><div class="k">Cambusa</div><h3>${n===1?"Un piatto da approvare":`${n} piatti da approvare`}</h3><p>${L.slice(0,3).map(m=>`${esc(m.piatto)}${m.chi.trim()?`, ${esc(m.chi)}`:""} <small>(${esc(m.pasto)})</small>`).join("<br>")}${n>3?`<br>e altri ${n-3}`:""}</p>${MIO?"":`<p class="hint" style="margin:6px 0 0">Se ne occupa già un'altra persona, ma puoi farlo anche tu.</p>`}<div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-piatti="">Guarda e approva</button></div></div>`:"";
-  const C=q.isc?confNuove():[];
-  $("r-conf").innerHTML=$("i-conf").innerHTML=q.isc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${q.isc===1?"Una nuova presenza confermata":`${q.isc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${q.isc>4?`<br>e altre ${q.isc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"";
+  const C=q.isc?confNuove():[],N=q.isc?rinNuove():[],nc=C.length,nr=N.length;
+  $("r-conf").innerHTML=$("i-conf").innerHTML=(nr?`<div class="ocard att rinunce"><div class="k">Iscritti</div><h3>${nr===1?`${esc(N[0].nome)} non può più venire`:`${nr} persone non possono più venire`}</h3><p>${N.slice(0,4).map(x=>{const f=[x.contributo&&"Contributo: "+x.contributo+".",x.cose&&"Lascia "+x.cose+"."].filter(Boolean).join(" ");return (nr>1?`<b>${esc(x.nome)}</b>. `:"")+esc(f||"Non aveva preso impegni.")}).join("<br>")}${nr>4?`<br>e altre ${nr-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="r">Visto</button></div></div>`:"")
+    +(nc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${nc===1?"Una nuova presenza confermata":`${nc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${nc>4?`<br>e altre ${nc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"");
   $("r-ctr").innerHTML=$("ct-a-ctr").innerHTML=q.ct?`<div class="ocard att"><div class="k">Contributi</div><h3>${q.ct===1?"Un contributo da controllare":`${q.ct} contributi da controllare`}</h3><p>Chi ha versato online aspetta la conferma.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-contr="">Guarda e conferma</button></div></div>`:"";
   const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti};
   // la Lavagna dello sciamano: di ciò che riguarda l'organizzazione c'è solo un pulsante, che porta al ruolo Organizzatore (voluto da Elio, 25/12)
   $("q-org").hidden=!q.org;$("q-org-n").textContent=q.org;$("q-org-t").textContent=q.org===1?"cosa da organizzare":"cose da organizzare";
-  $("q-org-c").textContent=[q.isc&&(q.isc===1?"una presenza nuova":q.isc+" presenze nuove"),q.c&&(q.c===1?"un piatto da approvare":q.c+" piatti da approvare"),q.ct&&(q.ct===1?"un contributo da controllare":q.ct+" contributi da controllare")].filter(Boolean).join(", ")
+  $("q-org-c").textContent=[nr&&(nr===1?"una persona non può più venire":nr+" persone non possono più venire"),nc&&(nc===1?"una presenza nuova":nc+" presenze nuove"),q.c&&(q.c===1?"un piatto da approvare":q.c+" piatti da approvare"),q.ct&&(q.ct===1?"un contributo da controllare":q.ct+" contributi da controllare")].filter(Boolean).join(", ")
   Object.entries(V).forEach(([k,v])=>{const b=document.querySelector(k);let e=b.querySelector(".quanti");if(!v){if(e)e.remove();return}
     if(!e){e=document.createElement("i");e.className="quanti";b.append(e)}e.textContent=v>99?"99+":v;e.setAttribute("aria-label",v===1?"una cosa da guardare":v+" cose da guardare")});
   const o=$("og-org-n"),k=q.org+q.att;o.hidden=!k;o.textContent=k===1?"C'è una cosa da guardare.":k?`Ci sono ${k} cose da guardare.`:""}
 /* gli eventi letti di nuovo dal foglio, senza ricaricare la pagina */
-function eventiNuovi(i){if(!i||!i.ok||!D)return;const prima=JSON.stringify([ATT,NOVIZI,ATTL]);if(Array.isArray(i.conferme))CONF=i.conferme;if(Array.isArray(i.richieste))ATTL=i.richieste;if(Array.isArray(i.menu))D.menu=i.menu;MIO=!!i.approva;if(typeof i.daControllare==="number")CTRN=i.daControllare;
+function eventiNuovi(i){if(!i||!i.ok||!D)return;const prima=JSON.stringify([ATT,NOVIZI,ATTL]);if(Array.isArray(i.conferme))CONF=i.conferme;if(Array.isArray(i.rinunce))RINU=i.rinunce;if(Array.isArray(i.richieste))ATTL=i.richieste;if(Array.isArray(i.menu))D.menu=i.menu;MIO=!!i.approva;if(typeof i.daControllare==="number")CTRN=i.daControllare;
   if(i.cantiere){CANTB=i.cantiere;if(!$("cant-dlg").open)CANT=null}if(Array.isArray(i.attese))ATT=i.attese;if(Array.isArray(i.novizi))NOVIZI=i.novizi;
   if(JSON.stringify([ATT,NOVIZI,ATTL])!==prima)drawAttese();cantInvito()}
-document.addEventListener("click",e=>{if(e.target.closest("[data-iscr]"))apriOrg("isc");else if(e.target.closest("[data-visto]")){confVisto(confNuove().map(x=>x.c));segnaEventi()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-iscr]"))apriOrg("isc");else if(e.target.closest("[data-visto]")){confVisto((e.target.closest("[data-visto]").dataset.visto==="r"?rinNuove():confNuove()).map(x=>x.c));segnaEventi()}});
 document.addEventListener("click",e=>{if(!e.target.closest("[data-contr]"))return;apriOrg("ct");$("ct-a-chi").scrollIntoView({block:"start"})});
 document.addEventListener("click",e=>{if(!e.target.closest("[data-piatti]"))return;apriOrg("c");if(!isOrg())return;
   const vai=()=>{const a=document.querySelector("#m-groups .appr");if(a&&!$("m-editor").hidden)a.closest(".mrow").scrollIntoView({block:"center"})};
@@ -3780,7 +3790,7 @@ async function drawCammino(forza){const dentro=conChiave();$("cam-fuori").hidden
   if(!CONT)caricaContenuti();
   // già iscritto al ritiro in corso da un altro telefono: questo telefono riprende la stessa iscrizione
   if(CAM.iscrizioneOra&&!iscritto()&&!admIscr()&&API_URL){try{const r=await apiGet("a=mia&codice="+encodeURIComponent(CAM.iscrizioneOra));
-    if(r.ok){mem.set("cerchio-codice",CAM.iscrizioneOra);mem.set("cerchio-dati",JSON.stringify(r.iscrizione));fill(r.iscrizione);aggiornaTabPassaggi();return}}catch(e){}}
+    if(r.ok){mem.set("cerchio-codice",CAM.iscrizioneOra);mem.set("cerchio-dati",JSON.stringify(r.iscrizione));fill(r.iscrizione);aggiornaTabPassaggi();drawContributo();return}}catch(e){}}
   // non ancora iscritto al ritiro in corso: il modulo parte già compilato con i suoi dati
   if(!iscritto()&&!admIscr()&&!$("nome").value.trim()){fill({...p,persone:1,pasti:[]});
     $("lead").textContent="Ti abbiamo riconosciuto: qui sotto ci sono i tuoi dati dell'ultima volta. Controllali e premi «Conferma la presenza» per partecipare a questo ritiro.";$("invia").textContent="Invia"}}
@@ -4348,7 +4358,7 @@ const voceR=k=>String((D&&D.raduno&&D.raduno.tutto||{})[k]||"").trim();
 let CTR=null;
 async function drawContributo(){const box=$("ct-box"),i=iscritto(),cod=mem.get("cerchio-codice");
   const tot=voceR("Contributo")||(!API_URL?"200 €":""),acc=voceR("Acconto")||(!API_URL?"50 €":""),link=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":""),linkAcc=voceR("Link acconto online")||(!API_URL?"https://buy.stripe.com/":"");
-  if(!i||!cod||admIscr()||(!tot&&!link)){box.hidden=true;return}
+  if(!i||!cod||admIscr()||(!tot&&!link)){CTR=null;box.hidden=true;return}
   box.hidden=false;$("ct-cifre").textContent=[tot&&"Contributo: "+tot,acc&&"acconto per tenere il posto: "+acc].filter(Boolean).join(" · ")+". Lo riceve Roberto.";
   $("ct-online").hidden=!linkOk(link);$("ct-acconto").hidden=!linkOk(linkAcc);
   $("ct-tot-c").textContent=tot?" ("+tot+")":"";$("ct-acc-c").textContent=acc?" ("+acc+")":"";
@@ -4709,14 +4719,43 @@ tab=function(w){tabPrima(w);const s=SOTTO[w];$("subbar").hidden=!s;
   ultimoRitiri="i";if(w==="i")drawPresenza();if(w==="m"&&conChiave())drawChi()};
 function drawPresenza(){const b=$("i-presenza"),isc=iscritto(),aperto=!$("i-modulo").hidden;
   if(orgQui())b.innerHTML=`<div class="k">Iscrizioni</div><h3>Iscrivi una persona</h3><p>Per chi non usa l'app: la aggiungi tu.</p><button class="btn" type="button" data-pr>${aperto?"Chiudi il modulo":"Apri il modulo"}</button>`;
-  else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>${conChiave()?"Hai confermato dal tuo profilo.":"I tuoi dati per i pasti sono salvati."}</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":conChiave()?"Cambia cosa condividi":"Modifica i tuoi dati"}</button>`;
+  else if(isc)b.innerHTML=`<div class="chips"><span class="chip verde">Ci sarai ✓</span></div><h3>${esc(isc.nome)}</h3><p>${conChiave()?"Hai confermato dal tuo profilo.":"I tuoi dati per i pasti sono salvati."}</p><button class="btn ghost" type="button" data-pr>${aperto?"Chiudi":conChiave()?"Cambia cosa condividi":"Modifica i tuoi dati"}</button>${puoRinunciare()?`<button class="linkb rin" type="button" data-rin>Non posso più venire</button>`:""}`;
   else b.innerHTML=`<div class="k">Vuoi esserci?</div><h3>Conferma la tua presenza</h3><p>${conChiave()?"Con un tocco, dal tuo profilo: scegli tu cosa condividere.":"Ci vuole un minuto: nome, contatto e come mangi, per organizzare i pasti."}</p><button class="btn verde" type="button" data-pr>${aperto?"Chiudi il modulo":"Conferma la tua presenza"}</button>`;
   if(!orgQui())b.insertAdjacentHTML("beforeend",FUOCO);b.classList.toggle("ci",!!isc&&!orgQui());
   const ok=passaggiAperti();$("i-voci").querySelector('[data-voce="p"]').classList.toggle("chiusa",!ok);
   $("i-voce-p").textContent=ok?"Chi offre e chi cerca un posto in auto":"Prima serve confermare la presenza"}
 window.drawPresenza=drawPresenza;
+/* «Non posso più venire»: chi ha confermato toglie da solo la sua presenza, finché il ritiro non è cominciato (voluto da Elio, 26/12) */
+const puoRinunciare=()=>!!(iscritto()&&D&&D.raduno&&conChiave()&&!orgQui()&&!(API_URL&&(Number(D.v)||0)<28)&&!(D.raduno.dal&&oggiG()>D.raduno.dal));
+function impegniMiei(){const V=mioViaggio(),io=mioNomeP(),L=[],pul=x=>x.replace(/[,()]/g," ").replace(/\s+/g," ").trim().toLowerCase(),mio=x=>chiParti(x).some(n=>pul(n)===io);
+  if(V.offro)L.push(V.offro.passeggeri.length?"La tua auto esce dai passaggi. Chi viaggia con te riceve un avviso, così può cercare un altro posto.":"La tua auto esce dai passaggi.");
+  if(V.cerco)L.push("La tua richiesta di passaggio si toglie.");
+  V.bordo.forEach(p=>L.push(`Il tuo posto nell'auto di ${p.nome} torna libero.`));
+  (D.menu||[]).filter(m=>m.piatto.trim()&&mio(m.chi)).forEach(m=>L.push(m.stato==="da approvare"&&chiParti(m.chi).length<2?`La proposta «${m.piatto}» si toglie.`:`«${m.piatto}» resta nel menu, senza il tuo nome.`));
+  const q=(D.portare||[]).filter(x=>mio(x.chi||"")&&chiParti(x.chi).length<2).map(x=>x.cosa);if(q.length)L.push(`Quello che portavi torna da prendere: ${q.join(", ")}.`);
+  return L}
+const haVersato=()=>/versato,|versato online, da|ricevuto/.test(CTR&&CTR.stato||"");
+function apriRinuncia(){const L=impegniMiei();if(haVersato())L.push("Il contributo che hai versato resta registrato: parlane con chi organizza.");
+  $("rin-t").textContent="Non puoi più venire?";$("rin-chi").textContent=`Togliamo la tua presenza da «${D.raduno.titolo||"questo ritiro"}» e chi organizza riceve un avviso.`;
+  $("rin-l").innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join("");$("rin-l").hidden=!L.length;$("rin-poi").hidden=false;$("rin-si").hidden=false;$("rin-si").disabled=false;$("rin-no").textContent="Torna indietro";$("rin-msg").className="msg";
+  const d=$("rin-dlg");if(!d.open)d.showModal();d.scrollTop=0;$("rin-no").focus()}
+$("rin-no").onclick=()=>$("rin-dlg").close();
+$("rin-si").onclick=async()=>{const m=$("rin-msg");m.className="msg";$("rin-si").disabled=true;
+  try{let r;if(!API_URL){await new Promise(z=>setTimeout(z,300));r=rinunciaDemo()}else r=await apiPost({a:"rinuncia",codice:mem.get("cerchio-codice")});
+    if(!r.ok)throw new Error(r.errore||"Non è andata: riprova.");
+    ["cerchio-codice","cerchio-dati","cerchio-salta","cerchio-contr-demo"].forEach(k=>mem.set(k,""));CTR=null;CAM=null;tornaPassaggi=false;chiudiConferma();$("i-modulo").hidden=true;
+    if(r.info)D=r.info;aggiornaTabPassaggi();drawCambusa();drawDispensa();drawPassaggi();drawContributo();drawPresenza();drawOggi();
+    $("rin-t").textContent="Fatto";$("rin-chi").textContent="La tua presenza non c'è più e chi organizza lo sa. Grazie per averlo detto.";$("rin-l").hidden=true;$("rin-si").hidden=true;$("rin-no").textContent="OK";$("rin-no").focus()
+  }catch(e){$("rin-si").disabled=false;m.textContent=e&&e.message&&!/fetch/i.test(e.message)?e.message:"Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}};
+/* nella prova: lo stesso effetto sui dati finti, e chi entra come organizzatore dallo stesso telefono trova l'avviso */
+function rinunciaDemo(){const nome=iscritto().nome,io=mioNomeP(),pul=x=>x.replace(/[,()]/g," ").replace(/\s+/g," ").trim().toLowerCase(),senza=x=>chiParti(x).filter(n=>pul(n)!==io),cose=[];
+  D.menu.forEach(m=>{const a=senza(m.chi);if(!m.piatto.trim()||a.length===chiParti(m.chi).length)return;if(!a.length&&m.stato==="da approvare"){Object.assign(m,{piatto:"",chi:"",adatto:[],ingredienti:"",stato:""});return}m.chi=a.join(", ");if(!a.length)cose.push(`«${m.piatto}» (${m.pasto})`)});
+  D.portare.forEach(x=>{const a=senza(x.chi||"");if(a.length!==chiParti(x.chi||"").length){x.chi=a.join(", ");if(!a.length)cose.push(x.cosa)}});
+  const V=mioViaggio();if(V.offro)cose.push(V.offro.passeggeri.length?"un'auto con "+(V.offro.passeggeri.length===1?"una persona":V.offro.passeggeri.length+" persone")+" a bordo":"un'auto");
+  D.passaggi=D.passaggi.filter(p=>!V.mie.includes(p));V.bordo.forEach(p=>{p.passeggeri=p.passeggeri.filter(x=>x.nome.toLowerCase()!==io)});DEMO.passaggi=D.passaggi;
+  mem.set("cerchio-rin-demo",JSON.stringify([{c:"r-prova-"+Date.now(),nome,cose:cose.join(", "),contributo:haVersato()?CTR.stato:""}]));return {ok:true}}
 function apriModulo(on){$("i-modulo").hidden=!on;drawPresenza();if(on)setTimeout(()=>$("i-modulo").scrollIntoView({behavior:"smooth",block:"start"}),30)}
-$("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-pr]")){if(conChiave()&&!orgQui())apriConferma();else apriModulo($("i-modulo").hidden)}});
+$("i-presenza").addEventListener("click",e=>{if(e.target.closest("[data-rin]"))return apriRinuncia();if(e.target.closest("[data-pr]")){if(conChiave()&&!orgQui())apriConferma();else apriModulo($("i-modulo").hidden)}});
 function apriPresenza(){if(conChiave()&&!orgQui())apriConferma();else apriModulo(true)}
 document.querySelectorAll(".voci [data-voce]").forEach(b=>b.addEventListener("click",()=>$("tab-"+b.dataset.voce).click()));
 // Passaggi: la pagina si apre sempre; senza presenza confermata mostra solo la spiegazione e il pulsante
@@ -4746,7 +4785,7 @@ drawPresenza();
 var RUO={};
 var NOVIZI=[];   // chi sta provando: lo vede Roberto
 var ATT=[],attLette=Date.now();   // chi si è registrato e aspetta il sì di Roberto
-function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}MIO=!!r.approva;CTRN=Number(r.daControllare)||0;CONF=r.conferme||[];ATTL=r.richieste||[];CANTB=r.cantiere||null;RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};if(Array.isArray(r.novizi))NOVIZI=r.novizi}
+function leggiRuoli(r){r=r||{};setTimeout(scriviVersioni,0);if(!r.delega)ATT=[];else if(Array.isArray(r.attese)){ATT=r.attese;attLette=Date.now()}MIO=!!r.approva;CTRN=Number(r.daControllare)||0;CONF=r.conferme||[];RINU=r.rinunce||[];ATTL=r.richieste||[];CANTB=r.cantiere||null;RUO={org:!!r.org,delega:!!r.delega,proprietario:!!r.proprietario,sciamano:!!r.sciamano,guida:!!(r.guida||r.sciamano),novizio:!!r.novizio};if(Array.isArray(r.novizi))NOVIZI=r.novizi}
 /** Sciamano >> organizzatore >> studente: ognuno può tutto quello che può chi viene dopo, più le sue cose.
     Solo dello sciamano: delega, immagine del ritiro, nuovo ritiro, titolo, date e luogo, cifre dei contributi. */
 const guidaLui=()=>!!RUO.guida;
@@ -4760,7 +4799,7 @@ const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null"
 const salvaDemoAtt=a=>mem.set("cerchio-attese-demo",JSON.stringify(a));
 const demoPres=()=>mem.get("cerchio-pres-demo")||"Qui Roberto si presenta con parole sue: la sua strada, che cosa propone, come si lavora insieme.";
 const demoRuoli=()=>conChiave()?ruoliDemo(mem.get("cerchio-email")||""):[];
-function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,lab:labDemo(),ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(org)i.conferme=DEMO_ISCR.slice(1,3).map(x=>({c:x.codice,nome:x.nome}));if(org&&!i.delega)i.richieste=demoAtt().map(a=>({nome:a.nome,dal:a.dal}));if(org)i.daControllare=demoCtr().filter(x=>daContr(x[4])).length;if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
+function demoInfo(){const ru=demoRuoli(),nov=ru.includes("novizio"),org=ru.length>0&&!nov,pr=/^foglio@/i.test(mem.get("cerchio-email")||""),i={...DEMO,lab:labDemo(),ruoli:ru,org,sciamano:ru.includes("sciamano"),proprietario:pr,delega:pr||ru.includes("sciamano")};if(org)try{i.rinunce=JSON.parse(mem.get("cerchio-rin-demo")||"[]")}catch(e){}if(org)i.conferme=DEMO_ISCR.slice(1,3).map(x=>({c:x.codice,nome:x.nome}));if(org&&!i.delega)i.richieste=demoAtt().map(a=>({nome:a.nome,dal:a.dal}));if(org)i.daControllare=demoCtr().filter(x=>daContr(x[4])).length;if(i.sciamano?!Object.values(demoDeleghe()).some(Boolean):org)i.approva=true;if(i.delega){i.attese=demoAtt();i.novizi=demoNovizi()}
   if(nov){const R=DEMO.raduno,io=(mem.get("cerchio-email")||"").toLowerCase();return {ok:true,ritiro:DEMO.ritiro,ruoli:ru,novizio:true,vorrei:demoNovizi().some(n=>n.email===io&&n.vorrebbe),presentazione:demoPres(),immagini:DEMO.immagini,
     raduno:{tutto:{},titolo:R.titolo,argomento:R.argomento,quando:R.quando,dal:R.dal,al:R.al,posto:R.posto,pasti:[],nascoste:[],spente:[]},iscritti:0,totali:{},conti:{},menu:[],portare:[],dispensa:[],ingredienti:{},passaggi:[],cantiere:{voti:0,nuovi:0},lab:labDemo()}}
   if(!org){const t=c=>({...c,senzaGlutine:0,celiaci:0,senzaLattosio:0,fruttaGuscio:0,conNote:0});i.totali=t(DEMO.totali);i.conti=Object.fromEntries(Object.entries(DEMO.conti||{}).map(([k,c])=>[k,t(c)]));i.salutePrivata=true}
@@ -5225,7 +5264,7 @@ drawContenuti=function(){dcSc();if(!CONT)return;if(MODO==="sc"){if(!$("v-q").hid
 // all'apertura: la vista del proprio ruolo
 const s2Sc=start2;
 start2=async function(){MODO=modoIniziale(false);applicaModo();const r=await s2Sc.apply(this,arguments);applicaModo();controllaPannello();return r};
-const esciSc=esci;esci=function(){chiudiArea();RUO={};ATT=[];NOVIZI=[];CTRN=CANTN=0;CONF=[];ATTL=[];MIO=false;CANTB=null;segnaEventi();document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
+const esciSc=esci;esci=function(){chiudiArea();RUO={};ATT=[];NOVIZI=[];CTRN=CANTN=0;CONF=[];RINU=[];ATTL=[];MIO=false;CANTB=null;segnaEventi();document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],

@@ -5,6 +5,13 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.23.0] - 2026-12-26
+### Novità
+- APP: Se non puoi più venire al ritiro puoi dirlo da qui: Ritiri, la scheda con il tuo nome, «Non posso più venire». Chi organizza riceve un avviso
+- GESTIONE: Quando qualcuno non può più venire arriva un avviso, e nella Dashboard trovi chi è, che cosa lascia da coprire e se aveva già versato
+### Fix
+- APP: Entrando da un telefono nuovo, il riquadro del contributo compare subito
+
 ## [1.22.0] - 2026-12-26
 ### Novità
 - UI: Quando confermi la presenza al prossimo ritiro, il fuoco di Ritiri nella barra si accende e si muove. Se la tua presenza viene tolta, torna com'era

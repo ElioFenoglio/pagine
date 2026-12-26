@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.19 (25/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.20 (26/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -71,6 +71,9 @@
 //         Gli stessi eventi contano nei numeri sulla barra e nella Dashboard.
 //         3.18 se cambiano date, posto o ritrovo del ritiro in corso lo sa chi ha confermato la presenza.
 //         3.19 il Quadro dello sciamano si chiama Lavagna: cambia solo il testo di un avviso.
+//         3.20 "Non posso più venire": chi ha confermato può togliere da solo la sua presenza. Il suo nome esce dai piatti, dalle cose
+//         da portare e dai passaggi (chi era in auto con lui viene avvisato); un contributo già versato resta registrato. Chi organizza
+//         riceve un avviso e lo trova nella Dashboard. Nuovo foglio "Rinunce", si crea da solo.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -133,7 +136,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 27;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 28;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -487,6 +490,7 @@ function doGet(e) {
   if (CHI.cod && i.org && chiApprovaPiatti().indexOf(CHI.cod) >= 0) i.approva = true;   // i piatti in attesa toccano a lui
   if (i.org) i.daControllare = contributiDaControllare();               // chi ha versato online e aspetta la conferma
   if (i.org) i.conferme = confermeRecenti();                            // le presenze confermate da poco
+  if (i.org) i.rinunce = rinunceRecenti();                              // chi aveva confermato e non può più venire
   if (i.org && !i.delega) i.richieste = richiesteInAttesa().map(r => ({ nome: r.nome || 'Senza nome', dal: r.dal }));   // chi ha la delega vede i nomi, decide Roberto
   if (CHI.cod) i.cantiere = cantiereInBreve(e.parameter.parola);
   const pp = chiavePubblicaPush();
@@ -526,6 +530,7 @@ function doPost(e) {
     if (d.a === 'provaNotifica') return out(provaNotifica(d));
     if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
+    if (d.a === 'rinuncia') return out(rinuncia(d));          // chi aveva confermato non può più venire
     if (d.a === 'dispensa') return out(salvaDispensa(d));
     if (d.a === 'menu') return out(salvaMenu(d));
     if (d.a === 'proponi') return out(proponi(d));
@@ -825,8 +830,91 @@ function iscrivi(d) {
   // "Il mio cammino": la partecipazione si ricorda solo se la persona lo sceglie (2.3)
   if (d.cammino && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]); else togliPartecipazione(riga[1]);
   aggiornaRitiro();
+  if (idx < 0 && riga[11]) ripresa(riga[11], riga[1]);   // era tra le rinunce: ci ha ripensato
   if (idx < 0) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»' + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
   return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
+}
+
+/* ------------------------- "Non posso più venire" (3.20) ------------------------- */
+const F_RINUNCE = 'Rinunce';
+const INTEST_RINUNCE = ['ID ritiro', 'Codice iscrizione', 'Codice persona', 'Nome', 'Quando', 'Che cosa ha lasciato', 'Contributo'];
+/** Chi ha confermato toglie la sua presenza, finché il ritiro non è cominciato. Ognuno può farlo solo per sé: vale l'account, non il codice. */
+function rinuncia(d) {
+  if (!CHI || !CHI.cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const ss = SpreadsheetApp.getActive(), si = ss.getSheetByName(F_ISCR), v = si.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[11]) === CHI.cod);
+  // iscritto a mano da chi organizza, senza account collegato: non si può sapere se la riga è davvero sua
+  if (i < 1 && d.codice && v.some((r, k) => k > 0 && String(r[1]) === String(d.codice))) return { ok: false, errore: 'Questa presenza l\'ha scritta chi organizza: chiedi di toglierla a chi organizza.' };
+  if (i < 1) return { ok: true, info: info() };   // già tolta, per esempio da chi organizza
+  const dal = dataGiorno(voceRaduno('Dal'));
+  if (dal && oggiIso() > dal) return { ok: false, errore: 'Il ritiro è già cominciato: dillo di persona a chi organizza.' };
+  const codIscr = String(v[i][1]), nome = String(v[i][2]).trim(), n = x => normNome(String(x || '').replace(/[,()+]/g, ' ')), io = n(nome);
+  const solo = !v.some((r, k) => k > 0 && k !== i && n(r[2]) === io);   // con un omonimo tra gli iscritti non si toccano le cose segnate solo col nome
+  const lasciato = [];   // quello che resta scoperto: ciò che faceva insieme ad altri resta a loro
+  if (solo) {
+    const parti = x => String(x || '').split(/\s*(?:,|\+)\s*/).map(q => q.trim()).filter(Boolean), senza = x => parti(x).filter(q => n(q) !== io);
+    // i piatti: una proposta solo sua, ancora da approvare, si toglie; un piatto già nel menu resta, senza il suo nome
+    const sm = ss.getSheetByName(F_MENU), m = sm.getDataRange().getValues();
+    for (let k = 1; k < m.length; k++) {
+      const chi = parti(m[k][3]), altri = senza(m[k][3]);
+      if (!String(m[k][2]).trim() || altri.length === chi.length) continue;
+      if (!altri.length && /^da/i.test(String(m[k][7] || ''))) { sm.getRange(k + 1, 3, 1, INTEST_MENU.length - 2).setValues([['', '', '', '', '', '']]); continue; }
+      sm.getRange(k + 1, 4).setValue(altri.join(', '));
+      if (!altri.length) lasciato.push('«' + String(m[k][2]).trim() + '» (' + String(m[k][0]).trim() + ')');
+    }
+    const sp = ss.getSheetByName(F_PORTARE), q = sp.getDataRange().getValues();
+    for (let k = 1; k < q.length; k++) {
+      const altri = senza(q[k][1]);
+      if (altri.length === parti(q[k][1]).length) continue;
+      sp.getRange(k + 1, 2).setValue(altri.join(', ')); if (!altri.length) lasciato.push(String(q[k][0]).trim());
+    }
+  }
+  // i passaggi: via i suoi, e il suo posto nelle auto degli altri
+  const pa = foglioPassaggi(), w = pa.getDataRange().getValues();
+  for (let k = w.length - 1; k > 0; k--) {
+    const offre = !/^cerc/i.test(testoCella(w[k][1])), bordo = leggiPasseggeri(w[k][10]);
+    if (testoCella(w[k][15]) === CHI.cod) {
+      const aBordo = offre ? personeDaNomi(bordo.map(p => p.nome)) : [];
+      if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: CHI.cod, t: 'Il tuo passaggio non c\'è più', b: nome + ' non può più venire al ritiro. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
+      if (offre) lasciato.push(bordo.length ? 'un\'auto con ' + (bordo.length === 1 ? 'una persona' : bordo.length + ' persone') + ' a bordo' : 'un\'auto');
+      pa.deleteRow(k + 1);
+    } else if (solo && offre && bordo.some(p => n(p.nome) === io)) {
+      pa.getRange(k + 1, 11).setValue(scriviPasseggeri(bordo.filter(p => n(p.nome) !== io)));
+      const autista = testoCella(w[k][15]);
+      if (autista) mettiInCoda({ cosa: 'passaggi', a: [autista], non: CHI.cod, t: nome + ' ha lasciato il posto', b: 'Non può più venire al ritiro: nella tua auto si è liberato un posto.', u: 'passaggi', ttl: 86400 });
+    }
+  }
+  // il contributo: se ha versato qualcosa resta scritto, se no la riga non serve più
+  const c = rigaContributo(codIscr), stato = c.i > 0 ? String(c.v[c.i][4]) : '', versato = /versato, da controllare|versato online, da controllare|ricevuto/.test(stato);
+  if (c.i > 0 && !versato) c.sh.deleteRow(c.i + 1);
+  si.deleteRow(i + 1);
+  togliPartecipazione(codIscr);
+  aggiornaRitiro();
+  togliRinunce(r => String(r[0]) === c.id && String(r[2]) === CHI.cod);
+  foglioCon(F_RINUNCE, INTEST_RINUNCE).appendRow([c.id, codIscr, CHI.cod, nome, new Date(), lasciato.join(', '), versato ? stato : '']);
+  mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI.cod, t: nome + ' non può più venire', b: (versato ? 'Contributo: ' + stato + '. ' : '') + (lasciato.length ? 'Lascia ' + lasciato.join(', ') + '.' : 'Non aveva preso impegni.'), u: 'dashboard', ttl: 172800 });
+  CHI.iscritto = false;
+  return { ok: true, info: info() };
+}
+function togliRinunce(scegli) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_RINUNCE);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+}
+/** Ci ha ripensato e conferma di nuovo: il contributo già versato torna suo e la rinuncia non serve più. */
+function ripresa(cod, codIscr) {
+  const id = idRitiro(), r = righeDi(F_RINUNCE).find(x => String(x[0]) === id && String(x[2]) === String(cod));
+  if (!r) return;
+  const c = rigaContributo(String(r[1]));
+  if (c.i > 0) c.sh.getRange(c.i + 1, 2).setValue(codIscr);
+  togliRinunce(x => String(x[0]) === id && String(x[2]) === String(cod));
+}
+/** Chi ha rinunciato al ritiro in corso negli ultimi 14 giorni, per chi organizza. Il telefono sa quali ha già visto. */
+function rinunceRecenti() {
+  const id = String(voceRaduno('ID ritiro') || ''), da = Date.now() - 14 * 864e5;
+  return righeDi(F_RINUNCE).filter(r => String(r[0]) === id && r[4] instanceof Date && r[4].getTime() > da && !(CHI.cod && String(r[2]) === CHI.cod))
+    .sort((a, b) => b[4] - a[4]).slice(0, 60).map(r => ({ c: 'r-' + r[1] + '-' + r[4].getTime(), nome: String(r[3]), cose: String(r[5] || ''), contributo: String(r[6] || '') }));
 }
 
 /* ------------------------- dispensa ------------------------- */
@@ -2600,6 +2688,7 @@ function pulisciDatiVecchi() {
   const lim30 = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Europe/Rome', 'yyyy-MM-dd');
   togliRisposte(r => r[1] !== '' && isoCella(r[1]).slice(0, 10) < lim30);
   togliCambi(r => !(new Date(r[5]) > new Date(Date.now() - 30 * 864e5)));   // avvisi mai chiusi
+  togliRinunce(r => !(new Date(r[4]) > new Date(Date.now() - 60 * 864e5)));   // rinunce di più di 60 giorni fa
   // richieste di iscrizione rimaste senza risposta
   const sa0 = ss.getSheetByName(F_ACCOUNT);
   if (sa0) { const v = sa0.getDataRange().getValues(), lim = new Date(Date.now() - GIORNI_ATTESA * 864e5);
@@ -2652,7 +2741,7 @@ function eliminaAccount(cod) {
     if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
       if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }
   }
-  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_PERSONE, 0, cod);
+  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_RINUNCE, 2, cod); via(F_PERSONE, 0, cod);
   MEMO_RUOLI = {};
   svuotaCache();
 }
