@@ -66,6 +66,7 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 </header>
 
 <nav aria-label="Indice"><ul>
+<li><a href="#vantaggi">Cosa è cambiato</a></li>
 <li><a href="#schema">Com'è fatto</a></li>
 <li><a href="#parole">Senza scrivere YAML</a></li>
 <li><a href="#accesso">Dare l'accesso</a></li>
@@ -79,6 +80,29 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 </ul></nav>
 
 <main>
+<section id="vantaggi">
+<h2>Più veloce, e ancora più utile sui problemi</h2>
+<p>Usare Claude ha accelerato molto la costruzione della domotica di questa casa. L'aiuto più grande però è arrivato dopo, nel trovare la causa di guasti, conflitti e comportamenti strani: legge insieme configurazione, registri e storico, e collega indizi che stanno in posti diversi.</p>
+
+<h3>Dalla richiesta al risultato</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Lavoro</th><th>Tempo reale</th></tr>
+<tr><td>Raggruppare otto voci in una scheda sola</td><td>11 minuti, compresi conferma e riavvio</td></tr>
+<tr><td>Selettore del programma di riscaldamento</td><td>12 minuti, compreso il riavvio</td></tr>
+<tr><td>Due avvisi prima che scatti la corrente, con prove sui dati passati</td><td>22 minuti</td></tr>
+</table></div>
+<p>Sono i tempi delle conversazioni. Non abbiamo misurato quanto ci sarebbe voluto a mano.</p>
+
+<h3>Problemi e conflitti risolti</h3>
+<div class="scorri"><table>
+<tr><th>Problema</th><th>Causa trovata</th><th>Soluzione</th></tr>
+<tr><td>Il server multimediale non partiva più</td><td>Un aggiornamento fallito, quasi certamente perché due servizi avviavano lo stesso programma</td><td>Programma reinstallato, servizio doppio disattivato, libreria intatta</td></tr>
+<tr><td>Il server si spegneva quasi subito senza corrente</td><td>Regola troppo prudente: 30-90 secondi, con circa 40 minuti di autonomia stimata</td><td>Attesa di 5 minuti e riaccensione a corrente stabile</td></tr>
+<tr><td>Gli avvisi di consumo sarebbero arrivati tardi</td><td>Il contatore aggiorna la potenza solo ogni 40 minuti circa</td><td>Potenza stimata dagli scatti dei kWh</td></tr>
+<tr><td>Script e oggetti rimasti da vecchie prove</td><td>Nulla li richiamava più</td><td>Trovati confrontando tutti i file, e tolti dopo un sì e una copia</td></tr>
+</table></div>
+</section>
+
 <section id="schema">
 <h2>Com'è fatto</h2>
 <p>Claude Code gira come servizio sullo stesso Raspberry che ospita Home Assistant. Si collega in uscita ai server di Anthropic e aspetta lavori: da telefono o computer gli si scrive nell'app Claude, e lui legge i file, modifica la configurazione ed esegue i comandi sul posto.</p>
