@@ -5,6 +5,16 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.20.0] - 2026-12-26
+### Novità
+- UI: Oggi si apre con il prossimo ritiro in grande, i passi per arrivarci e un solo pulsante: la prossima cosa da fare
+- UI: «Lungo il cammino» riunisce messaggi, didattica e meditazioni in un filo che porta al ritiro
+- UI: Oggi segue il momento: prima del ritiro, durante e quando è finito
+- UI: Nella barra in basso Ritiri sta al centro
+- APP: Se vai per conto tuo, o per ora non porti niente, puoi segnarlo nei passi del ritiro
+- GESTIONE: La Lavagna mostra il cammino fino al ritiro, mese per mese, con i mesi vuoti
+- GESTIONE: Una meditazione, un incontro o un materiale possono avere la scritta «prepara al ritiro»
+
 ## [1.19.1] - 2026-12-25
 ### Fix
 - UI: Quando apri le opzioni la testata si riduce, come quando scorri la pagina, e poi compare la finestra
