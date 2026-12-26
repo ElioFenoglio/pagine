@@ -5,6 +5,15 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.25.0] - 2026-12-26
+### Novità
+- UI: Il tamburo del Tamtam batte quando dici «Ci sarò» a una meditazione o a un Meet, e si ferma quando l'incontro è finito
+- APP: «Ci sarò» c'è anche per gli incontri su Meet. Se il giorno o l'ora cambiano, chi ha risposto riceve un avviso
+- UI: Il prossimo Meet si vede anche nel Tamtam
+- GESTIONE: Roberto vede chi ci sarà ai Meet, nella Lavagna e nel Calendario
+### Fix
+- APP: Se due persone usano lo stesso telefono, chi entra dopo non vede più le risposte di chi è uscito
+
 ## [1.24.0] - 2026-12-26
 ### Novità
 - APP: Per venire al ritiro ora lo chiedi, e Roberto risponde. Intanto guardi il ritiro e il menu; passaggi, piatti, cose da portare e contributo si aprono con il suo sì. Quando risponde ricevi un avviso
