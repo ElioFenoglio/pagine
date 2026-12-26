@@ -5,6 +5,12 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.22.0] - 2026-12-26
+### Novità
+- UI: Quando confermi la presenza al prossimo ritiro, il fuoco di Ritiri nella barra si accende e si muove
+### Modifiche
+- UI: Ritiri nella barra è meno in evidenza: il tondo verde non c'è più
+
 ## [1.21.0] - 2026-12-26
 ### Novità
 - UI: Quando scorri Oggi, l'immagine del ritiro si riduce a una miniatura che resta in alto: un tocco ti riporta su
