@@ -669,6 +669,7 @@ html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 /* l'immagine del ritiro */
 .scena-w{display:contents}img.scena{object-fit:cover}
 .cambia-img{position:absolute;right:12px;top:12px;border:0;border-radius:999px;background:rgba(20,32,25,.72);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:6px 13px;cursor:pointer;min-height:34px}
+.hero-s .cambia-img{top:auto;bottom:12px}
 #img-pv{height:170px;border-radius:14px;overflow:hidden;margin:12px 0 0;background:#2c4a3a}#img-pv canvas{display:block;width:100%;height:100%;object-fit:cover}
 #img-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:12px 0 0}#img-sc label{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;font-weight:700;font-size:13.5px;text-align:center;line-height:1.2;padding-bottom:7px}
 #img-sc label>span{display:flex;height:52px;margin-bottom:6px;overflow:hidden;align-items:center;justify-content:center}#img-sc input{position:absolute;opacity:0;width:1px;height:1px}
@@ -697,6 +698,12 @@ nav.sotto button.centro [data-ic]{display:flex;align-items:center;justify-conten
 @media(max-width:350px){.passi{font-size:11.5px}.passi li{font-size:inherit}}@media(max-width:420px){html[data-testo=molto] .passi li:not(.ora){font-size:0}}
 #v-q>h2{margin-bottom:12px}#q-hero>.btn+*{margin-top:0}#q-hero:has(>.btn)+#q-org{margin-top:10px}#q-att .ocard{margin-bottom:26px}
 @media(max-height:430px){.hero-s{height:130px}}
+/* scorrendo, l'immagine del ritiro si riduce a una miniatura ferma sotto la testata: un tocco riporta su */
+#mini{position:fixed;left:0;right:0;top:calc(var(--tst,0px)/var(--tz,1));zoom:var(--tz,1);z-index:19;display:flex;justify-content:center;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;text-align:left;padding:7px 0;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .18s,visibility .18s}
+#mini.su{visibility:visible;opacity:1}#mini:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
+#mini>span{display:flex;align-items:center;gap:12px;width:min(92vw/var(--tz,1),760px)}#mini i{flex:none;display:block;width:78px;height:44px;border-radius:10px;overflow:hidden;transform-origin:0 0;transform:scale(2.2);transition:transform .28s cubic-bezier(.2,.8,.3,1)}#mini.su i{transform:none}
+#mini i .scena,#mini i svg{display:block;width:100%;height:100%;object-fit:cover}#mini b{display:block;font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mini small{display:block;color:var(--mute);font-size:13.5px;line-height:1.3}#mini span span{min-width:0;flex:1}
+@media(max-height:430px){#mini{display:none}}@media(prefers-reduced-motion:reduce){#mini,#mini i{transition:none}}
 /* la testata con il titolo resta ferma in alto; i tab salgono con la pagina e si fermano subito sotto (--tst: altezza della testata) */
 header{position:sticky;top:0;z-index:25;transition:margin-top .2s ease-out}
 /* con opzioni, cantiere, Lab o informazioni aperti la testata è ridotta come dopo lo scorrimento (--ridotta: quanto manca) */
@@ -1316,6 +1323,9 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .entra summary small{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .entra summary em{background:#a93713;color:#fff}
 :where(html[data-tema=scuro]) nav.sotto button.centro [data-ic]{background:#2f6b45;color:#fff;border:4px solid #424a44}
+:where(html[data-tema=scuro]) #mini{border:0;border-bottom:1px solid var(--line-l);background:var(--bg-b);color:inherit}
+:where(html[data-tema=scuro]) #mini:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
+:where(html[data-tema=scuro]) #mini small{color:var(--mute-t)}
 :where(html[data-tema=scuro]) .seg,:where(html[data-tema=scuro]) .filtri,:where(html[data-tema=scuro]) #r-filtro{background:var(--bg-b)}
 :where(html[data-tema=scuro]) .seg::before{background:#2c362f}
 :where(html[data-tema=scuro]) .filtri::after{background:linear-gradient(to right,transparent,var(--bg-b) 85%)}
@@ -1443,6 +1453,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
     <button role="tab" data-g="profsc" id="tab-pr" aria-selected="false" aria-controls="v-pr" hidden>Profilo</button>
   </nav>
 </div></header>
+<button type="button" id="mini"></button>
 <main class="wrap">
 <section id="fermo" class="card" style="margin-top:28px" hidden><h2 style="margin-top:0">Non riesco a caricare i dati</h2><p>Può essere la rete del telefono, oppure il foglio non risponde in questo momento.</p><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="fermo-ri">Riprova</button><button class="btn ghost" type="button" id="fermo-es">Torna all'accesso</button></div></section>
 <section id="gate" hidden>
@@ -2154,7 +2165,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
   <button type="button" data-vai="r" class="adm" hidden><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11l1.5 1.5 2.5-3M8.5 17l1.5 1.5 2.5-3M14.5 11.5h1.5M14.5 17.5h1.5"/></svg>Organizza</button>
 </nav>
 <nav class="sotto" id="sotto-sc" aria-label="Strumenti di Roberto">
-  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Lavagna</button>
+  <button type="button" data-vsc="q"><svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="11.500" rx="1.500"/><path d="M12 2.300v2.200M7.800 16l-2.300 5.700M16.200 16l2.300 5.700M7 8.700h6.500M7 12h9.500"/></svg>Lavagna</button>
   <button type="button" data-vsc="pb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pubblica</button>
   <button type="button" data-vsc="ca"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
   <button type="button" data-vsc="pr"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profilo</button>
@@ -2581,8 +2592,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.20.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=57;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.21.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=58;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -4537,7 +4548,15 @@ function passiRitiro(R){const isc=!!iscritto(),off=R.spente||[],V=isc?mioViaggio
   if(!off.includes("p"))P.push({k:"p",t:"Passaggio",ok:isc&&(!!V.andata||!!S.p)});if(!off.includes("c"))P.push({k:"c",t:"Cambusa",ok:isc&&(cosePorto().length>0||!!S.c)});
   P.push({k:"via",t:"Si parte",ok:false});P.ora=P.find(x=>!x.ok).k;P.V=V;P.S=S;return P}
 const rigaH=(ok,t,small,og,seg)=>`<${og?`button type="button" data-og="${og}"`:"div"} class="rh${ok?" ok":""}"><i aria-hidden="true">${seg||(ok?"✓":"!")}</i><span><b>${t}</b>${small?`<small>${small}</small>`:""}</span>${og?`<em aria-hidden="true">›</em>`:""}</${og?"button":"div"}>`;
-const heroTesta=(id,dal,mc,titolo,sotto)=>`<div class="hero-s">${scenaR(id,dal)}${mc?`<span class="manca-al">${mc}</span>`:""}</div><h2>${esc(titolo)}</h2>${sotto?`<p class="hero-q">${sotto}</p>`:""}`;
+const heroTesta=(id,dal,mc,titolo,sotto,cambia)=>`<div class="hero-s">${scenaR(id,dal)}${mc?`<span class="manca-al">${mc}</span>`:""}${cambia&&id&&puoImm()?`<button type="button" class="cambia-img" data-imm="${esc(id)}">Cambia immagine</button>`:""}</div><h2>${esc(titolo)}</h2>${sotto?`<p class="hero-q">${sotto}</p>`:""}`;
+/** la miniatura del ritiro: compare quando l'immagine grande di Oggi o della Lavagna è salita sotto la testata */
+function aggMini(){const m=$("mini"),h=[...document.querySelectorAll("#og-ritiro .hero-s,#q-hero .hero-s")].find(visibile),su=!!h&&scrollY>0&&h.getBoundingClientRect().bottom<altTestata()+40;
+  if(su){const g=h.querySelector(".scena,svg"),t=h.parentElement.querySelector("h2").textContent,q=(h.querySelector(".manca-al")||{}).textContent||"",f=(g?g.outerHTML:"")+t+q;
+    if(m._f!==f){m._f=f;m.innerHTML=`<span><i aria-hidden="true">${g?g.outerHTML.replace(/\bps(\d+)/g,"mps$1"):""}</i><span><b>${esc(t)}</b>${q?`<small>${esc(q)}</small>`:""}</span></span>`;m.setAttribute("aria-label",`${t}${q?", "+q.toLowerCase():""}. Torna in cima`)}}
+  if(m.classList.contains("su")!==su){m.classList.toggle("su",su);document.documentElement.classList.toggle("con-mini",su)}}
+addEventListener("scroll",aggMini,{passive:true});addEventListener("resize",aggMini);
+new MutationObserver(aggMini).observe($("v-g"),{attributes:true,attributeFilter:["hidden"],childList:true,subtree:true});new MutationObserver(aggMini).observe($("v-q"),{attributes:true,attributeFilter:["hidden"],childList:true,subtree:true});
+$("mini").onclick=()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 function heroOggi(R,M){const id=ritiroOra(),isc=iscritto(),tit=R.titolo||"Il prossimo ritiro",dove=esc(quandoEDove(R.dal,R.al,R.posto)||R.quando||""),info=`<button type="button" class="link" data-og="i">Tutte le informazioni</button>`;
   if(M.m==="senza"){const e=M.pros;return e?heroTesta(e.id,dataIsoDi(e.inizio),mancaAl(dataIsoDi(e.inizio)),e.titolo,esc(quandoEDove(dataIsoDi(e.inizio),dataIsoDi(e.fine),e.posto)))+`<p class="hero-n">Le presenze si confermano qui, più avanti.</p>`
     :heroTesta("",oggiG(),"","Il prossimo ritiro","La data non c'è ancora")+`<p class="hero-n">Quando Roberto la sceglie, la trovi qui.</p>`}
@@ -5111,8 +5130,8 @@ $("q-att").addEventListener("click",clicAttese);$("q-nov").addEventListener("cli
 // Quadro
 function drawQuadro(){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvito();if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
   const Rr=D&&D.raduno||{},Mo=momento(Rr),idR=ritiroOra(),pres=Number(D&&D.iscritti)||0,e0=Mo.pros;
-  $("q-hero").innerHTML=Mo.m==="senza"?(e0?heroTesta(e0.id,dataIsoDi(e0.inizio),mancaAl(dataIsoDi(e0.inizio)),e0.titolo,esc(quandoEDove(dataIsoDi(e0.inizio),dataIsoDi(e0.fine),e0.posto))):heroTesta("",oggi,"","Il prossimo ritiro","La data non c'è ancora")+`<button type="button" class="btn verde" data-pubblica="rt">Scegli la data</button>`)
-    :heroTesta(idR,Rr.dal,Mo.m==="prima"?mancaAl(Rr.dal):Mo.m==="durante"?"Siete al ritiro":Mo.n===1?"Finito ieri":`Finito da ${Mo.n} giorni`,Rr.titolo||"Il ritiro",`${esc(quandoEDove(Rr.dal,Rr.al,"")||Rr.quando||"La data non c'è ancora")}<br>${pres===1?"1 presenza confermata":pres+" presenze confermate"}`)+(Mo.m==="dopo"?`<button type="button" class="btn verde" data-rcq="${esc(idR)}">${tipoCont("ricordo",idR).length?"Completa la cartolina":"Prepara la cartolina"}</button>`:"");
+  $("q-hero").innerHTML=Mo.m==="senza"?(e0?heroTesta(e0.id,dataIsoDi(e0.inizio),mancaAl(dataIsoDi(e0.inizio)),e0.titolo,esc(quandoEDove(dataIsoDi(e0.inizio),dataIsoDi(e0.fine),e0.posto)),true):heroTesta("",oggi,"","Il prossimo ritiro","La data non c'è ancora")+`<button type="button" class="btn verde" data-pubblica="rt">Scegli la data</button>`)
+    :heroTesta(idR,Rr.dal,Mo.m==="prima"?mancaAl(Rr.dal):Mo.m==="durante"?"Siete al ritiro":Mo.n===1?"Finito ieri":`Finito da ${Mo.n} giorni`,Rr.titolo||"Il ritiro",`${esc(quandoEDove(Rr.dal,Rr.al,"")||Rr.quando||"La data non c'è ancora")}<br>${pres===1?"1 presenza confermata":pres+" presenze confermate"}`,true)+(Mo.m==="dopo"?`<button type="button" class="btn verde" data-rcq="${esc(idR)}">${tipoCont("ricordo",idR).length?"Completa la cartolina":"Prepara la cartolina"}</button>`:"");
   // il cammino fino al ritiro, mese per mese: anche i mesi in cui non c'è niente
   const meta=Mo.m==="prima"&&Rr.dal?new Date(Rr.dal+"T00:00"):Mo.pros?Mo.pros.inizio:null,gg=meta?Math.min(365,giorniTra(oggi,dataIsoDi(meta))):92,fino=meta||new Date(Date.now()+92*864e5),vm=new Set();
   const L=eventi(Math.max(1,gg)).filter(e=>e.tipo!=="ritiro"&&e.inizio<fino).filter(e=>{if(!(e.x&&e.x.ripeti))return true;const k=e.id+isoLoc(e.inizio).slice(0,7);if(vm.has(k))return false;vm.add(k);return true}),P=[];
