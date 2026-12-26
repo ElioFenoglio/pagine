@@ -721,6 +721,10 @@ nav.sotto .tb .bs{transform-origin:1.8px -1px}nav.sotto .tb .bd{transform-origin
 @keyframes tb-o1{0%,4%{opacity:.1;transform:scale(.6)}7%,19%,31%,48%{opacity:1;transform:none}15%,27%{opacity:.3;transform:none}43%{opacity:.1;transform:scale(.7)}72%,100%{opacity:.1;transform:none}}@keyframes tb-o2{0%,16%{opacity:0;transform:scale(.6)}22%,34%{opacity:.8;transform:none}29%{opacity:.2;transform:none}44%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1.05)}78%,100%{opacity:0;transform:scale(1.1)}}@keyframes tb-o3{0%,46%{opacity:0;transform:scale(.6)}57%{opacity:.9;transform:none}86%,100%{opacity:0;transform:scale(1.15)}}@keyframes tb-lu{0%,40%,100%{opacity:.14;transform:scale(.8)}48%{opacity:.5;transform:scale(1.12)}75%{opacity:.2;transform:scale(.95)}}
 @keyframes tl-tu{0%,3%,14%,100%{transform:none}6%{transform:scale(1.03,.95)}}@keyframes tl-on{0%,4%{opacity:.15;transform:scale(.7)}12%{opacity:1;transform:none}50%,100%{opacity:.15;transform:scale(1.08)}}@keyframes tb-nu{0%,100%{transform:scale(.85)}50%{transform:scale(1.2)}}
 @media(prefers-reduced-motion:no-preference){nav.sotto .tb .tu{animation:tb-tu 2.6s ease-out infinite}nav.sotto .tb .pl{animation:tb-pl 2.6s ease-out infinite}nav.sotto .tb .bs{animation:tb-bs 2.6s ease-out infinite}nav.sotto .tb .bd{animation:tb-bd 2.6s ease-out infinite}nav.sotto .tb .o1{animation:tb-o1 2.6s ease-out infinite}nav.sotto .tb .o2{animation:tb-o2 2.6s ease-out infinite}nav.sotto .tb .o3{animation:tb-o3 2.6s ease-out infinite}nav.sotto .tb .lu{animation:tb-lu 2.6s ease-out infinite}nav.sotto .tb .nu{animation:tb-nu 1.3s ease-in-out infinite}nav.sotto .tl .tu{animation:tl-tu 3.2s ease-out infinite}nav.sotto .tl .on{animation:tl-on 3.2s ease-out infinite}}
+/* il colpo: una risposta è arrivata adesso */
+nav.sotto button[data-vai=o]{position:relative}nav.sotto button.colpo::before{content:"";position:absolute;left:50%;top:16px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #e2761b;box-sizing:border-box;pointer-events:none;opacity:.75}
+@keyframes tb-anello{0%{opacity:1;transform:scale(.35)}45%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}@keyframes tb-salto{0%,100%{transform:none}25%{transform:translateY(-5px) scale(1.25)}50%{transform:none}70%{transform:translateY(-2px) scale(1.1)}}
+@media(prefers-reduced-motion:no-preference){nav.sotto button.colpo::before{animation:tb-anello .75s ease-out 2 both}nav.sotto button.colpo svg{animation:tb-salto .75s ease-out 2}}
 html[data-tema=scuro] nav.sotto :is(.tb,.tl){--on:#f2924e;--lt:#bb6a38}html[data-tema=scuro] nav.sotto .tb .ba{stroke:#d9a273}
 button.btn.risp.did{background:#2a5b7d;border-color:#2a5b7d}button.btn.risp.did[aria-pressed=true]{background:#fff;color:#234c69;border-color:#2a5b7d}
 .tt-ora+.tt-ora{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.22)}
@@ -1361,6 +1365,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) nav.sotto button.centro [data-ic]{color:#8cca9f}
 :where(html[data-tema=scuro]) nav.sotto .fq{--l-b:#89552f;--l-t:#e1a77f;--l-l:#af7852;--fu-b:#5c6660;--fu-t:#a6b2ab;--fu-l:#6d7872}
 :where(html[data-tema=scuro]) nav.sotto .tb,:where(html[data-tema=scuro]) nav.sotto .tl{--lt-b:#974b1b;--lt-t:#ec986a;--lt-l:#a85a2c;--pe-b:#483815;--pe-t:#f3dfb6;--pe-l:#544627;--co-b:#7a4320;--co-t:#ecac88;--co-l:#b27653;--on-b:#a14207;--on-t:#ea926a;--on-l:#c4571b}
+:where(html[data-tema=scuro]) nav.sotto button.colpo::before{border:3px solid #e2761b}
 html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2924e;--on-t:#f2924e;--on-l:#f2924e;--lt-b:#984a13;--lt-t:#e59261;--lt-l:#bb6a38}
 :where(html[data-tema=scuro]) button.btn.risp.did{background:#2a5b7d;border-color:#5b8cb1}
 :where(html[data-tema=scuro]) button.btn.risp.did[aria-pressed=true]{background:#222a24;color:#9cc8ea;border-color:#5b8cb1}
@@ -4224,22 +4229,27 @@ const altriTb=()=>Object.fromEntries(richiami().map(x=>[x.id+"|"+gDi(x),Math.max
 const vistiTb=()=>{try{return JSON.parse(mem.get(kTb())||"{}")}catch(e){return {}}};
 /* aperto il Tamtam, le risposte arrivate fin qui sono viste */
 function vistoTb(){if(MODO==="st"&&CONT&&conChiave())mem.set(kTb(),JSON.stringify(altriTb()))}
-let tbFermo="";
+let tbFermo="",tbTot=-1;
+function colpoTb(b){b.classList.remove("colpo");void b.offsetWidth;b.classList.add("colpo");clearTimeout(b._co);b._co=setTimeout(()=>b.classList.remove("colpo"),1500)}
 function battiTamburo(){const b=document.querySelector("#sotto [data-vai=o]"),g=b.querySelector("svg");if(!tbFermo)tbFermo=g.innerHTML;let io=false,altri=false;
-  if(D&&CONT&&conChiave()){const v=vistiTb(),A=altriTb();io=richiami().some(mio);altri=Object.keys(A).some(k=>A[k]>(v[k]||0));Object.keys(v).some(k=>A[k]<v[k])&&mem.set(kTb(),JSON.stringify(Object.fromEntries(Object.keys(v).filter(k=>k in A).map(k=>[k,Math.min(v[k],A[k])]))))}
+  if(D&&CONT&&conChiave()){if(MODO==="st"&&!mem.get(kTb()))vistoTb();const v=vistiTb(),A=altriTb();io=richiami().some(mio);altri=Object.keys(A).some(k=>A[k]>(v[k]||0));Object.keys(v).some(k=>A[k]<v[k])&&mem.set(kTb(),JSON.stringify(Object.fromEntries(Object.keys(v).filter(k=>k in A).map(k=>[k,Math.min(v[k],A[k])]))))}
+  const tot=D&&CONT&&conChiave()?Object.values(altriTb()).reduce((a,n)=>a+n,0):-1;if(altri&&tbTot>=0&&tot>tbTot)colpoTb(b);tbTot=tot;
   const batte=[io&&"io",altri&&"altri"].filter(Boolean).join("+");
   if((g.dataset.batte||"")!==batte){g.dataset.batte=batte;g.classList.toggle("tb",io);g.classList.toggle("tl",altri&&!io);g.innerHTML=io?TB+(altri?`<circle class="nu" cx="21.500" cy="17.500" r="2.400"/>`:""):altri?TL:tbFermo;
     if(batte)b.setAttribute("aria-label","Tamtam, "+[io&&"ci sarai",altri&&"qualcuno ha risposto al richiamo"].filter(Boolean).join(", "));else b.removeAttribute("aria-label")}provaTb()}
 /* SOLO PROVA: il riquadro per vedere i due casi */
-let ptChiusa=false;
+let ptChiusa=false,ptStato="";
 function provaTb(){let e=$("prova-tt");const nav=$("sotto");if(!e){e=document.createElement("div");e.id="prova-tt";e.setAttribute("role","region");e.setAttribute("aria-label","Prova del tamburo");document.body.append(e);
-    e.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const [k,t]=b.dataset.pt.split("-");if(k==="x"){ptChiusa=!ptChiusa;return provaTb()}
-      const x=richiami().find(x=>x.tipo===t);if(!x)return;if(k==="io")return rispondi(x.id,gDi(x));
-      const y=CONT.contenuti.find(z=>z.id===x.id),g=gDi(x);y.risp={...y.risp,[g]:((y.risp||{})[g]||0)+1};drawContenuti();battiTamburo()})}
+    e.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.pt;if(k==="x"){ptChiusa=!ptChiusa;return provaTb()}if(e._occ)return;e._occ=true;
+      const R=()=>richiami().find(x=>x.tipo==="meditazione"),vuoiIo=k==="io"||k==="due";
+      for(const x of richiami())if(mio(x)&&!(vuoiIo&&x.tipo==="meditazione"))await rispondi(x.id,gDi(x));
+      if(vuoiIo&&!mio(R()))await rispondi(R().id,gDi(R()));
+      if(k==="io"||k==="zitto")vistoTb();else{const x=R(),y=CONT.contenuti.find(z=>z.id===x.id),g=gDi(x);vistoTb();y.risp={...y.risp,[g]:((y.risp||{})[g]||0)+1};const z=DEMO_CONT.contenuti.find(z=>z.id===x.id);if(z)z.risp=y.risp;drawContenuti()}
+      e._occ=false;ptStato=k;battiTamburo()})}
   e.hidden=nav.hidden||getComputedStyle(nav).display==="none"||!CONT||!conChiave();if(e.hidden)return;
-  const m=t=>{const x=richiami().find(x=>x.tipo===t);return !!x&&mio(x)},B=(k,t,p)=>`<button type="button" data-pt="${k}"${p===undefined?"":` aria-pressed="${p}"`}>${t}</button>`;
+  const x=richiami().find(x=>x.tipo==="meditazione"),n=x?quanti(x):0,st=document.querySelector("#sotto [data-vai=o] svg").dataset.batte||"",B=(k,t,p)=>`<button type="button" data-pt="${k}"${p===undefined?"":` aria-pressed="${p}"`}>${t}</button>`;
   e.style.bottom=(nav.offsetHeight+18)+"px";
-  e.innerHTML=`<div class="pt-t"><span>Prova del tamburo</span>${B("x",ptChiusa?"Apri":"Riduci")}</div>`+(ptChiusa?"":`<p><b>Risponde un'altra persona:</b> batte piano, finché non apri il Tamtam.</p><div class="pt-r">${B("altri-meditazione","Alla meditazione")}${B("altri-incontro","Al Meet")}</div><p><b>Rispondi tu:</b> batte forte, fino alla fine dell'incontro.</p><div class="pt-r">${B("io-meditazione",m("meditazione")?"Meditazione ✓":"Alla meditazione",m("meditazione"))}${B("io-incontro",m("incontro")?"Meet ✓":"Al Meet",m("incontro"))}</div>`)}
+  e.innerHTML=`<div class="pt-t"><span>Prova del tamburo</span>${B("x",ptChiusa?"Apri":"Riduci")}</div>`+(ptChiusa?"":`<div class="pt-r">${B("altri","Aderisce un altro",st==="altri")}${B("io","Aderisci tu",st==="io")}</div><div class="pt-r">${B("due","Tutti e due",st==="io+altri")}${B("zitto","Spento",st==="")}</div><p role="status">${({altri:`<b>Ha appena aderito un'altra persona:</b> ora sono ${n}. Batte piano finché non apri il Tamtam. Tocca ancora per aggiungerne un'altra.`,io:"<b>Hai aderito tu:</b> batte forte fino alla fine dell'incontro.","io+altri":"<b>Hai aderito tu e poi un'altra persona:</b> batte forte, con un puntino giallo finché non apri il Tamtam."})[st]||"Il tamburo è fermo. Tocca un pulsante e guarda l'icona Tamtam qui sotto."}</p>`)}
 function drawRichiamo(M,Md){const x=Md[0],si=!!x&&mio(x),n=x?quanti(x):M[0]?quanti(M[0]):0;
   $("tt-richiamo").innerHTML=`<div class="tt-scena">${notte(n-(si?1:0),si,true)}${x?`<span class="manca-al">${traQuanto(x.inizio)}</span>`:""}</div>
     <div class="tt-in"><h2>Il Tamtam</h2><p class="tt-scopo">Il richiamo che ci tiene uniti tra un ritiro e un altro.</p>
