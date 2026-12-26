@@ -9,58 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f1f5f7,#0f181d);--card:light-dark(#fff,#17232a);--ink:light-dark(#14232c,#e3ecf0);--mute:light-dark(#4e616c,#9db0ba);--line:light-dark(#cfdae0,#2c3c45);--acc:light-dark(#00628a,#5cc3ee);--si:light-dark(#1d7040,#74d29b);--no:light-dark(#8f5200,#f0b25c);--code:#0e161b;--codeink:#d6e2e8}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
-a{color:var(--acc)}a:focus-visible,summary:focus-visible,pre:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.pagina{max-width:1120px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
-header{grid-column:1/-1;padding:56px 0 0}
-h1{font-size:clamp(34px,5.6vw,58px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0;max-width:16ch;text-wrap:balance}
-header p{font-size:20px;line-height:1.5;color:var(--mute);max-width:60ch;margin:20px 0 0}
-nav{position:sticky;top:24px;align-self:start;font-size:15px}
-nav ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-nav a{display:block;padding:9px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}nav a:hover{color:var(--acc)}
-section{margin:0 0 64px}
-h2{font-size:32px;line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
-h3{font-size:20px;line-height:1.3;margin:36px 0 8px}
-p,ul,ol,dl{max-width:68ch;margin:0 0 16px}li{margin:6px 0}
-code{font:.88em "IBM Plex Mono",monospace;background:light-dark(#e0e9ed,#22323b);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
-pre{background:var(--code);color:var(--codeink);font:14px/1.6 "IBM Plex Mono",monospace;padding:16px 18px;border-radius:8px;overflow-x:auto;margin:0 0 18px}
-pre code{background:none;padding:0;font:inherit;color:inherit;overflow-wrap:normal}
-pre u{text-decoration:none;color:#ffc46b}
-figure{margin:24px 0 28px}
-figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
-figure.stretta{max-width:400px}
-figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);margin-top:10px;max-width:68ch}
-.due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}.due figure{margin:16px 0 24px}
-.scorri{overflow-x:auto;margin:0 0 20px}
-table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
-th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--mute);font-size:14.5px}td:first-child{font-weight:500}
-.passi{list-style:none;counter-reset:p;padding:0;max-width:none}
-.passi>li{counter-increment:p;position:relative;padding:0 0 14px 52px;margin:0}
-.passi>li::before{content:counter(p);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:16px}
-.passi>li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:8px;width:2px;background:var(--line)}
-.passi h3{margin:0 0 8px;padding-top:2px}
-.nota{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 20px;max-width:none}.nota p:last-child{margin:0}
-.si{color:var(--si);font-weight:600;white-space:nowrap}.no{color:var(--no);font-weight:600;white-space:nowrap}
-details{border:1px solid var(--line);border-radius:8px;background:var(--card);margin:0 0 18px}
-summary{cursor:pointer;padding:12px 18px;font-weight:500}details pre{margin:0;border-radius:0 0 7px 7px}
-svg.schema{display:block;width:100%;height:auto}
-.schema rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.schema .host{fill:none;stroke:var(--acc);stroke-width:2}
-.schema text{fill:var(--ink);font:500 15px "IBM Plex Sans",sans-serif}.schema .s{fill:var(--mute);font-weight:400;font-size:13px}
-.schema path{fill:none;stroke:var(--acc);stroke-width:2}.schema marker path{fill:var(--acc);stroke:none}
-.frasi td{width:50%}
-footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
-@media(max-width:860px){.pagina{display:block}header{padding-top:36px;margin-bottom:28px}nav{position:static;margin-bottom:44px}nav ul{columns:2;column-gap:24px}nav li{break-inside:avoid;margin:0}.due{grid-template-columns:minmax(0,1fr);gap:0}h2{font-size:27px}.passi>li{padding-left:44px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="stile.css">
+<link rel="alternate" hreflang="en" href="en/">
 </head>
 <body>
 <div class="pagina">
 <header>
+<a class="lingua" href="en/" lang="en" hreflang="en">English</a>
 <h1>Claude Code al lavoro su Home Assistant</h1>
 <p>Come far lavorare Claude Code su un Home Assistant installato in casa, senza aprire porte verso Internet, e cosa cambia dopo: plance, automazioni e ritocchi estetici si chiedono a parole, senza scrivere YAML.</p>
 </header>
@@ -69,6 +24,7 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 <li><a href="#vantaggi">Cosa è cambiato</a></li>
 <li><a href="#schema">Com'è fatto</a></li>
 <li><a href="#parole">Senza scrivere YAML</a></li>
+<li><a href="#chi">Chi ha fatto cosa</a></li>
 <li><a href="#accesso">Dare l'accesso</a></li>
 <li><a href="#particolarita">Particolarità</a></li>
 <li><a href="#backup">Backup</a></li>
@@ -167,13 +123,44 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 <tr><td>Trovare errori in scenari e automazioni</td><td>Lette 34 automazioni e 9 script: cinque problemi trovati e nomi resi uniformi</td></tr>
 </table></div>
 
-<h3>Cosa resta da fare a una persona</h3>
-<p>Il YAML esiste ancora sotto, e chi vuole può leggerlo o modificarlo. Claude lo scrive, ne controlla la validità e tiene una copia di prima. A chi chiede restano tre cose:</p>
+<p>Il YAML esiste ancora sotto, e chi vuole può leggerlo o modificarlo. Claude lo scrive, ne controlla la validità e tiene una copia di prima.</p>
+</section>
+
+<section id="chi">
+<h2>Chi ha fatto cosa</h2>
+<p>La casa non parte da zero: Home Assistant, i dispositivi e le prime plance c'erano già. Questo è ciò che si è aggiunto dopo, diviso tra il lavoro di Claude e quello che ha richiesto le nostre mani.</p>
+<div class="due">
+<div class="nota claude"><h3>Creato da Claude</h3>
 <ul>
-<li><strong>Dire cosa vuole</strong>, meglio se con uno screenshot del punto da cambiare.</li>
-<li><strong>Dare il sì</strong> quando serve un riavvio o la modifica tocca qualcosa di delicato.</li>
-<li><strong>Guardare il risultato sullo schermo.</strong> Claude controlla file e registri, ma l'aspetto finale lo giudica chi usa la plancia.</li>
-</ul>
+<li>La scheda della mappa di rete, scritta da zero</li>
+<li>Gli script e i timer dei backup, con i controlli</li>
+<li>Gli avvisi su consumi, rete, batterie, VPN e copie, e il riepilogo settimanale</li>
+<li>Il servizio sul Raspberry e il suo riquadro con il pulsante di riavvio</li>
+<li>La ricarica delle automazioni senza riavvio</li>
+<li>Il selettore del riscaldamento e i sensori di salute nella pagina del server</li>
+<li>Le correzioni alle regole dell'UPS e alle automazioni esistenti</li>
+</ul></div>
+<div class="nota mano"><h3>Fatto a mano da noi</h3>
+<ul>
+<li>Il login di Claude e le password, scritte solo nel terminale</li>
+<li>L'autorizzazione della chiave SSH, con due comandi</li>
+<li>Le impostazioni del router: canale Wi-Fi e porte</li>
+<li>I dispositivi da toccare: contatore e telecomando a infrarossi ricollegati al Wi-Fi</li>
+<li>Qualche modifica alle plance, direttamente dall'interfaccia</li>
+<li>I sì ai riavvii e alle modifiche sul server</li>
+<li>Il controllo finale, sullo schermo e sul telefono</li>
+</ul></div>
+</div>
+<h3>I lavori fatti in due</h3>
+<div class="scorri"><table>
+<tr><th>Lavoro</th><th class="tc">Claude</th><th class="tm">Noi</th></tr>
+<tr><td>Luci Wi-Fi lente</td><td>Trova l'interferenza sul canale del router</td><td>Cambiamo canale. I pacchetti persi scendono a zero</td></tr>
+<tr><td>Contatore scollegato</td><td>Riconosce il modello da una foto e ricava i passaggi dal manuale</td><td>Premiamo i tasti e lo riaggiungiamo nell'app</td></tr>
+<tr><td>Mappa di rete</td><td>Disegna l'anteprima e scrive la scheda</td><td>Scegliamo la forma ad albero e diamo un nome ai dispositivi nuovi</td></tr>
+<tr><td>Backup</td><td>Propone il metodo, lo installa e controlla le copie</td><td>Scegliamo il giorno e quante copie tenere</td></tr>
+<tr><td>Pulsante di riavvio</td><td>Lo costruisce e verifica che il servizio riparta</td><td>Lo premiamo per la prima prova vera</td></tr>
+</table></div>
+<p>La regola pratica: file, script e registri li gestisce Claude. Tasti fisici, password, router e decisioni restano a una persona.</p>
 </section>
 
 <section id="accesso">
@@ -442,5 +429,13 @@ ExecStart=/usr/bin/systemctl --no-block restart claude-remote.service</code></pr
 
 <footer><p>Nomi, indirizzi, orari e dati di casa sono stati tolti o sostituiti con esempi. Gli indirizzi 192.0.2.x non esistono in nessuna rete reale.</p></footer>
 </div>
+<script>
+// Cambia lingua restando sulla sezione che si sta leggendo
+document.querySelector('.lingua').addEventListener('click',e=>{
+  let id='';
+  for(const s of document.querySelectorAll('main section'))if(s.getBoundingClientRect().top<innerHeight/3)id='#'+s.id;
+  e.currentTarget.hash=id;
+});
+</script>
 </body>
 </html>

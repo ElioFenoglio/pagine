@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Claude Code at work on Home Assistant</title>
+<meta name="description" content="How to give Claude Code access to Home Assistant on a Raspberry, with backups, network map, alerts and safeguards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../stile.css">
+<link rel="alternate" hreflang="it" href="../">
+</head>
+<body>
+<div class="pagina">
+<header>
+<a class="lingua" href="../" lang="it" hreflang="it">Italiano</a>
+<h1>Claude Code at work on Home Assistant</h1>
+<p>How to put Claude Code to work on a Home Assistant installed at home, without opening ports to the Internet, and what changes afterwards: dashboards, automations and visual touches are requested in plain words, with no YAML to write.</p>
+</header>
+
+<nav aria-label="Contents"><ul>
+<li><a href="#vantaggi">What changed</a></li>
+<li><a href="#schema">How it is built</a></li>
+<li><a href="#parole">Without writing YAML</a></li>
+<li><a href="#chi">Who did what</a></li>
+<li><a href="#accesso">Giving access</a></li>
+<li><a href="#particolarita">Specifics</a></li>
+<li><a href="#backup">Backups</a></li>
+<li><a href="#mappa">Network map</a></li>
+<li><a href="#eventi">Events and alerts</a></li>
+<li><a href="#sicurezze">Safeguards</a></li>
+<li><a href="#prove">What is tested</a></li>
+<li><a href="#revoca">Removing access</a></li>
+</ul></nav>
+
+<main>
+<section id="vantaggi">
+<h2>Faster, and even more useful with problems</h2>
+<p>Using Claude greatly sped up the building of this home's automation. The biggest help, though, came afterwards, in finding the cause of faults, conflicts and odd behaviour: it reads configuration, logs and history together, and connects clues that sit in different places.</p>
+
+<h3>From request to result</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Job</th><th>Actual time</th></tr>
+<tr><td>Grouping eight items into a single card</td><td>11 minutes, including approval and restart</td></tr>
+<tr><td>Heating programme selector</td><td>12 minutes, including the restart</td></tr>
+<tr><td>Two alerts before the power trips, tested on past data</td><td>22 minutes</td></tr>
+</table></div>
+<p>These are the durations of the conversations. We did not measure how long it would have taken by hand.</p>
+
+<h3>Problems and conflicts solved</h3>
+<div class="scorri"><table>
+<tr><th>Problem</th><th>Cause found</th><th>Solution</th></tr>
+<tr><td>The media server no longer started</td><td>A failed update, almost certainly because two services were launching the same program</td><td>Program reinstalled, duplicate service disabled, library intact</td></tr>
+<tr><td>The server shut down almost at once in a power cut</td><td>An overcautious rule: 30-90 seconds, with about 40 minutes of estimated runtime</td><td>A 5-minute wait, and power-on once the mains is stable</td></tr>
+<tr><td>Consumption alerts would have come too late</td><td>The meter updates its power reading only every 40 minutes or so</td><td>Power estimated from the kWh steps</td></tr>
+<tr><td>Scripts and objects left over from old experiments</td><td>Nothing referred to them any more</td><td>Found by comparing all the files, and removed after a yes and a copy</td></tr>
+</table></div>
+</section>
+
+<section id="schema">
+<h2>How it is built</h2>
+<p>Claude Code runs as a service on the same Raspberry that hosts Home Assistant. It connects outwards to Anthropic's servers and waits for work: you write to it in the Claude app from a phone or computer, and it reads the files, edits the configuration and runs the commands on the spot.</p>
+<figure>
+<svg class="schema" viewBox="0 0 800 330" role="img" aria-label="The phone talks to Anthropic's servers. Claude Code, on the Raspberry, connects outwards to the same servers and works on the Home Assistant files. The Raspberry copies the backups to a home server.">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="10" y="30" width="170" height="64" rx="8"/><text x="26" y="58">Claude app</text><text class="s" x="26" y="78">phone or computer</text>
+<rect x="315" y="30" width="170" height="64" rx="8"/><text x="331" y="58">Anthropic servers</text><text class="s" x="331" y="78">act as relay</text>
+<path d="M180 62H309" marker-end="url(#f)"/>
+<rect class="host" x="180" y="150" width="440" height="165" rx="12"/><text class="s" x="446" y="174">Raspberry with Debian</text>
+<rect x="200" y="190" width="180" height="100" rx="8"/><text x="216" y="222">Claude Code</text><text class="s" x="216" y="244">systemd service,</text><text class="s" x="216" y="262">2 sessions at most</text>
+<rect x="430" y="190" width="170" height="100" rx="8"/><text x="446" y="222">Home Assistant</text><text class="s" x="446" y="244">in containers,</text><text class="s" x="446" y="262">configuration files</text>
+<path d="M290 190V130H400V100" marker-end="url(#f)"/><text class="s" x="412" y="132">HTTPS, outbound only</text>
+<path d="M380 240H424" marker-end="url(#f)"/>
+<rect x="660" y="190" width="130" height="100" rx="8"/><text x="674" y="222">Server</text><text class="s" x="674" y="244">receives the</text><text class="s" x="674" y="262">backup copies</text>
+<path d="M620 240H654" marker-end="url(#f)"/>
+</svg>
+</figure>
+<p>The <a href="https://code.claude.com/docs/en/remote-control">Remote Control documentation</a> confirms that the session only makes outbound HTTPS requests and opens no inbound ports. Files and commands stay on the Raspberry. The conversation, including what Claude reads, does pass through Anthropic's servers.</p>
+
+<h3>What you need</h3>
+<div class="scorri"><table>
+<tr><th>What</th><th>Requirement</th><th>Reference installation</th></tr>
+<tr><td>Machine</td><td>x64 or ARM64, at least 4 GB of RAM</td><td>Raspberry Pi 4 with 8 GB</td></tr>
+<tr><td>System</td><td>Debian 10 or later, Ubuntu 20.04 or later</td><td>Debian 13</td></tr>
+<tr><td>Home Assistant</td><td>Configuration files readable from the system</td><td>Supervised, on top of Debian</td></tr>
+<tr><td>Claude account</td><td>Pro, Max, Ultra, Team or Enterprise. API keys are not enough</td><td>Signed in with claude.ai</td></tr>
+</table></div>
+<p>On the reference Raspberry the service takes about 130 MB when idle and 320 MB with one session open. During light work it used 1% of the processor on average.</p>
+</section>
+
+<section id="parole">
+<h2>Without writing YAML</h2>
+<p>With this access there is no longer any need to program in YAML. You describe the result as you would to a person, and Claude finds the files, prepares the change, checks it and applies it. That goes for an automation, for a whole dashboard and even for the colour of a label.</p>
+<p>The examples below are requests really made on this installation, translated from Italian. We fixed typos, shortened a few sentences and removed names.</p>
+
+<h3>Visual touches</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Request</th><th>Result</th></tr>
+<tr><td>“Don't call it by the PC's name, just CPU Load. Use the same colour conventions for CPU load, everywhere”</td><td>Same label and same scale for both PCs, from green to yellow to red, in the overview and on the detail pages</td></tr>
+<tr><td>“Group these items into one entities card”</td><td>Eight scattered tiles become a single card, in the same order</td></tr>
+<tr><td>“I don't want it circular, a classic tree graph, expandable if possible”</td><td>The network map redrawn as a tree, with branches that open and close</td></tr>
+<tr><td>“Show the IP address too, in small type under the name”</td><td>The IP in grey under every device on the map</td></tr>
+</table></div>
+<figure><img src="../img/en/prima-dopo-scheda.png" width="1800" height="910" loading="lazy" alt="Before: eight separate tiles for computers and network. After: the same eight items in a single card."><figcaption>“Group these items”: before and after. The sockets still ask for confirmation before switching off. Reconstruction with sample values.</figcaption></figure>
+<figure><img src="../img/en/prima-dopo-colori.png" width="1800" height="556" loading="lazy" alt="Before: CPU load with no colour and with the PC's name. After: CPU Load label with a green background at 12% and yellow at 58%."><figcaption>“Just CPU Load, same colours everywhere”: before and after. Reconstruction with sample values.</figcaption></figure>
+
+<h3>New features in the interface</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Request</th><th>Result</th></tr>
+<tr><td>“Add a selector to view it as a tree, by type of device, by room. Show me a preview before going ahead”</td><td>First a preview to approve, then the new views in the <a href="#mappa">network map</a></td></tr>
+<tr><td>“Add a ‘refresh’ button that runs the scan again”</td><td>The Aggiorna (Refresh) button at the top right of the map</td></tr>
+<tr><td>“Select one of the two heating programmes already set up”</td><td>A programme selector on the main dashboard</td></tr>
+<tr><td>“Add them to the server page, where all the sensors already are”</td><td>Fans, power supply, disks and temperatures on the server page, plus a phone alert if one of them is not right</td></tr>
+</table></div>
+
+<h3>Automations</h3>
+<div class="scorri"><table class="frasi">
+<tr><th>Request</th><th>Result</th></tr>
+<tr><td>A warning before the power trips</td><td>Two alerts with different thresholds, listing the sockets that draw the most</td></tr>
+<tr><td>“Fix the UPS”</td><td>Delayed server shutdown, power-on once the mains is stable, and an alert if something does not add up</td></tr>
+<tr><td>Finding errors in scenes and automations</td><td>34 automations and 9 scripts read: five problems found and names made consistent</td></tr>
+</table></div>
+<p>The YAML still exists underneath, and anyone who wants to can read or edit it. Claude writes it, checks that it is valid and keeps a copy of the previous version.</p>
+</section>
+
+<section id="chi">
+<h2>Who did what</h2>
+<p>The home did not start from scratch: Home Assistant, the devices and the first dashboards were already there. This is what was added afterwards, split between Claude's work and what needed our own hands.</p>
+<div class="due">
+<div class="nota claude"><h3>Created by Claude</h3>
+<ul>
+<li>The network map card, written from scratch</li>
+<li>The backup scripts and timers, with their checks</li>
+<li>The alerts on consumption, network, batteries, VPN and copies, and the weekly summary</li>
+<li>The service on the Raspberry and its panel with the restart button</li>
+<li>Reloading automations without a restart</li>
+<li>The heating selector and the health sensors on the server page</li>
+<li>The fixes to the UPS rules and to existing automations</li>
+</ul></div>
+<div class="nota mano"><h3>Done by hand, by us</h3>
+<ul>
+<li>Claude's login and the passwords, typed only in the terminal</li>
+<li>Authorising the SSH key, with two commands</li>
+<li>The router settings: Wi-Fi channel and ports</li>
+<li>The devices that have to be touched: meter and infrared remote reconnected to the Wi-Fi</li>
+<li>A few dashboard edits, straight from the interface</li>
+<li>Saying yes to restarts and to changes on the server</li>
+<li>The final check, on the screen and on the phone</li>
+</ul></div>
+</div>
+<h3>Jobs done together</h3>
+<div class="scorri"><table>
+<tr><th>Job</th><th class="tc">Claude</th><th class="tm">Us</th></tr>
+<tr><td>Slow Wi-Fi lights</td><td>Finds the interference on the router's channel</td><td>We change channel. Lost packets drop to zero</td></tr>
+<tr><td>Disconnected meter</td><td>Recognises the model from a photo and works out the steps from the manual</td><td>We press the buttons and add it back in the app</td></tr>
+<tr><td>Network map</td><td>Draws the preview and writes the card</td><td>We choose the tree layout and name the new devices</td></tr>
+<tr><td>Backups</td><td>Proposes the method, installs it and checks the copies</td><td>We choose the day and how many copies to keep</td></tr>
+<tr><td>Restart button</td><td>Builds it and verifies that the service comes back</td><td>We press it for the first real test</td></tr>
+</table></div>
+<p>The rule of thumb: Claude handles files, scripts and logs. Physical buttons, passwords, the router and decisions stay with a person.</p>
+</section>
+
+<section id="accesso">
+<h2>Giving access</h2>
+<p>Names in <code>CAPITALS</code> are placeholders to replace. Passwords and codes are typed only in the terminal, never in the chat with Claude.</p>
+<ol class="passi">
+<li><h3>Prepare a dedicated SSH key</h3>
+<p>It is used for the first installation and as a fallback route from another computer. A key for Claude alone can be revoked without touching any other access. From Windows, in PowerShell:</p>
+<pre tabindex="0"><code>ssh-keygen -t ed25519 -C claude-ha -f "$HOME\.ssh\claude_ha"
+
+Get-Content "$HOME\.ssh\claude_ha.pub" | ssh -p <u>PORT</u> <u>USER</u>@<u>RASPBERRY_IP</u> "umask 077; mkdir -p ~/.ssh; (echo; tr -d '\r') &gt;&gt; ~/.ssh/authorized_keys"</code></pre>
+<p>The second command asks for the password just once. The <code>tr</code> strips the Windows carriage returns, which would make the key unreadable.</p></li>
+
+<li><h3>Install Claude Code on the Raspberry</h3>
+<pre tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash
+~/.local/bin/claude --version
+mkdir -p ~/claude-ha</code></pre>
+<p>The <code>claude-ha</code> folder is where sessions start. Keeping it empty avoids treating the whole home folder as working material.</p></li>
+
+<li><h3>Log in, once</h3>
+<p>A small script saves remembering the steps. Save it as <code>~/claude-login</code> and make it executable with <code>chmod +x</code>:</p>
+<pre tabindex="0"><code>#!/bin/bash
+export PATH="$HOME/.local/bin:$PATH"
+cd "$HOME/claude-ha" || exit 1
+claude auth login --claudeai || exit 1
+exec claude remote-control --name Raspberry --capacity 2 --no-create-session-in-dir</code></pre>
+<p>It can also be launched from a phone, from Home Assistant's Terminal add-on, with <code>ssh -t -p PORT USER@RASPBERRY_IP ./claude-login</code>. A link appears, to be opened in the browser. Back in the terminal, answer <code>y</code> when asked to trust the folder: a service cannot answer, so this step has to be done by hand.</p>
+<p>Once Remote Control shows as active, press Ctrl+C. If it stays open, the service in the next step cannot take its place.</p></li>
+
+<li><h3>Turn it into a service</h3>
+<p>In <code>/etc/systemd/system/claude-remote.service</code>:</p>
+<pre tabindex="0"><code>[Unit]
+Description=Claude Code Remote Control
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/home/<u>USER</u>/.claude/.credentials.json
+StartLimitIntervalSec=0
+
+[Service]
+User=<u>USER</u>
+WorkingDirectory=/home/<u>USER</u>/claude-ha
+Environment=HOME=/home/<u>USER</u>
+Environment=PATH=/home/<u>USER</u>/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/<u>USER</u>/.local/bin/claude remote-control --name Raspberry --capacity 2 --no-create-session-in-dir
+Restart=always
+RestartSec=60
+Nice=10
+CPUWeight=20
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre tabindex="0"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now claude-remote</code></pre>
+<p>The last three lines of <code>[Service]</code> give priority to Home Assistant: if memory runs out, the system closes Claude first.</p></li>
+
+<li><h3>Try it read-only</h3>
+<p>The Raspberry shows up in the Claude app under the chosen name. The first job should be a harmless one, for example: “Tell me which machine you are running on, the Home Assistant version and whether you can read the configuration. Do not change anything”.</p></li>
+
+<li><h3>Allow reloading without a restart</h3>
+<p>Every restart stops the home for a few minutes. For automations and templates, a webhook that accepts only local requests and does only this is enough:</p>
+<pre tabindex="0"><code>- id: local_automation_reload
+  alias: 'Home Assistant: reload automations (webhook)'
+  triggers:
+  - trigger: webhook
+    webhook_id: <u>LONG_RANDOM_ID</u>
+    allowed_methods: [POST]
+    local_only: true
+  actions:
+  - action: automation.reload
+  - action: template.reload</code></pre>
+<p>The script <code>/usr/local/sbin/ha-ricarica</code> (<i lang="it">ricarica</i> means reload) checks the configuration first. If it is not valid it stops, and the previous one stays active. The webhook ID lives in a file only root can read:</p>
+<pre tabindex="0"><code>#!/bin/bash
+set -eu
+docker exec hassio_cli ha core check --no-progress
+curl -fsS -m 20 -o /dev/null -X POST \
+  "http://127.0.0.1:8123/api/webhook/$(cat /etc/ha-ricarica/webhook)"
+echo "Reload requested"</code></pre></li>
+</ol>
+<figure><img src="../img/en/terminale-servizio.png" width="1800" height="446" loading="lazy" alt="Terminal: the claude-remote service is active and the ha-ricarica command ends with Reload requested."><figcaption>The active service and a successful reload. Reconstruction with generic names.</figcaption></figure>
+</section>
+
+<section id="particolarita">
+<h2>Specifics of this installation</h2>
+<p>Here Home Assistant is not the dedicated operating system: it runs in containers on top of plain Debian, alongside other home services. That is what makes it possible to install Claude Code next to it, but it brings a few practical rules.</p>
+<div class="scorri"><table>
+<tr><th>Situation</th><th>How it is handled</th></tr>
+<tr><td>Dashboards created from the interface live in <code>.storage</code></td><td>Home Assistant can rewrite them while running. The change is prepared first and applied with Home Assistant stopped, reading the file again at that moment.</td></tr>
+<tr><td>Dashboards and scripts need a restart</td><td>Changes are gathered up for a single restart, always after a person says yes and never during a backup.</td></tr>
+<tr><td>Two sessions may touch the same file</td><td>The file is read again right before writing, and only one's own block is changed, never the whole file.</td></tr>
+<tr><td>Every session on the Raspberry starts with no memory</td><td>The notes live in the Claude project's memory and are passed along in the job's instructions.</td></tr>
+<tr><td>The limit of 2 sessions also counts idle ones</td><td>An open conversation is resumed instead of creating a new one.</td></tr>
+<tr><td>Devices change IP address</td><td>They are recognised by their MAC. For computers, a reservation in the router is a good idea.</td></tr>
+<tr><td>A service may start before the network</td><td>It happened to the UPS service, which Home Assistant could no longer see. <code>After=network-online.target</code> solves it.</td></tr>
+<tr><td>The Wi-Fi meter updates its power reading every 40 minutes or so</td><td>Power is estimated from the kWh steps, which are far more frequent.</td></tr>
+</table></div>
+
+<h3>The control panel in Home Assistant</h3>
+<div class="due">
+<figure><img src="../img/en/pannello.png" width="860" height="776" loading="lazy" alt="Claude Code panel: active status, conversations, memory, CPU, login expiry and Restart service button."><figcaption>The service's status on the dashboard. Reconstruction with sample values.</figcaption></figure>
+<div><p>Every minute a timer writes a small JSON file with the status. Of the credentials, it reads only the expiry date.</p>
+<p>The button gives Home Assistant no system command. It creates an empty file, which a systemd unit waits for in order to restart that one service:</p>
+<pre tabindex="0"><code># claude-restart.path
+[Path]
+PathExists=<u>CONFIG</u>/claude_code/restart
+
+# claude-restart.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rm -f <u>CONFIG</u>/claude_code/restart
+ExecStart=/usr/bin/systemctl --no-block restart claude-remote.service</code></pre></div>
+</div>
+</section>
+
+<section id="backup">
+<h2>Backups</h2>
+<p>Home Assistant saves its own backups, but on the same SD card that may fail. Two timers carry them to a server in the house, without removing the card.</p>
+<div class="scorri"><table>
+<tr><th></th><th>Every day</th><th>Every week</th></tr>
+<tr><td>What it copies</td><td>Home Assistant's automatic backup, add-ons included</td><td>The whole SD card, as a bootable image</td></tr>
+<tr><td>What it is for</td><td>Undoing a configuration mistake</td><td>Starting again if the card dies</td></tr>
+<tr><td>Copies kept</td><td>7</td><td>3</td></tr>
+<tr><td>Size</td><td>About 150 MB</td><td>About 22 GB</td></tr>
+<tr><td>Interruption</td><td>None</td><td>Home Assistant stopped for about 3 minutes</td></tr>
+<tr><td>Check</td><td>SHA-256 hash identical to the original</td><td>Check of the filesystems, the main files and the database inside the image</td></tr>
+</table></div>
+<h3>How the weekly copy proceeds</h3>
+<ol>
+<li>It waits for the server to respond, for up to 15 minutes, and mounts the folder with encrypted traffic.</li>
+<li>It copies the card while everything is running, with <a href="https://github.com/seamusdemora/RonR-RPi-image-utils">image-backup</a>. If there are already three images it updates the oldest one, which is much faster.</li>
+<li>It stops Home Assistant and copies only the last differences, so the database is consistent.</li>
+<li>It starts Home Assistant again, even if something went wrong.</li>
+<li>It opens the image and checks it. Only if it is good does it get its final name.</li>
+<li>It reports the outcome to Home Assistant, which notifies the phone.</li>
+</ol>
+<figure><img src="../img/en/terminale-backup.png" width="1800" height="668" loading="lazy" alt="Log of the weekly copy: update, Home Assistant stopped, restarted, database check, completed in 5 minutes."><figcaption>The log of a successful copy. Reconstruction from the real log, translated, with dates and names removed.</figcaption></figure>
+<h3>What we learned</h3>
+<ul>
+<li>Restarting the Raspberry during the copy interrupts it. That is exactly what the check for stale copies is for: it alerts if the daily one is more than 26 hours old or the full one more than 8 days old.</li>
+<li>With 4 MB network blocks the first copy stopped for lack of memory. With <code>rsize=65536,wsize=65536</code> it works.</li>
+<li>The full image contains passwords and tokens in clear text. The folder on the server must be limited to those who really need it.</li>
+<li>Home Assistant's backups are encrypted. The key must be saved outside the Raspberry, with the <a href="https://www.home-assistant.io/more-info/backup-emergency-kit/">emergency kit</a>: without it they cannot be restored.</li>
+</ul>
+</section>
+
+<section id="mappa">
+<h2>Network map</h2>
+<p>A custom dashboard card draws the network tree and shows who is connected. It uses data from the Nmap Tracker integration, with no other software on the Raspberry, and updates about every two minutes.</p>
+<figure><img src="../img/mappa-albero.png" width="2200" height="815" loading="lazy" alt="Network tree: Internet, router, cable and Wi-Fi branches with their devices, and new devices in orange on the right."><figcaption>The real card, whose interface is in Italian, with an invented home. Green border: online. Dashed: offline. Orange: never seen before.</figcaption></figure>
+<p>The same list can be viewed by type or by room. The Confronto (Compare) view shows what changed between two moments: devices that are new, joined, left or have a different IP.</p>
+<figure><img src="../img/mappa-stanza.png" width="2200" height="744" loading="lazy" alt="The same devices grouped by room."><figcaption>The view by room.</figcaption></figure>
+<div class="due">
+<figure><img src="../img/mappa-modulo.png" width="900" height="1108" loading="lazy" alt="New device form with name, branch and room, and the suggestion: perhaps a smart socket or light."><figcaption>An unknown device is named just once. The form suggests it may be a smart socket or light.</figcaption></figure>
+<div>
+<h3>New devices</h3>
+<p>When the scan finds a MAC it has never seen, an alert arrives. Tapping it opens the map, where you set a name, branch and room. The name stays tied to the MAC, so it holds even if the IP changes.</p>
+<p>The card also suggests a type, based on the device's manufacturer. The list of manufacturers is Wireshark's public one, copied locally: no MAC leaves the house.</p>
+<p>Recent phones use random MACs and may show up again as new.</p>
+</div></div>
+<details><summary>The automation that alerts about new devices</summary>
+<pre tabindex="0"><code>- id: new_network_device_alert
+  alias: 'Network: new device alert'
+  triggers:
+  - trigger: event
+    event_type: entity_registry_updated
+    event_data:
+      action: create
+  conditions:
+  - condition: template
+    value_template: &gt;-
+      {{ trigger.event.data.entity_id.startswith('device_tracker.')
+         and config_entry_id(trigger.event.data.entity_id) == '<u>NMAP_ENTRY_ID</u>' }}
+  actions:
+  - action: notify.<u>PHONE</u>
+    data:
+      title: 'Home network:'
+      message: 'New device: {{ trigger.event.data.entity_id }}'
+      data:
+        clickAction: /<u>DASHBOARD</u>/network-map
+  mode: queued</code></pre></details>
+</section>
+
+<section id="eventi">
+<h2>Events and alerts</h2>
+<p>Alerts reach the phone through the Home Assistant app. The common rule is to wait until the problem lasts, so as not to report every little Wi-Fi dropout.</p>
+<div class="scorri"><table>
+<tr><th>Event</th><th>When it alerts</th></tr>
+<tr><td>High consumption</td><td>Above 3000 W for about a minute, with the sockets that draw the most</td></tr>
+<tr><td>Risk of tripping</td><td>Above 3800 W, at once and with high priority. Thresholds meant for a 3 kW contract</td></tr>
+<tr><td>Meter disconnected</td><td>After 15 minutes</td></tr>
+<tr><td>Power cut</td><td>After 30 seconds, then when the server shuts down and when power returns</td></tr>
+<tr><td>Computers and server</td><td>On or off for at least a minute</td></tr>
+<tr><td>Server health</td><td>Fans, power supply, disks or temperatures not right for 5 minutes</td></tr>
+<tr><td>Radiator valve batteries</td><td>At 30% and at 10%, or valve offline for an hour</td></tr>
+<tr><td>Backups</td><td>Failed copy, missing copy, successful full copy</td></tr>
+<tr><td>Network</td><td>Device never seen before</td></tr>
+<tr><td>Home VPN</td><td>New session opened</td></tr>
+<tr><td>Claude Code</td><td>Service down for 5 minutes, or login expiring within 7 days</td></tr>
+<tr><td>Summary</td><td>Once a week: batteries, disconnected devices, backups</td></tr>
+</table></div>
+<figure class="stretta"><img src="../img/en/notifiche.png" width="860" height="1444" loading="lazy" alt="Five phone notifications: risk of tripping, UPS, new device, backup completed, weekly summary."><figcaption>What the alerts look like. Reconstruction with the automations' texts, translated, and invented values.</figcaption></figure>
+<p>There is a limit: if the Raspberry freezes completely, nobody sends alerts. Covering that case too takes an external check.</p>
+</section>
+
+<section id="sicurezze">
+<h2>Safeguards</h2>
+<h3>Rules given to Claude</h3>
+<ul>
+<li><strong>Confirmation before changing the server.</strong> It is written in the project's instructions, so it applies to every conversation. Reading is free.</li>
+<li><strong>A copy before every change</strong>, in a dated folder. Going back means putting the file back.</li>
+<li><strong>Tests on copies or simulated data.</strong> Sockets, meter and computers are never operated as a test.</li>
+<li><strong>No secrets on screen.</strong> What Claude reads stays in the conversation's log. Files with passwords and tokens are excluded or masked in the command itself, and if something slips through, the password gets changed.</li>
+<li><strong>Restarts only with a written yes.</strong> Claude Code's auto mode may still block writes and restarts.</li>
+</ul>
+<div class="nota"><p><strong>Mind the permissions.</strong> Claude can do everything the user it runs as can do. Instructions guide its behaviour, but they are not a technical barrier. The real limit lies in the permissions: a dedicated user is better, with <code>sudo</code> allowed only for the commands it needs.</p></div>
+
+<h3>Access from outside</h3>
+<ul>
+<li>Claude does not need open ports on the router. If an SSH port had been opened for convenience, it can be closed.</li>
+<li>To reach Home Assistant from outside, a VPN or HTTPS is better than port 8123 in clear text.</li>
+<li>It is worth turning on two-factor authentication and the IP ban after a few wrong passwords. Check the ban: without a threshold set, it never kicks in.</li>
+<li>Internal webhooks use <code>local_only: true</code> and accept only the POST method.</li>
+</ul>
+
+<h3>Power cuts</h3>
+<p>Raspberry, router and server are on an uninterruptible power supply, which Home Assistant reads through the NUT integration.</p>
+<ol>
+<li>After 30 seconds on battery the first alert arrives.</li>
+<li>After 5 minutes the server is shut down. It happens sooner if the battery drops below 50% or the runtime below 15 minutes.</li>
+<li>If after another 5 minutes the server still appears to be on, an alert arrives.</li>
+<li>After 5 minutes of stable power the server starts again, but only within a chosen time window and only if the power cut had shut it down.</li>
+</ol>
+
+<h3>Delicate commands</h3>
+<ul>
+<li>The sockets that power computers and the server ask for confirmation on the dashboard.</li>
+<li>The PC and VPN switches realign themselves with the real state, but send commands only when a person touches them. A Home Assistant restart therefore cannot turn anything off by mistake.</li>
+<li>Automations can only read the main meter: none of them sends it commands, because that would cut power to the house.</li>
+</ul>
+</section>
+
+<section id="prove">
+<h2>What is tested and what is not</h2>
+<p>A routine that has never really fired remains a promise. This is the situation in December 2026.</p>
+<div class="scorri"><table>
+<tr><th>Feature</th><th>Outcome</th><th>Detail</th></tr>
+<tr><td>Claude Code service and restart button</td><td class="si">Tested</td><td>Real jobs completed from the Raspberry</td></tr>
+<tr><td>Reload without a restart</td><td class="si">Tested</td><td>Used for several changes</td></tr>
+<tr><td>Daily copy and full copy</td><td class="si">Tested</td><td>Copies successful and checked, failure alert received</td></tr>
+<tr><td>Restoring from a full copy</td><td class="no">Not tested</td><td>It takes a second SD card. Until then, the backup is not guaranteed</td></tr>
+<tr><td>Network map</td><td class="si">Tested</td><td>Drawn with real data</td></tr>
+<tr><td>High consumption alert</td><td class="no">Partly</td><td>Notification received, never with a real load above the threshold</td></tr>
+<tr><td>UPS sequence</td><td class="no">Not tested</td><td>Only simulated. It should be tested by unplugging the UPS from the wall</td></tr>
+<tr><td>New VPN session alert</td><td class="no">Partly</td><td>Active, tested only in simulation and never with a real connection</td></tr>
+</table></div>
+</section>
+
+<section id="revoca">
+<h2>Removing access</h2>
+<p>To stop Claude at once, and keep it from starting again:</p>
+<pre tabindex="0"><code>sudo systemctl disable --now claude-remote
+~/.local/bin/claude auth logout</code></pre>
+<p>Then remove the line ending in <code>claude-ha</code> from <code>~/.ssh/authorized_keys</code>. Automations, backups and map keep working: they do not depend on Claude.</p>
+</section>
+</main>
+
+<footer><p>Names, addresses, times and details of the home have been removed or replaced with examples. The 192.0.2.x addresses do not exist on any real network.</p></footer>
+</div>
+<script>
+// Switch language, staying on the section being read
+document.querySelector('.lingua').addEventListener('click',e=>{
+  let id='';
+  for(const s of document.querySelectorAll('main section'))if(s.getBoundingClientRect().top<innerHeight/3)id='#'+s.id;
+  e.currentTarget.hash=id;
+});
+</script>
+</body>
+</html>
