@@ -53,6 +53,7 @@ svg.schema{display:block;width:100%;height:auto}
 .schema text{fill:var(--ink);font:500 15px "IBM Plex Sans",sans-serif}.schema .s{fill:var(--mute);font-weight:400;font-size:13px}
 .schema path{fill:none;stroke:var(--acc);stroke-width:2}.schema marker path{fill:var(--acc);stroke:none}
 .frasi td{width:50%}
+.nota.claude{border-top:4px solid var(--acc)}.nota.mano{border-top:4px solid var(--no)}.nota h3{margin:0 0 8px}.claude h3,.tc{color:var(--acc)}.mano h3,.tm{color:var(--no)}.nota ul{margin:0;padding-left:20px}
 footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
 @media(max-width:860px){.pagina{display:block}header{padding-top:36px;margin-bottom:28px}nav{position:static;margin-bottom:44px}nav ul{columns:2;column-gap:24px}nav li{break-inside:avoid;margin:0}.due{grid-template-columns:minmax(0,1fr);gap:0}h2{font-size:27px}.passi>li{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -69,6 +70,7 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 <li><a href="#vantaggi">Cosa è cambiato</a></li>
 <li><a href="#schema">Com'è fatto</a></li>
 <li><a href="#parole">Senza scrivere YAML</a></li>
+<li><a href="#chi">Chi ha fatto cosa</a></li>
 <li><a href="#accesso">Dare l'accesso</a></li>
 <li><a href="#particolarita">Particolarità</a></li>
 <li><a href="#backup">Backup</a></li>
@@ -167,13 +169,44 @@ footer{grid-column:2;color:var(--mute);font-size:14.5px;border-top:1px solid var
 <tr><td>Trovare errori in scenari e automazioni</td><td>Lette 34 automazioni e 9 script: cinque problemi trovati e nomi resi uniformi</td></tr>
 </table></div>
 
-<h3>Cosa resta da fare a una persona</h3>
-<p>Il YAML esiste ancora sotto, e chi vuole può leggerlo o modificarlo. Claude lo scrive, ne controlla la validità e tiene una copia di prima. A chi chiede restano tre cose:</p>
+<p>Il YAML esiste ancora sotto, e chi vuole può leggerlo o modificarlo. Claude lo scrive, ne controlla la validità e tiene una copia di prima.</p>
+</section>
+
+<section id="chi">
+<h2>Chi ha fatto cosa</h2>
+<p>La casa non parte da zero: Home Assistant, i dispositivi e le prime plance c'erano già. Questo è ciò che si è aggiunto dopo, diviso tra il lavoro di Claude e quello che ha richiesto le nostre mani.</p>
+<div class="due">
+<div class="nota claude"><h3>Creato da Claude</h3>
 <ul>
-<li><strong>Dire cosa vuole</strong>, meglio se con uno screenshot del punto da cambiare.</li>
-<li><strong>Dare il sì</strong> quando serve un riavvio o la modifica tocca qualcosa di delicato.</li>
-<li><strong>Guardare il risultato sullo schermo.</strong> Claude controlla file e registri, ma l'aspetto finale lo giudica chi usa la plancia.</li>
-</ul>
+<li>La scheda della mappa di rete, scritta da zero</li>
+<li>Gli script e i timer dei backup, con i controlli</li>
+<li>Gli avvisi su consumi, rete, batterie, VPN e copie, e il riepilogo settimanale</li>
+<li>Il servizio sul Raspberry e il suo riquadro con il pulsante di riavvio</li>
+<li>La ricarica delle automazioni senza riavvio</li>
+<li>Il selettore del riscaldamento e i sensori di salute nella pagina del server</li>
+<li>Le correzioni alle regole dell'UPS e alle automazioni esistenti</li>
+</ul></div>
+<div class="nota mano"><h3>Fatto a mano da noi</h3>
+<ul>
+<li>Il login di Claude e le password, scritte solo nel terminale</li>
+<li>L'autorizzazione della chiave SSH, con due comandi</li>
+<li>Le impostazioni del router: canale Wi-Fi e porte</li>
+<li>I dispositivi da toccare: contatore e telecomando a infrarossi ricollegati al Wi-Fi</li>
+<li>Qualche modifica alle plance, direttamente dall'interfaccia</li>
+<li>I sì ai riavvii e alle modifiche sul server</li>
+<li>Il controllo finale, sullo schermo e sul telefono</li>
+</ul></div>
+</div>
+<h3>I lavori fatti in due</h3>
+<div class="scorri"><table>
+<tr><th>Lavoro</th><th class="tc">Claude</th><th class="tm">Noi</th></tr>
+<tr><td>Luci Wi-Fi lente</td><td>Trova l'interferenza sul canale del router</td><td>Cambiamo canale. I pacchetti persi scendono a zero</td></tr>
+<tr><td>Contatore scollegato</td><td>Riconosce il modello da una foto e ricava i passaggi dal manuale</td><td>Premiamo i tasti e lo riaggiungiamo nell'app</td></tr>
+<tr><td>Mappa di rete</td><td>Disegna l'anteprima e scrive la scheda</td><td>Scegliamo la forma ad albero e diamo un nome ai dispositivi nuovi</td></tr>
+<tr><td>Backup</td><td>Propone il metodo, lo installa e controlla le copie</td><td>Scegliamo il giorno e quante copie tenere</td></tr>
+<tr><td>Pulsante di riavvio</td><td>Lo costruisce e verifica che il servizio riparta</td><td>Lo premiamo per la prima prova vera</td></tr>
+</table></div>
+<p>La regola pratica: file, script e registri li gestisce Claude. Tasti fisici, password, router e decisioni restano a una persona.</p>
 </section>
 
 <section id="accesso">
