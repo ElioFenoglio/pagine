@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.21 (26/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.22 (26/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -76,6 +76,11 @@
 //         riceve un avviso e lo trova nella Dashboard. Nuovo foglio "Rinunce", si crea da solo.
 //         3.21 due persone con lo stesso telefono (per esempio una coppia) restano due presenze e due profili: prima la seconda
 //         conferma sostituiva la prima.
+//         3.22 Roberto dice di sì a chi si iscrive al ritiro. Finché non risponde la richiesta sta nel foglio nuovo "Richieste" (si crea da
+//         solo) e non conta da nessuna parte: né pasti, né passaggi, né contributo. Con il sì passa in Iscrizioni e la persona riceve un avviso;
+//         con il no le informazioni su cibo e salute si cancellano. Chi organizza vede i nomi. Chi guida, chi organizza e chi è iscritto a mano non aspetta.
+//              Le iscrizioni a un ritiro partono chiuse e le apre Roberto (voce "Iscrizioni aperte": vuota, sì, no): quando le apre
+//              arriva un avviso agli studenti e a chi organizza. Per l'account si parla di "accesso", "iscrizione" è solo quella al ritiro.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -97,7 +102,6 @@
  * chiude quello in corso nell'archivio, svuota i fogli del ritiro e apre il nuovo con titolo e data.
  *
  * Automatico (una volta al giorno, verso le 7):
- *  - (le iscrizioni sono sempre aperte: chi riceve la password è già stato accettato da chi guida il ritiro);
  *  - cancella i fogli "Archivio …" (dati sulla salute) più vecchi di 30 giorni.
  * La pagina chiede la "Parola d'accesso" del foglio Raduno: senza, non mostra né salva nulla.
  * Chi organizza entra con la "Password organizzatore" (all'inizio: admin), valida sempre, anche
@@ -108,6 +112,7 @@
  *  - Raduno      : impostazioni (titolo, date, posto, ritrovo, accessibilità, pasti, iscrizioni,
  *                  parola d'accesso, password organizzatore). Si cambia anche dalla scheda Raduno della pagina.
  *  - Iscrizioni  : una riga per persona (dati riservati, NON escono mai dalla pagina)
+ *  - Richieste   : chi vuole venire al ritiro e aspetta il sì di Roberto. Con il sì la riga passa in Iscrizioni.
  *  - Menu        : pasto, portata, piatto, chi, adatto a, ingredienti, proposta automatica, stato.
  *                  I partecipanti propongono i piatti dalla pagina (stato "da approvare"),
  *                  chi organizza li approva dalla pagina con il "Codice organizzatori".
@@ -138,14 +143,14 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 29;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 30;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
-const RADUNO_FISSE = /^ID ritiro$/;
+const RADUNO_FISSE = /^(ID ritiro|Iscrizioni aperte)$/;
 // voci che contano per la sicurezza: le prime le cambia solo il proprietario, le altre anche Roberto, mai un organizzatore delegato
 const VOCI_PROPRIETARIO = /^(Email di chi organizza|Nuovo indirizzo App web)$/;
 const VOCI_SCIAMANO = /^(Titolo|Dal|Al|Posto|Link mappa|Quando e dove|Contributo|Acconto|Link contributo online|Link acconto online|Presentazione di chi guida)$/;   // solo lo sciamano
@@ -220,6 +225,7 @@ function prepara() {
   if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
   ['Schede disattivate', 'Argomento del seminario', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa', 'Cosa portare']
     .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
+  if (!chiavi.includes('Iscrizioni aperte')) rad.appendRow(['Iscrizioni aperte', '']);   // vuota: Roberto non le ha ancora aperte
   if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
   if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
   if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
@@ -414,6 +420,7 @@ function creaNuovoRitiro(x) {
   // 2. si svuotano i fogli del ritiro
   const sh = ss.getSheetByName(F_ISCR);
   if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  togliRichieste(() => true);
   if (m.getLastRow() > 1) m.deleteRows(2, m.getLastRow() - 1);
   const p = ss.getSheetByName(F_PORTARE);
   if (p.getLastRow() > 1) p.getRange(2, 2, p.getLastRow() - 1, 1).clearContent();
@@ -429,6 +436,7 @@ function creaNuovoRitiro(x) {
   const q = quandoEDove({ 'Dal': dal, 'Al': al, 'Posto': voceRaduno('Posto') });
   if (q) scriviVoce(rad, 'Quando e dove', q);
   scriviVoce(rad, 'ID ritiro', id);
+  scriviVoce(rad, 'Iscrizioni aperte', '');   // ogni ritiro parte chiuso: le apre Roberto
   _rad = null;
   const sch = scheletroMenu(leggiRaduno().pasti);
   if (sch.length) m.getRange(2, 1, sch.length, INTEST_MENU.length).setValues(sch);
@@ -506,6 +514,8 @@ function doGet(e) {
   if (i.org) i.conferme = confermeRecenti();                            // le presenze confermate da poco
   if (i.org) i.rinunce = rinunceRecenti();                              // chi aveva confermato e non può più venire
   if (i.org && !i.delega) i.richieste = richiesteInAttesa().map(r => ({ nome: r.nome || 'Senza nome', dal: r.dal }));   // chi ha la delega vede i nomi, decide Roberto
+  if (i.org) i.vogliono = chiVuoleVenire(!!i.guida);                    // chi aspetta il sì di Roberto per il ritiro
+  if (CHI.cod) i.presenza = miaPresenza(CHI.cod);                       // io: confermata, in attesa, non confermata
   if (CHI.cod) i.cantiere = cantiereInBreve(e.parameter.parola);
   const pp = chiavePubblicaPush();
   i.push = { pub: CHI.cod ? pp : '', pronte: !!pp };                   // notifiche: la chiave pubblica serve al telefono per attivarle
@@ -544,7 +554,9 @@ function doPost(e) {
     if (d.a === 'provaNotifica') return out(provaNotifica(d));
     if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
     if (d.a === 'iscrivi') return out(iscrivi(d));
-    if (d.a === 'rinuncia') return out(rinuncia(d));          // chi aveva confermato non può più venire
+    if (d.a === 'rinuncia') return out(rinuncia(d));          // chi aveva confermato non può più venire, o ritira la richiesta
+    if (d.a === 'iscrizioni') return out(apriIscrizioni(d));  // Roberto: apre o chiude le iscrizioni al ritiro
+    if (d.a === 'presenza') return out(decidiPresenza(d));    // Roberto: sì o no a chi vuole venire al ritiro
     if (d.a === 'dispensa') return out(salvaDispensa(d));
     if (d.a === 'menu') return out(salvaMenu(d));
     if (d.a === 'proponi') return out(proponi(d));
@@ -657,7 +669,8 @@ function leggiRaduno() {
     quota: 'Spesa a testa' in r ? r['Spesa a testa'] : SPESA_INIZIALE,
     whatsapp: !/^no/i.test(r['WhatsApp'] || 'sì'),
     nascoste: leggiSezioni(r['Sezioni nascoste']),
-    spente: leggiSpente(r['Schede disattivate'])
+    spente: leggiSpente(r['Schede disattivate']),
+    iscr: statoIscrizioni(r['Iscrizioni aperte'])
   };
 }
 
@@ -788,17 +801,39 @@ function impostaVoce(d) {
 function laMia(codice) {
   if (!codice) return { ok: false };
   const v = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues();
-  const x = v.find((r, i) => i > 0 && String(r[1]) === String(codice));
-  if (!x) return { ok: false };
-  return { ok: true, iscrizione: { codice: x[1], nome: x[2], contatto: x[3], persone: x[4], alimentazione: x[5],
+  const q = v.find((r, i) => i > 0 && String(r[1]) === String(codice)), x = q || richiesteRitiro().find(r => String(r[1]) === String(codice));
+  if (!x || (!q && String(x[11]) && !(CHI && CHI.cod === String(x[11])))) return { ok: false };   // una richiesta la rilegge solo chi l'ha fatta
+  return { ok: true, stato: q ? 'si' : statoRichiesta(x), iscrizione: { codice: x[1], nome: x[2], contatto: x[3], persone: x[4], alimentazione: x[5],
     intolleranze: String(x[6]).split(',').map(s => s.trim()).filter(Boolean), gravita: x[7], note: x[8],
     pasti: String(x[9]).split('|').filter(Boolean), tieni: /^s/i.test(String(x[12] || '')), email: String(x[13] || '') } };
+}
+
+/** Le iscrizioni al ritiro in corso: 'mai' (Roberto non le ha ancora aperte), 'aperte', 'chiuse' (le ha richiuse). */
+function statoIscrizioni(x) { x = String(x == null ? '' : x).trim(); return !x ? 'mai' : /^(s|true)/i.test(x) ? 'aperte' : 'chiuse'; }
+function iscrizioniChiuse() {
+  const s = statoIscrizioni(voceRaduno('Iscrizioni aperte'));
+  return s === 'aperte' ? null : { ok: false, chiuse: true, errore: s === 'mai' ? 'Le iscrizioni a questo ritiro non sono ancora aperte: le apre Roberto.' : 'Le iscrizioni a questo ritiro sono chiuse.' };
+}
+/** { apri }: Roberto apre o chiude le iscrizioni. Ogni apertura manda l'avviso agli studenti e a chi organizza. Chi ha già chiesto resta in attesa. */
+function apriIscrizioni(d) {
+  if (!soloSciamano(d.parola)) return { ok: false, errore: 'Le iscrizioni le apre Roberto.' };
+  if (d.apri !== true && d.apri !== false) return { ok: false, errore: 'Scegli se aprire o chiudere le iscrizioni.' };
+  const prima = statoIscrizioni(voceRaduno('Iscrizioni aperte'));
+  if (!d.apri && prima === 'mai') return { ok: true, info: info() };
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Iscrizioni aperte', d.apri ? 'sì' : 'no');
+  const apre = d.apri && prima !== 'aperte';
+  if (apre) {   // a tutti gli studenti e a chi organizza (voluto da Elio, 26/12); non a chi ha già una presenza o una richiesta
+    const gia = righeDi(F_ISCR).concat(richiesteRitiro()).map(r => String(r[11] || '')).filter(Boolean);
+    mettiInCoda({ cosa: '*', non: gia.concat(CHI && CHI.cod || []), t: prima === 'mai' ? 'Si aprono le iscrizioni al ritiro' : 'Le iscrizioni al ritiro sono di nuovo aperte', b: '«' + String(voceRaduno('Titolo') || 'Il ritiro') + '»' + (voceRaduno('Quando e dove') ? ', ' + voceRaduno('Quando e dove') : '') + '. Se vuoi esserci, chiedi di partecipare.', u: 'oggi', ttl: 259200 });
+  }
+  SpreadsheetApp.flush();
+  return { ok: true, avvisati: apre, info: info() };
 }
 
 function iscrivi(d) {
   const R = leggiRaduno();
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
-  // iscrizioni sempre aperte (voluto da Elio): chi ha la password ha già il permesso di chi guida il ritiro.
+  // le iscrizioni le apre Roberto, ritiro per ritiro (voluto da Elio, 26/12): finché sono chiuse si aggiunge solo lui
   // l'amministratore iscrive quante persone vuole: sempre una riga nuova (il contatto serve anche a lui)
   const admin = !!d.nuova && passwordOrgGiusta(d.codiceOrg);
   const t = (s, n) => String(s || '').trim().slice(0, n);
@@ -834,6 +869,9 @@ function iscrivi(d) {
     if (idx < 0) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto) && libera(r) && stessoNome(r[2], nome));   // iscritta a mano da chi organizza
   }
   idRitiro();   // il ritiro in corso è nell'archivio
+  const chiuse = idx < 0 && !soloSciamano(d.parola) && iscrizioniChiuse();
+  if (chiuse && (admin || CHI && (CHI.org || CHI.sciamano))) return chiuse;
+  if (!admin && idx < 0 && !(CHI && (CHI.org || CHI.sciamano))) return chiediPresenza(d, riga, mioCod, r => norm(r[3]) === norm(contatto) && libera(r) && stessoNome(r[2], nome));
   // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
   const codAcc = mioCod;
   riga[11] = codAcc ? segnaIscrizionePersona(codAcc)   // ha l'account: il profilo non si tocca, condivide solo per questo ritiro
@@ -848,9 +886,88 @@ function iscrivi(d) {
   // "Il mio cammino": la partecipazione si ricorda solo se la persona lo sceglie (2.3)
   if (d.cammino && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]); else togliPartecipazione(riga[1]);
   aggiornaRitiro();
+  if (riga[11]) togliRichieste(r => String(r[11]) === String(riga[11]));   // aggiunto a mano da chi organizza mentre aspettava
   if (idx < 0 && riga[11]) ripresa(riga[11], riga[1]);   // era tra le rinunce: ci ha ripensato
   if (idx < 0) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»' + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
   return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
+}
+
+/* ------------------------- il sì di Roberto a chi si iscrive (3.22) -------------------------
+   Le richieste stanno in un foglio a parte, con le stesse colonne di Iscrizioni: così chi aspetta non entra in nessun conto e non apre niente. */
+const F_RICH = 'Richieste';
+const INTEST_RICH = INTEST_ISCR.concat(['ID ritiro', 'Stato', 'Il mio cammino']);
+const RICH_ATTESA = 'in attesa', RICH_NO = 'non confermata';
+const NON_CONFERMATO = 'Per questo ritiro Roberto non ha potuto confermarti. Per saperne di più scrivi a lui.';
+const statoRichiesta = r => String(r[15]) === RICH_NO ? 'no' : 'attesa';
+function richiesteRitiro() { const id = String(voceRaduno('ID ritiro') || ''); return righeDi(F_RICH).filter(r => r[1] && String(r[14]) === id); }
+function togliRichieste(scegli) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_RICH);
+  if (!sh) return;
+  const v = sh.getDataRange().getValues();
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+}
+/** La presenza di una persona al ritiro in corso: si, attesa, no, o vuoto se non ha chiesto niente. */
+function miaPresenza(cod) {
+  const i = righeDi(F_ISCR).find(r => String(r[11]) === cod);
+  if (i) return { stato: 'si', codice: String(i[1]) };
+  const q = richiesteRitiro().find(r => String(r[11]) === cod);
+  return q ? { stato: statoRichiesta(q), codice: String(q[1]) } : { stato: '', codice: '' };
+}
+/** Una richiesta nuova, o la stessa cambiata prima della risposta. */
+function chiediPresenza(d, riga, cod, stessa) {
+  const sh = foglioCon(F_RICH, INTEST_RICH), id = idRitiro(), v = sh.getDataRange().getValues(), qui = r => String(r[14]) === id;
+  let k = cod ? v.findIndex((r, i) => i > 0 && qui(r) && String(r[11]) === cod) : -1;
+  if (k < 0 && !cod) k = v.findIndex((r, i) => i > 0 && qui(r) && !String(r[11]) && (d.codice && String(r[1]) === String(d.codice) || stessa(r)));
+  if (k > 0 && statoRichiesta(v[k]) === 'no') return { ok: false, presenza: { stato: 'no', codice: String(v[k][1]) }, errore: NON_CONFERMATO };
+  if (k < 0) { const chiuse = iscrizioniChiuse(); if (chiuse) return chiuse; }   // chi ha già chiesto può ancora cambiare la sua richiesta
+  riga[1] = k > 0 ? String(v[k][1]) : Utilities.getUuid().slice(0, 8);
+  if (k > 0) riga[0] = v[k][0];   // la data resta quella della prima richiesta
+  riga[11] = cod;
+  const tutta = riga.concat([id, RICH_ATTESA, d.cammino ? 'sì' : 'no']);
+  if (k > 0) sh.getRange(k + 1, 1, 1, tutta.length).setValues([tutta]); else sh.appendRow(tutta);
+  if (k < 0) {
+    const a = codiciSciamani().length ? codiciSciamani() : codiciProprietario(), tit = 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»';
+    if (a.length) mettiInCoda({ cosa: '*', a: a, non: cod, t: riga[2] + ' vuole venire al ritiro', b: tit + '. Aspetta la tua risposta.', u: codiciSciamani().length ? 'quadro' : 'dashboard', ttl: 172800 });
+  }
+  return { ok: true, attesa: true, codice: riga[1], presenza: { stato: 'attesa', codice: riga[1] }, aggiornata: k > 0, info: info() };
+}
+/** Chi aspetta e chi ha avuto un no. Chi organizza vede solo i nomi di chi aspetta: decide Roberto. */
+function chiVuoleVenire(tutto) {
+  const giorno = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd') : '';
+  const L = richiesteRitiro().filter(r => tutto || statoRichiesta(r) === 'attesa');
+  if (!tutto) return L.map(r => ({ nome: String(r[2]), dal: giorno(r[0]), stato: 'attesa' }));
+  const id = idRitiro(), fatti = {};
+  righeDi(F_PART).forEach(r => { if (String(r[0]) !== id) (fatti[String(r[3])] = fatti[String(r[3])] || {})[String(r[0])] = 1; });
+  return L.map(r => ({ id: String(r[1]), nome: String(r[2]), dal: giorno(r[0]), persone: Number(r[4]) || 1, ritiri: Object.keys(fatti[String(r[11])] || {}).length, stato: statoRichiesta(r) }));
+}
+/** { richiesta, si }: la risposta di chi guida. Un no si può cambiare in sì anche dopo. */
+function decidiPresenza(d) {
+  if (!soloSciamano(d.parola)) return { ok: false, errore: 'Le presenze le conferma Roberto.' };
+  if (d.si !== true && d.si !== false) return { ok: false, errore: 'Scegli se confermare questa persona.' };
+  const sr = foglioCon(F_RICH, INTEST_RICH), v = sr.getDataRange().getValues(), id = idRitiro();
+  const k = v.findIndex((r, i) => i > 0 && String(r[14]) === id && String(r[1]) === String(d.richiesta || ''));
+  if (k < 1) return { ok: false, errore: 'Questa richiesta non c\'è più.', vogliono: chiVuoleVenire(true) };
+  const r = v[k], cod = String(r[11] || ''), nome = String(r[2]), titolo = '«' + String(voceRaduno('Titolo') || 'Il ritiro') + '»';
+  if (d.si) {
+    if (!cod || !iscrittoOra(cod)) {
+      const riga = r.slice(0, INTEST_ISCR.length);
+      riga[0] = new Date();   // la presenza vale da oggi
+      riga[11] = cod ? segnaIscrizionePersona(cod) : registraPersona(nome, String(r[3]), '', String(r[12]) === 'sì', r[5], r[6], r[7], r[8], String(r[13] || ''));
+      colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR).appendRow(riga);
+      if (String(r[16]) === 'sì' && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]);
+      aggiornaRitiro();
+      if (riga[11]) ripresa(riga[11], riga[1]);
+      mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro ' + titolo + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
+    }
+    sr.deleteRow(k + 1);
+    if (cod) mettiInCoda({ cosa: '*', a: [cod], t: 'Ci sarai: Roberto ha confermato', b: titolo + ' ti aspetta. Ora puoi guardare i passaggi e scegliere che cosa portare.', u: 'oggi', ttl: 259200 });
+  } else if (statoRichiesta(r) !== 'no') {
+    sr.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]);   // cibo e salute non servono più
+    sr.getRange(k + 1, 16).setValue(RICH_NO);
+    if (cod) mettiInCoda({ cosa: '*', a: [cod], t: 'La risposta di Roberto per il ritiro', b: NON_CONFERMATO, u: 'oggi', ttl: 259200 });
+  }
+  SpreadsheetApp.flush();
+  return { ok: true, nome: nome, codice: String(r[1]), vogliono: chiVuoleVenire(true), info: info() };
 }
 
 /* ------------------------- "Non posso più venire" (3.20) ------------------------- */
@@ -863,6 +980,7 @@ function rinuncia(d) {
   const i = v.findIndex((r, k) => k > 0 && String(r[11]) === CHI.cod);
   // iscritto a mano da chi organizza, senza account collegato: non si può sapere se la riga è davvero sua
   if (i < 1 && d.codice && v.some((r, k) => k > 0 && String(r[1]) === String(d.codice))) return { ok: false, errore: 'Questa presenza l\'ha scritta chi organizza: chiedi di toglierla a chi organizza.' };
+  if (i < 1) togliRichieste(r => String(r[11]) === CHI.cod && statoRichiesta(r) === 'attesa');   // aspettava ancora: la richiesta si ritira e basta
   if (i < 1) return { ok: true, info: info() };   // già tolta, per esempio da chi organizza
   const dal = dataGiorno(voceRaduno('Dal'));
   if (dal && oggiIso() > dal) return { ok: false, errore: 'Il ritiro è già cominciato: dillo di persona a chi organizza.' };
@@ -1693,7 +1811,7 @@ function entraConCodice(d) {
   }
   c.remove(k);
   const ac = rigaAccount(email);   // il codice via email da solo non basta: serve un account già confermato
-  if (ac.i < 1 || inAttesa(ac.v[ac.i])) return { ok: false, errore: ac.i < 1 ? 'Non trovo un account con questa email: crealo con «Crea il tuo account».' : 'Roberto non ha ancora confermato la tua iscrizione.' };
+  if (ac.i < 1 || inAttesa(ac.v[ac.i])) return { ok: false, errore: ac.i < 1 ? 'Non trovo un account con questa email: crealo con «Crea il tuo account».' : 'Roberto non ha ancora confermato il tuo accesso.' };
   const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), p = personaDaEmail(email), ora = new Date();
   foglioAccessi().appendRow([impronta('chiave|' + chiave), x.p, p ? p.nome : '', email, ora, ora]);
   return { ok: true, chiave: chiave, nome: p ? p.nome : '' };
@@ -2465,7 +2583,7 @@ function impostaPassword(d) {
    Conferma chi può anche delegare: Roberto e il proprietario del foglio, non un organizzatore delegato. */
 const IN_ATTESA = 'in attesa dal ', GIORNI_ATTESA = 30;
 const inAttesa = r => String(r[9] || '').indexOf(IN_ATTESA.trim()) === 0;
-function attesaDi(r) { return { ok: false, attesa: true, nome: String(r[2] || ''), errore: 'Roberto non ha ancora confermato la tua iscrizione: ti arriva un\'email appena lo fa.' }; }
+function attesaDi(r) { return { ok: false, attesa: true, nome: String(r[2] || ''), errore: 'Roberto non ha ancora confermato il tuo accesso: ti arriva un\'email appena lo fa.' }; }
 /** La riga del foglio Account passa da "in attesa" a confermata: solo ora la persona entra nell'archivio Persone. */
 function fraIPresenti(sh, i, da, novizio) {
   const r = sh.getRange(i + 1, 1, 1, INTEST_ACCOUNT.length).getValues()[0], p = personaDaEmail(r[0]);
@@ -2490,7 +2608,7 @@ function avvisaRichiesta(nome) {   // la richiesta resta comunque in cima al Qua
 }
 /** { richiesta, si, come }: sì = entra, come "novizio" o come studente, e riceve l'email di conferma; no = la richiesta si cancella, senza avvisi. */
 function approvaIscrizione(d) {
-  if (!puoDelegare(d.parola)) return { ok: false, errore: 'Le iscrizioni le conferma Roberto.' };
+  if (!puoDelegare(d.parola)) return { ok: false, errore: 'Gli accessi li conferma Roberto.' };
   const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === String(d.richiesta || '') && inAttesa(r));
   if (i < 1) return { ok: false, errore: 'Questa richiesta non c\'è più.', attese: richiesteInAttesa() };
   const io = personaDaChiave(d.parola), chi = v.find((r, k) => k > 0 && String(r[1]) === io), nome = String(v[i][2] || ''), email = String(v[i][0]);
@@ -2500,8 +2618,8 @@ function approvaIscrizione(d) {
     fraIPresenti(sh, i, chi ? String(chi[2] || chi[0]) : '', nov);
     SpreadsheetApp.flush();
     try {
-      MailApp.sendEmail(email, 'Il Tamtam – la tua iscrizione è confermata',
-        'Ciao ' + nome + ',\n\nRoberto ha confermato la tua iscrizione al Tamtam. Ora puoi entrare con la tua email e la password che hai scelto:\n\n    ' + SITO_APP + (nov ? '\n\nPer cominciare puoi provare una meditazione, conoscere Roberto e vedere quando sono i ritiri. Il resto dell\'app si apre più avanti, quando Roberto ti fa passare a studente.' : '') + '\n\nA presto.\n');
+      MailApp.sendEmail(email, 'Il Tamtam – il tuo accesso è confermato',
+        'Ciao ' + nome + ',\n\nRoberto ha confermato il tuo accesso al Tamtam. Ora puoi entrare con la tua email e la password che hai scelto:\n\n    ' + SITO_APP + (nov ? '\n\nPer cominciare puoi provare una meditazione, conoscere Roberto e vedere quando sono i ritiri. Il resto dell\'app si apre più avanti, quando Roberto ti fa passare a studente.' : '') + '\n\nA presto.\n');
     } catch (e) { posta = false; }
   } else if (d.si === false) sh.deleteRow(i + 1);
   else return { ok: false, errore: 'Scegli se far entrare questa persona.' };
@@ -2552,6 +2670,7 @@ function cambiaNovizio(d) {
   if (nov === eNovizio(v[i])) return { ok: true, novizi: elencoNovizi() };
   if (nov && String(v[i][4] || '').trim()) return { ok: false, errore: 'Chi guida o organizza non può essere novizio: prima togli il ruolo.' };
   if (nov && iscrittoOra(String(v[i][1]))) return { ok: false, errore: 'Ha già confermato la presenza al ritiro: resta studente.' };
+  if (nov) togliRichieste(r => String(r[11]) === String(v[i][1]));
   sh.getRange(i + 1, 5).setValue(nov ? 'novizio' : ''); sh.getRange(i + 1, 11).setValue('');
   SpreadsheetApp.flush(); MEMO_RUOLI = {};
   if (!nov) {
@@ -2693,6 +2812,7 @@ function pulisciDatiVecchi() {
   if (al && al < limite) {
     const is = ss.getSheetByName(F_ISCR);
     if (is && is.getLastRow() > 1) is.getRange(2, 6, is.getLastRow() - 1, 4).clearContent();   // Alimentazione, Intolleranze, Gravità, Note
+    togliRichieste(() => true);
     const pa = ss.getSheetByName(F_PASS);
     if (pa && pa.getLastRow() > 1) anonimizzaPassaggi(pa, () => true);
   }
@@ -2759,7 +2879,7 @@ function eliminaAccount(cod) {
     if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
       if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }
   }
-  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_RINUNCE, 2, cod); via(F_PERSONE, 0, cod);
+  via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_RINUNCE, 2, cod); via(F_RICH, 11, cod); via(F_PERSONE, 0, cod);
   MEMO_RUOLI = {};
   svuotaCache();
 }
@@ -2778,8 +2898,8 @@ function cancellaSalute(d) {
   const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE), v = sp.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
   if (i > 0) { sp.getRange(i + 1, 7, 1, 5).setValues([['no', '', '', '', '']]); if (sp.getLastColumn() > INTEST_PERSONE.length) sp.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(''); }
-  const is = ss.getSheetByName(F_ISCR), w = is.getDataRange().getValues();
-  for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) is.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]);
+  [F_ISCR, F_RICH].forEach(nome => { const is = ss.getSheetByName(nome), w = is ? is.getDataRange().getValues() : [];
+    for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) is.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]); });
   svuotaCache();
   return { ok: true };
 }

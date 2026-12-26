@@ -5,6 +5,16 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.24.0] - 2026-12-26
+### Novità
+- APP: Per venire al ritiro ora lo chiedi, e Roberto risponde. Intanto guardi il ritiro e il menu; passaggi, piatti, cose da portare e contributo si aprono con il suo sì. Quando risponde ricevi un avviso
+- UI: Il fuoco dei Ritiri ha quattro momenti: spento, scintille mentre aspetti, acceso quando Roberto ti conferma, legna che fuma nella settimana dopo il ritiro
+- GESTIONE: Roberto conferma chi vuole venire dalla Lavagna, con un tocco. Chi organizza vede i nomi di chi aspetta
+- APP: Le iscrizioni a ogni ritiro le apre Roberto. Finché non lo fa, l'app dice che non sono ancora aperte; quando le apre, gli studenti e chi organizza ricevono un avviso, e compare un segno sul fuoco dei Ritiri
+### Modifiche
+- UI: Il fuoco ora è solo il simbolo del ritiro. Nelle meditazioni insieme chi risponde al richiamo è una casa illuminata nella notte, e ogni risposta ha il segno della sua famiglia
+- UI: La voce aperta della barra in basso è più grande
+
 ## [1.23.1] - 2026-12-26
 ### Fix
 - APP: Due persone con lo stesso numero di telefono possono confermare tutte e due la presenza: prima la seconda sostituiva la prima
