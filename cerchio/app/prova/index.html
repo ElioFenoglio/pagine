@@ -3713,6 +3713,12 @@ async function refresh(){
 }
 setInterval(refresh,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+/** se chi organizza ha tolto la mia iscrizione, l'app se ne accorge quando la riapro: tornano i passi e il fuoco di Ritiri si spegne */
+let miaLetta=Date.now();
+async function verificaMia(){const c=mem.get("cerchio-codice");if(!API_URL||!c||admIscr()||Date.now()-miaLetta<60000)return;miaLetta=Date.now();
+  try{const r=await apiGet("a=mia&codice="+encodeURIComponent(c));if(r.ok!==false||r.errore||mem.get("cerchio-codice")!==c)return;
+    mem.set("cerchio-codice","");mem.set("cerchio-dati","");aggiornaTabPassaggi();drawContributo();if(!$("v-g").hidden)drawOggi()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificaMia()});
 
 /* ---------- schede ---------- */
 const TABS={g:"oggi",i:"iscrizione",p:"passaggi",c:"cambusa",d:"dispensa",o:"cerchio",a:"ascolta",m:"cammino",r:"gestione",s:"statistiche"};

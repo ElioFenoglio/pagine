@@ -7,7 +7,7 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 
 ## [1.22.0] - 2026-12-26
 ### Novità
-- UI: Quando confermi la presenza al prossimo ritiro, il fuoco di Ritiri nella barra si accende e si muove
+- UI: Quando confermi la presenza al prossimo ritiro, il fuoco di Ritiri nella barra si accende e si muove. Se la tua presenza viene tolta, torna com'era
 ### Modifiche
 - UI: Ritiri nella barra è meno in evidenza: il tondo verde non c'è più
 
