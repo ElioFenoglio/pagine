@@ -728,8 +728,6 @@ nav.sotto button[data-vai=o]{position:relative}nav.sotto button.colpo::before{co
 html[data-tema=scuro] nav.sotto :is(.tb,.tl){--on:#f2924e;--lt:#bb6a38}html[data-tema=scuro] nav.sotto .tb .ba{stroke:#d9a273}
 button.btn.risp.did{background:#2a5b7d;border-color:#2a5b7d}button.btn.risp.did[aria-pressed=true]{background:#fff;color:#234c69;border-color:#2a5b7d}
 .tt-ora+.tt-ora{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.22)}
-#prova-tt{position:fixed;left:8px;right:8px;z-index:60;max-width:560px;margin:auto;background:#fffdf6;color:#23312a;border:2px dashed #b9891f;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-size:14.5px;line-height:1.35}
-#prova-tt .pt-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}#prova-tt .pt-r{display:flex;gap:6px;margin-top:8px;align-items:stretch}#prova-tt button{font:inherit;min-height:44px;border-radius:10px;border:1px solid #2f6b45;background:none;color:inherit;padding:4px 10px;cursor:pointer}#prova-tt .pt-r button{flex:1}#prova-tt button[aria-pressed=true]{background:#1f5a38;color:#fff;font-weight:700}#prova-tt .pt-t button{border:0;text-decoration:underline;padding:0 4px;min-height:36px}#prova-tt p{margin:8px 0 0}
 nav.sotto button{transition:transform .22s ease-out,flex-grow .22s ease-out}
 nav.sotto button[aria-current=true]{transform:scale(1.2);flex-grow:1.3!important;z-index:1}
 @media(prefers-reduced-motion:reduce){nav.sotto button{transition:none}}
@@ -1370,10 +1368,6 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
 :where(html[data-tema=scuro]) button.btn.risp.did{background:#2a5b7d;border-color:#5b8cb1}
 :where(html[data-tema=scuro]) button.btn.risp.did[aria-pressed=true]{background:#222a24;color:#9cc8ea;border-color:#5b8cb1}
 :where(html[data-tema=scuro]) .tt-ora+.tt-ora{border-top:1px solid rgba(66,74,68,0.22)}
-:where(html[data-tema=scuro]) #prova-tt{background:#222a24;color:#c2d3ca;border:2px dashed #b9891f;box-shadow:0 6px 22px rgba(0,0,0,.28)}
-:where(html[data-tema=scuro]) #prova-tt button{border:1px solid #5a966d;background:none;color:inherit}
-:where(html[data-tema=scuro]) #prova-tt button[aria-pressed=true]{background:#1f5a38;color:#fff}
-:where(html[data-tema=scuro]) #prova-tt .pt-t button{border:0}
 :where(html[data-tema=scuro]) #mini{border:0;border-bottom:1px solid var(--line-l);background:var(--bg-b);color:inherit}
 :where(html[data-tema=scuro]) #mini:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
 :where(html[data-tema=scuro]) #mini small{color:var(--mute-t)}
@@ -2652,8 +2646,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.25.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=63;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.26.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=64;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -4236,20 +4230,7 @@ function battiTamburo(){const b=document.querySelector("#sotto [data-vai=o]"),g=
   const tot=D&&CONT&&conChiave()?Object.values(altriTb()).reduce((a,n)=>a+n,0):-1;if(altri&&tbTot>=0&&tot>tbTot)colpoTb(b);tbTot=tot;
   const batte=[io&&"io",altri&&"altri"].filter(Boolean).join("+");
   if((g.dataset.batte||"")!==batte){g.dataset.batte=batte;g.classList.toggle("tb",io);g.classList.toggle("tl",altri&&!io);g.innerHTML=io?TB+(altri?`<circle class="nu" cx="21.500" cy="17.500" r="2.400"/>`:""):altri?TL:tbFermo;
-    if(batte)b.setAttribute("aria-label","Tamtam, "+[io&&"ci sarai",altri&&"qualcuno ha risposto al richiamo"].filter(Boolean).join(", "));else b.removeAttribute("aria-label")}provaTb()}
-/* SOLO PROVA: il riquadro per vedere i due casi */
-let ptChiusa=false,ptStato="";
-function provaTb(){let e=$("prova-tt");const nav=$("sotto");if(!e){e=document.createElement("div");e.id="prova-tt";e.setAttribute("role","region");e.setAttribute("aria-label","Prova del tamburo");document.body.append(e);
-    e.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.pt;if(k==="x"){ptChiusa=!ptChiusa;return provaTb()}if(e._occ)return;e._occ=true;
-      const R=()=>richiami().find(x=>x.tipo==="meditazione"),vuoiIo=k==="io"||k==="due";
-      for(const x of richiami())if(mio(x)&&!(vuoiIo&&x.tipo==="meditazione"))await rispondi(x.id,gDi(x));
-      if(vuoiIo&&!mio(R()))await rispondi(R().id,gDi(R()));
-      if(k==="io"||k==="zitto")vistoTb();else{const x=R(),y=CONT.contenuti.find(z=>z.id===x.id),g=gDi(x);vistoTb();y.risp={...y.risp,[g]:((y.risp||{})[g]||0)+1};const z=DEMO_CONT.contenuti.find(z=>z.id===x.id);if(z)z.risp=y.risp;drawContenuti()}
-      e._occ=false;ptStato=k;battiTamburo()})}
-  e.hidden=nav.hidden||getComputedStyle(nav).display==="none"||!CONT||!conChiave();if(e.hidden)return;
-  const x=richiami().find(x=>x.tipo==="meditazione"),n=x?quanti(x):0,st=document.querySelector("#sotto [data-vai=o] svg").dataset.batte||"",B=(k,t,p)=>`<button type="button" data-pt="${k}"${p===undefined?"":` aria-pressed="${p}"`}>${t}</button>`;
-  e.style.bottom=(nav.offsetHeight+18)+"px";
-  e.innerHTML=`<div class="pt-t"><span>Prova del tamburo</span>${B("x",ptChiusa?"Apri":"Riduci")}</div>`+(ptChiusa?"":`<div class="pt-r">${B("altri","Aderisce un altro",st==="altri")}${B("io","Aderisci tu",st==="io")}</div><div class="pt-r">${B("due","Tutti e due",st==="io+altri")}${B("zitto","Spento",st==="")}</div><p role="status">${({altri:`<b>Ha appena aderito un'altra persona:</b> ora sono ${n}. Batte piano finché non apri il Tamtam. Tocca ancora per aggiungerne un'altra.`,io:"<b>Hai aderito tu:</b> batte forte fino alla fine dell'incontro.","io+altri":"<b>Hai aderito tu e poi un'altra persona:</b> batte forte, con un puntino giallo finché non apri il Tamtam."})[st]||"Il tamburo è fermo. Tocca un pulsante e guarda l'icona Tamtam qui sotto."}</p>`)}
+    if(batte)b.setAttribute("aria-label","Tamtam, "+[io&&"ci sarai",altri&&"qualcuno ha risposto al richiamo"].filter(Boolean).join(", "));else b.removeAttribute("aria-label")}}
 function drawRichiamo(M,Md){const x=Md[0],si=!!x&&mio(x),n=x?quanti(x):M[0]?quanti(M[0]):0;
   $("tt-richiamo").innerHTML=`<div class="tt-scena">${notte(n-(si?1:0),si,true)}${x?`<span class="manca-al">${traQuanto(x.inizio)}</span>`:""}</div>
     <div class="tt-in"><h2>Il Tamtam</h2><p class="tt-scopo">Il richiamo che ci tiene uniti tra un ritiro e un altro.</p>

@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.26.0] - 2026-12-26
+### Novità
+- UI: Il tamburo del Tamtam ha due voci. Batte piano quando un'altra persona dice «Ci sarò» a una meditazione o a un Meet, finché non apri il Tamtam; batte forte, con le bacchette, quando lo dici tu, fino alla fine dell'incontro
+
 ## [1.25.0] - 2026-12-26
 ### Novità
 - UI: Il tamburo del Tamtam batte quando dici «Ci sarò» a una meditazione o a un Meet, e si ferma quando l'incontro è finito
