@@ -697,6 +697,12 @@ html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 #rin-l{margin:12px 0;padding-left:20px}#rin-l li{margin:6px 0}#rin-dlg .tools{margin:18px 0 0;flex-direction:column;align-items:stretch}
 /* la barra: i ritiri al centro. Il fuoco è fermo; si accende e si muove per chi ha confermato la presenza al prossimo ritiro (Elio, 26/12) */
 nav.sotto button.centro [data-ic]{display:block;margin:-3.500px auto;color:#2f6b45;font-size:31px}nav.sotto button.centro svg{width:31px;height:31px;overflow:visible}
+/* la voce aperta è più grande del 20%, icona e scritta (chiesto da Elio, 26/12): cresce al tocco e le vicine le fanno un po' di posto */
+nav.sotto button{transition:transform .22s ease-out,flex-grow .22s ease-out}
+nav.sotto button[aria-current=true]{transform:scale(1.2);flex-grow:1.3!important;z-index:1}
+/* Dashboard è la scritta più lunga e sta sul bordo: cresce verso destra */
+#sotto-or button:first-child{transform-origin:30% 50%}@media(max-width:370px){#sotto-or button:first-child{transform-origin:8% 50%}}
+@media(prefers-reduced-motion:reduce){nav.sotto button{transition:none}}
 .fiamma{transform-box:fill-box;transform-origin:50% 100%}.fiamma .int{display:none}
 .acceso .fiamma .est{fill:#d9691e;stroke:#d9691e;stroke-width:.8}.acceso .fiamma .int{display:block;fill:#ffc94d;stroke:none;transform-box:fill-box;transform-origin:50% 100%}.acceso svg>path{stroke:#8a5630}
 @keyframes fuoco{0%,100%{transform:scale(1,1) skewX(0)}22%{transform:scale(.96,1.07) skewX(-3deg)}45%{transform:scale(1.03,.95) skewX(2deg)}68%{transform:scale(.97,1.05) skewX(3deg)}84%{transform:scale(1.02,.97) skewX(-2deg)}}
