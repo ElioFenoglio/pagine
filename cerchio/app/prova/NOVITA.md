@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.23.1] - 2026-12-26
+### Fix
+- APP: Due persone con lo stesso numero di telefono possono confermare tutte e due la presenza: prima la seconda sostituiva la prima
+
 ## [1.23.0] - 2026-12-26
 ### Novità
 - APP: Se non puoi più venire al ritiro puoi dirlo da qui: Ritiri, la scheda con il tuo nome, «Non posso più venire». Chi organizza riceve un avviso

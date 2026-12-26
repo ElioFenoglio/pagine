@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.20 (26/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.21 (26/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -74,6 +74,8 @@
 //         3.20 "Non posso più venire": chi ha confermato può togliere da solo la sua presenza. Il suo nome esce dai piatti, dalle cose
 //         da portare e dai passaggi (chi era in auto con lui viene avvisato); un contributo già versato resta registrato. Chi organizza
 //         riceve un avviso e lo trova nella Dashboard. Nuovo foglio "Rinunce", si crea da solo.
+//         3.21 due persone con lo stesso telefono (per esempio una coppia) restano due presenze e due profili: prima la seconda
+//         conferma sostituiva la prima.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -136,7 +138,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 28;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 29;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -319,6 +321,13 @@ function aggiornaRitiro(stato) {
     vecchia ? vecchia[13] : oggiIso(), stato === 'concluso' ? oggiIso() : (vecchia ? vecchia[14] : '')];
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
 }
+/** I codici delle persone che hanno un account. */
+function codiciConAccount() { const o = {}; righeDi(F_ACCOUNT).forEach(r => { if (r[1]) o[String(r[1])] = 1; }); return o; }
+/** "Sara" e "Sara Verdi" sono la stessa persona; "Sara Verdi" e "Dario Verdi" no. */
+function stessoNome(a, b) {
+  const p = x => normNome(x).split(' ').filter(Boolean), x = p(a), y = p(b), dentro = (q, z) => q.length > 0 && q.every(w => z.indexOf(w) >= 0);
+  return dentro(x, y) || dentro(y, x);
+}
 /** Una persona nell'archivio Persone: la ritrova dal contatto (o dal codice persona), altrimenti la aggiunge.
  *  I dati alimentari e le intolleranze restano SOLO con il consenso esplicito (tieni = true). */
 function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, note, email) {
@@ -328,6 +337,11 @@ function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, n
   let i = codPersona ? v.findIndex((r, k) => k > 0 && String(r[0]) === String(codPersona)) : -1;
   if (i < 0 && c) i = v.findIndex((r, k) => k > 0 && normContatto(r[2]) === c);
   if (i < 0 && email) i = v.findIndex((r, k) => k > 0 && (normContatto(r[2]) === normContatto(email) || normContatto(r[11]) === normContatto(email)));
+  // chi ha un account il profilo se lo scrive da sé: con lo stesso nome si collega e basta, con un altro nome è un'altra persona
+  if (i > 0 && String(v[i][0]) !== String(codPersona || '') && codiciConAccount()[String(v[i][0])]) {
+    if (stessoNome(v[i][1], nome)) return segnaIscrizionePersona(String(v[i][0]));
+    i = -1;
+  }
   const salute = tieni ? ['sì', alim, intol, grav, note] : ['no', '', '', '', ''];
   if (i > 0) {
     const r = v[i];
@@ -811,13 +825,17 @@ function iscrivi(d) {
   const v = sh.getDataRange().getValues();
   const norm = s => String(s).toLowerCase().replace(/[\s.+-]/g, '');
   let idx = -1;
-  if (admin) idx = -1;
-  else if (d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice));
-  if (idx < 0 && !admin) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto));
-  if (idx < 0 && !admin && personaDaChiave(d.parola)) idx = v.findIndex((r, i) => i > 0 && String(r[11]) === personaDaChiave(d.parola));
+  const mioCod = admin ? '' : personaDaChiave(d.parola) || '', conAccount = codiciConAccount();
+  // la riga di un'altra persona con l'account non si tocca mai, nemmeno con lo stesso telefono (una coppia, una famiglia)
+  const libera = r => String(r[11]) === mioCod || !conAccount[String(r[11])];
+  if (!admin) {
+    if (mioCod) idx = v.findIndex((r, i) => i > 0 && String(r[11]) === mioCod);
+    if (idx < 0 && d.codice) idx = v.findIndex((r, i) => i > 0 && String(r[1]) === String(d.codice) && libera(r));
+    if (idx < 0) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto) && libera(r) && stessoNome(r[2], nome));   // iscritta a mano da chi organizza
+  }
   idRitiro();   // il ritiro in corso è nell'archivio
   // archivio Persone: la stessa persona resta una sola riga anche se torna a più ritiri
-  const codAcc = admin ? '' : personaDaChiave(d.parola);
+  const codAcc = mioCod;
   riga[11] = codAcc ? segnaIscrizionePersona(codAcc)   // ha l'account: il profilo non si tocca, condivide solo per questo ritiro
     : registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : ''), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
   if (idx > 0) {
