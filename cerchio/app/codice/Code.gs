@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.23 (26/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.28 (27/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -89,6 +89,8 @@
 //         3.27 correzioni: il menu salvato da chi organizza non cancella più quello che altri hanno aggiunto intanto; chi cancella l'account, o è tolto
 //         dagli iscritti, esce anche da passaggi, menu e cose da portare; nei passaggi chi è a bordo si riconosce dal codice (colonna "Codici a bordo"),
 //         non dal nome; la coda degli avvisi non si ferma a 12; un'iscrizione si rilegge solo se è la propria.
+//         3.28 con l'account cancellato resta anche un contributo versato e non ancora controllato, e chi organizza lo legge nell'avviso;
+//         chi è tolto dagli iscritti riceve un avviso.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -151,7 +153,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 35;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 36;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -752,6 +754,8 @@ function cancellaIscritto(d) {
   const i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 1) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
   togliImpegni(v, i, 'non viene più al ritiro');
+  const suo = String(v[i][11] || ''), al = dataGiorno(voceRaduno('Al')) || dataGiorno(voceRaduno('Dal'));
+  if (suo && !(al && oggiIso() > al)) mettiInCoda({ cosa: '*', a: [suo], non: CHI ? CHI.cod : '', t: 'La tua iscrizione al ritiro è stata tolta', b: 'L\'ha tolta chi organizza. Se non te lo aspettavi, chiedi a chi organizza.', u: 'oggi', ttl: 172800 });
   sh.deleteRow(i + 1);
   togliPartecipazione(cod);
   aggiornaRitiro();
@@ -1043,7 +1047,7 @@ function rinuncia(d) {
   if (dal && oggiIso() > dal) return { ok: false, errore: 'Il ritiro è già cominciato: dillo di persona a chi organizza.' };
   const codIscr = String(v[i][1]), nome = String(v[i][2]).trim(), lasciato = togliImpegni(v, i, 'non può più venire al ritiro');
   // il contributo: se ha versato qualcosa resta scritto, se no la riga non serve più
-  const c = rigaContributo(codIscr), stato = c.i > 0 ? String(c.v[c.i][4]) : '', versato = /versato, da controllare|versato online, da controllare|ricevuto/.test(stato);
+  const c = rigaContributo(codIscr), stato = c.i > 0 ? String(c.v[c.i][4]) : '', versato = HA_VERSATO.test(stato);
   if (c.i > 0 && !versato) c.sh.deleteRow(c.i + 1);
   si.deleteRow(i + 1);
   togliPartecipazione(codIscr);
@@ -2962,6 +2966,7 @@ function anonimizzaPassaggi(sh, scegli) {
   if (cambi) sh.getRange(1, 1, v.length, h.length).setValues(v);
 }
 /** Cancella un account e i dati della persona: account, accessi, profilo, iscrizione e contributo del ritiro in corso, partecipazioni. */
+const HA_VERSATO = /versato, da controllare|versato online, da controllare|ricevuto/;   // stati di un contributo che è già stato versato
 function eliminaAccount(cod) {
   if (!cod) return;
   const ss = SpreadsheetApp.getActive();
@@ -2975,10 +2980,11 @@ function eliminaAccount(cod) {
   const acc = via(F_ACCOUNT, 1, cod); togliAccessi(cod); togliDalCantiere(cod);
   const email = acc.length ? String(acc[0][0]).trim().toLowerCase() : '';
   const iscr = via(F_ISCR, 11, cod);
-  // i contributi già ricevuti restano (possono servire per i conti); gli altri si cancellano
+  // i contributi versati restano (servono per i conti, anche se nessuno li ha ancora controllati); gli altri si cancellano
+  let versato = '';
   const sc = ss.getSheetByName(F_CONTR);
   if (sc) { const v = sc.getDataRange().getValues(), cods = iscr.map(r => String(r[1]));
-    for (let k = v.length - 1; k > 0; k--) if (cods.includes(String(v[k][1])) && !/ricevut/i.test(String(v[k][4]))) sc.deleteRow(k + 1); }
+    for (let k = v.length - 1; k > 0; k--) if (cods.includes(String(v[k][1]))) { if (HA_VERSATO.test(String(v[k][4]))) versato = String(v[k][4]); else sc.deleteRow(k + 1); } }
   // i suoi passaggi: via quelli del ritiro in corso, senza nome e contatti quelli in archivio
   if (email) {
     const pa = ss.getSheetByName(F_PASS);
@@ -2992,7 +2998,7 @@ function eliminaAccount(cod) {
   if (iscr.length) aggiornaRitiro();
   MEMO_RUOLI = {};
   svuotaCache();
-  return { iscritto: iscr.length ? String(iscr[0][2]).trim() : '', lasciato: lasciato };
+  return { iscritto: iscr.length ? String(iscr[0][2]).trim() : '', lasciato: lasciato, versato: versato };
 }
 /** Il nome di chi cancella l'account esce anche dai piatti e dalle auto dei ritiri passati, se nessun altro si chiama così. */
 function togliNomeArchivi(cod) {
@@ -3014,7 +3020,7 @@ function cancellaAccount(d) {
   const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 1 || !pwGiusta(v[i][3], d.password)) return { ok: false, errore: 'La password non è giusta.' };
   const x = eliminaAccount(cod), al = dataGiorno(voceRaduno('Al')) || dataGiorno(voceRaduno('Dal'));
-  if (x.iscritto && !(al && oggiIso() > al)) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: cod, t: x.iscritto + ' non viene più', b: 'Ha cancellato il suo account. ' + (x.lasciato.length ? 'Lascia ' + x.lasciato.join(', ') + '.' : 'Non aveva preso impegni.'), u: 'dashboard', ttl: 172800 });
+  if (x.iscritto && !(al && oggiIso() > al)) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: cod, t: x.iscritto + ' non viene più', b: 'Ha cancellato il suo account. ' + (x.versato ? 'Contributo: ' + x.versato + '. ' : '') + (x.lasciato.length ? 'Lascia ' + x.lasciato.join(', ') + '.' : 'Non aveva preso impegni.'), u: 'dashboard', ttl: 172800 });
   return { ok: true };
 }
 /** Toglie dal profilo e dall'iscrizione al ritiro in corso alimentazione, intolleranze, salute e note. */

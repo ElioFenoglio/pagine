@@ -1995,7 +1995,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <p class="hint" style="margin:0 0 10px">Toglie dal profilo e dal ritiro in corso come mangi, le intolleranze, la salute e le note. Nome e contatti restano.</p>
     <button class="btn ghost" type="button" id="u-via-salute">Cancella i miei dati sulla salute</button><div class="msg" id="u-via-s-msg" role="status"></div>
     <hr style="border:0;border-top:1px solid var(--line,#e3ddd0);margin:16px 0">
-    <p class="hint" style="margin:0 0 10px">Cancella l'account, il profilo, l'iscrizione e i passaggi del ritiro in corso e l'elenco dei ritiri a cui hai partecipato. Un contributo già ricevuto resta registrato per i conti. Non si può tornare indietro.</p>
+    <p class="hint" style="margin:0 0 10px">Cancella l'account, il profilo, l'iscrizione e i passaggi del ritiro in corso e l'elenco dei ritiri a cui hai partecipato. Un contributo già versato resta registrato per i conti. Non si può tornare indietro.</p>
     <button class="btn ghost rosso-t" type="button" id="u-via-acc">Cancella il mio account</button>
     <div id="u-via-acc-2" hidden style="margin-top:10px"><label class="lab" for="u-via-pw">Per confermare scrivi la tua password</label><input type="password" id="u-via-pw" autocomplete="current-password">
       <div class="tools" style="margin-top:10px"><button class="btn rosso" type="button" id="u-via-ok">Sì, cancella tutto</button><button class="btn ghost" type="button" id="u-via-no">Annulla</button></div></div>
@@ -2698,8 +2698,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.27.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=68;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.27.4";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=69;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));

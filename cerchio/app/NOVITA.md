@@ -5,6 +5,11 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.27.4] - 2026-12-27
+### Fix
+- GESTIONE: Se una persona cancella l'account dopo aver versato il contributo, il versamento resta scritto anche se nessuno l'ha ancora controllato, e l'avviso lo dice
+- APP: Chi viene tolto dagli iscritti da chi organizza riceve un avviso
+
 ## [1.27.3] - 2026-12-27
 ### Fix
 - GESTIONE: Lavagna, Pubblica e Calendario di Roberto non tornano più da soli a Oggi, nemmeno mentre scrive
