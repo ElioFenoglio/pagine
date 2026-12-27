@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.31 (27/12/2026)
+// L'app dei ritiri – Code.gs – versione 4.0 (27/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -98,6 +98,9 @@
 //         passaggi scrivono solo i campi cambiati (campo base); un salvataggio pensato per il ritiro di prima si rifiuta (campo rit); un contenuto
 //         tolto non ricompare; il contributo si segna solo se è come lo si vedeva; chi è a bordo è avvisato se il passaggio cambia.
 //         3.31 anche le cifre e i link del contributo e le sezioni nascoste si rifiutano se intanto è stato aperto un altro ritiro.
+//         4.0 pronto per il foglio Google vero: ogni scrittura dice a Google che tipo di dato è (un telefono con il +, una data o un testo che
+//         comincia con = restano come sono stati scritti), il foglio non finisce mai le righe, si parte senza dati d'esempio e
+//         "Prepara il foglio" chiede l'email di chi gestisce l'app.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -154,13 +157,13 @@ const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', '
 const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
 const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
-const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
+const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €', TITOLO_INIZIALE = 'Il prossimo ritiro';
 // Versione del backend. La pagina sa qual è la versione minima che le serve: se questo numero è
 // più basso, mostra all'amministratore l'avviso "incolla il nuovo Code.gs". Grazie alle funzioni
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 39;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 40;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -180,8 +183,29 @@ function colonnaIn(sh, intest) {
   if (!sh) return sh;
   if (sh.getMaxColumns && sh.getMaxColumns() < intest.length) sh.insertColumnsAfter(sh.getMaxColumns(), intest.length - sh.getMaxColumns());
   const n = intest.length;
-  if (String(sh.getRange(1, n).getValue()).trim() !== intest[n - 1]) sh.getRange(1, n).setValue(intest[n - 1]).setFontWeight('bold');
+  if (String(sh.getRange(1, n).getValue()).trim() !== intest[n - 1]) scrivi(sh.getRange(1, n), [[intest[n - 1]]]).setFontWeight('bold');
   return sh;
+}
+/* Scrivere nel foglio. Google, se la casella non ha un formato, interpreta i testi: "+39 347…" diventa un errore, "2027-01-22" una data,
+   "1/2" il primo febbraio, "007" il numero 7. Per questo si scrive SEMPRE da qui, mai con setValue, setValues o appendRow. */
+function scrivi(r, valori) {
+  const v = valori.map(riga => riga.map(x => x == null ? '' : typeof x === 'string' && /^[='']/.test(x) ? ' ' + x : x));
+  return r.setNumberFormats(v.map(riga => riga.map(x => x instanceof Date ? 'dd/mm/yyyy hh:mm' : typeof x === 'number' ? 'General' : '@'))).setValues(v);
+}
+/** Aggiunge righe in fondo, e righe vuote al foglio se stanno per finire. */
+function aggiungiTutte(sh, righe) {
+  if (!righe.length) return;
+  const u = sh.getLastRow(), n = righe[0].length;
+  righeLibere(sh, u + righe.length);
+  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  scrivi(sh.getRange(u + 1, 1, righe.length, n), righe);
+}
+function aggiungi(sh, riga) { aggiungiTutte(sh, [riga]); }
+function righeLibere(sh, servono) { const m = sh.getMaxRows(); if (m < servono + 20) sh.insertRowsAfter(m, servono + 200 - m); }
+/** Toglie righe: Google non lascia togliere tutte quelle sotto l'intestazione. */
+function togliRighe(sh, da, quante) {
+  righeLibere(sh, sh.getLastRow() + (quante || 1));
+  sh.deleteRows(da, quante || 1);
 }
 /** Email pulita (o vuota se non sembra un'email). */
 /** Serve il cellulare o l'email, e quello che c'è deve essere scritto giusto (anche quando iscrive l'amministratore).
@@ -212,7 +236,7 @@ function prepara() {
     let sh = ss.getSheetByName(nome);
     if (!sh) {
       sh = ss.insertSheet(nome);
-      sh.getRange(1, 1, righe.length, righe[0].length).setValues(righe);
+      scrivi(sh.getRange(1, 1, righe.length, righe[0].length), righe);
       sh.getRange(1, 1, 1, righe[0].length).setFontWeight('bold');
       sh.setFrozenRows(1);
     }
@@ -220,8 +244,8 @@ function prepara() {
   };
   crea(F_RADUNO, [
     ['Voce', 'Valore'],
-    ['Titolo', 'Alleanze Evolutive'],
-    ['Quando e dove', '6–8 novembre, Pian della Castagna'],
+    ['Titolo', TITOLO_INIZIALE],
+    ['Quando e dove', 'Date da decidere'],
     ['Dal', ''],
     ['Al', ''],
     ['Ritrovo', ''],
@@ -239,19 +263,19 @@ function prepara() {
   // fogli preparati con una versione precedente: aggiunge le voci che mancano
   const rad = ss.getSheetByName(F_RADUNO), chiavi = rad.getRange(1, 1, rad.getLastRow(), 1).getValues().map(r => r[0]);
   // la password organizzatore (fissa) prende il posto del vecchio "Codice organizzatori", che resta valido finché c'è
-  if (!chiavi.includes('Spesa a testa')) rad.appendRow(['Spesa a testa', SPESA_INIZIALE]);
+  if (!chiavi.includes('Spesa a testa')) aggiungi(rad, ['Spesa a testa', SPESA_INIZIALE]);
   ['Schede disattivate', 'Argomento del seminario', 'Dal', 'Al', 'Ritrovo', 'Posto', 'Link mappa', 'Indirizzo e come arrivare', 'Accessibilità', 'Note per chi partecipa', 'Cosa portare']
-    .forEach(k => { if (!chiavi.includes(k)) rad.appendRow([k, '']); });
-  if (!chiavi.includes('Iscrizioni aperte')) rad.appendRow(['Iscrizioni aperte', '']);   // vuota: Roberto non le ha ancora aperte
-  if (!chiavi.includes('WhatsApp')) rad.appendRow(['WhatsApp', 'sì']);
-  if (!chiavi.includes('Sezioni nascoste')) rad.appendRow(['Sezioni nascoste', '']);
-  if (!chiavi.includes('Dispensa aggiornata il')) rad.appendRow(['Dispensa aggiornata il', '']);
-  if (!chiavi.includes("Parola d'accesso")) rad.appendRow(["Parola d'accesso", '']);
+    .forEach(k => { if (!chiavi.includes(k)) aggiungi(rad, [k, '']); });
+  if (!chiavi.includes('Iscrizioni aperte')) aggiungi(rad, ['Iscrizioni aperte', '']);   // vuota: Roberto non le ha ancora aperte
+  if (!chiavi.includes('WhatsApp')) aggiungi(rad, ['WhatsApp', 'sì']);
+  if (!chiavi.includes('Sezioni nascoste')) aggiungi(rad, ['Sezioni nascoste', '']);
+  if (!chiavi.includes('Dispensa aggiornata il')) aggiungi(rad, ['Dispensa aggiornata il', '']);
+  if (!chiavi.includes("Parola d'accesso")) aggiungi(rad, ["Parola d'accesso", '']);
   // tempi di conservazione (si cambiano scrivendo un altro numero nel foglio Raduno)
-  if (!chiavi.includes(VOCE_GIORNI)) rad.appendRow([VOCE_GIORNI, GIORNI_DATI_RITIRO]);
-  if (!chiavi.includes(VOCE_MESI)) rad.appendRow([VOCE_MESI, MESI_ACCOUNT_FERMI]);
-  if (!chiavi.includes('Email di chi organizza')) rad.appendRow(['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
-  if (!chiavi.includes('ID ritiro')) rad.appendRow(['ID ritiro', '']);
+  if (!chiavi.includes(VOCE_GIORNI)) aggiungi(rad, [VOCE_GIORNI, GIORNI_DATI_RITIRO]);
+  if (!chiavi.includes(VOCE_MESI)) aggiungi(rad, [VOCE_MESI, MESI_ACCOUNT_FERMI]);
+  if (!chiavi.includes('Email di chi organizza')) aggiungi(rad, ['Email di chi organizza', Session.getActiveUser().getEmail() || '']);
+  if (!chiavi.includes('ID ritiro')) aggiungi(rad, ['ID ritiro', '']);
   installaTimer();
   accendiGiro();   // promemoria e avvisi sul telefono (non fa niente finché lo sciamano non è entrato la prima volta)
   crea(F_RITIRI, [INTEST_RITIRI]).getRange('A:A').setNumberFormat('@');
@@ -260,16 +284,14 @@ function prepara() {
   crea(F_MENU_ARCH, [['ID ritiro', 'Ritiro'].concat(INTEST_MENU)]);
   foglioPassaggiArchivio();
   crea(F_DISP, [
-    ['Cosa', 'Quantità', 'Scade il', 'Note'],
-    ['Caffè', '1 pacco', '', ''],
-    ['Cous cous integrale', '300 g', '', '']
+    ['Cosa', 'Quantità', 'Scade il', 'Note']
   ]).getRange('C:C').setNumberFormat('@');
   const isc = crea(F_ISCR, [INTEST_ISCR]);
   isc.getRange('B:D').setNumberFormat('@');
-  isc.getRange(1, 1, 1, INTEST_ISCR.length).setValues([INTEST_ISCR]).setFontWeight('bold');
+  scrivi(isc.getRange(1, 1, 1, INTEST_ISCR.length), [INTEST_ISCR]).setFontWeight('bold');
   const menu = crea(F_MENU, [INTEST_MENU].concat(scheletroMenu(leggiRaduno().pasti)));
   // menu preparato con una versione precedente: aggiunge le colonne nuove
-  menu.getRange(1, 1, 1, INTEST_MENU.length).setValues([INTEST_MENU]).setFontWeight('bold');
+  scrivi(menu.getRange(1, 1, 1, INTEST_MENU.length), [INTEST_MENU]).setFontWeight('bold');
   // tolte le vecchie colonne Approva/Reset (l'approvazione si fa solo dalla pagina)
   if (menu.getLastColumn() > INTEST_MENU.length && /Approva|Reset/.test(String(menu.getRange(1, 9).getValue())))
     menu.getRange(1, 9, menu.getLastRow(), 2).clearContent();
@@ -286,7 +308,21 @@ function prepara() {
   if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   svuotaCache();
   idRitiro();   // il ritiro in corso entra subito nell'archivio dei ritiri
-  SpreadsheetApp.getUi().alert('Fatto. Nel foglio non devi compilare niente: la parola d\'accesso iniziale è "castagna" e la password organizzatore iniziale è "admin". Ora pubblica come App web; poi entra nella pagina con "admin" e, dalla scheda Gestione ritiro, cambia i dati del ritiro, la parola d\'accesso e la tua password.');
+  const chi = chiediGestore();
+  SpreadsheetApp.getUi().alert('Il foglio è pronto. ' + (chi ? 'Lo gestisce ' + chi + '.' : 'Scrivi nel Raduno, alla voce "Email di chi organizza", l\'email di chi gestisce l\'app.') +
+    '\n\nOra pubblica l\'app web: Estensioni → Apps Script → Esegui il deployment → Nuovo deployment.');
+}
+
+/** Chi gestisce l'app può non essere chi possiede il foglio: finché nessuno è entrato, "Prepara il foglio" lo chiede. */
+function chiediGestore() {
+  const ui = SpreadsheetApp.getUi(), ora = String(voceRaduno('Email di chi organizza') || '').trim();
+  if (righeDi(F_ACCOUNT).length) return ora;
+  const r = ui.prompt('Chi gestisce l\'app?', 'Scrivi l\'email con cui entrerà nell\'app chi la gestisce.' + (ora ? ' Lascia vuoto se è ' + ora + '.' : ''), ui.ButtonSet.OK_CANCEL);
+  const e = r.getSelectedButton() === ui.Button.OK ? emailPulita(r.getResponseText()) : '';
+  if (!e) return ora;
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Email di chi organizza', e);
+  _rad = null; svuotaCache();
+  return e;
 }
 
 /** Menu Tamtam → Nuovo ritiro: chiede titolo e date, chiude il ritiro in corso nell'archivio e apre il nuovo. */
@@ -342,7 +378,11 @@ function aggiornaRitiro(stato) {
   const riga = [id, R.titolo, R.argomento, R.dal, R.al, R.posto, stato || (vecchia ? String(vecchia[6] || 'in corso') : 'in corso'),
     I.iscritti, T.persone, T.vegetariani, T.vegani, T.senzaGlutine, T.senzaLattosio,
     vecchia ? vecchia[13] : oggiIso(), stato === 'concluso' ? oggiIso() : (vecchia ? vecchia[14] : '')];
-  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+  if (i > 0) scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]); else aggiungi(sh, riga);
+}
+function togliRitiro(id) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(F_RITIRI), i = sh ? sh.getDataRange().getValues().findIndex((r, k) => k > 0 && String(r[0]) === id) : -1;
+  if (i > 0) togliRighe(sh, i + 1);
 }
 /** I codici delle persone che hanno un account. */
 function codiciConAccount() { const o = {}; righeDi(F_ACCOUNT).forEach(r => { if (r[1]) o[String(r[1])] = 1; }); return o; }
@@ -368,14 +408,14 @@ function registraPersona(nome, contatto, codPersona, tieni, alim, intol, grav, n
   const salute = tieni ? ['sì', alim, intol, grav, note] : ['no', '', '', '', ''];
   if (i > 0) {
     const r = v[i];
-    sh.getRange(i + 1, 2, 1, 2).setValues([[nome, contatto || String(r[2] || '')]]);
-    sh.getRange(i + 1, 5).setValue(oggi);
-    sh.getRange(i + 1, 7, 1, 5).setValues([salute]);
-    if (email) sh.getRange(i + 1, 12).setValue(email);
+    scrivi(sh.getRange(i + 1, 2, 1, 2), [[nome, contatto || String(r[2] || '')]]);
+    scrivi(sh.getRange(i + 1, 5), [[oggi]]);
+    scrivi(sh.getRange(i + 1, 7, 1, 5), [salute]);
+    if (email) scrivi(sh.getRange(i + 1, 12), [[email]]);
     return String(r[0]);
   }
   const cod = 'P-' + Utilities.getUuid().slice(0, 8);
-  sh.appendRow([cod, nome, contatto, oggi, oggi, 0].concat(salute, [email || '']));
+  aggiungi(sh, [cod, nome, contatto, oggi, oggi, 0].concat(salute, [email || '']));
   return cod;
 }
 /** Conta in quanti ritiri è stata ogni persona (colonna "Ritiri" del foglio Persone). */
@@ -385,7 +425,7 @@ function contaRitiriPersona(cod) {
   const ritiri = {};
   pa.getDataRange().getValues().slice(1).filter(r => String(r[3]) === String(cod)).forEach(r => ritiri[String(r[0])] = 1);
   const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(cod));
-  if (i > 0) sh.getRange(i + 1, 6).setValue(Object.keys(ritiri).length);
+  if (i > 0) scrivi(sh.getRange(i + 1, 6), [[Object.keys(ritiri).length]]);
 }
 /** La partecipazione di una persona al ritiro in corso (una riga per iscrizione), senza dati sanitari. */
 function registraPartecipazione(codIscr, codPersona, nome, persone, pasti) {
@@ -395,7 +435,7 @@ function registraPartecipazione(codIscr, codPersona, nome, persone, pasti) {
   const v = sh.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[8]) === String(codIscr));
   const riga = [id, R.titolo, R.dal, codPersona, nome, persone, pasti, i > 0 ? v[i][7] : oggiIso(), codIscr];
-  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+  if (i > 0) scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]); else aggiungi(sh, riga);
   contaRitiriPersona(codPersona);
 }
 function togliPartecipazione(codIscr) {
@@ -403,7 +443,7 @@ function togliPartecipazione(codIscr) {
   if (!sh) return;
   const id = String(voceRaduno('ID ritiro') || '').trim(), v = sh.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[8]) === String(codIscr));
-  if (i > 0) { const cod = v[i][3]; sh.deleteRow(i + 1); contaRitiriPersona(cod); }
+  if (i > 0) { const cod = v[i][3]; togliRighe(sh, i + 1); contaRitiriPersona(cod); }
 }
 
 /** Chiude il ritiro in corso nell'archivio e ne apre uno nuovo con titolo e date.
@@ -419,30 +459,29 @@ function creaNuovoRitiro(x) {
   const ss = SpreadsheetApp.getActive();
   // 1. il ritiro in corso va nell'archivio
   const vecchio = idRitiro(), Rv = leggiRaduno();
-  aggiornaRitiro('concluso');
+  if (Rv.titolo === TITOLO_INIZIALE && !Rv.dal && !righeDi(F_ISCR).length) togliRitiro(vecchio);   // il segnaposto di partenza: nell'archivio non serve
+  else aggiornaRitiro('concluso');
   const m = ss.getSheetByName(F_MENU), ma = ss.getSheetByName(F_MENU_ARCH);
   if (ma && m.getLastRow() > 1) {
     const righe = m.getRange(2, 1, m.getLastRow() - 1, INTEST_MENU.length).getValues().filter(r => String(r[2]).trim());
-    if (righe.length) ma.getRange(ma.getLastRow() + 1, 1, righe.length, INTEST_MENU.length + 2)
-      .setValues(righe.map(r => [vecchio, Rv.titolo].concat(r)));
+    if (righe.length) aggiungiTutte(ma, righe.map(r => [vecchio, Rv.titolo].concat(r)));
   }
   // anche i passaggi (senza la chiave del telefono di chi li ha scritti)
   const pa0 = ss.getSheetByName(F_PASS), paA = foglioPassaggiArchivio();
   if (pa0 && pa0.getLastRow() > 1) {
     const v = pa0.getRange(2, 1, pa0.getLastRow() - 1, INTEST_PASS.length).getValues().filter(r => String(r[2]).trim());
     const iCh = INTEST_PASS.indexOf('Chiave');
-    if (v.length) paA.getRange(paA.getLastRow() + 1, 1, v.length, INTEST_PASS.length + 1)
-      .setValues(v.map(r => [vecchio, Rv.titolo].concat(r.filter((x, k) => k !== iCh))));
+    if (v.length) aggiungiTutte(paA, v.map(r => [vecchio, Rv.titolo].concat(r.filter((x, k) => k !== iCh))));
   }
   // 2. si svuotano i fogli del ritiro
   const sh = ss.getSheetByName(F_ISCR);
-  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
   togliRichieste(() => true);
-  if (m.getLastRow() > 1) m.deleteRows(2, m.getLastRow() - 1);
+  if (m.getLastRow() > 1) togliRighe(m, 2, m.getLastRow() - 1);
   const p = ss.getSheetByName(F_PORTARE);
   if (p.getLastRow() > 1) p.getRange(2, 2, p.getLastRow() - 1, 1).clearContent();
   const pa = ss.getSheetByName(F_PASS);
-  if (pa && pa.getLastRow() > 1) pa.deleteRows(2, pa.getLastRow() - 1);
+  if (pa && pa.getLastRow() > 1) togliRighe(pa, 2, pa.getLastRow() - 1);
   // 3. il nuovo ritiro
   const rad = ss.getSheetByName(F_RADUNO), id = nuovoIdRitiro(dal);
   scriviVoce(rad, 'Titolo', titolo);
@@ -456,7 +495,7 @@ function creaNuovoRitiro(x) {
   scriviVoce(rad, 'Iscrizioni aperte', '');   // ogni ritiro parte chiuso: le apre Roberto
   _rad = null;
   const sch = scheletroMenu(leggiRaduno().pasti);
-  if (sch.length) m.getRange(2, 1, sch.length, INTEST_MENU.length).setValues(sch);
+  aggiungiTutte(m, sch);
   formattaMenu(m);
   aggiornaRitiro('in corso');
   svuotaCache();
@@ -469,7 +508,7 @@ function foglioPassaggiArchivio() {
   if (!sh) {
     const int = ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave'));
     sh = ss.insertSheet(F_PASS_ARCH);
-    sh.getRange(1, 1, 1, int.length).setValues([int]).setFontWeight('bold');
+    scrivi(sh.getRange(1, 1, 1, int.length), [int]).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
   return colonnaIn(sh, ['ID ritiro', 'Ritiro'].concat(INTEST_PASS.filter(h => h !== 'Chiave')));
@@ -824,7 +863,7 @@ function cancellaIscritto(d) {
   togliImpegni(v, i, 'non viene più al ritiro');
   const suo = String(v[i][11] || ''), al = dataGiorno(voceRaduno('Al')) || dataGiorno(voceRaduno('Dal'));
   if (suo && !(al && oggiIso() > al)) mettiInCoda({ cosa: '*', a: [suo], non: CHI ? CHI.cod : '', t: 'La tua iscrizione al ritiro è stata tolta', b: 'L\'ha tolta chi organizza. Se non te lo aspettavi, chiedi a chi organizza.', u: 'oggi', ttl: 172800 });
-  sh.deleteRow(i + 1);
+  togliRighe(sh, i + 1);
   togliPartecipazione(cod);
   aggiornaRitiro();
   return { ok: true, info: info() };
@@ -866,7 +905,7 @@ function cancellaRiga(d) {
   const val = String(d.valore == null ? '' : d.valore).trim();
   const i = v.findIndex((r, k) => k > 0 && String(r[col]).trim() === val);
   if (i < 0) return { ok: false, errore: 'Riga non trovata.' };
-  sh.deleteRow(i + 1);
+  togliRighe(sh, i + 1);
   return { ok: true, info: info() };
 }
 
@@ -967,10 +1006,10 @@ function iscrivi(d) {
     : registraPersona(nome, contatto, (idx > 0 ? String(v[idx][11] || '') : ''), !!d.tieni, riga[5], riga[6], riga[7], riga[8], email);
   if (idx > 0) {
     riga[1] = v[idx][1];
-    sh.getRange(idx + 1, 1, 1, riga.length).setValues([riga]);
+    scrivi(sh.getRange(idx + 1, 1, 1, riga.length), [riga]);
   } else {
     riga[1] = Utilities.getUuid().slice(0, 8);
-    sh.appendRow(riga);
+    aggiungi(sh, riga);
   }
   // "Il mio cammino": la partecipazione si ricorda solo se la persona lo sceglie (2.3)
   if (d.cammino && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]); else togliPartecipazione(riga[1]);
@@ -1006,7 +1045,7 @@ function togliRichieste(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_RICH);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 /** La presenza di una persona al ritiro in corso: si, attesa, no, o vuoto se non ha chiesto niente. */
 function miaPresenza(cod) {
@@ -1026,7 +1065,7 @@ function chiediPresenza(d, riga, cod, stessa) {
   if (k > 0) { riga[0] = v[k][0]; unisciIscrizione(riga, v[k], d.base); }   // la data resta quella della prima richiesta
   riga[11] = cod;
   const tutta = riga.concat([id, RICH_ATTESA, d.cammino ? 'sì' : 'no']);
-  if (k > 0) sh.getRange(k + 1, 1, 1, tutta.length).setValues([tutta]); else sh.appendRow(tutta);
+  if (k > 0) scrivi(sh.getRange(k + 1, 1, 1, tutta.length), [tutta]); else aggiungi(sh, tutta);
   if (k < 0) {
     const a = codiciSciamani().length ? codiciSciamani() : codiciProprietario(), tit = 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»';
     if (a.length) mettiInCoda({ cosa: '*', a: a, non: cod, t: riga[2] + ' vuole venire al ritiro', b: tit + '. Aspetta la tua risposta.', u: codiciSciamani().length ? 'quadro' : 'dashboard', ttl: 172800 });
@@ -1055,17 +1094,17 @@ function decidiPresenza(d) {
       const riga = r.slice(0, INTEST_ISCR.length);
       riga[0] = new Date();   // la presenza vale da oggi
       riga[11] = cod ? segnaIscrizionePersona(cod) : registraPersona(nome, String(r[3]), '', String(r[12]) === 'sì', r[5], r[6], r[7], r[8], String(r[13] || ''));
-      colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR).appendRow(riga);
+      aggiungi(colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_ISCR), INTEST_ISCR), riga);
       if (String(r[16]) === 'sì' && riga[11]) registraPartecipazione(riga[1], riga[11], nome, riga[4], riga[9]);
       aggiornaRitiro();
       if (riga[11]) ripresa(riga[11], riga[1]);
       mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro ' + titolo + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
     }
-    sr.deleteRow(k + 1);
+    togliRighe(sr, k + 1);
     if (cod) mettiInCoda({ cosa: '*', a: [cod], t: 'Ci sarai: Roberto ha confermato', b: titolo + ' ti aspetta. Ora puoi guardare i passaggi e scegliere che cosa portare.', u: 'oggi', ttl: 259200 });
   } else if (statoRichiesta(r) !== 'no') {
-    sr.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]);   // cibo e salute non servono più
-    sr.getRange(k + 1, 16).setValue(RICH_NO);
+    scrivi(sr.getRange(k + 1, 6, 1, 4), [['tutto', '', '', '']]);   // cibo e salute non servono più
+    scrivi(sr.getRange(k + 1, 16), [[RICH_NO]]);
     if (cod) mettiInCoda({ cosa: '*', a: [cod], t: 'La risposta di Roberto per il ritiro', b: NON_CONFERMATO, u: 'oggi', ttl: 259200 });
   }
   SpreadsheetApp.flush();
@@ -1088,15 +1127,15 @@ function togliImpegni(v, i, perche) {
     for (let k = 1; k < m.length; k++) {
       const chi = parti(m[k][3]), altri = senza(m[k][3]);
       if (!String(m[k][2]).trim() || altri.length === chi.length) continue;
-      if (!altri.length && /^da/i.test(String(m[k][7] || ''))) { sm.getRange(k + 1, 3, 1, INTEST_MENU.length - 2).setValues([['', '', '', '', '', '']]); continue; }
-      sm.getRange(k + 1, 4).setValue(altri.join(', '));
+      if (!altri.length && /^da/i.test(String(m[k][7] || ''))) { scrivi(sm.getRange(k + 1, 3, 1, INTEST_MENU.length - 2), [['', '', '', '', '', '']]); continue; }
+      scrivi(sm.getRange(k + 1, 4), [[altri.join(', ')]]);
       if (!altri.length) lasciato.push('«' + String(m[k][2]).trim() + '» (' + String(m[k][0]).trim() + ')');
     }
     const sp = ss.getSheetByName(F_PORTARE), q = sp.getDataRange().getValues();
     for (let k = 1; k < q.length; k++) {
       const altri = senza(q[k][1]);
       if (altri.length === parti(q[k][1]).length) continue;
-      sp.getRange(k + 1, 2).setValue(altri.join(', ')); if (!altri.length) lasciato.push(String(q[k][0]).trim());
+      scrivi(sp.getRange(k + 1, 2), [[altri.join(', ')]]); if (!altri.length) lasciato.push(String(q[k][0]).trim());
     }
   }
   // i passaggi: via i suoi, e il suo posto nelle auto degli altri
@@ -1107,7 +1146,7 @@ function togliImpegni(v, i, perche) {
       const aBordo = offre ? personeABordo(bordo) : [];
       if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: cod, t: 'Il tuo passaggio non c\'è più', b: nome + ' ' + perche + '. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
       if (offre) lasciato.push(bordo.length ? 'un\'auto con ' + (bordo.length === 1 ? 'una persona' : bordo.length + ' persone') + ' a bordo' : 'un\'auto');
-      pa.deleteRow(k + 1);
+      togliRighe(pa, k + 1);
     } else if (offre && bordo.some(suo)) {
       scriviBordo(pa, k + 1, bordo.filter(p => !suo(p)));
       const autista = testoCella(w[k][15]);
@@ -1130,12 +1169,12 @@ function rinuncia(d) {
   const codIscr = String(v[i][1]), nome = String(v[i][2]).trim(), lasciato = togliImpegni(v, i, 'non può più venire al ritiro');
   // il contributo: se ha versato qualcosa resta scritto, se no la riga non serve più
   const c = rigaContributo(codIscr), stato = c.i > 0 ? String(c.v[c.i][4]) : '', versato = HA_VERSATO.test(stato);
-  if (c.i > 0 && !versato) c.sh.deleteRow(c.i + 1);
-  si.deleteRow(i + 1);
+  if (c.i > 0 && !versato) togliRighe(c.sh, c.i + 1);
+  togliRighe(si, i + 1);
   togliPartecipazione(codIscr);
   aggiornaRitiro();
   togliRinunce(r => String(r[0]) === c.id && String(r[2]) === CHI.cod);
-  foglioCon(F_RINUNCE, INTEST_RINUNCE).appendRow([c.id, codIscr, CHI.cod, nome, new Date(), lasciato.join(', '), versato ? stato : '']);
+  aggiungi(foglioCon(F_RINUNCE, INTEST_RINUNCE), [c.id, codIscr, CHI.cod, nome, new Date(), lasciato.join(', '), versato ? stato : '']);
   mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI.cod, t: nome + ' non può più venire', b: (versato ? 'Contributo: ' + stato + '. ' : '') + (lasciato.length ? 'Lascia ' + lasciato.join(', ') + '.' : 'Non aveva preso impegni.'), u: 'dashboard', ttl: 172800 });
   CHI.iscritto = false;
   return { ok: true, info: info() };
@@ -1144,14 +1183,14 @@ function togliRinunce(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_RINUNCE);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 /** Ci ha ripensato e conferma di nuovo: il contributo già versato torna suo e la rinuncia non serve più. */
 function ripresa(cod, codIscr) {
   const id = idRitiro(), r = righeDi(F_RINUNCE).find(x => String(x[0]) === id && String(x[2]) === String(cod));
   if (!r) return;
   const c = rigaContributo(String(r[1]));
-  if (c.i > 0) c.sh.getRange(c.i + 1, 2).setValue(codIscr);
+  if (c.i > 0) scrivi(c.sh.getRange(c.i + 1, 2), [[codIscr]]);
   togliRinunce(x => String(x[0]) === id && String(x[2]) === String(cod));
 }
 /** Chi ha rinunciato al ritiro in corso negli ultimi 14 giorni, per chi organizza. Il telefono sa quali ha già visto. */
@@ -1197,12 +1236,12 @@ function salvaDispensa(d) {
   const voci = (d.voci || []).slice(0, 200).map(v => [t(v.cosa, 80), t(v.quantita, 40),
     /^\d{4}-\d{2}-\d{2}$/.test(v.scade || '') ? v.scade : '', t(v.note, 120)]).filter(r => r[0]);
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_DISP);
-  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
-  if (voci.length) sh.getRange(2, 1, voci.length, 4).setValues(voci);
+  if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
+  aggiungiTutte(sh, voci);
   const rad = ss.getSheetByName(F_RADUNO), v = rad.getDataRange().getValues();
   const i = v.findIndex(r => String(r[0]).trim() === 'Dispensa aggiornata il');
   const oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
-  if (i >= 0) rad.getRange(i + 1, 2).setValue(oggi); else rad.appendRow(['Dispensa aggiornata il', oggi]);
+  if (i >= 0) scrivi(rad.getRange(i + 1, 2), [[oggi]]); else aggiungi(rad, ['Dispensa aggiornata il', oggi]);
   _rad = null;
   segnaSalvato('dispensa', d.tel);
   return { ok: true, info: info(), intanto: intanto, chi: chi };
@@ -1335,7 +1374,7 @@ function scriviVoce(rad, chiave, valore) {
   _rad = null;
   const v = rad.getDataRange().getValues();
   const i = v.findIndex(r => String(r[0]).trim() === chiave);
-  if (i >= 0) rad.getRange(i + 1, 2).setValue(valore); else rad.appendRow([chiave, valore]);
+  if (i >= 0) scrivi(rad.getRange(i + 1, 2), [[valore]]); else aggiungi(rad, [chiave, valore]);
 }
 
 function salvaRaduno(d) {
@@ -1492,8 +1531,8 @@ function salvaMenu(d) {
   const ss = SpreadsheetApp.getActive();
   [[F_MENU, menu, INTEST_MENU.length], [F_PORTARE, portare, 2]].forEach(([nome, righe, col]) => {
     const sh = ss.getSheetByName(nome);
-    if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
-    if (righe.length) sh.getRange(2, 1, righe.length, col).setValues(righe);
+    if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
+    aggiungiTutte(sh, righe);
   });
   formattaMenu(ss.getSheetByName(F_MENU));
   segnaSalvato('menu', d.tel);
@@ -1593,18 +1632,18 @@ function proponi(d) {
     const inAttesa = /^da/i.test(String(v[gia][7] || ''));
     const di = norm(v[gia][3]), chi = norm(riga[3]);   // la proposta di un'altra persona non si sovrascrive
     if (inAttesa && di && !di.includes(chi) && !chi.includes(di)) return { ok: false, errore: '«' + String(v[gia][2]).trim() + '» l\'ha già proposto ' + String(v[gia][3]).trim() + ' per lo stesso pasto.' };
-    if (inAttesa) { riga[1] = v[gia][1]; sh.getRange(gia + 1, 1, 1, riga.length).setValues([riga]); }
+    if (inAttesa) { riga[1] = v[gia][1]; scrivi(sh.getRange(gia + 1, 1, 1, riga.length), [riga]); }
     return { ok: true, gia: inAttesa ? 'aggiornato' : 'approvato', info: info() };
   }
   const port = String(d.portata || '').trim().toLowerCase();
   // prima prova a riempire un posto libero dello stesso pasto e della stessa portata
   let i = v.findIndex((x, k) => k > 0 && String(x[0]).trim() === d.pasto && !String(x[2]).trim() && String(x[1]).trim().toLowerCase() === port);
-  if (i > 0) { riga[1] = v[i][1]; sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]); }
+  if (i > 0) { riga[1] = v[i][1]; scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]); }
   else {
     let ultima = -1; v.forEach((x, k) => { if (k > 0 && String(x[0]).trim() === d.pasto) ultima = k; });
     if (!riga[1]) riga[1] = 'Piatto';
-    if (ultima > 0) { sh.insertRowAfter(ultima + 1); sh.getRange(ultima + 2, 1, 1, riga.length).setValues([riga]); }
-    else sh.appendRow(riga);
+    if (ultima > 0) { sh.insertRowAfter(ultima + 1); scrivi(sh.getRange(ultima + 2, 1, 1, riga.length), [riga]); }
+    else aggiungi(sh, riga);
   }
   formattaMenu(sh);
   mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI.cod, t: 'Un piatto da approvare', b: riga[3] + ' propone «' + riga[2] + '» per ' + riga[0] + '.', u: 'piatti', ttl: 172800 });
@@ -1630,11 +1669,11 @@ function porto(d) {
   if (i < 0) {
     if (d.togli) return { ok: true, info: info() };
     if (v.length > 150) return { ok: false, errore: "L'elenco è già lungo: scrivi a chi organizza." };
-    sh.appendRow([cosa, nome]);
+    aggiungi(sh, [cosa, nome]);
   } else {
     const chi = parti(v[i][1]).filter(x => norm(x) !== norm(nome));
     if (!d.togli) chi.push(nome);
-    sh.getRange(i + 1, 2).setValue(chi.join(', '));
+    scrivi(sh.getRange(i + 1, 2), [[chi.join(', ')]]);
   }
   return { ok: true, info: info() };
 }
@@ -1647,11 +1686,11 @@ function foglioPassaggi() {
   let sh = ss.getSheetByName(F_PASS);
   if (!sh) {
     sh = ss.insertSheet(F_PASS);
-    sh.getRange(1, 1, 1, INTEST_PASS.length).setValues([INTEST_PASS]).setFontWeight('bold');
+    scrivi(sh.getRange(1, 1, 1, INTEST_PASS.length), [INTEST_PASS]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange('A:K').setNumberFormat('@'); // i numeri di telefono restano testo (lo 0 e il + non spariscono)
   } else {
-    if (String(sh.getRange(1, 14).getValue()).trim() !== 'Mappa') sh.getRange(1, 14).setValue('Mappa').setFontWeight('bold');   // colonna aggiunta il 18/12/2026
+    if (String(sh.getRange(1, 14).getValue()).trim() !== 'Mappa') scrivi(sh.getRange(1, 14), [['Mappa']]).setFontWeight('bold');   // colonna aggiunta il 18/12/2026
     colonnaIn(sh, INTEST_PASS);   // colonna Email (3.0)
   }
   return sh;
@@ -1675,7 +1714,7 @@ function leggiBordo(x) {
   return c.length === l.length ? l.map((p, i) => Object.assign(p, { cod: c[i] === '-' ? '' : c[i] })) : l;   // foglio cambiato a mano: valgono i nomi
 }
 const codiciBordo = l => l.some(p => p.cod) ? l.map(p => p.cod || '-').join(', ') : '';
-function scriviBordo(sh, riga, l) { sh.getRange(riga, 11).setValue(scriviPasseggeri(l)); sh.getRange(riga, 17).setValue(codiciBordo(l)); }
+function scriviBordo(sh, riga, l) { scrivi(sh.getRange(riga, 11), [[scriviPasseggeri(l)]]); scrivi(sh.getRange(riga, 17), [[codiciBordo(l)]]); }
 /** I codici delle persone a bordo: quelli scritti, e per gli altri si cerca il nome tra gli iscritti. */
 function personeABordo(l) { return l.filter(p => p.cod).map(p => p.cod).concat(personeDaNomi(l.filter(p => !p.cod).map(p => p.nome))); }
 /** È questa persona? Col codice se c'è, se no col nome. */
@@ -1751,8 +1790,8 @@ function salvaPassaggio(d) {
     if (a.length && com(v[i]) !== com(riga)) mettiInCoda({ cosa: 'passaggi', a: a, non: CHI.cod, t: 'È cambiato il tuo passaggio', u: 'passaggi', ttl: 86400, urgente: true,
       b: nome + ': da ' + da + ', ' + [tratta === 'andata e ritorno' ? '' : 'solo ' + tratta, riga[6] && 'andata ' + riga[6], riga[7] && 'ritorno ' + riga[7]].filter(Boolean).join(', ').replace(/^$/, tratta) + '. Guarda se ti va ancora bene.' });
   }
-  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
-  else sh.appendRow(riga);
+  if (i > 0) scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]);
+  else aggiungi(sh, riga);
   return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
 }
 
@@ -1763,7 +1802,7 @@ function togliPassaggio(d) {
   if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te.' };
   const aBordo = /^cerc/i.test(testoCella(v[i][1])) ? [] : personeABordo(leggiBordo(v[i]));
   if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: CHI && CHI.cod, t: 'Il tuo passaggio non c\'è più', b: testoCella(v[i][2]) + ' ha tolto la sua auto da ' + testoCella(v[i][4]) + '. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
-  sh.deleteRow(i + 1);
+  togliRighe(sh, i + 1);
   return { ok: true, info: info() };
 }
 
@@ -1820,7 +1859,7 @@ function aggiungiIngredienti(nuovi) {
   nuovi.slice(0, 50).forEach(n => {
     const nome = String(n.nome || '').trim().slice(0, 60), k = ingTok(nome).join(' ');
     if (!k || gia.includes(k) || !TIPI.includes(n.tipo)) return;
-    sh.appendRow([nome, '', n.tipo, ingSiNo(n.glutine), ingSiNo(n.lattosio), 'aggiunto dalla pagina']);
+    aggiungi(sh, [nome, '', n.tipo, ingSiNo(n.glutine), ingSiNo(n.lattosio), 'aggiunto dalla pagina']);
     gia.push(k);
   });
 }
@@ -1842,7 +1881,7 @@ function ricalcolaMenu() {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_MENU);
   if (!sh || sh.getLastRow() < 2) return;
   const tab = leggiIngredienti(), v = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues();
-  sh.getRange(2, 7, v.length, 1).setValues(v.map(x => {
+  scrivi(sh.getRange(2, 7, v.length, 1), v.map(x => {
     const c = String(x[0]).trim() ? classifica(x[0], tab) : null;
     return [testoProposta(c)];
   }));
@@ -2026,7 +2065,7 @@ const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Emai
 function foglioAccessi() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_ACCESSI);
-  if (!sh) { sh = ss.insertSheet(F_ACCESSI); sh.getRange(1, 1, 1, INTEST_ACCESSI.length).setValues([INTEST_ACCESSI]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(F_ACCESSI); scrivi(sh.getRange(1, 1, 1, INTEST_ACCESSI.length), [INTEST_ACCESSI]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
 function personaDaEmail(email) {
@@ -2064,7 +2103,7 @@ function entraConCodice(d) {
   const ac = rigaAccount(email);   // il codice via email da solo non basta: serve un account già confermato
   if (ac.i < 1 || inAttesa(ac.v[ac.i])) return { ok: false, errore: ac.i < 1 ? 'Non trovo un account con questa email: crealo con «Crea il tuo account».' : 'Roberto non ha ancora confermato il tuo accesso.' };
   const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), p = personaDaEmail(email), ora = new Date();
-  foglioAccessi().appendRow([impronta('chiave|' + chiave), x.p, p ? p.nome : '', email, ora, ora]);
+  aggiungi(foglioAccessi(), [impronta('chiave|' + chiave), x.p, p ? p.nome : '', email, ora, ora]);
   return { ok: true, chiave: chiave, nome: p ? p.nome : '' };
 }
 /** Il codice persona di una chiave personale valida (o null). Tenuto pronto un'ora. */
@@ -2076,7 +2115,7 @@ function personaDaChiave(chiave) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
   const v = sh ? sh.getDataRange().getValues() : [], i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
   const cod = i > 0 ? String(v[i][1]) : '';
-  if (i > 0) try { sh.getRange(i + 1, 6).setValue(new Date()); } catch (err) { }
+  if (i > 0) try { scrivi(sh.getRange(i + 1, 6), [[new Date()]]); } catch (err) { }
   c.put('ch|' + h, cod || '-', 3600);
   return cod || null;
 }
@@ -2136,8 +2175,8 @@ const TIPI_CONT = ['messaggio', 'meditazione', 'ricordo', 'brano', 'gruppo', 'te
 function foglioContenuti() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_CONT);
-  if (!sh) { sh = ss.insertSheet(F_CONT); sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  else if (sh.getLastColumn() < INTEST_CONT.length) sh.getRange(1, 1, 1, INTEST_CONT.length).setValues([INTEST_CONT]).setFontWeight('bold');
+  if (!sh) { sh = ss.insertSheet(F_CONT); scrivi(sh.getRange(1, 1, 1, INTEST_CONT.length), [INTEST_CONT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_CONT.length) scrivi(sh.getRange(1, 1, 1, INTEST_CONT.length), [INTEST_CONT]).setFontWeight('bold');
   return sh;
 }
 /** scrive = Roberto o chi organizza: vede anche testo e link dei contenuti programmati prima che escano. */
@@ -2207,9 +2246,9 @@ function salvaContenuto(d) {
     const firma = r => [r[3], r[4], r[5], isoCella(r[6]).slice(0, 16), Number(r[8]) || 90].join('|');
     if (firma(v[i]) !== firma(riga)) avvisaCambio(v[i], riga, d.avvisa !== false);
   }
-  if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
+  if (i > 0) scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]);
   else {
-    sh.appendRow(riga);
+    aggiungi(sh, riga);
     if (d.avvisa !== false) annunciaContenuto({ id: id, tipo: tipo, titolo: riga[3], testo: riga[4], quando: riga[6], novizi: !!riga[11] }, CHI && CHI.cod);
     else if (riga[6] && ['audio', 'video', 'scritto'].includes(tipo)) segnaFatto(id + '|u|' + riga[6], Math.max(0, Math.floor((new Date(riga[6] + ':00Z') - new Date(oraRoma() + ':00Z')) / 60000)));   // niente avviso nemmeno all'uscita
   }
@@ -2219,7 +2258,7 @@ function togliContenuto(d) {
   if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto può togliere i contenuti.' };
   const sh = foglioContenuti(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
   if (i > 0 && ['meditazione', 'incontro'].includes(String(v[i][1]))) avvisaCambio(v[i], null, d.avvisa !== false);
-  if (i > 0) { sh.deleteRow(i + 1); togliRisposte(r => String(r[0]) === String(d.id)); }
+  if (i > 0) { togliRighe(sh, i + 1); togliRisposte(r => String(r[0]) === String(d.id)); }
   return leggiContenuti(true);
 }
 
@@ -2255,7 +2294,7 @@ function avvisaCambio(prima, dopo, manda) {
     if (!testo) return;
     const v = sh.getDataRange().getValues(), k = v.findIndex((r, j) => j > 0 && String(r[1]) === c && String(r[2]) === id), dariconf = !!dopo && !!nuova && spostata;
     const riga = ['A-' + Utilities.getUuid().slice(0, 8), c, id, testoFermo(testo), nuova || g, new Date(), dariconf ? 'sì' : ''];
-    if (k > 0) sh.getRange(k + 1, 1, 1, riga.length).setValues([riga]); else sh.appendRow(riga);
+    if (k > 0) scrivi(sh.getRange(k + 1, 1, 1, riga.length), [riga]); else aggiungi(sh, riga);
     (gruppi[testo] = gruppi[testo] || { a: [], g: spostata }).a.push(c);
   });
   if (manda) Object.keys(gruppi).forEach(t => mettiInCoda({ cosa: '*', a: gruppi[t].a, t: meet ? (!dopo ? 'Meet annullato' : gruppi[t].g ? 'Meet spostato' : 'Meet cambiato') : !dopo ? 'Meditazione annullata' : gruppi[t].g ? 'Meditazione spostata' : 'Meditazione cambiata', b: t, u: 'oggi', ttl: 172800 }));
@@ -2282,9 +2321,9 @@ function avvisaRitiroCambiato(prima) {
       const k = v.findIndex((r, j) => j > 0 && String(r[1]) === c && String(r[2]).indexOf(id) === 0), gia = k > 0 ? String(v[k][2]).split('|')[2].split(',') : [];
       const tutte = ['date', 'posto', 'ritrovo'].filter(x => ora[x] && (cose.indexOf(x) >= 0 || gia.indexOf(x) >= 0));
       const riga = ['A-' + Utilities.getUuid().slice(0, 8), c, id + tutte.join(','), testoFermo(testo(tutte)), al, new Date(), ''];
-      if (k > 0) sh.getRange(k + 1, 1, 1, riga.length).setValues([riga]); else nuove.push(riga);
+      if (k > 0) scrivi(sh.getRange(k + 1, 1, 1, riga.length), [riga]); else nuove.push(riga);
     });
-    if (nuove.length) sh.getRange(sh.getLastRow() + 1, 1, nuove.length, INTEST_CAMBI.length).setValues(nuove);
+    aggiungiTutte(sh, nuove);
     mettiInCoda({ cosa: '*', a: a, t: cose[0] === 'date' ? 'Cambiano le date del ritiro' : cose[0] === 'posto' ? 'Cambia il posto del ritiro' : 'Cambia il ritrovo del ritiro', b: testo(cose), u: 'oggi', ttl: 259200 });
   }
   return { avvisati: a.length, senza: iscr.filter(r => a.indexOf(String(r[11] || '')) < 0).map(r => String(r[2])).slice(0, 30) };
@@ -2297,7 +2336,7 @@ function togliCambi(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_CAMBI);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 /** { id }: la persona ha letto l'avviso. Ognuno chiude solo i suoi. */
 function cambioLetto(d) {
@@ -2398,7 +2437,7 @@ function caricaBrano(d) {
     const m = { id: 'B-' + Utilities.getUuid().slice(0, 8), n: String(d.nome || 'Brano').replace(/[\r\n]+/g, ' ').trim().slice(0, 120), t: d.tipo, b: b, p: Math.ceil(b / PEZZO_BRANO), s: Math.max(0, Math.round(Number(d.secondi) || 0)), h: d.impronta, dal: Date.now(), pronto: false };
     const sh = libroBrani(true).insertSheet(m.id), servono = 1 + m.p * RIGHE_PEZZO, ci = sh.getMaxRows();
     if (ci < servono) sh.insertRowsAfter(ci, servono - ci);
-    sh.getRange(1, 1).setValue('f:' + JSON.stringify(m));
+    scrivi(sh.getRange(1, 1), [['f:' + JSON.stringify(m)]]);
     return { ok: true, id: m.id, pezzi: m.p };
   }
   const m = metaBrano(d.id), sh = schedaBrano(d.id);
@@ -2408,12 +2447,12 @@ function caricaBrano(d) {
     const n = Number(d.n), dati = String(d.dati || ''), byte = n === m.p - 1 ? m.b - n * PEZZO_BRANO : PEZZO_BRANO, celle = [];
     if (!(n >= 0 && n < m.p) || n % 1 || !/^[A-Za-z0-9+\/]+={0,2}$/.test(dati) || dati.length !== Math.ceil(byte / 3) * 4) return { ok: false, errore: 'Un pezzo del brano è arrivato rovinato: riprova.' };
     for (let k = 0; k < dati.length; k += CELLA_BRANO) celle.push(['f:' + dati.slice(k, k + CELLA_BRANO)]);
-    sh.getRange(2 + n * RIGHE_PEZZO, 1, celle.length, 1).setValues(celle);
+    scrivi(sh.getRange(2 + n * RIGHE_PEZZO, 1, celle.length, 1), celle);
     return { ok: true };
   }
   if (d.passo === 'fine') {
     for (let n = 0; n < m.p; n++) if (!String(sh.getRange(2 + n * RIGHE_PEZZO, 1).getValue())) return { ok: false, manca: n, errore: 'Manca un pezzo del brano: riprova.' };
-    m.pronto = true; sh.getRange(1, 1).setValue('f:' + JSON.stringify(m));
+    m.pronto = true; scrivi(sh.getRange(1, 1), [['f:' + JSON.stringify(m)]]);
     return { ok: true, id: m.id };
   }
   return { ok: false, errore: 'Richiesta sconosciuta' };
@@ -2433,7 +2472,7 @@ function pulisciBrani() {
   if (!l) return;
   const sh = SpreadsheetApp.getActive().getSheetByName(F_CONT), v = sh ? sh.getDataRange().getValues() : [], usati = {}, prima = oraRoma(-2880);
   v.forEach((r, k) => { const b = k > 0 && leggiBrano(r[13]); if (!b) return;
-    if (!String(r[7] || '') && isoCella(r[6]).slice(0, 16) < prima) sh.getRange(k + 1, 14).setValue(''); else usati[b.id] = 1; });
+    if (!String(r[7] || '') && isoCella(r[6]).slice(0, 16) < prima) scrivi(sh.getRange(k + 1, 14), [['']]); else usati[b.id] = 1; });
   l.getSheets().forEach(s => { const id = s.getName(); if (!/^B-/.test(id) || usati[id]) return;
     const m = metaBrano(id); if (!m || Date.now() - m.dal > 864e5) l.deleteSheet(s); });
 }
@@ -2468,13 +2507,13 @@ function salvaImmagine(d) {
   if (scelta === 'foto' && foto.length > PEZZO_FOTO * PEZZI_FOTO) return { ok: false, errore: 'La foto è troppo pesante: scegline un\'altra.' };
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_FOTO);
-  if (!sh) { sh = ss.insertSheet(F_FOTO); sh.getRange(1, 1, 1, INTEST_FOTO.length).setValues([INTEST_FOTO]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(F_FOTO); scrivi(sh.getRange(1, 1, 1, INTEST_FOTO.length), [INTEST_FOTO]).setFontWeight('bold'); sh.setFrozenRows(1); }
   const i = sh.getDataRange().getValues().findIndex((r, k) => k > 0 && String(r[0]) === id), pezzi = [];
   for (let k = 0; k < PEZZI_FOTO; k++) { const x = scelta === 'foto' ? foto.slice(k * PEZZO_FOTO, (k + 1) * PEZZO_FOTO) : ''; pezzi.push(x ? 'f:' + x : ''); }
   const riga = [id, scelta, 'v' + Utilities.getUuid().slice(0, 8), new Date()].concat(pezzi);
-  if (!scelta) { if (i > 0) sh.deleteRow(i + 1); }   // si torna alla stagione: la foto di prima non resta nel foglio
-  else if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
-  else sh.appendRow(riga);
+  if (!scelta) { if (i > 0) togliRighe(sh, i + 1); }   // si torna alla stagione: la foto di prima non resta nel foglio
+  else if (i > 0) scrivi(sh.getRange(i + 1, 1, 1, riga.length), [riga]);
+  else aggiungi(sh, riga);
   return { ok: true, immagini: immaginiRitiri() };
 }
 
@@ -2490,8 +2529,8 @@ const GIORNI_VOTO = [1, 2, 3];
 function foglioCon(nome, intest) {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(nome);
-  if (!sh) { sh = ss.insertSheet(nome); sh.getRange(1, 1, 1, intest.length).setValues([intest]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  else if (sh.getLastColumn() < intest.length) sh.getRange(1, 1, 1, intest.length).setValues([intest]).setFontWeight('bold');   // una colonna in più rispetto a prima
+  if (!sh) { sh = ss.insertSheet(nome); scrivi(sh.getRange(1, 1, 1, intest.length), [intest]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < intest.length) scrivi(sh.getRange(1, 1, 1, intest.length), [intest]).setFontWeight('bold');   // una colonna in più rispetto a prima
   return sh;
 }
 /** Un testo scritto da una persona non deve mai diventare una formula del foglio. */
@@ -2537,7 +2576,7 @@ function cantiereManda(d) {
   const c = CacheService.getScriptCache(), k = 'cantiere|' + cod, n = Number(c.get(k)) || 0;
   if (n >= 5) return { ok: false, errore: 'Hai già mandato cinque messaggi: riprova tra qualche ora.' };
   const r = righeDi(F_ACCOUNT).find(x => String(x[1]) === cod) || [], nome = String(r[2] || '').replace(/\s+/g, ' ').trim();
-  foglioCon(F_CANT, INTEST_CANT).appendRow(['F-' + Utilities.getUuid().slice(0, 8), cod, testoFermo(nome), tipo, testoFermo(testo), new Date(), 'nuovo', '', '', '', '', '', '',
+  aggiungi(foglioCon(F_CANT, INTEST_CANT), ['F-' + Utilities.getUuid().slice(0, 8), cod, testoFermo(nome), tipo, testoFermo(testo), new Date(), 'nuovo', '', '', '', '', '', '',
     tipo === 'problema' ? testoFermo('app ' + (Number(d.app) || '?') + ', foglio ' + VERSIONE + ' · ' + String(d.dispositivo || '').slice(0, 200)) : '']);
   c.put(k, String(n + 1), 21600);
   // le idee a chi guida; un problema anche a chi gestisce l'app, che può doverlo risolvere
@@ -2558,7 +2597,7 @@ function cantiereVotazione(d) {
   if (domanda.length < 5) return { ok: false, errore: 'Scrivi che cosa si vota.' };
   if (!GIORNI_VOTO.includes(giorni)) return { ok: false, errore: 'La votazione può durare 1, 2 o 3 giorni.' };
   const fine = oraRoma(giorni * 1440);
-  x.sh.getRange(x.n, 7, 1, 3).setValues([['voto', testoFermo(domanda), fine]]);
+  scrivi(x.sh.getRange(x.n, 7, 1, 3), [['voto', testoFermo(domanda), fine]]);
   mettiInCoda({ cosa: '*', non: CHI && CHI.cod, t: "Il cantiere dell'app: si vota", b: 'Fino a ' + quandoDetto(fine) + '. ' + domanda, u: 'cantiere', ttl: giorni * 86400, fino: fine });
   return cantiere(d.parola);
 }
@@ -2568,7 +2607,7 @@ function cantiereVota(d) {
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
   if (!x || String(x.r[6]) !== 'voto' || isoCella(x.r[8]).slice(0, 16) <= oraRoma()) return { ok: false, errore: 'Questa votazione è finita.' };
   const id = String(x.r[0]), h = improntaVoto(id, cod), sh = foglioCon(F_CVOTI, INTEST_CVOTI), i = sh.getDataRange().getValues().findIndex((r, k) => k > 0 && String(r[0]) === id && String(r[1]) === h);
-  if (i > 0) sh.getRange(i + 1, 3).setValue(d.si === true ? 'si' : 'no'); else sh.appendRow([id, h, d.si === true ? 'si' : 'no']);
+  if (i > 0) scrivi(sh.getRange(i + 1, 3), [[d.si === true ? 'si' : 'no']]); else aggiungi(sh, [id, h, d.si === true ? 'si' : 'no']);
   return cantiere(d.parola);
 }
 /** Roberto decide e risponde: { id, si, risposta }. Vale anche a votazione aperta: in quel caso la chiude. */
@@ -2579,8 +2618,8 @@ function cantiereDecidi(d) {
   if (!['nuovo', 'voto'].includes(String(x.r[6]))) return { ok: false, errore: 'È già stata decisa.' };
   if (risposta.length < 2 && String(x.r[1]) !== personaDaChiave(d.parola)) return { ok: false, errore: 'Scrivi una risposta per chi l\'ha mandata.' };
   const id = String(x.r[0]), cod = String(x.r[1]), voti = righeDi(F_CVOTI).filter(v => String(v[0]) === id), n = voti.filter(v => v[2] === 'si').length;
-  x.sh.getRange(x.n, 7).setValue(si ? 'si' : 'no');
-  x.sh.getRange(x.n, 10, 1, 4).setValues([[isoCella(x.r[8]) ? n : '', isoCella(x.r[8]) ? voti.length - n : '', testoFermo(risposta), new Date()]]);
+  scrivi(x.sh.getRange(x.n, 7), [[si ? 'si' : 'no']]);
+  scrivi(x.sh.getRange(x.n, 10, 1, 4), [[isoCella(x.r[8]) ? n : '', isoCella(x.r[8]) ? voti.length - n : '', testoFermo(risposta), new Date()]]);
   togliVoti(v => String(v[0]) === id);
   // la risposta arriva sul telefono; se l'avviso non parte, resta scritta in Oggi finché la persona non la legge
   if (cod && cod !== (CHI && CHI.cod)) mettiInCoda({ cosa: '*', a: [cod], t: "Roberto ti ha risposto nel cantiere", b: risposta, u: 'cantiere', ttl: 259200 });
@@ -2590,7 +2629,7 @@ function togliVoti(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_CVOTI);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 /** Chi cancella l'account: via quello che aspettava ancora risposta e i suoi voti; di ciò che è già ai voti o deciso resta il testo, senza la persona. */
 function togliDalCantiere(cod) {
@@ -2599,7 +2638,7 @@ function togliDalCantiere(cod) {
   const v = sh.getDataRange().getValues(), miei = {};
   v.slice(1).forEach(r => { miei[improntaVoto(String(r[0]), cod)] = 1; });
   togliVoti(r => miei[String(r[1])]);
-  for (let k = v.length - 1; k > 0; k--) if (String(v[k][1]) === cod) { if (String(v[k][6]) === 'nuovo') sh.deleteRow(k + 1); else sh.getRange(k + 1, 2, 1, 2).setValues([['', '']]); }
+  for (let k = v.length - 1; k > 0; k--) if (String(v[k][1]) === cod) { if (String(v[k][6]) === 'nuovo') togliRighe(sh, k + 1); else scrivi(sh.getRange(k + 1, 2, 1, 2), [['', '']]); }
 }
 /** Dal giro ogni 10 minuti: una votazione finita va decisa. */
 function avvisaVotiFiniti() {
@@ -2630,14 +2669,14 @@ const spostaOra = (q, min) => new Date(new Date(q + ':00Z').getTime() + min * 60
 function foglioRisposte() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_RISP);
-  if (!sh) { sh = ss.insertSheet(F_RISP); sh.getRange(1, 1, 1, INTEST_RISP.length).setValues([INTEST_RISP]).setFontWeight('bold'); sh.setFrozenRows(1); sh.getRange('A:C').setNumberFormat('@'); }
+  if (!sh) { sh = ss.insertSheet(F_RISP); scrivi(sh.getRange(1, 1, 1, INTEST_RISP.length), [INTEST_RISP]).setFontWeight('bold'); sh.setFrozenRows(1); sh.getRange('A:C').setNumberFormat('@'); }
   return sh;
 }
 function togliRisposte(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_RISP);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 /** { id, data, si, nomi }: data = giorno e ora della meditazione a cui si risponde; nomi = la persona ha letto che il suo nome
  *  si vedrà. Rispondere due volte non conta doppio. */
@@ -2656,8 +2695,8 @@ function rispondi(d) {
     if (spostaOra(data, Number(r[8]) || DURATA[r[1]]) < oraRoma()) return { ok: false, errore: String(r[1]) === 'incontro' ? 'Questo incontro è già finito.' : 'Questa meditazione è già finita.' };
   }
   const sh = foglioRisposte(), i = sh.getDataRange().getValues().findIndex((x, k) => k > 0 && String(x[0]) === id && isoCella(x[1]) === data && String(x[2]) === cod);
-  if (d.si === true && i < 0) sh.appendRow([id, data, cod, new Date(), data && d.nomi === true && chiCe() === 'nomi' ? 'sì' : 'no']);
-  if (d.si !== true && i > 0) sh.deleteRow(i + 1);
+  if (d.si === true && i < 0) aggiungi(sh, [id, data, cod, new Date(), data && d.nomi === true && chiCe() === 'nomi' ? 'sì' : 'no']);
+  if (d.si !== true && i > 0) togliRighe(sh, i + 1);
   if (data && d.si === true) togliCambi(r => String(r[1]) === cod && String(r[2]) === id);   // ha riconfermato
   return leggiContenuti(puoScrivere(d.parola));
 }
@@ -2691,7 +2730,7 @@ const INTEST_CONTR = ['ID ritiro', 'Codice iscrizione', 'Nome', 'Come', 'Stato',
 function foglioContributi() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_CONTR);
-  if (!sh) { sh = ss.insertSheet(F_CONTR); sh.getRange(1, 1, 1, INTEST_CONTR.length).setValues([INTEST_CONTR]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(F_CONTR); scrivi(sh.getRange(1, 1, 1, INTEST_CONTR.length), [INTEST_CONTR]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
 function rigaContributo(codIscr) {
@@ -2733,7 +2772,7 @@ function scegliContributo(d) {
   const riga = [x.id, String(d.codice), String(iscr[2]), come, stato, new Date()];
   if (/da controllare/.test(stato) && !(x.i > 0 && String(x.v[x.i][4]) === stato))
     mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: 'Un contributo da controllare', b: String(iscr[2]) + ' ha versato ' + (come === 'online' ? 'il contributo' : 'l\'acconto') + ' online.', u: 'contributi', ttl: 172800 });
-  if (x.i > 0) x.sh.getRange(x.i + 1, 1, 1, riga.length).setValues([riga]); else x.sh.appendRow(riga);
+  if (x.i > 0) scrivi(x.sh.getRange(x.i + 1, 1, 1, riga.length), [riga]); else aggiungi(x.sh, riga);
   return { ok: true, contributo: { come, stato } };
 }
 function statoContributo(d) {
@@ -2744,11 +2783,11 @@ function statoContributo(d) {
     return { ok: false, cambiato: true, errore: 'Intanto il contributo è cambiato: guarda com\'è adesso e poi segnalo.' };
   const stato = d.ricevuto ? (c0 === 'acconto online' && d.soloAcconto ? 'acconto ricevuto, resto al ritiro' : 'ricevuto')
     : (c0 === 'online' ? 'versato online, da controllare' : c0 === 'acconto online' ? 'acconto versato, da controllare' : 'da ricevere al ritiro');
-  if (x.i > 0) x.sh.getRange(x.i + 1, 5, 1, 2).setValues([[stato, new Date()]]);
+  if (x.i > 0) scrivi(x.sh.getRange(x.i + 1, 5, 1, 2), [[stato, new Date()]]);
   else {
     const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codiceIscr || ''));
     if (!iscr) return { ok: false, errore: 'Iscrizione non trovata.' };
-    x.sh.appendRow([x.id, String(d.codiceIscr), String(iscr[2]), 'al ritiro', stato, new Date()]);
+    aggiungi(x.sh, [x.id, String(d.codiceIscr), String(iscr[2]), 'al ritiro', stato, new Date()]);
   }
   return { ok: true };
 }
@@ -2767,8 +2806,8 @@ const RUOLI = ['sciamano', 'organizzatore', 'novizio'];
 function foglioAccount() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_ACCOUNT);
-  if (!sh) { sh = ss.insertSheet(F_ACCOUNT); sh.getRange(1, 1, 1, INTEST_ACCOUNT.length).setValues([INTEST_ACCOUNT]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  else if (sh.getLastColumn() < INTEST_ACCOUNT.length) sh.getRange(1, 1, 1, INTEST_ACCOUNT.length).setValues([INTEST_ACCOUNT]).setFontWeight('bold');
+  if (!sh) { sh = ss.insertSheet(F_ACCOUNT); scrivi(sh.getRange(1, 1, 1, INTEST_ACCOUNT.length), [INTEST_ACCOUNT]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_ACCOUNT.length) scrivi(sh.getRange(1, 1, 1, INTEST_ACCOUNT.length), [INTEST_ACCOUNT]).setFontWeight('bold');
   return sh;
 }
 /** Impronta di una password: "sha:sale:esadecimale", SHA-256 ripetuto 200 volte su sale|password. */
@@ -2810,12 +2849,12 @@ function accountDi(chiave) {
 function ruoliDi(chiave) { return accountDi(chiave).ruoli.slice(); }
 function nuovaChiave(cod, nome, email) {
   const chiave = 'k-' + Utilities.getUuid().replace(/-/g, '').toLowerCase(), ora = new Date();
-  foglioAccessi().appendRow([impronta('chiave|' + chiave), cod, nome, email, ora, ora]);
+  aggiungi(foglioAccessi(), [impronta('chiave|' + chiave), cod, nome, email, ora, ora]);
   return chiave;
 }
 function togliChiave(chiave) {
   const h = impronta('chiave|' + String(chiave).trim()), sh = SpreadsheetApp.getActive().getSheetByName(F_ACCESSI);
-  if (sh) { const v = sh.getDataRange().getValues(); for (let i = v.length - 1; i > 0; i--) if (String(v[i][0]) === h) sh.deleteRow(i + 1); }
+  if (sh) { const v = sh.getDataRange().getValues(); for (let i = v.length - 1; i > 0; i--) if (String(v[i][0]) === h) togliRighe(sh, i + 1); }
   CacheService.getScriptCache().remove('ch|' + h);
 }
 function rispostaAccesso(chiave, cod, nome) {
@@ -2839,7 +2878,7 @@ function accedi(d) {
     x.v[x.i] = fraIPresenti(x.sh, x.i, '');   // il proprietario del foglio non aspetta nessuno
   }
   const r = x.v[x.i], cod = String(r[1]), nome = String(r[2] || '');
-  x.sh.getRange(x.i + 1, 7).setValue(new Date());
+  scrivi(x.sh.getRange(x.i + 1, 7), [[new Date()]]);
   if (d.vecchia && personaDaChiave(d.vecchia) === cod) togliChiave(d.vecchia);   // rientro dallo stesso telefono: la chiave vecchia non serve più
   return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
 }
@@ -2861,10 +2900,10 @@ function impostaPassword(d) {
   let cod, nome;
   if (x.i > 0) {   // password dimenticata: la cambia e toglie gli accessi vecchi
     cod = String(x.v[x.i][1]); nome = String(x.v[x.i][2] || '');
-    x.sh.getRange(x.i + 1, 4).setValue(pwSalvata(d.password));
+    scrivi(x.sh.getRange(x.i + 1, 4), [[pwSalvata(d.password)]]);
     if (inAttesa(x.v[x.i]) && normContatto(email) !== emailOrganizzatore()) { c.remove(k); return attesaDi(x.v[x.i]); }   // password nuova, ma si aspetta ancora Roberto
     if (inAttesa(x.v[x.i])) cod = String(fraIPresenti(x.sh, x.i, '')[1]);
-    x.sh.getRange(x.i + 1, 7).setValue(ora);
+    scrivi(x.sh.getRange(x.i + 1, 7), [[ora]]);
     togliAccessi(cod);
   } else {         // account nuovo: la persona c'è già nell'archivio (ritiri passati) oppure si aggiunge
     if (d.informativa !== true) return { ok: false, errore: "Per creare l'account spunta la casella sull'informativa e sui 18 anni." };
@@ -2874,14 +2913,14 @@ function impostaPassword(d) {
     if (normContatto(email) !== emailOrganizzatore()) {   // chiunque altro aspetta che Roberto confermi: per ora niente chiave e niente profilo
       nome = nome || p.nome;
       const riga = [email, 'att-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), nome, pwSalvata(d.password), '', ora, '', 'sì, ' + oggiIso(), '', IN_ATTESA + oggiIso()];
-      x.sh.appendRow(riga);
+      aggiungi(x.sh, riga);
       c.remove(k);
       avvisaRichiesta(nome);
       return attesaDi(riga);
     }
     cod = p ? p.cod : registraPersona(nome, '', '', false, '', '', '', '', email);
     if (p && !nome) nome = p.nome;
-    x.sh.appendRow([email, cod, nome, pwSalvata(d.password), '', ora, ora, 'sì, ' + oggiIso()]);
+    aggiungi(x.sh, [email, cod, nome, pwSalvata(d.password), '', ora, ora, 'sì, ' + oggiIso()]);
   }
   c.remove(k);
   return rispostaAccesso(nuovaChiave(cod, nome, email), cod, nome);
@@ -2900,7 +2939,7 @@ function fraIPresenti(sh, i, da, novizio) {
   r[6] = new Date();   // i 24 mesi senza accessi si contano da qui
   if (novizio) r[4] = 'novizio';
   r[9] = 'confermato il ' + oggiIso() + (da ? ' da ' + da : '');
-  sh.getRange(i + 1, 1, 1, r.length).setValues([r]);
+  scrivi(sh.getRange(i + 1, 1, 1, r.length), [r]);
   return r;
 }
 function richiesteInAttesa() {
@@ -2930,7 +2969,7 @@ function approvaIscrizione(d) {
       MailApp.sendEmail(email, 'Il Tamtam – il tuo accesso è confermato',
         'Ciao ' + nome + ',\n\nRoberto ha confermato il tuo accesso al Tamtam. Ora puoi entrare con la tua email e la password che hai scelto:\n\n    ' + SITO_APP + (nov ? '\n\nPer cominciare puoi provare una meditazione, conoscere Roberto e vedere quando sono i ritiri. Il resto dell\'app si apre più avanti, quando Roberto ti fa passare a studente.' : '') + '\n\nA presto.\n');
     } catch (e) { posta = false; }
-  } else if (d.si === false) sh.deleteRow(i + 1);
+  } else if (d.si === false) togliRighe(sh, i + 1);
   else return { ok: false, errore: 'Scegli se far entrare questa persona.' };
   SpreadsheetApp.flush();
   return { ok: true, nome: nome, posta: posta, attese: richiesteInAttesa(), novizi: elencoNovizi() };
@@ -2980,7 +3019,7 @@ function cambiaNovizio(d) {
   if (nov && String(v[i][4] || '').trim()) return { ok: false, errore: 'Chi guida o organizza non può essere novizio: prima togli il ruolo.' };
   if (nov && iscrittoOra(String(v[i][1]))) return { ok: false, errore: 'Ha già confermato la presenza al ritiro: resta studente.' };
   if (nov) togliRichieste(r => String(r[11]) === String(v[i][1]));
-  sh.getRange(i + 1, 5).setValue(nov ? 'novizio' : ''); sh.getRange(i + 1, 11).setValue('');
+  scrivi(sh.getRange(i + 1, 5), [[nov ? 'novizio' : '']]); scrivi(sh.getRange(i + 1, 11), [['']]);
   SpreadsheetApp.flush(); MEMO_RUOLI = {};
   if (!nov) {
     const cod = String(v[i][1]), t = 'Ora hai tutta l\'app: didattica, Tamtam, i ritiri passati. Il tuo diario è rimasto com\'era.';
@@ -2993,7 +3032,7 @@ function vorreiPartecipare(d) {
   const cod = personaDaChiave(d.parola), sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 1 || !eNovizio(v[i])) return { ok: false, errore: 'Conferma la presenza dalla pagina del ritiro.' };
   const era = vorrebbe(v[i]), si = d.si === true;
-  sh.getRange(i + 1, 11).setValue(si ? idRitiro() + '|' + oggiIso() : '');
+  scrivi(sh.getRange(i + 1, 11), [[si ? idRitiro() + '|' + oggiIso() : '']]);
   const c = CacheService.getScriptCache(), k = 'vorrei|' + cod;
   if (si && !era && !c.get(k)) { c.put(k, '1', 21600);
     const a = codiciSciamani(); if (a.length) mettiInCoda({ cosa: '*', a: a, t: String(v[i][2] || 'Un novizio') + ' vorrebbe partecipare', b: 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '». Lo trovi nella Lavagna, tra i novizi.', u: 'quadro', ttl: 86400 }); }
@@ -3004,7 +3043,7 @@ function togliAccessi(cod) {
   if (!sh) return;
   const v = sh.getDataRange().getValues();
   const via = [];
-  for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) { via.push('ch|' + v[i][0]); sh.deleteRow(i + 1); }
+  for (let i = v.length - 1; i > 0; i--) if (String(v[i][1]) === String(cod)) { via.push('ch|' + v[i][0]); togliRighe(sh, i + 1); }
   togliTelefoni(r => String(r[1]) === String(cod));   // e quei telefoni non ricevono più avvisi (chi rientra li riattiva da sé)
   CacheService.getScriptCache().removeAll(via);   // le chiavi tolte smettono subito di valere
 }
@@ -3015,7 +3054,7 @@ function cambiaPasswordPersonale(d) {
   if (e1) return { ok: false, errore: e1 };
   const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 1 || !pwGiusta(v[i][3], d.vecchia)) return { ok: false, errore: 'La password attuale non è giusta.' };
-  sh.getRange(i + 1, 4).setValue(pwSalvata(d.nuova));
+  scrivi(sh.getRange(i + 1, 4), [[pwSalvata(d.nuova)]]);
   return { ok: true };
 }
 /** Il profilo: i dati fondamentali della persona, che restano per i prossimi ritiri.
@@ -3041,21 +3080,21 @@ function salvaProfilo(d) {
   const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_PERSONE), INTEST_PERSONE.concat(['Salute']));
   const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
   if (i < 1) return { ok: false, errore: "Non ti trovo nell'archivio: chiedi a chi organizza." };
-  sh.getRange(i + 1, 2, 1, 2).setValues([[nome, tel || String(v[i][2] || '')]]);
+  scrivi(sh.getRange(i + 1, 2, 1, 2), [[nome, tel || String(v[i][2] || '')]]);
   // alimentazione, intolleranze, salute e note restano nel profilo SOLO con il consenso esplicito (con la data)
   const si = !!d.consensoSalute;
-  sh.getRange(i + 1, 7, 1, 5).setValues([[si ? 'sì, ' + oggiIso() : 'no', si && ALIM.includes(d.alimentazione) ? d.alimentazione : '',
+  scrivi(sh.getRange(i + 1, 7, 1, 5), [[si ? 'sì, ' + oggiIso() : 'no', si && ALIM.includes(d.alimentazione) ? d.alimentazione : '',
     si ? (d.intolleranze || []).filter(x => INT.includes(x)).join(', ') : '', si ? (d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : '')) : '', si ? t(d.note, 1000) : '']]);
-  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(si ? t(d.salute, 1000) : '');
+  scrivi(sh.getRange(i + 1, INTEST_PERSONE.length + 1), [[si ? t(d.salute, 1000) : '']]);
   const a = rigaAccount(String(v[i][11] || ''));
-  if (a.i > 0) a.sh.getRange(a.i + 1, 3).setValue(nome);
+  if (a.i > 0) scrivi(a.sh.getRange(a.i + 1, 3), [[nome]]);
   return { ok: true, unito: unito, persona: { nome: nome, contatto: tel || String(v[i][2] || ''), tieni: si, consensoSalute: si, alimentazione: si ? d.alimentazione || '' : '', intolleranze: si ? d.intolleranze || [] : [], gravita: si ? d.gravita || '' : '', note: si ? d.note || '' : '', salute: si ? d.salute || '' : '' } };
 }
 /** Chi ha l'account conferma un ritiro: nel suo profilo cambia solo la data dell'ultima iscrizione. */
 function segnaIscrizionePersona(cod) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_PERSONE);
   const v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
-  if (i > 0) sh.getRange(i + 1, 5).setValue(oggiIso());
+  if (i > 0) scrivi(sh.getRange(i + 1, 5), [[oggiIso()]]);
   return cod;
 }
 /** Roberto e il proprietario: l'elenco degli account, per scegliere chi delegare. */
@@ -3085,10 +3124,10 @@ function scriviRuolo(d, ruolo) {
   if (attiva && d.confermo !== true) return { ok: false, errore: AVVISO_DELEGA };
   if (ruolo === 'organizzatore' && emailOrganizzatore() && normContatto(v[i][0]) === emailOrganizzatore()) return { ok: false, errore: "È il proprietario del foglio: resta sempre organizzatore." };
   const ru = String(v[i][4] || '').split(',').map(t => t.trim()).filter(t => RUOLI.indexOf(t) >= 0 && t !== ruolo && !(attiva && t === 'novizio')).concat(attiva ? [ruolo] : []);
-  sh.getRange(i + 1, 5).setValue(ru.join(', '));
+  scrivi(sh.getRange(i + 1, 5), [[ru.join(', ')]]);
   if (ruolo === 'organizzatore') {
     const io = personaDaChiave(d.codice), chi = v.find((r, k) => k > 0 && String(r[1]) === io);
-    sh.getRange(i + 1, 9).setValue((attiva ? 'data il ' : 'tolta il ') + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy') + (chi ? ' da ' + String(chi[2] || chi[0]) : ''));
+    scrivi(sh.getRange(i + 1, 9), [[(attiva ? 'data il ' : 'tolta il ') + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy') + (chi ? ' da ' + String(chi[2] || chi[0]) : '')]]);
   }
   SpreadsheetApp.flush();
   MEMO_RUOLI = {};
@@ -3149,7 +3188,7 @@ function pulisciDatiVecchi() {
   // richieste di iscrizione rimaste senza risposta
   const sa0 = ss.getSheetByName(F_ACCOUNT);
   if (sa0) { const v = sa0.getDataRange().getValues(), lim = new Date(Date.now() - GIORNI_ATTESA * 864e5);
-    for (let k = v.length - 1; k > 0; k--) if (inAttesa(v[k]) && v[k][5] instanceof Date && v[k][5] < lim) sa0.deleteRow(k + 1); }
+    for (let k = v.length - 1; k > 0; k--) if (inAttesa(v[k]) && v[k][5] instanceof Date && v[k][5] < lim) togliRighe(sa0, k + 1); }
   // account fermi da troppo tempo
   const ac = ss.getSheetByName(F_ACCOUNT);
   if (ac) {
@@ -3172,7 +3211,7 @@ function anonimizzaPassaggi(sh, scegli) {
     if (!scegli(v[k]) || (iN >= 0 && v[k][iN] === '—')) continue;
     cols.forEach(i => v[k][i] = i === iN ? '—' : ''); cambi = true;
   }
-  if (cambi) sh.getRange(1, 1, v.length, h.length).setValues(v);
+  if (cambi) scrivi(sh.getRange(1, 1, v.length, h.length), v);
 }
 /** Cancella un account e i dati della persona: account, accessi, profilo, iscrizione e contributo del ritiro in corso, partecipazioni. */
 const HA_VERSATO = /versato, da controllare|versato online, da controllare|ricevuto/;   // stati di un contributo che è già stato versato
@@ -3181,7 +3220,7 @@ function eliminaAccount(cod) {
   const ss = SpreadsheetApp.getActive();
   const via = (nome, col, val) => { const sh = ss.getSheetByName(nome); if (!sh) return [];
     const v = sh.getDataRange().getValues(), tolte = [];
-    for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); sh.deleteRow(k + 1); }
+    for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); togliRighe(sh, k + 1); }
     return tolte; };
   const si = ss.getSheetByName(F_ISCR), vi = si ? si.getDataRange().getValues() : [], ii = vi.findIndex((r, k) => k > 0 && String(r[11]) === cod);
   const lasciato = ii > 0 ? togliImpegni(vi, ii, 'non viene più al ritiro') : [];
@@ -3193,12 +3232,12 @@ function eliminaAccount(cod) {
   let versato = '';
   const sc = ss.getSheetByName(F_CONTR);
   if (sc) { const v = sc.getDataRange().getValues(), cods = iscr.map(r => String(r[1]));
-    for (let k = v.length - 1; k > 0; k--) if (cods.includes(String(v[k][1]))) { if (HA_VERSATO.test(String(v[k][4]))) versato = String(v[k][4]); else sc.deleteRow(k + 1); } }
+    for (let k = v.length - 1; k > 0; k--) if (cods.includes(String(v[k][1]))) { if (HA_VERSATO.test(String(v[k][4]))) versato = String(v[k][4]); else togliRighe(sc, k + 1); } }
   // i suoi passaggi: via quelli del ritiro in corso, senza nome e contatti quelli in archivio
   if (email) {
     const pa = ss.getSheetByName(F_PASS);
     if (pa && pa.getLastRow() > 1) { const v = pa.getDataRange().getValues(), iE = v[0].map(String).indexOf('Email');
-      for (let k = v.length - 1; k > 0; k--) if (String(v[k][15] || '') === cod || (iE >= 0 && String(v[k][iE]).trim().toLowerCase() === email)) pa.deleteRow(k + 1); }
+      for (let k = v.length - 1; k > 0; k--) if (String(v[k][15] || '') === cod || (iE >= 0 && String(v[k][iE]).trim().toLowerCase() === email)) togliRighe(pa, k + 1); }
     const ar = ss.getSheetByName(F_PASS_ARCH);
     if (ar && ar.getLastRow() > 1) { const h = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String), iE = h.indexOf('Email'), iP = h.indexOf('Persona');
       anonimizzaPassaggi(ar, r => iP >= 0 && String(r[iP]) === cod || iE >= 0 && String(r[iE]).trim().toLowerCase() === email); }
@@ -3216,12 +3255,12 @@ function togliNomeArchivi(cod) {
   const ma = ss.getSheetByName(F_MENU_ARCH), pa = ss.getSheetByName(F_PASS_ARCH);
   if (solo && ma) ma.getDataRange().getValues().forEach((r, k) => { if (!k) return;
     const chi = String(r[5] || '').split(/\s*(?:,|\+)\s*/).filter(Boolean), altri = chi.filter(x => normNome(x) !== normNome(nome));
-    if (altri.length < chi.length) ma.getRange(k + 1, 6).setValue(altri.join(', ')); });
+    if (altri.length < chi.length) scrivi(ma.getRange(k + 1, 6), [[altri.join(', ')]]); });
   if (pa) { const v = pa.getDataRange().getValues(), h = v[0].map(String), iP = h.indexOf('Passeggeri'), iC = h.indexOf('Codici a bordo');
     v.forEach((r, k) => { if (!k || !testoCella(r[iP])) return;
       const x = []; x[10] = r[iP]; x[16] = iC >= 0 ? r[iC] : '';
       const l = leggiBordo(x), altri = l.filter(p => p.cod ? p.cod !== cod : !(solo && eLui(p, '', nome)));
-      if (altri.length < l.length) { pa.getRange(k + 1, iP + 1).setValue(scriviPasseggeri(altri)); if (iC >= 0) pa.getRange(k + 1, iC + 1).setValue(codiciBordo(altri)); } }); }
+      if (altri.length < l.length) { scrivi(pa.getRange(k + 1, iP + 1), [[scriviPasseggeri(altri)]]); if (iC >= 0) scrivi(pa.getRange(k + 1, iC + 1), [[codiciBordo(altri)]]); } }); }
 }
 function cancellaAccount(d) {
   const cod = personaDaChiave(d.parola);
@@ -3238,9 +3277,9 @@ function cancellaSalute(d) {
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
   const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE), v = sp.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
-  if (i > 0) { sp.getRange(i + 1, 7, 1, 5).setValues([['no', '', '', '', '']]); if (sp.getLastColumn() > INTEST_PERSONE.length) sp.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(''); }
+  if (i > 0) { scrivi(sp.getRange(i + 1, 7, 1, 5), [['no', '', '', '', '']]); if (sp.getLastColumn() > INTEST_PERSONE.length) scrivi(sp.getRange(i + 1, INTEST_PERSONE.length + 1), [['']]); }
   [F_ISCR, F_RICH].forEach(nome => { const is = ss.getSheetByName(nome), w = is ? is.getDataRange().getValues() : [];
-    for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) is.getRange(k + 1, 6, 1, 4).setValues([['tutto', '', '', '']]); });
+    for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) scrivi(is.getRange(k + 1, 6, 1, 4), [['tutto', '', '', '']]); });
   svuotaCache();
   return { ok: true };
 }
@@ -3260,8 +3299,8 @@ const SERVIZI_PUSH = /^https:\/\/(fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.ap
 function foglioTelefoni() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(F_TEL);
-  if (!sh) { sh = ss.insertSheet(F_TEL); sh.getRange(1, 1, 1, INTEST_TEL.length).setValues([INTEST_TEL]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  else if (sh.getLastColumn() < INTEST_TEL.length) sh.getRange(1, 1, 1, INTEST_TEL.length).setValues([INTEST_TEL]).setFontWeight('bold');
+  if (!sh) { sh = ss.insertSheet(F_TEL); scrivi(sh.getRange(1, 1, 1, INTEST_TEL.length), [INTEST_TEL]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < INTEST_TEL.length) scrivi(sh.getRange(1, 1, 1, INTEST_TEL.length), [INTEST_TEL]).setFontWeight('bold');
   return sh;
 }
 /** Le ore di silenzio si scrivono "dalle 22 alle 8" (così il foglio non le scambia per una data). */
@@ -3319,12 +3358,12 @@ function salvaTelefono(d) {
   const cose = COSE_PUSH.filter(k => (Array.isArray(d.cose) ? d.cose : COSE_PUSH).includes(k)).join(', ');
   const sh = foglioTelefoni(), v = sh.getDataRange().getValues(), h = impronta('tel|' + ind), i = v.findIndex((r, k) => k > 0 && String(r[0]) === h);
   if (i > 0) {
-    sh.getRange(i + 1, 1, 1, 7).setValues([[h, cod, ind, p, au, cose, String(v[i][1]) === cod ? v[i][6] : new Date()]]);
-    if (d.silenzio !== undefined) sh.getRange(i + 1, 9).setValue(silenzioValido(d.silenzio));   // un'app più vecchia non lo manda: resta com'era
+    scrivi(sh.getRange(i + 1, 1, 1, 7), [[h, cod, ind, p, au, cose, String(v[i][1]) === cod ? v[i][6] : new Date()]]);
+    if (d.silenzio !== undefined) scrivi(sh.getRange(i + 1, 9), [[silenzioValido(d.silenzio)]]);   // un'app più vecchia non lo manda: resta com'era
   } else {
-    sh.appendRow([h, cod, ind, p, au, cose, new Date(), '', silenzioValido(d.silenzio)]);
+    aggiungi(sh, [h, cod, ind, p, au, cose, new Date(), '', silenzioValido(d.silenzio)]);
     const suoi = sh.getDataRange().getValues().map((r, k) => [r, k]).filter(([r, k]) => k > 0 && String(r[1]) === cod);
-    if (suoi.length > 5) sh.deleteRow(suoi[0][1] + 1);   // al massimo cinque telefoni a persona: via il più vecchio
+    if (suoi.length > 5) togliRighe(sh, suoi[0][1] + 1);   // al massimo cinque telefoni a persona: via il più vecchio
   }
   return { ok: true };
 }
@@ -3337,7 +3376,7 @@ function togliTelefoni(scegli) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
   if (!sh) return;
   const v = sh.getDataRange().getValues();
-  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) sh.deleteRow(k + 1);
+  for (let k = v.length - 1; k > 0; k--) if (scegli(v[k])) togliRighe(sh, k + 1);
 }
 
 /* ---------- la coda: chi scrive mette in coda, la pagina (o il giro ogni 10 minuti) fa partire ---------- */
@@ -3405,7 +3444,7 @@ function segnaTelefoni(morti, vivi) {
   try { l.waitLock(20000); } catch (e) { return; }
   try {
     const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL), v = sh.getDataRange().getValues(), ora = new Date();
-    for (let k = v.length - 1; k > 0; k--) { if (morti[v[k][0]]) sh.deleteRow(k + 1); else if (vivi[v[k][0]]) sh.getRange(k + 1, 8).setValue(ora); }
+    for (let k = v.length - 1; k > 0; k--) { if (morti[v[k][0]]) togliRighe(sh, k + 1); else if (vivi[v[k][0]]) scrivi(sh.getRange(k + 1, 8), [[ora]]); }
     SpreadsheetApp.flush();
   } finally { l.releaseLock(); }
 }
@@ -3714,7 +3753,7 @@ function copiaSicurezza() {
   let c = null; try { const id = p.getProperty('AGG_COPIA'); if (id) c = SpreadsheetApp.openById(id); } catch (e) { }
   if (!c) { c = SpreadsheetApp.create(nome); p.setProperty('AGG_COPIA', c.getId()); }
   svuotaCopia(c);
-  const base = c.getSheets()[0]; base.getRange(1, 1).setValue('Copia fatta il ' + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy HH:mm') + ', prima di aggiornare il codice. Si svuota dopo ' + GIORNI_COPIA + ' giorni.');
+  const base = c.getSheets()[0]; scrivi(base.getRange(1, 1), [['Copia fatta il ' + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy HH:mm') + ', prima di aggiornare il codice. Si svuota dopo ' + GIORNI_COPIA + ' giorni.']]);
   ss.getSheets().forEach(s => s.copyTo(c).setName(s.getName()));
   p.setProperty('AGG_COPIA_IL', String(Date.now()));
   SpreadsheetApp.flush();
