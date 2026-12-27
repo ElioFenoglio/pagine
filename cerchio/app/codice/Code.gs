@@ -84,6 +84,7 @@
 //         3.23 «Ci sarò» anche agli incontri su Meet: Roberto vede chi viene, e chi ha risposto è avvisato se l'incontro cambia o si toglie.
 //         3.24 le funzioni dell'app si accendono e si spengono per tutti (voce "Funzioni dell'app" del foglio Raduno, le cambia solo Roberto).
 //         All'inizio: base, organizzazione del ritiro e notifiche. Una funzione spenta non si può usare e non manda avvisi, ma i dati restano.
+//         3.25 le funzioni dell'app le cambia solo chi gestisce il foglio (l'account con l'email della voce "Email di chi organizza"), non lo sciamano.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -146,7 +147,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 32;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 33;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -580,7 +581,7 @@ function doPost(e) {
     if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: solo lo sciamano
     if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
     if (d.a === 'lab') return out(salvaLab(d));                           // funzioni sperimentali: accese o spente per tutti
-    if (d.a === 'funzioni') return out(salvaFunzioni(d));                 // Roberto: le funzioni dell'app, accese o spente per tutti
+    if (d.a === 'funzioni') return out(salvaFunzioni(d));                 // chi gestisce il foglio: le funzioni dell'app, accese o spente per tutti
     if (d.a === 'brano') return out(caricaBrano(d));                      // Roberto: il brano di una meditazione, a pezzi
     if (d.a === 'cambioLetto') return out(cambioLetto(d));                // ho letto che la meditazione è cambiata
     if (d.a === 'chiCe') return out(scegliChiCe(d));                      // Roberto: nomi, numero o niente
@@ -2073,7 +2074,7 @@ function salvaLab(d) {
 }
 
 /* ======================= Le funzioni dell'app (dalla versione 3.24) =======================
-   Roberto accende e spegne le parti dell'app, per tutti. La base c'è sempre: account, ruoli, Oggi, Lavagna, calendario, ritiro, iscrizioni, profilo.
+   Chi gestisce il foglio, e solo lui, accende e spegne le parti dell'app per tutti. La base c'è sempre: account, ruoli, Oggi, Lavagna, calendario, ritiro, iscrizioni, profilo.
    Spenta: non si legge, non si scrive e non manda avvisi; i dati restano nel foglio e tornano quando si riaccende.
    Voce "Funzioni dell'app" del foglio Raduno: le accese separate da virgola; vuota = la scelta iniziale; "nessuna" = solo la base.
    Una funzione nuova va aggiunta qui e nella pagina (FUNZ). */
@@ -2101,7 +2102,7 @@ function azioneSpenta(d) {
 }
 /** { accese: { chiave: true | false } }: cambia solo le funzioni indicate. */
 function salvaFunzioni(d) {
-  if (ruoliDi(d.parola).indexOf('sciamano') < 0) return { ok: false, errore: 'Le funzioni dell\'app le accende e le spegne solo Roberto.' };
+  if (!accountDi(d.parola).proprietario) return { ok: false, errore: 'Le funzioni dell\'app le accende e le spegne solo chi gestisce il foglio.' };
   const n = d.accese && typeof d.accese === 'object' ? d.accese : {}, k = Object.keys(n), r = leggiFunzioni();
   if (!k.length || k.some(x => FZ_TUTTE.indexOf(x) < 0 || typeof n[x] !== 'boolean')) return { ok: false, errore: 'Funzione sconosciuta.' };
   k.forEach(x => r[x] = n[x]);

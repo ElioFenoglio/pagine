@@ -2698,8 +2698,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.27.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=65;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.27.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=66;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -5763,7 +5763,7 @@ const oggiLab=drawOggi;drawOggi=async function(){const r=await oggiLab.apply(thi
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("gate").hidden)rinfresca()});
 setInterval(()=>{if(document.hidden||!CONT||!conChiave()||!$("gate").hidden)return;const o=oraVera(),vicina=CONT.contenuti.some(x=>{const d=x.tipo==="meditazione"&&mio(x)&&prossima(x);return d&&d.getTime()-o<20*60000});if(!vicina)return;if(API_URL&&Date.now()-contLetti>120000){contLetti=Date.now();caricaContenuti(true)}else drawAvvisi()},30000);
 /* ======================= Le funzioni dell'app, accese o spente (Elio, 27/12) =======================
-   Lo stato sta sul foglio, vale per tutti e lo cambia solo Roberto. All'inizio sono accese la base, l'organizzazione del ritiro e le notifiche.
+   Lo stato sta sul foglio, vale per tutti e lo cambia solo chi gestisce il foglio (Elio, 27/12: «neanche Roberto»). All'inizio sono accese la base, l'organizzazione del ritiro e le notifiche.
    Spenta non vuol dire cancellata: i dati restano nel foglio. Una funzione nuova va aggiunta qui, nel CSS body[data-no] e in Code.gs. */
 var FZ;   // funzione → accesa; senza (foglio più vecchio) sono tutte accese
 function fz(k){if(k==="adesso"&&!fz("meditazioni"))return false;return !FZ||FZ[k]!==false}
@@ -5805,13 +5805,13 @@ $("funz-l").addEventListener("click",e=>{const b=e.target.closest("[data-fzg]");
 var funzTorna=true;
 $("opz-funz").onclick=()=>{$("opz-dlg").close();$("funz-msg").className="msg";drawFunz();$("funz-dlg").showModal();$("funz-dlg").scrollTop=0;verificaRuoli()};
 $("funz-ok").onclick=()=>$("funz-dlg").close();$("funz-dlg").addEventListener("close",()=>{if(funzTorna&&$("bio-lock").hidden)apriOpzioni();funzTorna=true});
-const opzFz=apriOpzioni;apriOpzioni=function(v){$("opz-funz").hidden=!conChiave()||!RUO.sciamano;drawFunz();return opzFz(v)};
+const opzFz=apriOpzioni;apriOpzioni=function(v){$("opz-funz").hidden=!conChiave()||!RUO.proprietario;drawFunz();return opzFz(v)};
 const pagFz=apriPagina;apriPagina=function(h){if($("funz-dlg").open){funzTorna=false;$("funz-dlg").close()}return pagFz(h)};
 
 /* una voce grigia non si apre: dice perché */
 let avvFz=0;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("nav.sotto .spento");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
-  avvisoApp(`La parte «${[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("").trim()}» per ora è spenta.${RUO.sciamano?" La accendi in Opzioni, Funzioni dell'app.":""}`);avvFz++;$("avviso-app").scrollIntoView({block:"center",behavior:"smooth"});const n=avvFz;setTimeout(()=>{if(n===avvFz)$("avviso-app").hidden=true},6000)},true);
+  avvisoApp(`La parte «${[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("").trim()}» per ora è spenta.${RUO.proprietario?" La accendi in Opzioni, Funzioni dell'app.":""}`);avvFz++;$("avviso-app").scrollIntoView({block:"center",behavior:"smooth"});const n=avvFz;setTimeout(()=>{if(n===avvFz)$("avviso-app").hidden=true},6000)},true);
 const tabFz=tab;tab=function(w){if(["a","o","p","c","d"].includes(w)&&tabSpenti().includes(w))w=AREA!==null?"r":"g";if(avvFz){avvFz=0;$("avviso-app").hidden=true}tabFz(w)};
 const ttFz=paneTamtam;paneTamtam=function(k){const ok={msg:fz("messaggi")||fz("meditazioni"),med:fz("meditazioni"),gr:fz("gruppi")};ttFz(ok[k]?k:Object.keys(ok).find(x=>ok[x])||"msg")};
 const diFz=paneDiario;paneDiario=function(k){diFz(fz("diario")||fz("cammino")?k:"prof")};
