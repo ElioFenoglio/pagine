@@ -82,6 +82,8 @@
 //              Le iscrizioni a un ritiro partono chiuse e le apre Roberto (voce "Iscrizioni aperte": vuota, sì, no): quando le apre
 //              arriva un avviso agli studenti e a chi organizza. Per l'account si parla di "accesso", "iscrizione" è solo quella al ritiro.
 //         3.23 «Ci sarò» anche agli incontri su Meet: Roberto vede chi viene, e chi ha risposto è avvisato se l'incontro cambia o si toglie.
+//         3.24 le funzioni dell'app si accendono e si spengono per tutti (voce "Funzioni dell'app" del foglio Raduno, le cambia solo Roberto).
+//         All'inizio: base, organizzazione del ritiro e notifiche. Una funzione spenta non si può usare e non manda avvisi, ma i dati restano.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -144,14 +146,14 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 31;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 32;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
-// voci del Raduno che la pagina non può scrivere con impostaVoce (le gestisce solo "Nuovo ritiro")
-const RADUNO_FISSE = /^(ID ritiro|Iscrizioni aperte)$/;
+// voci del Raduno che la pagina non può scrivere con impostaVoce (hanno la loro azione, con i suoi controlli)
+const RADUNO_FISSE = /^(ID ritiro|Iscrizioni aperte|Funzioni dell'app)$/;
 // voci che contano per la sicurezza: le prime le cambia solo il proprietario, le altre anche Roberto, mai un organizzatore delegato
 const VOCI_PROPRIETARIO = /^(Email di chi organizza|Nuovo indirizzo App web)$/;
 const VOCI_SCIAMANO = /^(Titolo|Dal|Al|Posto|Link mappa|Quando e dove|Contributo|Acconto|Link contributo online|Link acconto online|Presentazione di chi guida)$/;   // solo lo sciamano
@@ -489,7 +491,7 @@ function doGet(e) {
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
   if (CHI.novizio && !NOVIZIO_LEGGE.includes(a)) return out({ ok: false, errore: SOLO_STUDENTI });
   if (a === 'foto') return out(fotoRitiro(e.parameter.id));                            // la foto di un ritiro, scelta da chi lo guida
-  if (a === 'brano') return out(pezzoBrano(e.parameter.id, e.parameter.b, e.parameter.n));   // un pezzo del brano di una meditazione
+  if (a === 'brano' && accesa('meditazioni')) return out(pezzoBrano(e.parameter.id, e.parameter.b, e.parameter.n));   // un pezzo del brano di una meditazione
   if (a === 'cantiere') return out(cantiere(e.parameter.parola));
   if (a === 'cammino') return out(ilMioCammino(e.parameter.parola));
   if (a === 'account') return out(elencoAccount(e.parameter.codice));   // chi organizza: persone e ruoli
@@ -505,6 +507,7 @@ function doGet(e) {
   if (CHI.novizio) return out(infoNovizio(i, e.parameter.parola));
   i.ruoli = ru;
   i.lab = leggiLab();
+  i.fz = leggiFunzioni();
   if (passwordOrgGiusta(e.parameter.parola)) i.org = true;              // vede l'Organizzazione
   if (puoDelegare(e.parameter.parola)) i.delega = true;                 // conferma le iscrizioni (Roberto, proprietario)
   if (soloSciamano(e.parameter.parola)) i.guida = true;                 // delega, immagine, nuovo ritiro, titolo, date e luogo
@@ -543,6 +546,7 @@ function doPost(e) {
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
     if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
       return out({ ok: false, errore: 'Questa parte della pagina per ora è chiusa da chi organizza.', info: info() });
+    if (azioneSpenta(d)) return out({ ok: false, errore: 'Questa parte dell\'app per ora è spenta.' });
     if (d.a === 'mandaAvvisi') return out(spedisciCoda(lock));     // fa partire subito gli avvisi in coda
     if (d.a === 'predisponiNotifiche') return out(predisponiNotifiche(d));   // la prima volta che entra lo sciamano
     if (d.a === 'aggiornamento') return out(aggiornamento(d, lock));   // il codice si aggiorna da solo, con la firma di chi lo gestisce
@@ -576,6 +580,7 @@ function doPost(e) {
     if (d.a === 'immagine') return out(salvaImmagine(d));                 // l'immagine di un ritiro: solo lo sciamano
     if (d.a === 'contenuto') return out(salvaContenuto(d));               // Roberto o chi organizza
     if (d.a === 'lab') return out(salvaLab(d));                           // funzioni sperimentali: accese o spente per tutti
+    if (d.a === 'funzioni') return out(salvaFunzioni(d));                 // Roberto: le funzioni dell'app, accese o spente per tutti
     if (d.a === 'brano') return out(caricaBrano(d));                      // Roberto: il brano di una meditazione, a pezzi
     if (d.a === 'cambioLetto') return out(cambioLetto(d));                // ho letto che la meditazione è cambiata
     if (d.a === 'chiCe') return out(scegliChiCe(d));                      // Roberto: nomi, numero o niente
@@ -1345,7 +1350,7 @@ const SOLO_CONFERMATI = 'Prima conferma la presenza al ritiro: poi puoi proporre
 /** Chi approva i piatti e riceve gli avvisi di chi organizza (piatti, presenze, contributi, richieste): chi organizza con la delega; se non c'è nessuno, lo sciamano; se manca anche lui, il proprietario del foglio. */
 function chiApprovaPiatti() {
   const L = righeDi(F_ACCOUNT).filter(r => !inAttesa(r)), con = ruolo => L.filter(r => String(r[4] || '').split(',').some(t => t.trim() === ruolo)).map(r => String(r[1]));
-  const chi = con('organizzatore').length ? con('organizzatore') : con('sciamano');
+  const org = accesa('delega') ? con('organizzatore') : [], chi = org.length ? org : con('sciamano');
   return chi.length ? chi : codiciProprietario();
 }
 /** Un partecipante propone un piatto: va nel Menu "da approvare". Serve la chiave di chi ha confermato la presenza (o di chi organizza). */
@@ -1892,18 +1897,18 @@ function foglioContenuti() {
 }
 /** scrive = Roberto o chi organizza: vede anche testo e link dei contenuti programmati prima che escano. */
 function leggiContenuti(scrive) {
-  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {}, lab = leggiLab();
+  const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_CONT), titoli = {}, lab = leggiLab(), fz = leggiFunzioni(), tipoAcceso = t => !FZ_TIPO[t] || fz[FZ_TIPO[t]];
   const rs = ss.getSheetByName(F_RITIRI);
   if (rs) rs.getDataRange().getValues().slice(1).forEach(x => titoli[String(x[0])] = { titolo: String(x[1] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || '') });
   const iso = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Rome', 'yyyy-MM-dd HH:mm').replace(' ', 'T') : String(x == null ? '' : x);
-  const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1]))).map(r => ({
+  const lista = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] && TIPI_CONT.includes(String(r[1])) && tipoAcceso(String(r[1]))).map(r => ({
     id: String(r[0]), tipo: String(r[1]), ritiro: String(r[2] || ''), titolo: String(r[3] || ''), testo: String(r[4] || ''), link: String(r[5] || ''),
     quando: iso(r[6]), ripeti: String(r[7] || ''), durata: Number(r[8]) || 0, scritto: iso(r[9]), materiali: String(r[10] || ''), novizi: String(r[1]) === 'meditazione' && /^s/i.test(String(r[11] || '')), versione: String(r[12] || ''), brano: String(r[1]) === 'meditazione' && lab.musica ? leggiBrano(r[13]) : null })) : [];
   // contenuti programmati (audio, video, scritti con giorno e ora): prima dell'uscita gli altri vedono solo titolo e data
   const adesso = Utilities.formatDate(new Date(), 'Europe/Rome', "yyyy-MM-dd'T'HH:mm");
   lista.forEach(x => { if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando > adesso) { x.programmato = true; if (!scrive) { x.link = ''; x.testo = ''; x.materiali = ''; } } });
   aggiungiRisposte(lista, adesso);
-  const extra = { lab: lab, cambi: cambiDi(CHI && CHI.cod), adesso: Date.now() };   // adesso: l'ora del foglio, per far partire i brani insieme anche sui telefoni con l'orologio sbagliato
+  const extra = { lab: lab, fz: fz, cambi: cambiDi(CHI && CHI.cod), adesso: Date.now() };   // adesso: l'ora del foglio, per far partire i brani insieme anche sui telefoni con l'orologio sbagliato
   if (CHI && CHI.novizio) return Object.assign(contenutiNovizio(lista), extra);
   return Object.assign({ ok: true, contenuti: lista, ritiri: titoli, ora: idRitiro(), chiCe: chiCe() }, extra);
 }
@@ -2065,6 +2070,44 @@ function salvaLab(d) {
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_LAB, FUNZIONI_LAB.filter(f => r[f]).join(', '));
   svuotaCache();
   return { ok: true, lab: leggiLab() };
+}
+
+/* ======================= Le funzioni dell'app (dalla versione 3.24) =======================
+   Roberto accende e spegne le parti dell'app, per tutti. La base c'è sempre: account, ruoli, Oggi, Lavagna, calendario, ritiro, iscrizioni, profilo.
+   Spenta: non si legge, non si scrive e non manda avvisi; i dati restano nel foglio e tornano quando si riaccende.
+   Voce "Funzioni dell'app" del foglio Raduno: le accese separate da virgola; vuota = la scelta iniziale; "nessuna" = solo la base.
+   Una funzione nuova va aggiunta qui e nella pagina (FUNZ). */
+const VOCE_FZ = 'Funzioni dell\'app';
+const FZ_TUTTE = ['passaggi', 'cambusa', 'contributi', 'delega', 'messaggi', 'gruppi', 'notifiche', 'meet', 'materiali', 'passati', 'meditazioni', 'adesso', 'diario', 'cammino', 'novizi', 'cantiere'];
+const FZ_INIZIO = ['passaggi', 'cambusa', 'contributi', 'delega', 'notifiche'];
+const FZ_TIPO = { messaggio: 'messaggi', gruppo: 'gruppi', incontro: 'meet', audio: 'materiali', video: 'materiali', scritto: 'materiali', tema: 'passati', ricordo: 'passati', brano: 'passati', meditazione: 'meditazioni' };
+const FZ_AZIONE = { passaggio: 'passaggi', togliPassaggio: 'passaggi', sali: 'passaggi', proponi: 'cambusa', porto: 'cambusa', dispensa: 'cambusa', menu: 'cambusa', contributo: 'contributi', contributoStato: 'contributi',
+  telefono: 'notifiche', provaNotifica: 'notifiche', brano: 'meditazioni', cantiereManda: 'cantiere', cantiereVotazione: 'cantiere', cantiereVota: 'cantiere', cantiereDecidi: 'cantiere' };
+const FZ_AVVISO = { passaggi: 'passaggi', piatti: 'cambusa', contributi: 'contributi', cantiere: 'cantiere' };   // la pagina che un avviso apre
+function leggiFunzioni() {
+  const x = String(voceRaduno(VOCE_FZ) || '').trim(), accese = x ? x.split(',').map(k => k.trim()) : FZ_INIZIO, r = {};
+  FZ_TUTTE.forEach(k => r[k] = accese.indexOf(k) >= 0);
+  return r;
+}
+function accesa(k) { return leggiFunzioni()[k]; }
+/** La richiesta riguarda una parte spenta? Quello che toglie (un contenuto, una delega, un telefono) resta possibile. */
+function azioneSpenta(d) {
+  let k = FZ_AZIONE[d.a];
+  if (d.a === 'contenuto') k = FZ_TIPO[d.tipo];
+  if (d.a === 'delega' && d.attiva === true) k = 'delega';
+  if (d.a === 'novizio' && d.come === 'novizio') k = 'novizi';
+  if (d.a === 'rispondi') { const r = righeDi(F_CONT).find(x => String(x[0]) === String(d.id || '')); k = r && FZ_TIPO[String(r[1])]; }
+  return !!k && !accesa(k);
+}
+/** { accese: { chiave: true | false } }: cambia solo le funzioni indicate. */
+function salvaFunzioni(d) {
+  if (ruoliDi(d.parola).indexOf('sciamano') < 0) return { ok: false, errore: 'Le funzioni dell\'app le accende e le spegne solo Roberto.' };
+  const n = d.accese && typeof d.accese === 'object' ? d.accese : {}, k = Object.keys(n), r = leggiFunzioni();
+  if (!k.length || k.some(x => FZ_TUTTE.indexOf(x) < 0 || typeof n[x] !== 'boolean')) return { ok: false, errore: 'Funzione sconosciuta.' };
+  k.forEach(x => r[x] = n[x]);
+  scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_FZ, FZ_TUTTE.filter(x => r[x]).join(', ') || 'nessuna');
+  svuotaCache(); MEMO_RUOLI = {};
+  return { ok: true, fz: leggiFunzioni() };
 }
 
 /* ---------- i brani delle meditazioni ----------
@@ -2502,6 +2545,7 @@ function accountDi(chiave) {
   const r = sh ? sh.getDataRange().getValues().find((x, k) => k > 0 && String(x[1]) === cod) : null;
   const ru = r ? String(r[4] || '').split(',').map(t => t.trim()).filter(t => RUOLI.indexOf(t) >= 0) : [];
   const pr = !!(r && eo && normContatto(r[0]) === eo);
+  if (!pr && ru.indexOf('organizzatore') >= 0 && !accesa('delega')) ru.splice(ru.indexOf('organizzatore'), 1);   // delega spenta: torna studente finché non si riaccende
   if (pr && ru.indexOf('organizzatore') < 0) ru.push('organizzatore');
   return MEMO_RUOLI[cod] = { ruoli: ru.length > 1 ? ru.filter(t => t !== 'novizio') : ru, proprietario: pr };   // chi guida o organizza non è novizio
 }
@@ -2619,7 +2663,7 @@ function approvaIscrizione(d) {
   const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === String(d.richiesta || '') && inAttesa(r));
   if (i < 1) return { ok: false, errore: 'Questa richiesta non c\'è più.', attese: richiesteInAttesa() };
   const io = personaDaChiave(d.parola), chi = v.find((r, k) => k > 0 && String(r[1]) === io), nome = String(v[i][2] || ''), email = String(v[i][0]);
-  const nov = d.come === 'novizio';
+  const nov = d.come === 'novizio' && accesa('novizi');
   let posta = true;
   if (d.si === true) {
     fraIPresenti(sh, i, chi ? String(chi[2] || chi[0]) : '', nov);
@@ -2656,7 +2700,7 @@ function infoNovizio(i, chiave) {
     raduno: { tutto: {}, titolo: R.titolo, argomento: R.argomento, quando: R.quando, dal: R.dal, al: R.al, posto: R.posto, ritrovo: '', mappa: '', indirizzo: '', accessibilita: '', note: '', cosaPortare: '',
       dispensaAggiornata: '', pasti: [], quota: '', whatsapp: false, nascoste: [], spente: [] },
     iscritti: 0, totali: {}, conti: {}, menu: [], portare: [], dispensa: [], ingredienti: {}, passaggi: [], immagini: im,
-    cantiere: cantiereInBreve(chiave), lab: leggiLab(), push: { pub: pp, pronte: !!pp } };
+    cantiere: cantiereInBreve(chiave), lab: leggiLab(), fz: leggiFunzioni(), push: { pub: pp, pronte: !!pp } };
 }
 /** Le meditazioni aperte anche a loro, le date dei ritiri e, della didattica, solo i titoli. Nessun nome di chi c'è. */
 function contenutiNovizio(lista) {
@@ -3013,6 +3057,8 @@ function leggiPush(k, base) { try { return JSON.parse(propPush().getProperty(k) 
 function mettiInCoda(m) {
   try {
     if (!chiavePubblicaPush()) return;
+    const fz = leggiFunzioni();
+    if (!fz.notifiche || FZ_AVVISO[m.u] && !fz[FZ_AVVISO[m.u]]) return;   // parte spenta: nessun avviso
     const q = leggiPush('PUSH_CODA', []);
     m.t = String(m.t || '').slice(0, 80); m.b = String(m.b || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     q.push(m);
@@ -3023,6 +3069,7 @@ function mettiInCoda(m) {
  *  Chi è nelle sue ore di silenzio riceve l'avviso quando finiscono: l'avviso aspetta in PUSH_DOPO, una volta per ogni orario
  *  di silenzio (campo "per"). Se nel frattempo è passato (campo "fino") non parte più. */
 function spedisciCoda(lock) {
+  if (!accesa('notifiche')) { propPush().deleteProperty('PUSH_CODA'); propPush().deleteProperty('PUSH_DOPO'); lock.releaseLock(); return { ok: true, partiti: 0 }; }
   const q = leggiPush('PUSH_CODA', []), dopo = leggiPush('PUSH_DOPO', []), ora = oraRoma();
   if (q.length) propPush().deleteProperty('PUSH_CODA');
   const pronti = dopo.filter(m => !inSilenzio(m.per)), restano = dopo.filter(m => inSilenzio(m.per));
@@ -3130,7 +3177,7 @@ function giroNotifiche() {
       } else if (['audio', 'video', 'scritto'].includes(x.tipo) && x.quando && x.quando <= ora && x.quando > oraRoma(-360) && segnaFatto(x.id + '|u|' + x.quando))
         annunciaContenuto(Object.assign({}, x, { quando: '' }), '');
     });
-    avvisaVotiFiniti();
+    if (accesa('cantiere')) avvisaVotiFiniti();
     spedisciCoda(lock);
   } finally { lock.releaseLock(); }
 }

@@ -5,6 +5,12 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.27.0] - 2026-12-27
+### Novità
+- APP: L'app parte con l'essenziale: il ritiro, il calendario, la Lavagna, i passaggi, la cambusa, i contributi e le notifiche. Le altre parti si accendono quando Roberto le apre
+- UI: Le voci della barra in basso che per ora sono spente restano al loro posto, in grigio
+- GESTIONE: In Opzioni c'è «Funzioni dell'app»: Roberto accende e spegne 16 funzioni per tutti. Spegnere non cancella niente
+
 ## [1.26.0] - 2026-12-26
 ### Novità
 - UI: Il tamburo del Tamtam ha due voci. Batte piano quando un'altra persona dice «Ci sarò» a una meditazione o a un Meet, finché non apri il Tamtam; batte forte, con le bacchette, quando lo dici tu, fino alla fine dell'incontro
