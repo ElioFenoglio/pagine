@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.30.1] - 2026-12-27
+### Novità
+- APP: L'app è collegata al suo foglio: da adesso gli account e i dati sono veri
+
 ## [1.30.0] - 2026-12-27
 ### Novità
 - GESTIONE: Il codice del foglio Google è pronto per il foglio vero: si parte senza dati d'esempio e alla preparazione chiede chi gestisce l'app
