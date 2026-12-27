@@ -2468,7 +2468,7 @@ const parola=()=>mem.get("cerchio-parola")||"";
 let attese=0,attesaT=null,silenzio=false;
 function attesa(on){attese=Math.max(0,attese+(on?1:-1));const el=$("attesa");if(!el)return;
   if(attese&&!attesaT&&el.hidden)attesaT=setTimeout(()=>{attesaT=null;if(attese)el.hidden=false},150);
-  if(!attese){clearTimeout(attesaT);attesaT=null;el.hidden=true}}
+  if(!attese){clearTimeout(attesaT);attesaT=null;el.hidden=true;diAttesa(ATTESA_TXT)}}
 async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return await f()}finally{if(vedi)attesa(false)}}
 /* indirizzo del foglio: quello scritto in alto, oppure quello nuovo deciso dall'organizzatore
    (riquadro "Indirizzo del foglio" in Gestione ritiro). Se il nuovo non risponde si torna a quello scritto in alto. */
@@ -2480,12 +2480,22 @@ async function chiama(f){try{return await f(API)}catch(e){if(API!==API_URL){usaI
 /* se il foglio dice che c'è un indirizzo nuovo, la pagina lo segue da sola (e lo ricorda su questo telefono) */
 function segui(r){const n=String(r&&r.raduno&&r.raduno.tutto&&r.raduno.tutto[VOCE_URL]||"").trim();
   if(API_URL&&urlBuono(n)&&n!==API){usaIndirizzo(n);return true}return false}
-const getJ=(u,q)=>fetch(`${u}?${q}&parola=${encodeURIComponent(parola())}`).then(x=>x.json()).then(sentiFoglio);
+/* il foglio serve una persona alla volta. Se risponde "occupato" (non ha fatto niente) si riprova da soli. Se non risponde, o risponde una pagina
+   d'errore di Google, non si sa se ha salvato: si ripete solo ciò che il foglio riconosce dal codice d'invio, così niente viene fatto due volte. */
+const NON_RIPETERE=["accedi","impostaPassword","chiediCodice","entraCodice","brano","codice","cambiaPassword","mandaAvvisi","predisponiNotifiche","aggiornamento","provaNotifica","cancellaAccount"];
+const pausa=ms=>new Promise(k=>setTimeout(k,ms)),ATTESA_TXT="Un momento, carico i dati…";
+const diAttesa=t=>{const x=$("attesa")&&$("attesa").querySelector("span:last-child");if(x)x.textContent=t};
+async function scarica(u,o,sec){const c=new AbortController(),t=setTimeout(()=>c.abort(),sec*1000);try{return await (await fetch(u,{...o,signal:c.signal})).json()}finally{clearTimeout(t)}}
+async function conPazienza(fai,ripeti,vedi){for(let g=0;;g++){let r,e=null;try{r=await fai()}catch(x){e=x}
+  if(e?!ripeti(e)||g>1||navigator.onLine===false:!(r&&r.occupato&&g<4)){if(e)throw e;return r}
+  if(vedi)diAttesa(e?"Ci vuole più del solito, ancora un momento…":"Sta salvando anche qualcun altro, ancora un momento…");
+  await pausa(1000*(g+1)+Math.random()*1500)}}
+const getJ=(u,q)=>conPazienza(()=>scarica(`${u}?${q}&parola=${encodeURIComponent(parola())}`,{},60),e=>!(e instanceof TypeError)).then(sentiFoglio);
 const apiGetRete=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=info/.test(q)&&segui(r)){try{const r2=await getJ(API,q);if(r2&&r2.ok)return r2}catch(e){}usaIndirizzo("")}return r});
 /* ogni invio ha un codice, lo stesso finché la risposta non arriva: se si ripete perché la rete è caduta, il foglio non lo rifà due volte */
 const INVII=new Map();
-const apiPostRete=d=>{const p=parola(),k=p+JSON.stringify(d);if(!INVII.has(k))INVII.set(k,(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,30));const inv=INVII.get(k);
-  return conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({rit:D&&D.ritiro||"",...d,parola:p,app:APP_VERSIONE,inv})})).json()).then(r=>{INVII.delete(k);return sentiFoglio(r)}))};
+const apiPostRete=d=>{const p=parola(),k=p+JSON.stringify(d);if(!INVII.has(k))INVII.set(k,(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,30));const inv=INVII.get(k),vedi=!silenzio,corpo=JSON.stringify({rit:D&&D.ritiro||"",...d,parola:p,app:APP_VERSIONE,inv});
+  return conAttesa(()=>conPazienza(()=>chiama(u=>scarica(u,{method:"POST",body:corpo},NON_RIPETERE.includes(d.a)?180:75)),()=>!NON_RIPETERE.includes(d.a),vedi).then(r=>{if(!(r&&r.occupato))INVII.delete(k);return sentiFoglio(r)}))};
 /* ---- dati dell'amministratore caricati una volta sola all'ingresso (con la barra di avanzamento) e
    poi tenuti in memoria: cambiando scheda non si ricarica niente. Dopo ogni modifica si riaggiornano
    da soli in sottofondo, senza attese. ---- */
@@ -2706,8 +2716,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.30.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=74;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.31.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=75;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
