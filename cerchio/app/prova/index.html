@@ -527,6 +527,7 @@ nav.sotto button.adm,body nav.sotto button.adm{color:#8a948f!important}body nav.
 body:not([data-area=isc]) #i-conf,#i-conf [data-iscr]{display:none}#q-org{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 16px;border:0;border-radius:18px;background:#1b6074;color:#fff;font:inherit;text-align:left;cursor:pointer}#q-org[hidden]{display:none}#q-org b{flex:none;min-width:44px;height:44px;padding:0 8px;border-radius:22px;background:#b3401e;color:#fff;font-size:21px;line-height:44px;text-align:center}#q-org span{flex:1;min-width:0}#q-org strong{display:block;font-size:18px}#q-org small{display:block;font-size:14px;color:#dcebf0}#q-org i{font-style:normal;font-size:26px}body[data-area=isc] #i-conf{order:-2}
 body[data-area=isc] #v-i>*:not(.sz):not(#i-presenza):not(#i-conf),body[data-area=isc] #v-i>.sz>*:not(#adm-elenco):not(#i-modulo){display:none!important}
 body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] #v-i[hidden]{display:none}body[data-area=isc] #v-i>.sz[data-sz=Iscritti]{order:-1}
+.in-due{position:sticky;top:var(--due,0px);z-index:5;background:#fff6e0;color:#4a3a14;border:1px solid #d9a441;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.45}.in-due[hidden]{display:none}.in-due b,.in-due small{display:block}.in-due small{margin-top:3px;font-size:14px}
 .avviso-app{background:#1a2d23;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;display:flex;gap:10px;align-items:center}.avviso-app[hidden]{display:none}.avviso-app span{flex:1}.avviso-app button{border:0;background:none;color:#cfe0d4;font:inherit;font-weight:800;cursor:pointer}
 .del-riga{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}.del-riga+.del-riga{border-top:1px solid var(--line,#e3ddd0)}.del-riga>span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.del-riga small{display:block;color:var(--mute);font-size:13px}
 #del-dlg ul{margin:8px 0 12px;padding-left:20px;line-height:1.5}#del-dlg li{margin:4px 0}
@@ -1173,6 +1174,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) #q-org{border:0;background:#1b6074;color:#fff}
 :where(html[data-tema=scuro]) #q-org b{background:#a93713;color:#fff}
 :where(html[data-tema=scuro]) #q-org small{color:#dcebf0}
+:where(html[data-tema=scuro]) .in-due{background:#38311f;color:#d8c59c;border:1px solid #d9a441}
 :where(html[data-tema=scuro]) .avviso-app{background:#2e493a;color:#fff}
 :where(html[data-tema=scuro]) .avviso-app button{border:0;background:none;color:#cfe0d4}
 :where(html[data-tema=scuro]) .del-riga+.del-riga{border-top:1px solid var(--line-l,#4c473c)}
@@ -1791,6 +1793,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="m-cancel1">Annulla</button></div>
     <div class="msg" id="m-cmsg" role="status"></div></form></div>
   <div id="m-editor" hidden>
+    <div class="in-due" id="m-due" role="status" hidden></div>
     <p class="lead">Scrivi i piatti e i loro ingredienti: le sigle si propongono da sole. Controllale, correggile se serve, e tocca <b>Approva</b> sui piatti proposti dai partecipanti. La <b>×</b> rossa barra un piatto (puoi <b>Rimetterlo</b>): viene tolto solo quando tocchi <b>Salva</b>.</p>
     <div class="legend" style="margin:0 0 12px">Sigle: <span class="b b-VG">VG</span> vegano <span class="b b-V">V</span> vegetariano <span class="b b-GF">GF</span> senza glutine <span class="b b-SL">SL</span> senza lattosio <span class="b b-C">C</span> carne <span class="b b-P">P</span> pesce</div>
     <div id="m-groups"></div>
@@ -1846,7 +1849,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
 <div class="sh pag" style="--t:#a86a12"><span class="teg" data-ic="cesto"></span><div><p class="gt">Dispensa</p><p>Quello che c'è già.</p></div></div>
   <h2>Dispensa</h2>
   <p class="lead" id="d-lead">Quello che è rimasto in casa dall'ultimo ritiro.</p>
-  <div id="d-view"><div class="list" id="d-list"></div>
+  <div id="d-view"><div class="msg" id="d-ok" role="status" style="margin:0 0 14px"></div><div class="list" id="d-list"></div>
     <div class="tools" style="margin-top:16px"><button class="btn ghost" id="d-edit">Aggiorna la dispensa</button></div>
     <p class="priv">Si aggiorna alla fine di ogni ritiro, prima di partire: chi organizza guarda in dispensa e in frigo e scrive cosa avanza. Può aggiornarla solo chi organizza.</p></div>
   <div id="d-code" hidden><form id="d-cf" class="list" style="padding:16px" novalidate>
@@ -1855,6 +1858,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <div class="tools" style="margin-top:12px"><button class="btn" type="submit">Continua</button><button class="btn ghost" type="button" id="d-cancel1">Annulla</button></div>
     <div class="msg" id="d-cmsg" role="status"></div></form></div>
   <div id="d-editor" hidden>
+    <div class="in-due" id="d-due" role="status" hidden></div>
     <p class="lead">Scrivi tutto quello che resta. Le cose finite o da buttare toglile con la × rossa: vengono barrate (puoi rimetterle) e spariscono quando tocchi Salva.</p>
     <div class="list" id="d-rows"></div>
     <div class="tools" style="margin-top:12px"><button class="btn ghost" type="button" id="d-add">+ Aggiungi una voce</button></div>
@@ -2698,8 +2702,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.27.4";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=69;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.28.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=70;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3035,7 +3039,7 @@ function drawDispensa(){
   $("d-list").innerHTML=L.length?L.map(v=>{const old=v.scade&&v.scade<oggi;
     return `<div class="dsp"><span><b>${esc(v.cosa)}</b></span><span class="q">${esc(v.quantita)}</span>${v.scade||v.note?`<span class="s ${old?"old":""}">${[v.scade?(old?"Scaduto il ":"Scade il ")+dIt(v.scade):"",esc(v.note)].filter(Boolean).join(" · ")}</span>`:""}</div>`}).join(""):`<div class="dsp"><span>Niente in dispensa, oppure non è ancora stata aggiornata.</span></div>`;
 }
-let dRows=[];
+let dRows=[],baseDisp=null;   // baseDisp: com'era la dispensa quando si è aperta la modifica
 const dMode=m=>{$("d-view").hidden=m!=="view";$("d-code").hidden=m!=="code";$("d-editor").hidden=m!=="edit"};
 function drawRows(){
   $("d-rows").innerHTML=dRows.map((v,i)=>`<div class="erow${v.via?" via":""}"><input aria-label="Cosa" placeholder="Cosa" data-i="${i}" data-k="cosa" value="${esc(v.cosa)}"><input aria-label="Quantità" placeholder="Quanto" data-i="${i}" data-k="quantita" value="${esc(v.quantita)}">
@@ -3047,7 +3051,27 @@ $("d-rows").addEventListener("click",e=>{const b=e.target.closest("[data-del],[d
   if(b.dataset.non){dRows[Number(b.dataset.non)].via=false;drawRows();return}
   const v=dRows[Number(b.dataset.del)];if(!v.cosa.trim()&&!v.quantita.trim())dRows.splice(Number(b.dataset.del),1);else v.via=true;drawRows()});
 $("d-add").onclick=()=>{dRows.push({cosa:"",quantita:"",scade:"",note:""});drawRows();const ins=$("d-rows").querySelectorAll('input[data-k="cosa"]');ins[ins.length-1].focus()};
-function startEdit(){dRows=(D.dispensa||[]).map(v=>({...v}));drawRows();dMode("edit");$("d-msg").className="msg"}
+/* ---- dispensa e menu modificati in due: chi modifica sa chi altro lo sta facendo o ha appena salvato ---- */
+const TEL_MOD=Math.random().toString(36).slice(2,12);
+const VEG={dispensa:{k:"d",t:"la dispensa"},menu:{k:"m",t:"il menu"}};
+let vegT=null,vegCosa="",vegStato=null,vegDa=0;
+function drawVeglia(){const v=VEG[vegCosa];if(!v)return;const b=$(v.k+"-due"),s=vegStato||{},al=(s.altri||[]).filter(x=>!x.io),io=(s.altri||[]).some(x=>x.io),n=x=>esc(x.nome||"Un'altra persona"),nomi=[...new Set(al.map(n))];
+  const r=nomi.length?(nomi.length>1?nomi.slice(0,-1).join(", ")+" e "+nomi[nomi.length-1]+" stanno":nomi[0]+" sta")+` modificando ${v.t} adesso`:s.salvato?(s.salvato.io?`Hai salvato ${v.t} da un altro dispositivo`:n(s.salvato)+` ha appena salvato ${v.t}`):io?`Stai modificando ${v.t} anche da un altro dispositivo`:"";
+  b.hidden=!r;const h=r?`<b>${r}</b><small>${nomi.length&&s.salvato&&!s.salvato.io?n(s.salvato)+" ha già salvato. ":""}Puoi continuare: quando salvi, le modifiche si uniscono. Se cambiate la stessa voce, vale chi salva per ultimo.</small>`:"";
+  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+  const t=[...document.querySelectorAll("header,#subbar")].reduce((m,e)=>{const c=getComputedStyle(e);return /sticky|fixed/.test(c.position)&&!e.hidden?Math.max(m,e.offsetHeight+(parseFloat(c.top)||0)):m},0);b.style.setProperty("--due",(t+6)+"px")}
+const vegAperta=()=>!!VEG[vegCosa]&&!$(VEG[vegCosa].k+"-editor").hidden&&!!conChiave();
+async function vegChiedi(fine){if(!API_URL)return;const c=vegCosa;
+  try{const r=await chiama(u=>getJ(u,`a=modifica&cosa=${c}&tel=${TEL_MOD}&da=${vegDa}${fine?"&fine=1":""}`));if(fine||c!==vegCosa||!r||!r.ok||!r.altri)return;if(!vegDa)vegDa=r.ora;vegStato=r;drawVeglia()}catch(e){}}
+function vegFine(){if(!vegCosa)return;clearInterval(vegT);if(conChiave())vegChiedi(true);const b=$(VEG[vegCosa].k+"-due");b.hidden=true;b.innerHTML=b.dataset.h="";vegCosa="";vegStato=null}
+function veglia(cosa){vegFine();vegCosa=cosa;vegDa=0;let n=0;vegChiedi();drawVeglia();
+  vegT=setInterval(()=>{if(!vegAperta())return vegFine();if(++n%10===0&&!document.hidden)vegChiedi()},1000)}
+/* SOLO PROVA: un riquadro per far finta che un'altra persona modifichi */
+let annaHa=false;const provaVeg=document.createElement("div");provaVeg.className="in-due";provaVeg.style.cssText="position:static;border-style:dashed;background:none;color:inherit";
+provaVeg.innerHTML='<small style="margin:0 0 8px"><b>Solo nella pagina di prova</b>Fai finta di essere in due:</small><div class="tools" style="margin:0"><button class="btn ghost" type="button" data-an="apre">Luca apre la modifica</button><button class="btn ghost" type="button" data-an="salva">Luca aggiunge «Miele» e salva</button></div>';
+provaVeg.addEventListener("click",e=>{const b=e.target.closest("[data-an]");if(!b)return;if(b.dataset.an==="apre")vegStato={altri:[{nome:"Luca"}]};else{annaHa=true;vegStato={altri:[],salvato:{nome:"Luca"}}}drawVeglia()});
+$("d-rows").after(provaVeg);
+function startEdit(){$("d-ok").className="msg";baseDisp=(D.dispensa||[]).map(v=>({...v}));dRows=baseDisp.map((v,k)=>({...v,k}));drawRows();dMode("edit");$("d-msg").className="msg";veglia("dispensa")}
 $("d-edit").onclick=()=>{if(mem.get("cerchio-codice-org"))startEdit();else{$("d-codice").value="";$("d-cmsg").className="msg";dMode("code");$("d-codice").focus()}};
 $("adm-btn").onclick=()=>{const f=$("adm-f");f.hidden=!f.hidden;$("adm-msg").className="msg";$("adm-pw").value="";if(!f.hidden)$("adm-pw").focus()};
 $("adm-f").addEventListener("submit",async e=>{e.preventDefault();const c=$("adm-pw").value.trim(),m=$("adm-msg");m.className="msg";if(!c)return;
@@ -3063,11 +3087,11 @@ $("d-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("d-co
 $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").disabled=true;
   const voci=dRows.filter(v=>!v.via&&v.cosa.trim()).map(({via,...v})=>v);
   try{let r;
-    if(!API_URL){await new Promise(z=>setTimeout(z,400));D.dispensa=voci;D.raduno.dispensaAggiornata=oggi;r={ok:true}}
-    else{r=await apiPost({a:"dispensa",codice:mem.get("cerchio-codice-org"),voci});
+    if(!API_URL){await new Promise(z=>setTimeout(z,400));D.dispensa=voci.map(({k,...v})=>v);D.raduno.dispensaAggiornata=oggi;r={ok:true};if(annaHa){annaHa=false;if(!D.dispensa.some(v=>v.cosa==="Miele"))D.dispensa.push({cosa:"Miele",quantita:"1 vasetto",scade:"",note:""});r.intanto=true;r.chi="Luca"}}
+    else{r=await apiPost({a:"dispensa",codice:mem.get("cerchio-codice-org"),voci,base:baseDisp,tel:TEL_MOD});
       if(!r.ok&&/codice|password/i.test(r.errore||"")){setOrg("")}}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
-    if(r.info)D=r.info;drawDispensa();dMode("view");
+    if(r.info)D=r.info;drawDispensa();dMode("view");if(r.intanto){$("d-ok").textContent=`Dispensa salvata ✓ Ci sono anche le modifiche ${r.chi?"di "+r.chi:"salvate nel frattempo"}.`;$("d-ok").className="msg ok"}
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
   finally{$("d-save").disabled=false}};
 
@@ -3134,7 +3158,7 @@ async function loadNomi(){
       :await apiGet("a=iscritti&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok)return;apNomi=r.nomi;if(!$("m-editor").hidden)drawEditor()}catch(e){}}
 let NOMI_OK=Promise.resolve();
-function startMenu(){NOMI_OK=loadNomi();nIng={};baseMenu={menu:D.menu.map(m=>({...m,adatto:[...m.adatto]})),portare:D.portare.map(v=>({...v}))};mRows=D.menu.map((m,k)=>{const r={...m,k,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map((v,k)=>({...v,k}));drawEditor();cMode("edit");$("m-msg").className="msg"}
+function startMenu(){NOMI_OK=loadNomi();nIng={};baseMenu={menu:D.menu.map(m=>({...m,adatto:[...m.adatto]})),portare:D.portare.map(v=>({...v}))};mRows=D.menu.map((m,k)=>{const r={...m,k,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map((v,k)=>({...v,k}));drawEditor();cMode("edit");$("m-msg").className="msg";veglia("menu")}
 $("m-edit").onclick=()=>{$("c-msg").className="msg";if(isOrg())startMenu();else{cMode("code");$("m-codice").focus()}};
 $("m-cancel1").onclick=$("m-cancel2").onclick=()=>cMode("view");
 $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-codice").value.trim(),m=$("m-cmsg");if(!c)return;
@@ -3144,7 +3168,7 @@ $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").d
   const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,fatto,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
-    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi,base:baseMenu});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
+    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi,base:baseMenu,tel:TEL_MOD});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     nIng={};if(r.info)D=r.info;drawCambusa();cMode("view");scrollTo(0,0);
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
