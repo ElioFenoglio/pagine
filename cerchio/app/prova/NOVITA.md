@@ -5,6 +5,17 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.29.0] - 2026-12-27
+### Novità
+- APP: Chi viaggia in un'auto riceve un avviso se chi guida cambia partenza, orari o tratta
+### Fix
+- APP: Un'allergia o un altro dato messo da un dispositivo non sparisce più se si salva da un altro con la pagina aperta da prima
+- APP: Cambiando la propria presenza, quello che si condivideva già resta spuntato
+- GESTIONE: Date e dati del ritiro cambiati da un dispositivo non tornano indietro salvando da un altro
+- GESTIONE: Quello che si salva da una pagina ferma sul ritiro di prima non finisce più nel ritiro nuovo
+- GESTIONE: Incontri e meditazioni spostati non tornano al giorno vecchio, e quelli tolti non ricompaiono
+- GESTIONE: Un acconto non risulta più «ricevuto» per intero se la persona intanto ha cambiato scelta
+
 ## [1.28.0] - 2026-12-27
 ### Novità
 - GESTIONE: Se due persone modificano insieme la dispensa o il menu, l'app dice a ciascuna chi altro lo sta facendo e chi ha appena salvato

@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.29 (27/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.30 (27/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -94,6 +94,9 @@
 //         3.29 dispensa e menu modificati in due: chi modifica sa chi altro sta modificando o ha appena salvato; anche la dispensa si salva
 //         unendo le modifiche di tutti e due; nel menu la correzione di un piatto non può finire su un altro; un invio ripetuto perché la
 //         risposta si era persa (campo inv) non si rifà.
+//         3.30 una pagina rimasta aperta da prima non cancella più quello che è cambiato altrove: profilo, presenza, dati del ritiro, contenuti e
+//         passaggi scrivono solo i campi cambiati (campo base); un salvataggio pensato per il ritiro di prima si rifiuta (campo rit); un contenuto
+//         tolto non ricompare; il contributo si segna solo se è come lo si vedeva; chi è a bordo è avvisato se il passaggio cambia.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -156,10 +159,10 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 37;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 38;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
-const APP_MINIMA = 35;
+const APP_MINIMA = 71;
 // Voci del foglio Raduno che non escono MAI così come sono (password e parole d'accesso):
 const RADUNO_SEGRETE = /^(Password organizzatore|Password sciamano|Codice (organizzatori|cambusa)|Parola d'accesso|Impronta di servizio)$/;
 // voci del Raduno che la pagina non può scrivere con impostaVoce (hanno la loro azione, con i suoi controlli)
@@ -556,6 +559,8 @@ function doPost(e) {
     if (CHI.novizio && !NOVIZIO_SCRIVE.includes(d.a)) return out({ ok: false, errore: SOLO_STUDENTI });
     const fatto = giaFatto(d);   // lo stesso invio, ripetuto perché la risposta si era persa: si risponde come la prima volta
     if (fatto) return out(fatto);
+    if (d.rit && AZIONI_RITIRO.includes(d.a) && String(d.rit) !== String(voceRaduno('ID ritiro') || '').trim())
+      return out({ ok: false, ritiroCambiato: true, errore: 'Intanto è stato aperto un altro ritiro, quindi non ho salvato niente. Chiudi questa pagina: tra poco vedi quello nuovo.' });
     // schede spente dall'amministratore: chi non è amministratore non può usarle
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
     if (sch && schedeSpente().includes(sch) && !codiceGiusto(d.codiceOrg || d.codice))
@@ -674,6 +679,40 @@ function giaFatto(d) {
   delete r.conInfo;
   return r;
 }
+// valgono solo per il ritiro che la persona ha davanti
+const AZIONI_RITIRO = ['iscrivi', 'rinuncia', 'iscrizioni', 'menu', 'proponi', 'porto', 'passaggio', 'sali', 'raduno', 'nuovoRitiro', 'cancellaIscritto', 'contributo', 'contributoStato'];
+
+/* La pagina manda anche i valori di quando ha aperto il modulo (base). Un campo rimasto uguale alla base la persona non l'ha toccato:
+   resta quello che c'è adesso nel foglio, anche se un altro dispositivo l'ha cambiato nel frattempo. */
+const testoDi = x => Array.isArray(x) ? x.map(String).sort().join('|') : String(x == null ? '' : x).replace(/\r/g, '').trim();
+const uguale = (a, b) => testoDi(a) === testoDi(b);
+const scelto = (base, ora, mio) => uguale(mio, base) ? ora : mio;
+/** Un elenco: resta quello che c'è adesso, più quello che la persona ha aggiunto, meno quello che ha tolto. */
+function elencoUnito(base, ora, mio) {
+  const b = base || [], o = ora || [], m = mio || [];
+  return o.filter(x => m.includes(x) || !b.includes(x)).concat(m.filter(x => !b.includes(x) && !o.includes(x)));
+}
+/** Un testo sulla salute cambiato da due parti: si tengono tutti e due, meglio una riga in più che un'allergia persa. */
+function testoUnito(base, ora, mio) {
+  const o = testoDi(ora), m = testoDi(mio);
+  if (uguale(m, base)) return o;
+  if (uguale(o, base)) return m;
+  return !m || o.includes(m) ? o : !o || m.includes(o) ? m : o + ' · ' + m;
+}
+/** Alimentazione e salute: base, ora e mio hanno consenso, alimentazione, intolleranze, gravita e i testi elencati. Senza consenso non resta niente. */
+function saluteUnita(base, ora, mio, testi) {
+  const r = { consenso: !!mio.consenso === !!base.consenso ? !!ora.consenso : !!mio.consenso };
+  // consenso tolto altrove, ma qui (con la spunta ancora messa) si è scritto qualcosa di nuovo: vale, e si conserva solo quello
+  if (mio.consenso && !r.consenso) r.consenso = !uguale(mio.alimentazione || 'tutto', base.alimentazione || 'tutto') || ['intolleranze', 'gravita'].concat(testi).some(k => !uguale(mio[k], base[k]));
+  if (!r.consenso) return r;
+  r.alimentazione = scelto(base.alimentazione || 'tutto', ora.alimentazione, mio.alimentazione || 'tutto');
+  r.intolleranze = elencoUnito(base.intolleranze, ora.intolleranze, mio.intolleranze);
+  r.gravita = scelto(base.gravita, ora.gravita, mio.gravita);
+  if (!uguale(mio.gravita, base.gravita) && !uguale(ora.gravita, base.gravita) && [mio.gravita, ora.gravita].includes('tracce')) r.gravita = 'tracce';   // tra le due, la più prudente
+  testi.forEach(k => r[k] = testoUnito(base[k], ora[k], mio[k]));
+  return r;
+}
+const listaDa = x => String(x || '').split(',').map(s => s.trim()).filter(Boolean);
 function ricordaInvio(o) {
   if (!INVIO || !o || !o.ok) return;   // un invio non riuscito si può rifare
   const r = Object.assign({}, o); if (r.info) { delete r.info; r.conInfo = true; }   // i dati si rileggono al momento
@@ -917,6 +956,7 @@ function iscrivi(d) {
     if (idx < 0) idx = v.findIndex((r, i) => i > 0 && norm(r[3]) === norm(contatto) && libera(r) && stessoNome(r[2], nome));   // iscritta a mano da chi organizza
   }
   idRitiro();   // il ritiro in corso è nell'archivio
+  if (!admin && idx > 0) unisciIscrizione(riga, v[idx], d.base);
   const chiuse = idx < 0 && !soloSciamano(d.parola) && iscrizioniChiuse();
   if (chiuse && (admin || CHI && (CHI.org || CHI.sciamano))) return chiuse;
   if (!admin && idx < 0 && !(CHI && (CHI.org || CHI.sciamano))) return chiediPresenza(d, riga, mioCod, r => norm(r[3]) === norm(contatto) && libera(r) && stessoNome(r[2], nome));
@@ -937,7 +977,20 @@ function iscrivi(d) {
   if (riga[11]) togliRichieste(r => String(r[11]) === String(riga[11]));   // aggiunto a mano da chi organizza mentre aspettava
   if (idx < 0 && riga[11]) ripresa(riga[11], riga[1]);   // era tra le rinunce: ci ha ripensato
   if (idx < 0) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI && CHI.cod, t: nome + ' ha confermato la presenza', b: 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»' + (riga[4] > 1 ? ', ai pasti in ' + riga[4] : '') + '.', u: 'iscritti', ttl: 172800 });
-  return { ok: true, codice: riga[1], aggiornata: idx > 0, info: info() };
+  return { ok: true, codice: riga[1], aggiornata: idx > 0, dati: d.base ? iscrizioneDa(riga) : undefined, info: info() };
+}
+const iscrizioneDa = r => ({ nome: r[2], contatto: r[3], persone: Number(r[4]) || 1, alimentazione: String(r[5] || ''), intolleranze: listaDa(r[6]), gravita: String(r[7] || ''), note: String(r[8] || ''),
+  pasti: String(r[9] || '').split('|').filter(Boolean), consenso: /^s/i.test(String(r[10] || '')), email: String(r[13] || '') });
+/** La propria presenza (o la richiesta) cambiata da una pagina aperta da prima: si scrivono solo i campi che la persona ha cambiato. */
+function unisciIscrizione(riga, vecchia, base) {
+  if (!base) return;
+  const ora = iscrizioneDa(vecchia), mio = iscrizioneDa(riga), con = x => x.consenso !== undefined ? !!x.consenso : !!((x.intolleranze || []).length || x.note || x.alimentazione && x.alimentazione !== 'tutto');
+  const s = saluteUnita(Object.assign({}, base, { consenso: con(base) }), ora, mio, ['note']);
+  riga[2] = scelto(base.nome, ora.nome, mio.nome); riga[3] = scelto(base.contatto, ora.contatto, mio.contatto); riga[13] = scelto(base.email, ora.email, mio.email);
+  riga[4] = scelto(Number(base.persone) || 1, ora.persone, mio.persone);
+  riga[5] = s.consenso ? s.alimentazione || 'tutto' : 'tutto'; riga[6] = (s.intolleranze || []).join(', '); riga[7] = s.gravita || ''; riga[8] = s.note || '';
+  riga[9] = scelto(base.pasti || [], ora.pasti, mio.pasti).join('|');
+  if (!s.consenso) riga[10] = 'no'; else if (!/^s/i.test(String(riga[10]))) riga[10] = vecchia[10];
 }
 
 /* ------------------------- il sì di Roberto a chi si iscrive (3.22) -------------------------
@@ -969,7 +1022,7 @@ function chiediPresenza(d, riga, cod, stessa) {
   if (k > 0 && statoRichiesta(v[k]) === 'no') return { ok: false, presenza: { stato: 'no', codice: String(v[k][1]) }, errore: NON_CONFERMATO };
   if (k < 0) { const chiuse = iscrizioniChiuse(); if (chiuse) return chiuse; }   // chi ha già chiesto può ancora cambiare la sua richiesta
   riga[1] = k > 0 ? String(v[k][1]) : Utilities.getUuid().slice(0, 8);
-  if (k > 0) riga[0] = v[k][0];   // la data resta quella della prima richiesta
+  if (k > 0) { riga[0] = v[k][0]; unisciIscrizione(riga, v[k], d.base); }   // la data resta quella della prima richiesta
   riga[11] = cod;
   const tutta = riga.concat([id, RICH_ATTESA, d.cammino ? 'sì' : 'no']);
   if (k > 0) sh.getRange(k + 1, 1, 1, tutta.length).setValues([tutta]); else sh.appendRow(tutta);
@@ -977,7 +1030,7 @@ function chiediPresenza(d, riga, cod, stessa) {
     const a = codiciSciamani().length ? codiciSciamani() : codiciProprietario(), tit = 'Al ritiro «' + String(voceRaduno('Titolo') || '') + '»';
     if (a.length) mettiInCoda({ cosa: '*', a: a, non: cod, t: riga[2] + ' vuole venire al ritiro', b: tit + '. Aspetta la tua risposta.', u: codiciSciamani().length ? 'quadro' : 'dashboard', ttl: 172800 });
   }
-  return { ok: true, attesa: true, codice: riga[1], presenza: { stato: 'attesa', codice: riga[1] }, aggiornata: k > 0, info: info() };
+  return { ok: true, attesa: true, codice: riga[1], presenza: { stato: 'attesa', codice: riga[1] }, aggiornata: k > 0, dati: d.base ? iscrizioneDa(riga) : undefined, info: info() };
 }
 /** Chi aspetta e chi ha avuto un no. Chi organizza vede solo i nomi di chi aspetta: decide Roberto. */
 function chiVuoleVenire(tutto) {
@@ -1286,7 +1339,12 @@ function scriviVoce(rad, chiave, valore) {
 
 function salvaRaduno(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
-  const x = d.dati || {}, t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
+  const x = Object.assign({}, d.dati || {}), t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
+  if (d.base) {   // si scrive solo quello che la persona ha cambiato
+    const ora = datiRaduno(d.codice).dati;
+    CAMPI_RADUNO.forEach(([k]) => { x[k] = scelto(d.base[k], ora[k], x[k]); });
+    x.spente = elencoUnito(d.base.spente, ora.spente, x.spente);
+  }
   const parola = t(x.parola, 60);   // la parola comune del ritiro non si usa più: ognuno entra col suo account
   for (const k of CAMPI_DATA) if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) return { ok: false, errore: 'Una data non è valida.' };
   if (x.mappa && !/^https:\/\/\S+$/.test(String(x.mappa).trim())) return { ok: false, errore: 'Il link della mappa deve iniziare con https://' };
@@ -1327,7 +1385,8 @@ function leggiSezioni(testo) {
 }
 function salvaSezioni(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
-  const n = SEZIONI.filter(([k]) => (d.nascoste || []).includes(k)).map(x => x[1]);
+  const ora = leggiSezioni(voceRaduno('Sezioni nascoste')), voglio = Array.isArray(d.base) && Array.isArray(ora) ? elencoUnito(d.base, ora, d.nascoste) : d.nascoste || [];
+  const n = SEZIONI.filter(([k]) => voglio.includes(k)).map(x => x[1]);
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), 'Sezioni nascoste', n.join(', '));
   return { ok: true };
 }
@@ -1653,6 +1712,12 @@ function nomeIscritto(cod) {
 /** Offro / cerco un passaggio: nuovo, oppure modifica di uno già scritto. Serve la chiave di chi ha confermato la presenza (o di chi organizza). */
 function salvaPassaggio(d) {
   if (!CHI || !CHI.iscritto) return { ok: false, errore: SOLO_ISCRITTI };
+  if (d.id && d.base) {   // si scrive solo quello che la persona ha cambiato
+    const c = foglioPassaggi().getDataRange().getValues().find((x, k) => k > 0 && idPassaggio(x, k) === String(d.id));
+    if (c) { const z = k => testoCella(c[k]), ora = { nome: z(2), contatto: z(3), da: z(4), tratta: z(5), andata: z(6), ritorno: z(7), posti: Number(c[8]) || 1, note: z(9), email: z(14), mappa: z(13) }, B = d.base;
+      d = Object.assign({}, d); Object.keys(ora).forEach(k => { if (k !== 'mappa') d[k] = scelto(k === 'posti' ? Number(B[k]) || 1 : B[k], ora[k], d[k]); });
+      if (uguale(d.da, ora.da)) d.mappa = ora.mappa || d.mappa; }
+  }
   const t = (s, n) => String(s || '').trim().slice(0, n);
   const tipo = d.tipo === 'cerco' ? 'cerco' : 'offro';
   const nome = t(d.nome, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(), email = emailPulita(d.email), contatto = t(d.contatto, 80) || email, da = t(d.da, 80);
@@ -1680,6 +1745,11 @@ function salvaPassaggio(d) {
   const riga = [id, tipo, nome, contatto, da, tratta, vaA(tratta) ? t(d.andata, 80) : '', vaR(tratta) ? t(d.ritorno, 80) : '',
     posti, t(d.note, 300), scriviPasseggeri(pass), chiave, new Date(),
     /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email, persona, codiciBordo(pass)];
+  if (i > 0 && tipo === 'offro') {   // chi è a bordo sa se cambiano partenza, orari o tratta
+    const com = r => [r[4], r[5], r[6], r[7]].map(testoCella).join('|'), a = personeABordo(leggiBordo(v[i]));
+    if (a.length && com(v[i]) !== com(riga)) mettiInCoda({ cosa: 'passaggi', a: a, non: CHI.cod, t: 'È cambiato il tuo passaggio', u: 'passaggi', ttl: 86400, urgente: true,
+      b: nome + ': da ' + da + ', ' + [tratta === 'andata e ritorno' ? '' : 'solo ' + tratta, riga[6] && 'andata ' + riga[6], riga[7] && 'ritorno ' + riga[7]].filter(Boolean).join(', ').replace(/^$/, tratta) + '. Guarda se ti va ancora bene.' });
+  }
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
   else sh.appendRow(riga);
   return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
@@ -2088,6 +2158,15 @@ function leggiContenuti(scrive) {
 }
 function salvaContenuto(d) {
   if (!puoScrivere(d.codice)) return { ok: false, errore: 'Solo Roberto può pubblicare qui.' };
+  if (d.id) {
+    const c = foglioContenuti().getDataRange().getValues().find((r, k) => k > 0 && String(r[0]) === String(d.id));
+    if (!c) return { ok: false, tolto: true, errore: 'Intanto è stato tolto da un altro dispositivo, quindi non l\'ho salvato. Se serve ancora, pubblicalo di nuovo.' };
+    if (d.base) {   // si scrive solo quello che la persona ha cambiato
+      const ora = { ritiro: c[2], titolo: c[3], testo: c[4], link: c[5], quando: isoCella(c[6]).slice(0, 16), ripeti: c[7], durata: Number(c[8]) || '', materiali: c[10], novizi: /^s/i.test(String(c[11] || '')) };
+      const B = Object.assign({}, d.base, { quando: String(d.base.quando || '').slice(0, 16), durata: Number(d.base.durata) || '', novizi: !!d.base.novizi });
+      d = Object.assign({}, d); Object.keys(ora).forEach(k => { d[k] = d[k] === undefined ? ora[k] : scelto(B[k], ora[k], k === 'durata' ? Number(d[k]) || '' : k === 'novizi' ? !!d[k] : d[k]); });
+    }
+  }
   const t = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
   const tipo = t(d.tipo, 20);
   if (!TIPI_CONT.includes(tipo)) return { ok: false, errore: 'Tipo sconosciuto.' };
@@ -2660,6 +2739,8 @@ function statoContributo(d) {
   if (!passwordOrgGiusta(d.codiceOrg)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const x = rigaContributo(d.codiceIscr);
   const c0 = x.i > 0 ? String(x.v[x.i][3]) : '';
+  if (d.visto !== undefined && String(d.visto) !== (x.i > 0 ? String(x.v[x.i][4]) : ''))
+    return { ok: false, cambiato: true, errore: 'Intanto il contributo è cambiato: guarda com\'è adesso e poi segnalo.' };
   const stato = d.ricevuto ? (c0 === 'acconto online' && d.soloAcconto ? 'acconto ricevuto, resto al ritiro' : 'ricevuto')
     : (c0 === 'online' ? 'versato online, da controllare' : c0 === 'acconto online' ? 'acconto versato, da controllare' : 'da ricevere al ritiro');
   if (x.i > 0) x.sh.getRange(x.i + 1, 5, 1, 2).setValues([[stato, new Date()]]);
@@ -2941,6 +3022,16 @@ function cambiaPasswordPersonale(d) {
 function salvaProfilo(d) {
   const cod = personaDaChiave(d.parola);
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const F = SpreadsheetApp.getActive().getSheetByName(F_PERSONE), righe = F.getDataRange().getValues(), q = righe.find((r, k) => k > 0 && String(r[0]) === cod);
+  let unito = false;
+  if (d.base && q) {
+    const B = d.base, ora = { nome: q[1], contatto: q[2], consenso: /^s/i.test(String(q[6] || '')), alimentazione: q[7], intolleranze: listaDa(q[8]), gravita: q[9], note: q[10], salute: q[12] };
+    const s = saluteUnita(Object.assign({}, B, { consenso: B.consensoSalute }), ora, Object.assign({}, d, { consenso: d.consensoSalute }), ['note', 'salute']);
+    const era = [d.nome, d.contatto, d.consensoSalute, d.alimentazione, d.intolleranze, d.gravita, d.note, d.salute].map(testoDi).join('\n');
+    d = Object.assign({}, d, { nome: scelto(B.nome, ora.nome, d.nome), contatto: uguale(d.contatto, B.contatto) ? (/@/.test(String(ora.contatto)) ? '' : ora.contatto) : d.contatto, consensoSalute: s.consenso,
+      alimentazione: s.consenso ? s.alimentazione || 'tutto' : '', intolleranze: s.intolleranze || [], gravita: s.gravita || '', note: s.note || '', salute: s.salute || '' });
+    unito = era !== [d.nome, d.contatto, d.consensoSalute, d.alimentazione, d.intolleranze, d.gravita, d.note, d.salute].map(testoDi).join('\n');
+  }
   const t = (s, n) => String(s || '').trim().slice(0, n), nome = t(d.nome, 80);
   if (!nome) return { ok: false, errore: 'Serve il nome.' };
   const tel = t(d.contatto, 80);
@@ -2953,11 +3044,11 @@ function salvaProfilo(d) {
   // alimentazione, intolleranze, salute e note restano nel profilo SOLO con il consenso esplicito (con la data)
   const si = !!d.consensoSalute;
   sh.getRange(i + 1, 7, 1, 5).setValues([[si ? 'sì, ' + oggiIso() : 'no', si && ALIM.includes(d.alimentazione) ? d.alimentazione : '',
-    si ? (d.intolleranze || []).filter(x => INT.includes(x)).join(', ') : '', si ? (d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : '')) : '', si ? t(d.note, 500) : '']]);
-  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(si ? t(d.salute, 500) : '');
+    si ? (d.intolleranze || []).filter(x => INT.includes(x)).join(', ') : '', si ? (d.gravita === 'tracce' ? 'tracce' : (d.gravita === 'lieve' ? 'lieve' : '')) : '', si ? t(d.note, 1000) : '']]);
+  sh.getRange(i + 1, INTEST_PERSONE.length + 1).setValue(si ? t(d.salute, 1000) : '');
   const a = rigaAccount(String(v[i][11] || ''));
   if (a.i > 0) a.sh.getRange(a.i + 1, 3).setValue(nome);
-  return { ok: true };
+  return { ok: true, unito: unito, persona: { nome: nome, contatto: tel || String(v[i][2] || ''), tieni: si, consensoSalute: si, alimentazione: si ? d.alimentazione || '' : '', intolleranze: si ? d.intolleranze || [] : [], gravita: si ? d.gravita || '' : '', note: si ? d.note || '' : '', salute: si ? d.salute || '' : '' } };
 }
 /** Chi ha l'account conferma un ritiro: nel suo profilo cambia solo la data dell'ultima iscrizione. */
 function segnaIscrizionePersona(cod) {

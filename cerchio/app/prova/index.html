@@ -2485,7 +2485,7 @@ const apiGetRete=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=
 /* ogni invio ha un codice, lo stesso finché la risposta non arriva: se si ripete perché la rete è caduta, il foglio non lo rifà due volte */
 const INVII=new Map();
 const apiPostRete=d=>{const p=parola(),k=p+JSON.stringify(d);if(!INVII.has(k))INVII.set(k,(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,30));const inv=INVII.get(k);
-  return conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({...d,parola:p,app:APP_VERSIONE,inv})})).json()).then(r=>{INVII.delete(k);return sentiFoglio(r)}))};
+  return conAttesa(async()=>chiama(async u=>(await fetch(u,{method:"POST",body:JSON.stringify({rit:D&&D.ritiro||"",...d,parola:p,app:APP_VERSIONE,inv})})).json()).then(r=>{INVII.delete(k);return sentiFoglio(r)}))};
 /* ---- dati dell'amministratore caricati una volta sola all'ingresso (con la barra di avanzamento) e
    poi tenuti in memoria: cambiando scheda non si ricarica niente. Dopo ogni modifica si riaggiornano
    da soli in sottofondo, senza attese. ---- */
@@ -2706,8 +2706,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.28.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=70;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.29.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=71;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -2722,7 +2722,7 @@ async function salvaSezioni(b){
   if(sezInVolo){sezAncora=true;return}   // un salvataggio alla volta: alla fine manda l'ultima versione
   sezInVolo=true;document.querySelectorAll("[data-flag]").forEach(x=>x.classList.add("salvo"));
   try{do{sezAncora=false;const lista=sezLocali.slice();
-      silenzio=true;const q=apiPost({a:"sezioni",codice:mem.get("cerchio-codice-org"),nascoste:lista});silenzio=false;
+      silenzio=true;const q=apiPost({a:"sezioni",codice:mem.get("cerchio-codice-org"),nascoste:lista,base:D.raduno.nascoste});silenzio=false;
       const r=await q;if(!r.ok)throw new Error(r.errore);D.raduno.nascoste=lista}while(sezAncora);
     sezLocali=null}
   catch(err){silenzio=false;sezLocali=null;const vecchio=codiceVecchio()||/sconosciuta/i.test((err&&err.message)||"");
@@ -2933,6 +2933,8 @@ $("adm-el-ok").onclick=async()=>{
   finally{$("adm-el-ok").disabled=false;caricaElenco()}
 };
 $("adm-vuoto").onclick=()=>{moduloAdmin();$("msg").className="msg";$("nome").focus()};
+let cfRit="";   // il ritiro per cui si è aperta la conferma
+function baseIscr(){const i=iscritto()||(richiesta()||{}).dati;if(!i)return undefined;const {nome,contatto,email,persone,alimentazione,intolleranze,gravita,note,pasti,consenso}=i;return {nome,contatto,email,persone,alimentazione,intolleranze,gravita,note,pasti,consenso}}
 function vals(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
   if(admIscr())return {a:"iscrivi",codice:"",nuova:true,codiceOrg:mem.get("cerchio-codice-org"),nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),email:emailDaCampi("c"),persone,
@@ -2941,25 +2943,26 @@ function vals(){
   if(nascoste().includes("tutto"))document.querySelectorAll("input[name=pasti]").forEach(x=>x.checked=true);
   return {a:"iscrivi",codice:mem.get("cerchio-codice")||(richiesta()||{}).codice||"",nome:$("nome").value.trim(),contatto:contattoDaCampi("c"),email:emailDaCampi("c"),persone,
     alimentazione:ch("alim")[0]||"tutto",intolleranze:ch("intol").filter(x=>x!=="nessuna"),gravita:ch("grav")[0]||"",
-    note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked,cammino:$("cammino").checked};
+    note:$("note").value.trim(),pasti:ch("pasti"),consenso:$("consenso").checked,tieni:$("tieni").checked,cammino:$("cammino").checked,
+    base:baseIscr(),...(cfRit?{rit:cfRit}:{})};
 }
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const v=vals();
   const bad={"w-nome":!v.nome,"w-contatto":segnaContatto("c","w-contatto"),"w-pasti":!v.pasti.length&&(D.raduno.pasti||[]).some(x=>String(x).trim()),"w-cons":!v.consenso&&(v.alimentazione!=="tutto"||v.intolleranze.length>0||!!v.note)};
   Object.entries(bad).forEach(([k,b])=>$(k).classList.toggle("bad",b));
   const first=Object.keys(bad).find(k=>bad[k]);if(first){$(first).scrollIntoView({block:"center"});return}
-  const m=$("msg");m.className="msg";$("invia").disabled=true;
+  const m=$("msg");m.className="msg";$("invia").disabled=true;cfRit="";const salvati=r=>{const {base,rit,...x}=v;return {...x,...(r.dati||{})}};
   try{
     let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,500));r=iscriviDemo(v)}
     else{r=await apiPost(v)}
-    if(!r.ok&&r.presenza){segnaRichiesta(r.presenza.stato,r.presenza.codice,v);drawPresenza()}
+    if(!r.ok&&r.presenza){segnaRichiesta(r.presenza.stato,r.presenza.codice,salvati(r));drawPresenza()}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(v.nuova){confVisto([r.codice]);if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
       moduloAdmin();caricaElenco();m.textContent=`Iscrizione di ${v.nome} aggiunta ✓ Il modulo è pronto per la persona successiva.`;m.className="msg ok";scrollTo(0,0);return}
-    if(r.attesa){if(r.info)D=r.info;mem.set("cerchio-codice","");mem.set("cerchio-dati","");segnaRichiesta("attesa",r.codice,v);CAM=null;if(API_URL)ntManda();aggiornaTabPassaggi();drawContributo();drawPresenza();drawOggi();
+    if(r.attesa){if(r.info)D=r.info;mem.set("cerchio-codice","");mem.set("cerchio-dati","");segnaRichiesta("attesa",r.codice,salvati(r));CAM=null;if(API_URL)ntManda();aggiornaTabPassaggi();drawContributo();drawPresenza();drawOggi();
       m.textContent=r.aggiornata?"Fatto, la tua richiesta è aggiornata.":"La tua richiesta è arrivata a Roberto. Quando risponde ricevi un avviso.";m.className="msg ok";if(!r.aggiornata)dialogoIsc(true);return}
-    dialogoIsc(false,true);segnaRichiesta("");mem.set("cerchio-codice",r.codice);mem.set("cerchio-dati",JSON.stringify(v));aggiornaTabPassaggi();CAM=null;setTimeout(drawContributo,0);
+    dialogoIsc(false,true);segnaRichiesta("");mem.set("cerchio-codice",r.codice);mem.set("cerchio-dati",JSON.stringify(salvati(r)));aggiornaTabPassaggi();CAM=null;setTimeout(drawContributo,0);
     if(r.info){D=r.info;drawCambusa();drawDispensa();drawPassaggi()}
     m.textContent=r.aggiornata?"Fatto, i tuoi dati sono aggiornati. Grazie!":"Grazie, ci sarai! Se cambia qualcosa torna qui da questo telefono e modifica.";
     m.className="msg ok";$("invia").textContent="Aggiorna";
@@ -3096,7 +3099,7 @@ $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").d
 
 /* ---------- menu: modifica dalla pagina ---------- */
 const SIG=["VG","V","GF","SL","C","P"];
-let mRows=[],pRows=[],baseMenu=null;   // baseMenu: com'era il menu quando si è aperta la modifica
+let menuRit="",mRows=[],pRows=[],baseMenu=null;   // baseMenu: com'era il menu quando si è aperta la modifica
 const cMode=m=>{$("c-piatti").hidden=m!=="view";$("c-view").hidden=m!=="view";$("m-pf").hidden=m!=="prop";$("m-code").hidden=m!=="code";$("m-editor").hidden=m!=="edit"};
 function drawEditor(){
   const pasti=[...D.raduno.pasti];mRows.forEach(r=>{if(r.pasto&&!pasti.includes(r.pasto))pasti.push(r.pasto)});
@@ -3157,7 +3160,7 @@ async function loadNomi(){
       :await apiGet("a=iscritti&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok)return;apNomi=r.nomi;if(!$("m-editor").hidden)drawEditor()}catch(e){}}
 let NOMI_OK=Promise.resolve();
-function startMenu(){NOMI_OK=loadNomi();nIng={};baseMenu={menu:D.menu.map(m=>({...m,adatto:[...m.adatto]})),portare:D.portare.map(v=>({...v}))};mRows=D.menu.map((m,k)=>{const r={...m,k,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map((v,k)=>({...v,k}));drawEditor();cMode("edit");$("m-msg").className="msg";veglia("menu")}
+function startMenu(){NOMI_OK=loadNomi();nIng={};menuRit=D.ritiro||"";baseMenu={menu:D.menu.map(m=>({...m,adatto:[...m.adatto]})),portare:D.portare.map(v=>({...v}))};mRows=D.menu.map((m,k)=>{const r={...m,k,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map((v,k)=>({...v,k}));drawEditor();cMode("edit");$("m-msg").className="msg";veglia("menu")}
 $("m-edit").onclick=()=>{$("c-msg").className="msg";if(isOrg())startMenu();else{cMode("code");$("m-codice").focus()}};
 $("m-cancel1").onclick=$("m-cancel2").onclick=()=>cMode("view");
 $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-codice").value.trim(),m=$("m-cmsg");if(!c)return;
@@ -3167,7 +3170,7 @@ $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").d
   const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,fatto,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
-    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi,base:baseMenu,tel:TEL_MOD});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
+    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi,base:baseMenu,rit:menuRit,tel:TEL_MOD});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     nIng={};if(r.info)D=r.info;drawCambusa();cMode("view");scrollTo(0,0);
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
@@ -3389,7 +3392,7 @@ $("r-adm-save").onclick=async()=>{const m=$("r-adm-msg"),ids=[...rVia];m.classNa
   catch(err){m.textContent=errTxt(err);m.className="msg ko"}
   finally{$("r-adm-save").disabled=false}};
 /* modulo offro / cerco */
-let rEdit=null,rTipo="offro",rPosti=1,rDelOk=false;
+let rRit="",rEdit=null,rTipo="offro",rPosti=1,rDelOk=false;
 const rMode=m=>{$("r-view").hidden=m!=="view";$("r-form").hidden=m!=="form"};
 $("r-tratta").innerHTML=TRATTE.map(o=>opt("r-tratta","radio",o)).join("");
 const rTr=()=>(document.querySelector("input[name=r-tratta]:checked")||{}).value||"andata e ritorno";
@@ -3411,7 +3414,7 @@ const rShowP=()=>$("r-posti").textContent=rPosti;
 $("r-meno").onclick=()=>{rPosti=Math.max(1,rPosti-1);rShowP()};
 $("r-piu").onclick=()=>{rPosti=Math.min(9,rPosti+1);rShowP()};
 function rOpen(tipo,p,tratta){
-  rTipo=tipo;rEdit=p||null;rDelOk=false;const off=tipo==="offro";
+  rTipo=tipo;rRit=D.ritiro||"";rEdit=p||null;rDelOk=false;const off=tipo==="offro";
   let me={};try{me=JSON.parse(mem.get("cerchio-dati"))||{}}catch(e){}
   $("rf-t").textContent=p?(off?"Il tuo passaggio":"La tua richiesta"):(off?"Ho posti in auto":"Cerco un passaggio");
   const isc=iscritto(),dalIscr=!!isc&&!mem.get("cerchio-codice-org");
@@ -3447,7 +3450,7 @@ $("rf").addEventListener("submit",async e=>{e.preventDefault();
     if(!API_URL){await new Promise(z=>setTimeout(z,400));
       const riga={id:rEdit?rEdit.id:"p"+Date.now(),tipo:v.tipo,nome:v.nome,contatto:v.contatto,email:v.email,da:v.da,mappa:v.mappa,tratta:v.tratta,andata:vaA(v.tratta)?v.andata:"",ritorno:vaR(v.tratta)?v.ritorno:"",posti:v.posti,note:v.note,passeggeri:rEdit?rEdit.passeggeri:[]};
       if(rEdit)D.passaggi=D.passaggi.map(x=>x.id===rEdit.id?riga:x);else D.passaggi.push(riga);r={ok:true,id:riga.id,chiave:"prova",nuovo:!rEdit}}
-    else r=await apiPost(v);
+    else r=await apiPost({...v,rit:rRit,...(rEdit?{base:(({nome,contatto,email,da,tratta,andata,ritorno,posti,note})=>({nome,contatto,email,da,tratta,andata,ritorno,posti,note}))(rEdit)}:{})});
     if(r.info)D=r.info;
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     if(!inOrg()){setChiave(r.id,r.chiave||mieChiavi()[r.id]);mem.set("cerchio-passaggi-da",JSON.stringify({da:v.da,mappa:v.mappa}));if(!mioNome())mem.set("cerchio-nome",v.nome)}
@@ -3478,6 +3481,7 @@ $("r-copy").onclick=async()=>{try{await navigator.clipboard.writeText(waPassaggi
 /* ---------- scheda Ritiro (solo chi organizza) ---------- */
 function setOrg(c){const prima=mem.get("cerchio-codice-org");mem.set("cerchio-codice-org",c);if(!c){CACHE.clear()}else if(c!==prima)precaricaAdmin(true);showOrgTab()}
 function showOrgTab(){setTimeout(()=>{if(typeof aggiornaTesta==="function")aggiornaTesta()},0);setTimeout(aggiornaTabPassaggi,0);if(typeof aggiornaSezioni==="function")setTimeout(aggiornaSezioni,0);aggiornaAdmIscr();drawRaduno();const on=!!mem.get("cerchio-codice-org");document.body.classList.toggle("admin",on);if(!rAdm)$("r-adm").hidden=!on;$("tab-r").hidden=!on;$("tab-s").hidden=!on;if(!on&&(!$("v-r").hidden||!$("v-s").hidden))tab("i");applicaSchede()}
+let baseRad=null;   // com'erano i dati del ritiro quando si è aperto il modulo
 const RA=["titolo","argomento","dal","al","ritrovo","posto","mappa","indirizzo","accessibilita","note","cosaportare","pasti","quota","email","parola"];
 let raDemo=null;
 async function apriRaduno(){const m=$("ra-msg");m.className="msg";if(precInCorso)await precInCorso;caricaArchivio();caricaContributiAdmin();
@@ -3485,7 +3489,7 @@ async function apriRaduno(){const m=$("ra-msg");m.className="msg";if(precInCorso
     if(!API_URL){const R=D.raduno;raDemo=raDemo||{spente:R.spente||[],titolo:R.titolo,argomento:R.argomento||"",dal:R.dal,al:R.al,ritrovo:R.ritrovo,posto:R.posto,mappa:R.mappa,indirizzo:R.indirizzo,accessibilita:R.accessibilita,note:R.note,cosaportare:R.cosaPortare||"",pasti:R.pasti.join(", "),quota:R.quota,email:"",parola:"castagna"};r={ok:true,dati:raDemo}}
     else r=await apiGet("a=raduno&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok){if(/codice|password/i.test(r.errore||""))setOrg("");throw new Error(r.errore||"")}
-    RA.forEach(k=>$("ra-"+k).value=r.dati[k]||"");$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
+    baseRad=r.dati;RA.forEach(k=>$("ra-"+k).value=r.dati[k]||"");$("ra-wa").checked=r.dati.whatsapp!=="no";vediMappa();disegnaSchedeOn(r.dati.spente||[]);
   }catch(e){m.textContent=e.message||"Non riesco a leggere i dati del ritiro. Riprova.";m.className="msg ko"}}
 $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-msg");m.className="msg";
   const dati={};RA.forEach(k=>dati[k]=$("ra-"+k).value.trim());
@@ -3496,7 +3500,8 @@ $("ra-f").addEventListener("submit",async e=>{e.preventDefault();const m=$("ra-m
   $("ra-save").disabled=true;
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));const p0={...D.raduno};raDemo=dati;Object.assign(D.raduno,{whatsapp:dati.whatsapp!=="no",spente:dati.spente,mappa:dati.mappa,dal:dati.dal,al:dati.al,quando:quandoEDove(dati.dal,dati.al,dati.posto)||D.raduno.quando,titolo:dati.titolo,argomento:dati.argomento,ritrovo:dati.ritrovo,posto:dati.posto,indirizzo:dati.indirizzo,accessibilita:dati.accessibilita,note:dati.note,cosaPortare:dati.cosaportare,quota:dati.quota,pasti:dati.pasti.split(",").map(x=>x.trim()).filter(Boolean)});r={ok:true};demoRitiroCambio(p0,D.raduno)}
-    else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cerchio-codice-org"),dati});
+    else{const vecchia=parola();r=await apiPost({a:"raduno",codice:mem.get("cerchio-codice-org"),dati,...(baseRad?{base:baseRad,rit:baseRad.id||D.ritiro}:{})});
+      if(r.ok&&r.dati){baseRad=r.dati;RA.forEach(k=>$("ra-"+k).value=r.dati[k]||"");$("ra-wa").checked=r.dati.whatsapp!=="no";disegnaSchedeOn(r.dati.spente||[])}
       if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("");
       // chi era entrato con la vecchia parola del ritiro continua a entrare con la nuova
       if(r.ok&&vecchia!==mem.get("cerchio-codice-org"))mem.set("cerchio-parola",dati.parola)}
@@ -4394,7 +4399,9 @@ function drawContenuti(){if(!CONT)return;document.querySelectorAll(".o-msg").for
     $("rc-rit").innerHTML=ri.map(([id,x])=>`<option value="${esc(id)}">${esc(x.titolo||id)}${x.dal?" · "+esc(dataCorta(x.dal)):""}</option>`).join("");if(v)$("rc-rit").value=v}
   battiTamburo();if(!$("v-m").hidden)drawCammino();if(!$("v-g").hidden)drawOggi()}
 const oMsg=(t,ok)=>{const m=[...document.querySelectorAll(".o-msg")].filter(x=>x.parentElement.offsetParent).pop()||$("o-msg");m.textContent=t;m.className="msg o-msg "+(ok?"ok":"ko");m.scrollIntoView({block:"nearest"})};
-async function pubblica(d,campi,fatto){try{const r=await contPost({a:"contenuto",...d});if(!r.ok)return oMsg(r.errore||"Non sono riuscito a salvare.");
+const BASE_C={};   // com'era il contenuto quando si è aperta la modifica
+function baseCont(id){const x=(CONT&&CONT.contenuti||[]).find(y=>y.id===id);if(x){const {ritiro,titolo,testo,link,quando,ripeti,durata,materiali,novizi}=x;BASE_C[id]={ritiro,titolo,testo,link,quando,ripeti,durata,materiali,novizi}}}
+async function pubblica(d,campi,fatto){try{const r=await contPost({a:"contenuto",...d,...(d.id&&BASE_C[d.id]?{base:BASE_C[d.id]}:{})});if(r.ok&&d.id)delete BASE_C[d.id];if(!r.ok)return oMsg(r.errore||"Non sono riuscito a salvare.");
     CONT=r;campi.forEach(k=>$(k).value="");drawContenuti();oMsg(fatto,true);return true}catch(e){oMsg("Il foglio non risponde. Riprova tra poco.")}}
 $("ms-ok").onclick=()=>pubblica({tipo:"messaggio",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},["ms-tit","ms-testo","ms-link"],"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo con il pulsante qui sotto.");
 $("md-ok").onclick=()=>pubblica({tipo:"meditazione",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim()},["md-tit","md-quando","md-testo","md-link"],"Meditazione pubblicata.");
@@ -4457,11 +4464,11 @@ const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],
   else if(b.dataset.medita){const x=trova(b.dataset.medita);if(x)apriMedita(x)}
   else if(b.dataset.cartolina){const id=b.dataset.cartolina,r=tipo("ricordo").find(x=>x.ritiro===id)||{},br=tipo("brano").filter(x=>x.ritiro===id);
     condividi([nomeRitiro(id)?"Cartolina dal ritiro «"+nomeRitiro(id)+"»":"Cartolina dal ritiro",r.titolo?"«"+r.titolo+"» (Roberto)":"",tipo("tema").filter(x=>x.ritiro===id).length?"I temi trattati:\n"+tipo("tema").filter(x=>x.ritiro===id).map(x=>"• "+x.titolo).join("\n"):"",br.length?"Le musiche del ritiro:\n"+br.map(x=>"♪ "+x.titolo+(x.testo?" – "+x.testo:"")+(linkOk(x.link)?" "+x.link:"")).join("\n"):""].filter(Boolean).join("\n\n"))}
-  else if(b.dataset.modrc){const id=b.dataset.modrc,r=tipo("ricordo").find(x=>x.ritiro===id)||{};$("rc-rit").value=id;$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||"";$("rc-scrivi").scrollIntoView({behavior:"smooth"})}
-  else if(b.dataset.modct){const x=trova(b.dataset.modct);if(!x)return;$("ct2-id").value=x.id;$("ct2-tipo").value=x.tipo;$("ct2-rit").value=x.ritiro||"";$("ct2-tit").value=x.titolo||"";$("ct2-testo").value=x.testo||"";$("ct2-link").value=x.link||"";
+  else if(b.dataset.modrc){const id=b.dataset.modrc,r=tipo("ricordo").find(x=>x.ritiro===id)||{};if(r.id)baseCont(r.id);$("rc-rit").value=id;$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||"";$("rc-scrivi").scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.modct){const x=trova(b.dataset.modct);if(!x)return;$("ct2-id").value=x.id;baseCont(x.id);$("ct2-tipo").value=x.tipo;$("ct2-rit").value=x.ritiro||"";$("ct2-tit").value=x.titolo||"";$("ct2-testo").value=x.testo||"";$("ct2-link").value=x.link||"";
     document.querySelector(`input[name=ct2-esce][value=${x.quando?"data":"ora"}]`).checked=true;$("ct2-quando").value=x.quando||"";$("ct2-quando").hidden=!x.quando;
     $("ct2-h").textContent="Modifica il materiale";$("ct2-ok").textContent="Salva le modifiche";$("ct2-annulla").hidden=false;$("ct2-scrivi").scrollIntoView({behavior:"smooth"})}
-  else if(b.dataset.moddt){const x=trova(b.dataset.moddt);if(!x)return;$("dt-id").value=x.id;prepScrivi("dt",x.ritiro);$("dt-tit").value=x.titolo||"";$("dt-quando").value=x.quando||"";$("dt-durata").value=x.durata||90;$("dt-testo").value=x.testo||"";$("dt-link").value=x.link||"";$("dt-mat").value=x.materiali||"";
+  else if(b.dataset.moddt){const x=trova(b.dataset.moddt);if(!x)return;$("dt-id").value=x.id;baseCont(x.id);prepScrivi("dt",x.ritiro);$("dt-tit").value=x.titolo||"";$("dt-quando").value=x.quando||"";$("dt-durata").value=x.durata||90;$("dt-testo").value=x.testo||"";$("dt-link").value=x.link||"";$("dt-mat").value=x.materiali||"";
     $("dt-h").textContent="Modifica l'incontro";$("dt-ok").textContent="Salva le modifiche";$("dt-annulla").hidden=false;$("dt-scrivi").scrollIntoView({behavior:"smooth"})}};
 $("v-o").addEventListener("click",clickContenuti);$("v-a").addEventListener("click",clickContenuti);$("i-passati").addEventListener("click",clickContenuti);
 /* Ritiri: in corso / passati / didattica, senza altre voci nella barra in basso */
@@ -4539,8 +4546,9 @@ $("ct-versato").onclick=()=>sceltaContributo(CTR&&CTR.come==="acconto online"?"a
 /* chi organizza: cifre, link e chi ha contribuito; password di Roberto */
 const demoCtr=()=>window._demoCtr||(window._demoCtr=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"],["R-demo",DEMO_ISCR[2].codice,DEMO_ISCR[2].nome,"acconto online","acconto versato, da controllare"]]);   // solo nella prova
 const daContr=st=>/da controllare/.test(st||"");
+let baseCt={};
 async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
-  $("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
+  baseCt=["Contributo","Acconto","Link contributo online","Link acconto online"].reduce((o,k)=>({...o,[k]:voceR(k)}),{});$("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
   const L=$("ct-a-lista");let isc=[],righe=[];
   try{if(!API_URL){isc=DEMO_ISCR;righe=demoCtr()}
     else{const c=encodeURIComponent(mem.get("cerchio-codice-org"));silenzio=true;const q1=apiGet("a=iscrittiAdmin&codice="+c),q2=apiGet("a=foglio&codice="+c+"&nome=Contributi");silenzio=false;
@@ -4551,17 +4559,17 @@ async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
   const ric=isc.filter(x=>(per[x.codice]||{}).stato==="ricevuto").length;$("ct-a-conti").textContent=isc.length?`(${ric} ricevuti su ${isc.length})`:"";
   L.innerHTML=isc.length?isc.map(x=>{const p=per[x.codice]||{},ok=p.stato==="ricevuto";
     const acc=p.come==="acconto online"&&!ok&&p.stato!=="acconto ricevuto, resto al ritiro";
-    return `<div class="ct-riga"><div class="chi"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span></div><div class="az">${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div></div>`}).join("")
+    return `<div class="ct-riga"><div class="chi"><b>${esc(x.nome)}</b><span class="st${ok?" ok":""}">${esc(ok?"ricevuto ✓":p.stato||"non ha ancora scelto")}</span></div><div class="az">${acc?`<button class="btn ghost small" type="button" data-ric="${esc(x.codice)}" data-st="${esc(p.stato||"")}" data-v="1" data-acc="1">Acconto ricevuto</button>`:""}<button class="btn ${ok?"ghost ":""}small" type="button" data-ric="${esc(x.codice)}" data-st="${esc(p.stato||"")}" data-v="${ok?"":"1"}">${ok?"Annulla":"Ricevuto tutto"}</button></div></div>`}).join("")
     :`<p class="hint">Ancora nessuno ha confermato la presenza.</p>`}
 $("ct-a-lista").addEventListener("click",async e=>{const b=e.target.closest("[data-ric]");if(!b)return;
   if(!API_URL){const L=demoCtr(),x=L.find(y=>y[1]===b.dataset.ric),st=b.dataset.acc?"acconto ricevuto, resto al ritiro":b.dataset.v?"ricevuto":x&&x[3]==="online"?"versato online, da controllare":x&&x[3]==="acconto online"?"acconto versato, da controllare":"da ricevere al ritiro";
     if(x)x[4]=st;else L.push(["R-demo",b.dataset.ric,"","al ritiro",st]);return caricaContributiAdmin()}
-  try{const r=await apiPost({a:"contributoStato",codiceOrg:mem.get("cerchio-codice-org"),codiceIscr:b.dataset.ric,ricevuto:!!b.dataset.v,soloAcconto:!!b.dataset.acc});if(r.ok)caricaContributiAdmin()}catch(err){}});
+  try{const r=await apiPost({a:"contributoStato",codiceOrg:mem.get("cerchio-codice-org"),codiceIscr:b.dataset.ric,ricevuto:!!b.dataset.v,soloAcconto:!!b.dataset.acc,visto:b.dataset.st});const m=$("ct-a-msg");m.className="msg";if(!r.ok){m.textContent=r.errore||"Non sono riuscito a salvare.";m.className="msg ko"}if(r.ok||r.cambiato)caricaContributiAdmin()}catch(err){}});
 $("ct-a-ok").onclick=async()=>{const m=$("ct-a-msg");m.className="msg";const link=$("ct-a-link").value.trim(),linkAcc=$("ct-a-linkacc").value.trim();
   if((link&&!linkOk(link))||(linkAcc&&!linkOk(linkAcc))){m.textContent="Il link deve cominciare con https://";m.className="msg ko";return}
   if(!API_URL){m.textContent="Nella pagina di prova non si salva.";m.className="msg ok";return}
-  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link],["Link acconto online",linkAcc]]){r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v});if(!r.ok)throw new Error(r.errore)}
-    if(r&&r.info)D=r.info;m.textContent="Salvato ✓";m.className="msg ok"}catch(e){m.textContent=e.message||"Non sono riuscito a salvare.";m.className="msg ko"}};
+  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link],["Link acconto online",linkAcc]]){if(String(baseCt[k]||"").trim()===v)continue;r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v});if(!r.ok)throw new Error(r.errore)}
+    if(r&&r.info)D=r.info;caricaContributiAdmin();m.textContent="Salvato ✓";m.className="msg ok"}catch(e){m.textContent=e.message||"Non sono riuscito a salvare.";m.className="msg ko"}};
 $("sc-ok").onclick=async()=>{const m=$("sc-msg");m.className="msg";
   if(!API_URL){m.textContent="Nella pagina di prova Roberto entra con la password roberto.";m.className="msg ok";return}
   try{const r=await apiPost({a:"passwordSciamano",codice:mem.get("cerchio-codice-org"),nuova:$("sc-pw").value.trim()});
@@ -5119,16 +5127,19 @@ async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aM
   document.querySelectorAll("input[name=u-alim]").forEach(i=>i.checked=i.value===(P.alimentazione||"tutto"));
   const it=(P.intolleranze&&P.intolleranze.length)?P.intolleranze:["nessuna"];document.querySelectorAll("input[name=u-intol]").forEach(i=>i.checked=it.includes(i.value));
   $("u-grav-w").hidden=it.includes("nessuna");document.querySelectorAll("input[name=u-grav]").forEach(i=>i.checked=i.value===P.gravita);
-  $("u-salute").value=P.salute||"";$("u-note").value=P.note||"";$("u-cons").checked=!!P.tieni;$("u-msg").className="msg"}
-$("u-f").addEventListener("submit",async e=>{e.preventDefault();
+  $("u-salute").value=P.salute||"";$("u-note").value=P.note||"";$("u-cons").checked=!!P.tieni;$("u-msg").className="msg";baseProf=leggiProf()}
+let baseProf=null;   // com'era il profilo quando si è aperta la pagina: il foglio scrive solo quello che cambia
+function leggiProf(){
   const ch=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
   const p={nome:$("u-nome").value.trim(),contatto:$("u-tel").value.trim(),alimentazione:ch("u-alim")[0]||"tutto",intolleranze:ch("u-intol").filter(x=>x!=="nessuna"),
     gravita:ch("u-grav")[0]||"",salute:$("u-salute").value.trim(),note:$("u-note").value.trim(),consensoSalute:$("u-cons").checked};
-  if(!p.nome)return aMsg("u-msg","Scrivi il tuo nome.");
   if(!p.consensoSalute){p.alimentazione="";p.intolleranze=[];p.gravita="";p.salute="";p.note=""}
-  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"profilo",...p});
+  return p}
+$("u-f").addEventListener("submit",async e=>{e.preventDefault();const p=leggiProf();
+  if(!p.nome)return aMsg("u-msg","Scrivi il tuo nome.");
+  try{const r=!API_URL?{ok:true}:await apiPostRete({a:"profilo",...p,base:baseProf||undefined});
     if(!r.ok)return aMsg("u-msg",r.errore||"Non sono riuscito a salvare.");
-    if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:p.consensoSalute};aggiornaTesta();drawProfilo();aMsg("u-msg",p.consensoSalute?"Profilo salvato ✓":"Salvati nome e contatti ✓ (senza consenso il resto non si conserva)",true)}
+    if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:p.consensoSalute,...(r.persona||{})};const con=r.persona?r.persona.consensoSalute:p.consensoSalute;aggiornaTesta();drawProfilo();aMsg("u-msg",(con?"Profilo salvato ✓":"Salvati nome e contatti ✓ (senza consenso il resto non si conserva)")+(r.unito?" Ci sono anche le modifiche fatte da un altro dispositivo: controlla che sia tutto giusto.":""),true)}
   catch(err){aMsg("u-msg","Il foglio non risponde. Riprova tra poco.")}});
 $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-pw-old").value,n=$("u-pw-new").value;
   if(n.length<8)return aMsg("u-pw-msg","La nuova password deve avere almeno 8 caratteri.");
@@ -5158,10 +5169,16 @@ async function apriConferma(){let P;try{P=await profilo()}catch(err){P={}}
   const pasti=R.pasti||[],sel=isc.pasti&&isc.pasti.length?isc.pasti:pasti,part=pasti.some(x=>!sel.includes(x));
   $("cf-pasti").innerHTML=pasti.map(x=>`<label class="opt"><input type="checkbox" name="cf-pasto" value="${esc(x)}"${sel.includes(x)?" checked":""}><span>${esc(x)}</span></label>`).join("");
   document.querySelector(`input[name=cf-tutto][value=${part?"no":"si"}]`).checked=true;$("cf-pasti").hidden=!part;
-  $("cf-cons").checked=false;$("cf-msg").className="msg";
+  // quello che si condivide già resta spuntato: chi cambia solo quante persone sono non smette di condividere senza accorgersene
+  const gia=[(isc.alimentazione||"tutto")!=="tutto"&&"alim",(isc.intolleranze||[]).length&&"intol",/(^| · )Salute: /.test(isc.note||"")&&"salute",(isc.note||"").replace(/(^| · )Salute: .*?(?= · |$)/,"").trim()&&"note"].filter(Boolean);
+  document.querySelectorAll("input[name=cf-cond]").forEach(i=>i.checked=gia.includes(i.value));
+  // il consenso già dato resta solo se quello che si condivide è ancora quello di allora
+  const pari={alim:P.alimentazione===isc.alimentazione,intol:[...(P.intolleranze||[])].sort().join()===[...(isc.intolleranze||[])].sort().join()&&(P.gravita||"")===(isc.gravita||""),salute:(isc.note||"").includes(P.salute||""),note:(isc.note||"").includes(P.note||"")};
+  $("cf-cons").checked=gia.length>0&&isc.consenso!==false&&gia.every(k=>pari[k]);$("cf-msg").className="msg";cfRit=D.ritiro||"";
   $("i-conferma").hidden=false;$("i-presenza").hidden=true;$("i-modulo").hidden=true;setTimeout(()=>$("i-conferma").scrollIntoView({behavior:"smooth",block:"start"}),30)}
-function chiudiConferma(){$("i-conferma").hidden=true;$("i-presenza").hidden=false}
-$("cf-annulla").onclick=chiudiConferma;
+function chiudiConferma(tieni){if(!tieni)cfRit="";$("i-conferma").hidden=true;$("i-presenza").hidden=false}
+$("cf-annulla").onclick=()=>chiudiConferma();
+$("cf-cond").addEventListener("change",()=>{$("cf-cons").checked=false});   // cambia quello che si condivide: il consenso si dà di nuovo
 $("cf-profilo2").onclick=()=>{chiudiConferma();tab("u");drawProfilo()};
 $("cf-ok").onclick=async()=>{const c=[...document.querySelectorAll("input[name=cf-cond]:checked")].map(i=>i.value);
   if(c.length&&!$("cf-cons").checked)return aMsg("cf-msg","Hai scelto di condividere qualcosa: serve il consenso qui sotto.");
@@ -5173,7 +5190,7 @@ $("cf-ok").onclick=async()=>{const c=[...document.querySelectorAll("input[name=c
     alimentazione:c.includes("alim")?P.alimentazione:"tutto",intolleranze:c.includes("intol")?P.intolleranze:[],gravita:c.includes("intol")?P.gravita:"",note,pasti,tieni:false});
   if(!$("email").value&&!$("tel").value)$("email").value=mem.get("cerchio-email")||"";
   $("consenso").checked=c.length>0&&$("cf-cons").checked;$("cammino").checked=$("cf-cammino").checked;
-  $("cf-msg").className="msg";chiudiConferma();$("f").requestSubmit()};
+  $("cf-msg").className="msg";chiudiConferma(true);$("f").requestSubmit()};
 /* ---------- sblocco con impronta o volto (WebAuthn, autenticatore del telefono) ----------
    La verifica la fa il telefono: l'app chiede l'impronta (o il volto, o il PIN del telefono) prima di mostrarsi,
    all'apertura e dopo 5 minuti in sottofondo. Il foglio continua a riconoscere la chiave d'accesso. */
@@ -5326,7 +5343,7 @@ Object.values(FORME).forEach(id=>$("pb-forme").appendChild($(id)));
 const CAMPI={ms:["ms-tit","ms-testo","ms-link"],md:["md-tit","md-quando","md-testo","md-link"],br:["br-tit","br-chi","br-link"],tm:["tm-tit","tm-testo","tm-link"],gr:["gr-tit","gr-link"],rt:["rt-tit","rt-dal","rt-al","rt-luogo"]};
 const OKT={ms:["ms-ok","Pubblica nell'app"],md:["md-ok","Pubblica la meditazione"],br:["br-ok","Aggiungi la musica"],tm:["tm-ok","Aggiungi il tema"],gr:["gr-ok","Aggiungi"],rt:["rt-ok","Metti nel calendario"]};
 const EDIT={};
-function setEdit(k,id){EDIT[k]=id||"";if(k==="md"&&!id){prepScrivi("md","");$("md-nov").checked=false;branoForma(null)}$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
+function setEdit(k,id){EDIT[k]=id||"";if(id)baseCont(id);if(k==="md"&&!id){prepScrivi("md","");$("md-nov").checked=false;branoForma(null)}$(OKT[k][0]).textContent=id?"Salva le modifiche":OKT[k][1];$(k+"-ann").hidden=!id}
 Object.keys(OKT).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.id=k+"-ann";b.textContent="Annulla";b.hidden=true;$(OKT[k][0]).after(b);
   b.onclick=()=>{CAMPI[k].forEach(i=>$(i).value="");setEdit(k,"")}});
 function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=false;$("pb-avvisa-w").hidden=k==="gr";$("pb-avvisa").checked=true;Object.entries(FORME).forEach(([kk,id])=>$(id).classList.toggle("attivo",kk===k));
@@ -5334,7 +5351,7 @@ function apriForma(k){tab("pb");$("pb-scelte").hidden=true;$("pb-forma").hidden=
 function mostraScelte(){$("pb-scelte").hidden=false;$("pb-forma").hidden=true}
 function nuovaForma(k){apriForma(k);if(k==="ct2")$("ct2-annulla").onclick();else if(k==="dt")$("dt-annulla").onclick();
   else if(k==="rc"){["br","tm"].forEach(z=>{CAMPI[z].forEach(i=>$(i).value="");setEdit(z,"")});riempiRc()}else{CAMPI[k].forEach(i=>$(i).value="");setEdit(k,"")}}
-function riempiRc(){const r=tipo("ricordo").find(x=>x.ritiro===$("rc-rit").value)||{};$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||""}
+function riempiRc(){const r=tipo("ricordo").find(x=>x.ritiro===$("rc-rit").value)||{};if(r.id)baseCont(r.id);$("rc-frase").value=r.titolo||"";$("rc-testo").value=r.testo||"";$("rc-foto").value=r.link||""}
 $("rc-rit").addEventListener("change",riempiRc);
 $("pb-scelte").addEventListener("click",e=>{const b=e.target.closest("[data-forma]");if(b)nuovaForma(b.dataset.forma)});
 $("pb-torna").onclick=()=>{mostraScelte();scrollTo(0,0)};
