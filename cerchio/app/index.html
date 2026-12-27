@@ -2706,8 +2706,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.29.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=71;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.29.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=72;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -4546,9 +4546,9 @@ $("ct-versato").onclick=()=>sceltaContributo(CTR&&CTR.come==="acconto online"?"a
 /* chi organizza: cifre, link e chi ha contribuito; password di Roberto */
 const demoCtr=()=>window._demoCtr||(window._demoCtr=[["R-demo",DEMO_ISCR[0].codice,DEMO_ISCR[0].nome,"online","versato online, da controllare"],["R-demo",DEMO_ISCR[1].codice,DEMO_ISCR[1].nome,"al ritiro","ricevuto"],["R-demo",DEMO_ISCR[2].codice,DEMO_ISCR[2].nome,"acconto online","acconto versato, da controllare"]]);   // solo nella prova
 const daContr=st=>/da controllare/.test(st||"");
-let baseCt={};
+let baseCt={},ctRit="";
 async function caricaContributiAdmin(){if(!mem.get("cerchio-codice-org"))return;
-  baseCt=["Contributo","Acconto","Link contributo online","Link acconto online"].reduce((o,k)=>({...o,[k]:voceR(k)}),{});$("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
+  ctRit=D.ritiro||"";baseCt=["Contributo","Acconto","Link contributo online","Link acconto online"].reduce((o,k)=>({...o,[k]:voceR(k)}),{});$("ct-a-tot").value=voceR("Contributo");$("ct-a-acc").value=voceR("Acconto");$("ct-a-link").value=voceR("Link contributo online");$("ct-a-linkacc").value=voceR("Link acconto online");
   const L=$("ct-a-lista");let isc=[],righe=[];
   try{if(!API_URL){isc=DEMO_ISCR;righe=demoCtr()}
     else{const c=encodeURIComponent(mem.get("cerchio-codice-org"));silenzio=true;const q1=apiGet("a=iscrittiAdmin&codice="+c),q2=apiGet("a=foglio&codice="+c+"&nome=Contributi");silenzio=false;
@@ -4568,7 +4568,7 @@ $("ct-a-lista").addEventListener("click",async e=>{const b=e.target.closest("[da
 $("ct-a-ok").onclick=async()=>{const m=$("ct-a-msg");m.className="msg";const link=$("ct-a-link").value.trim(),linkAcc=$("ct-a-linkacc").value.trim();
   if((link&&!linkOk(link))||(linkAcc&&!linkOk(linkAcc))){m.textContent="Il link deve cominciare con https://";m.className="msg ko";return}
   if(!API_URL){m.textContent="Nella pagina di prova non si salva.";m.className="msg ok";return}
-  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link],["Link acconto online",linkAcc]]){if(String(baseCt[k]||"").trim()===v)continue;r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v});if(!r.ok)throw new Error(r.errore)}
+  try{let r;for(const [k,v] of [["Contributo",$("ct-a-tot").value.trim()],["Acconto",$("ct-a-acc").value.trim()],["Link contributo online",link],["Link acconto online",linkAcc]]){if(String(baseCt[k]||"").trim()===v)continue;r=await apiPost({a:"imposta",codice:mem.get("cerchio-codice-org"),chiave:k,valore:v,rit:ctRit});if(!r.ok)throw new Error(r.errore)}
     if(r&&r.info)D=r.info;caricaContributiAdmin();m.textContent="Salvato ✓";m.className="msg ok"}catch(e){m.textContent=e.message||"Non sono riuscito a salvare.";m.className="msg ko"}};
 $("sc-ok").onclick=async()=>{const m=$("sc-msg");m.className="msg";
   if(!API_URL){m.textContent="Nella pagina di prova Roberto entra con la password roberto.";m.className="msg ok";return}

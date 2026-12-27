@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 3.30 (27/12/2026)
+// L'app dei ritiri – Code.gs – versione 3.31 (27/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -97,6 +97,7 @@
 //         3.30 una pagina rimasta aperta da prima non cancella più quello che è cambiato altrove: profilo, presenza, dati del ritiro, contenuti e
 //         passaggi scrivono solo i campi cambiati (campo base); un salvataggio pensato per il ritiro di prima si rifiuta (campo rit); un contenuto
 //         tolto non ricompare; il contributo si segna solo se è come lo si vedeva; chi è a bordo è avvisato se il passaggio cambia.
+//         3.31 anche le cifre e i link del contributo e le sezioni nascoste si rifiutano se intanto è stato aperto un altro ritiro.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -159,7 +160,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 38;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 39;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -559,7 +560,7 @@ function doPost(e) {
     if (CHI.novizio && !NOVIZIO_SCRIVE.includes(d.a)) return out({ ok: false, errore: SOLO_STUDENTI });
     const fatto = giaFatto(d);   // lo stesso invio, ripetuto perché la risposta si era persa: si risponde come la prima volta
     if (fatto) return out(fatto);
-    if (d.rit && AZIONI_RITIRO.includes(d.a) && String(d.rit) !== String(voceRaduno('ID ritiro') || '').trim())
+    if (d.rit && AZIONI_RITIRO.includes(d.a) && !(d.a === 'imposta' && /^presentazione/i.test(String(d.chiave || '').trim())) && String(d.rit) !== String(voceRaduno('ID ritiro') || '').trim())
       return out({ ok: false, ritiroCambiato: true, errore: 'Intanto è stato aperto un altro ritiro, quindi non ho salvato niente. Chiudi questa pagina: tra poco vedi quello nuovo.' });
     // schede spente dall'amministratore: chi non è amministratore non può usarle
     const sch = { iscrivi: 'i', passaggio: 'p', togliPassaggio: 'p', sali: 'p', proponi: 'c', porto: 'c' }[d.a];
@@ -680,7 +681,7 @@ function giaFatto(d) {
   return r;
 }
 // valgono solo per il ritiro che la persona ha davanti
-const AZIONI_RITIRO = ['iscrivi', 'rinuncia', 'iscrizioni', 'menu', 'proponi', 'porto', 'passaggio', 'sali', 'raduno', 'nuovoRitiro', 'cancellaIscritto', 'contributo', 'contributoStato'];
+const AZIONI_RITIRO = ['iscrivi', 'rinuncia', 'iscrizioni', 'menu', 'proponi', 'porto', 'passaggio', 'sali', 'raduno', 'nuovoRitiro', 'cancellaIscritto', 'contributo', 'contributoStato', 'imposta', 'sezioni'];   // la presentazione di chi guida (imposta) vale per tutti i ritiri
 
 /* La pagina manda anche i valori di quando ha aperto il modulo (base). Un campo rimasto uguale alla base la persona non l'ha toccato:
    resta quello che c'è adesso nel foglio, anche se un altro dispositivo l'ha cambiato nel frattempo. */

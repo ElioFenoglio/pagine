@@ -5,6 +5,10 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.29.1] - 2026-12-27
+### Fix
+- GESTIONE: Cifre e link del contributo salvati da una pagina ferma sul ritiro di prima non finiscono più nel ritiro nuovo
+
 ## [1.29.0] - 2026-12-27
 ### Novità
 - APP: Chi viaggia in un'auto riceve un avviso se chi guida cambia partenza, orari o tratta
