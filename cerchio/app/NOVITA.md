@@ -5,6 +5,15 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.27.3] - 2026-12-27
+### Fix
+- GESTIONE: Lavagna, Pubblica e Calendario di Roberto non tornano più da soli a Oggi, nemmeno mentre scrive
+- APP: Se due persone usano lo stesso telefono, chi entra dopo non trova più i dati lasciati nei moduli da chi è uscito
+- GESTIONE: Se qualcuno propone un piatto o si segna mentre chi organizza modifica il menu, al salvataggio non si perde più
+- APP: Chi cancella l'account sparisce anche dai passaggi, dal menu e dalle cose da portare, e chi organizza lo sa. Lo stesso quando chi organizza toglie un'iscrizione
+- APP: Due persone con lo stesso nome possono viaggiare nella stessa auto
+- APP: Gli avvisi partono tutti anche quando sono molti insieme
+
 ## [1.27.2] - 2026-12-27
 ### Modifiche
 - GESTIONE: Le «Funzioni dell'app» le accendono e le spengono Roberto e chi gestisce il foglio

@@ -86,6 +86,9 @@
 //         All'inizio: base, organizzazione del ritiro e notifiche. Una funzione spenta non si può usare e non manda avvisi, ma i dati restano.
 //         3.25 le funzioni dell'app le cambia solo chi gestisce il foglio (l'account con l'email della voce "Email di chi organizza"), non lo sciamano.
 //         3.26 le funzioni dell'app le cambiano chi gestisce il foglio e lo sciamano; chi organizza con la delega no.
+//         3.27 correzioni: il menu salvato da chi organizza non cancella più quello che altri hanno aggiunto intanto; chi cancella l'account, o è tolto
+//         dagli iscritti, esce anche da passaggi, menu e cose da portare; nei passaggi chi è a bordo si riconosce dal codice (colonna "Codici a bordo"),
+//         non dal nome; la coda degli avvisi non si ferma a 12; un'iscrizione si rilegge solo se è la propria.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -138,7 +141,7 @@ const INTEST_PERSONE = ['Codice persona', 'Nome', 'Contatto', 'Prima iscrizione'
   'Consenso a tenere i dati alimentari', 'Alimentazione', 'Intolleranze', 'Gravità', 'Note', 'Email'];
 const INTEST_PART = ['ID ritiro', 'Ritiro', 'Dal', 'Codice persona', 'Nome', 'Persone', 'Pasti', 'Iscritto il', 'Codice iscrizione'];
 const F_RADUNO = 'Raduno', F_ISCR = 'Iscrizioni', F_MENU = 'Menu', F_PORTARE = 'Da portare', F_DISP = 'Dispensa', F_ING = 'Ingredienti', F_PASS = 'Passaggi';
-const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email', 'Persona'];
+const INTEST_PASS = ['Codice', 'Offro o cerco', 'Nome', 'Contatto', 'Da dove', 'Tratta', 'Andata', 'Ritorno', 'Posti', 'Note', 'Passeggeri', 'Chiave', 'Scritto il', 'Mappa', 'Email', 'Persona', 'Codici a bordo'];
 const TRATTE = ['andata e ritorno', 'andata', 'ritorno'];
 const INTEST_MENU = ['Pasto', 'Portata', 'Piatto', 'Chi', 'Adatto a (VG V GF SL C P)', 'Ingredienti', 'Proposta automatica', 'Stato'];
 const SIGLE = ['VG', 'V', 'GF', 'SL', 'C', 'P'];
@@ -148,7 +151,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €';
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 34;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 35;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 35;
@@ -652,7 +655,8 @@ let CHI = null;   // { org, iscritto } di chi fa la richiesta, deciso all'inizio
 function out(o) {
   // "mio" = l'ha scritto chi fa la richiesta; il codice della persona non esce mai
   [o, o && o.info].forEach(i => { if (i && Array.isArray(i.passaggi)) i.passaggi = i.passaggi.map(p => {
-    const q = Object.assign({}, p); delete q.persona; if (p.persona) q.mio = p.persona === (CHI && CHI.cod); return q; }); });
+    const q = Object.assign({}, p); delete q.persona; if (p.persona) q.mio = p.persona === (CHI && CHI.cod);
+    q.passeggeri = (p.passeggeri || []).map(b => { const z = Object.assign({}, b); delete z.cod; if (b.cod) z.mio = b.cod === (CHI && CHI.cod); return z; }); return q; }); });
   if (CHI && !CHI.org) { if (o && o.totali) riservato(o); if (o && o.info && o.info.totali) riservato(o.info); }
   return ContentService.createTextOutput(JSON.stringify(Object.assign({ appMin: APP_MINIMA }, o))).setMimeType(ContentService.MimeType.JSON);
 }
@@ -746,7 +750,8 @@ function cancellaIscritto(d) {
   const sh = SpreadsheetApp.getActive().getSheetByName(F_ISCR);
   const v = sh.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
-  if (i < 0) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
+  if (i < 1) return { ok: false, errore: 'Questa iscrizione non c\'è più.' };
+  togliImpegni(v, i, 'non viene più al ritiro');
   sh.deleteRow(i + 1);
   togliPartecipazione(cod);
   aggiornaRitiro();
@@ -810,11 +815,14 @@ function laMia(codice) {
   if (!codice) return { ok: false };
   const v = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues();
   const q = v.find((r, i) => i > 0 && String(r[1]) === String(codice)), x = q || richiesteRitiro().find(r => String(r[1]) === String(codice));
-  if (!x || (!q && String(x[11]) && !(CHI && CHI.cod === String(x[11])))) return { ok: false };   // una richiesta la rilegge solo chi l'ha fatta
+  if (!x || !sua(x)) return { ok: false };   // la rilegge solo chi l'ha fatta, o chi organizza
   return { ok: true, stato: q ? 'si' : statoRichiesta(x), iscrizione: { codice: x[1], nome: x[2], contatto: x[3], persone: x[4], alimentazione: x[5],
     intolleranze: String(x[6]).split(',').map(s => s.trim()).filter(Boolean), gravita: x[7], note: x[8],
     pasti: String(x[9]).split('|').filter(Boolean), tieni: /^s/i.test(String(x[12] || '')), email: String(x[13] || '') } };
 }
+
+/** L'iscrizione è di chi chiede, di chi organizza, o scritta a mano senza un account. */
+const sua = r => !String(r[11] || '') || !!CHI && (CHI.org || CHI.cod === String(r[11]));
 
 /** Le iscrizioni al ritiro in corso: 'mai' (Roberto non le ha ancora aperte), 'aperte', 'chiuse' (le ha richiuse). */
 function statoIscrizioni(x) { x = String(x == null ? '' : x).trim(); return !x ? 'mai' : /^(s|true)/i.test(x) ? 'aperte' : 'chiuse'; }
@@ -981,18 +989,10 @@ function decidiPresenza(d) {
 /* ------------------------- "Non posso più venire" (3.20) ------------------------- */
 const F_RINUNCE = 'Rinunce';
 const INTEST_RINUNCE = ['ID ritiro', 'Codice iscrizione', 'Codice persona', 'Nome', 'Quando', 'Che cosa ha lasciato', 'Contributo'];
-/** Chi ha confermato toglie la sua presenza, finché il ritiro non è cominciato. Ognuno può farlo solo per sé: vale l'account, non il codice. */
-function rinuncia(d) {
-  if (!CHI || !CHI.cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
-  const ss = SpreadsheetApp.getActive(), si = ss.getSheetByName(F_ISCR), v = si.getDataRange().getValues();
-  const i = v.findIndex((r, k) => k > 0 && String(r[11]) === CHI.cod);
-  // iscritto a mano da chi organizza, senza account collegato: non si può sapere se la riga è davvero sua
-  if (i < 1 && d.codice && v.some((r, k) => k > 0 && String(r[1]) === String(d.codice))) return { ok: false, errore: 'Questa presenza l\'ha scritta chi organizza: chiedi di toglierla a chi organizza.' };
-  if (i < 1) togliRichieste(r => String(r[11]) === CHI.cod && statoRichiesta(r) === 'attesa');   // aspettava ancora: la richiesta si ritira e basta
-  if (i < 1) return { ok: true, info: info() };   // già tolta, per esempio da chi organizza
-  const dal = dataGiorno(voceRaduno('Dal'));
-  if (dal && oggiIso() > dal) return { ok: false, errore: 'Il ritiro è già cominciato: dillo di persona a chi organizza.' };
-  const codIscr = String(v[i][1]), nome = String(v[i][2]).trim(), n = x => normNome(String(x || '').replace(/[,()+]/g, ' ')), io = n(nome);
+/** Una persona esce dal ritiro (rinuncia, tolta da chi organizza, account cancellato): via da piatti, cose da portare e passaggi, con gli avvisi a chi
+ *  viaggiava insieme. v, i = il foglio Iscrizioni e la sua riga, prima di cancellarla. Torna quello che resta scoperto. */
+function togliImpegni(v, i, perche) {
+  const ss = SpreadsheetApp.getActive(), cod = String(v[i][11] || ''), nome = String(v[i][2]).trim(), n = x => normNome(String(x || '').replace(/[,()+]/g, ' ')), io = n(nome);
   const solo = !v.some((r, k) => k > 0 && k !== i && n(r[2]) === io);   // con un omonimo tra gli iscritti non si toccano le cose segnate solo col nome
   const lasciato = [];   // quello che resta scoperto: ciò che faceva insieme ad altri resta a loro
   if (solo) {
@@ -1016,18 +1016,32 @@ function rinuncia(d) {
   // i passaggi: via i suoi, e il suo posto nelle auto degli altri
   const pa = foglioPassaggi(), w = pa.getDataRange().getValues();
   for (let k = w.length - 1; k > 0; k--) {
-    const offre = !/^cerc/i.test(testoCella(w[k][1])), bordo = leggiPasseggeri(w[k][10]);
-    if (testoCella(w[k][15]) === CHI.cod) {
-      const aBordo = offre ? personeDaNomi(bordo.map(p => p.nome)) : [];
-      if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: CHI.cod, t: 'Il tuo passaggio non c\'è più', b: nome + ' non può più venire al ritiro. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
+    const offre = !/^cerc/i.test(testoCella(w[k][1])), bordo = leggiBordo(w[k]), suo = p => p.cod && cod ? p.cod === cod : solo && !p.cod && n(p.nome) === io;
+    if (testoCella(w[k][15]) ? testoCella(w[k][15]) === cod : solo && n(testoCella(w[k][2])) === io) {
+      const aBordo = offre ? personeABordo(bordo) : [];
+      if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: cod, t: 'Il tuo passaggio non c\'è più', b: nome + ' ' + perche + '. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
       if (offre) lasciato.push(bordo.length ? 'un\'auto con ' + (bordo.length === 1 ? 'una persona' : bordo.length + ' persone') + ' a bordo' : 'un\'auto');
       pa.deleteRow(k + 1);
-    } else if (solo && offre && bordo.some(p => n(p.nome) === io)) {
-      pa.getRange(k + 1, 11).setValue(scriviPasseggeri(bordo.filter(p => n(p.nome) !== io)));
+    } else if (offre && bordo.some(suo)) {
+      scriviBordo(pa, k + 1, bordo.filter(p => !suo(p)));
       const autista = testoCella(w[k][15]);
-      if (autista) mettiInCoda({ cosa: 'passaggi', a: [autista], non: CHI.cod, t: nome + ' ha lasciato il posto', b: 'Non può più venire al ritiro: nella tua auto si è liberato un posto.', u: 'passaggi', ttl: 86400 });
+      if (autista) mettiInCoda({ cosa: 'passaggi', a: [autista], non: cod, t: nome + ' ha lasciato il posto', b: perche[0].toUpperCase() + perche.slice(1) + ': nella tua auto si è liberato un posto.', u: 'passaggi', ttl: 86400 });
     }
   }
+  return lasciato;
+}
+/** Chi ha confermato toglie la sua presenza, finché il ritiro non è cominciato. Ognuno può farlo solo per sé: vale l'account, non il codice. */
+function rinuncia(d) {
+  if (!CHI || !CHI.cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
+  const ss = SpreadsheetApp.getActive(), si = ss.getSheetByName(F_ISCR), v = si.getDataRange().getValues();
+  const i = v.findIndex((r, k) => k > 0 && String(r[11]) === CHI.cod);
+  // iscritto a mano da chi organizza, senza account collegato: non si può sapere se la riga è davvero sua
+  if (i < 1 && d.codice && v.some((r, k) => k > 0 && String(r[1]) === String(d.codice))) return { ok: false, errore: 'Questa presenza l\'ha scritta chi organizza: chiedi di toglierla a chi organizza.' };
+  if (i < 1) togliRichieste(r => String(r[11]) === CHI.cod && statoRichiesta(r) === 'attesa');   // aspettava ancora: la richiesta si ritira e basta
+  if (i < 1) return { ok: true, info: info() };   // già tolta, per esempio da chi organizza
+  const dal = dataGiorno(voceRaduno('Dal'));
+  if (dal && oggiIso() > dal) return { ok: false, errore: 'Il ritiro è già cominciato: dillo di persona a chi organizza.' };
+  const codIscr = String(v[i][1]), nome = String(v[i][2]).trim(), lasciato = togliImpegni(v, i, 'non può più venire al ritiro');
   // il contributo: se ha versato qualcosa resta scritto, se no la riga non serve più
   const c = rigaContributo(codIscr), stato = c.i > 0 ? String(c.v[c.i][4]) : '', versato = /versato, da controllare|versato online, da controllare|ricevuto/.test(stato);
   if (c.i > 0 && !versato) c.sh.deleteRow(c.i + 1);
@@ -1324,6 +1338,11 @@ function elencoIscritti(codice) {
 function salvaMenu(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const t = (s, n) => String(s || '').trim().slice(0, n);
+  const B = d.base, unisci = B && Array.isArray(B.menu) && Array.isArray(B.portare), ora = unisci ? info() : null;
+  if (unisci) {
+    d.menu = unisciRighe(B.menu.slice(0, 200), ora.menu, d.menu || [], ['pasto', 'portata', 'piatto', 'chi', 'adatto', 'ingredienti', 'stato'], 'piatto', [['pasto', 'piatto'], ['pasto', 'portata']]);
+    d.portare = unisciRighe(B.portare.slice(0, 200), ora.portare, d.portare || [], ['cosa', 'chi'], 'cosa', [['cosa']]);
+  }
   aggiungiIngredienti(d.nuovi);
   const tab = leggiIngredienti();
   const menu = (d.menu || []).slice(0, 150).map(m => rigaMenu(m, tab, m.stato === 'da approvare' ? 'da approvare' : 'approvato'))
@@ -1339,6 +1358,28 @@ function salvaMenu(d) {
   return { ok: true, info: info() };
 }
 
+/** Chi modifica parte da "base"; intanto altri possono aver cambiato il foglio ("ora"). Si tengono le modifiche di tutti e due:
+ *  mio = le righe salvate, con k = la riga di base da cui vengono. campi[0..] si confrontano, "nome" è il campo principale (piatto o cosa). */
+function unisciRighe(base, ora, mio, campi, nome, chiavi) {
+  const f = (r, c) => c === 'adatto' ? (r.adatto || []).slice().sort().join(' ') : String(r[c] == null ? '' : r[c]).trim(), firma = r => campi.map(c => f(r, c)).join('|');
+  const parti = x => String(x || '').split(/\s*(?:,|\+)\s*/).filter(Boolean), ha = (l, x) => l.some(y => normNome(y) === normNome(x));
+  const nuove = ora.slice(), cambiate = [], adesso = {}, esito = mio.slice();
+  base.forEach((b, k) => { const j = nuove.findIndex(r => firma(r) === firma(b)); if (j >= 0) nuove.splice(j, 1); else cambiate.push(k); });
+  chiavi.forEach(ch => cambiate.forEach(k => { if (adesso[k]) return;   // la stessa riga, com'è diventata
+    const j = nuove.findIndex(r => ch.every(c => f(r, c) && normNome(f(r, c)) === normNome(f(base[k], c)))); if (j >= 0) adesso[k] = nuove.splice(j, 1)[0]; }));
+  cambiate.forEach(k => {
+    const b = base[k], n = adesso[k], i = esito.findIndex(m => m.k === k), m = esito[i];
+    if (!n) { if (m && firma(m) === firma(b)) esito.splice(i, 1); return; }             // tolta da un altro, e chi salva non l'aveva toccata
+    if (!m) { if (!f(b, nome) && f(n, nome)) nuove.push(n); return; }                    // tolta da chi salva; ma se era un posto vuoto e intanto qualcuno l'ha preso, il piatto resta
+    if (!f(b, nome) && f(m, nome) && f(n, nome) && normNome(f(m, nome)) !== normNome(f(n, nome))) { nuove.push(n); return; }   // due piatti per lo stesso posto: tutti e due
+    const u = Object.assign({}, m);
+    campi.forEach(c => { if (f(m, c) === f(b, c)) u[c] = n[c]; else if (c === 'chi') { const p = parti(b.chi), q = parti(n.chi);
+      u.chi = parti(m.chi).filter(x => !ha(p, x) || ha(q, x)).concat(q.filter(x => !ha(p, x) && !ha(parti(m.chi), x))).join(', '); } });
+    esito[i] = u;
+  });
+  nuove.forEach(n => { let at = -1; esito.forEach((m, i) => { if (n.pasto !== undefined && m.pasto === n.pasto) at = i; }); if (at < 0) esito.push(n); else esito.splice(at + 1, 0, n); });
+  return esito;
+}
 /** Una riga del foglio Menu, con la proposta automatica calcolata qui. */
 function rigaMenu(m, tab, stato) {
   const t = (s, n) => String(s || '').trim().slice(0, n);
@@ -1448,6 +1489,17 @@ function leggiPasseggeri(s) {
   }).filter(p => p.nome);
 }
 const scriviPasseggeri = l => l.map(p => p.nome + (p.n > 1 ? ' x' + p.n : '') + (p.tratta === 'andata e ritorno' ? '' : ' (' + p.tratta + ')')).join(', ');
+/** Chi è a bordo, con il codice della persona se c'è: due omonimi restano due persone. La colonna dei codici segue l'ordine dei nomi. */
+function leggiBordo(x) {
+  const l = leggiPasseggeri(x[10]), c = testoCella(x[16]).split(',').map(q => q.trim());
+  return c.length === l.length ? l.map((p, i) => Object.assign(p, { cod: c[i] === '-' ? '' : c[i] })) : l;   // foglio cambiato a mano: valgono i nomi
+}
+const codiciBordo = l => l.some(p => p.cod) ? l.map(p => p.cod || '-').join(', ') : '';
+function scriviBordo(sh, riga, l) { sh.getRange(riga, 11).setValue(scriviPasseggeri(l)); sh.getRange(riga, 17).setValue(codiciBordo(l)); }
+/** I codici delle persone a bordo: quelli scritti, e per gli altri si cerca il nome tra gli iscritti. */
+function personeABordo(l) { return l.filter(p => p.cod).map(p => p.cod).concat(personeDaNomi(l.filter(p => !p.cod).map(p => p.nome))); }
+/** È questa persona? Col codice se c'è, se no col nome. */
+const eLui = (p, cod, nome) => p.cod && cod ? p.cod === cod : normNome(String(p.nome).replace(/[,()+]/g, ' ')) === normNome(String(nome).replace(/[,()+]/g, ' '));
 const vaA = t => t !== 'ritorno', vaR = t => t !== 'andata';
 /** posti occupati all'andata e al ritorno */
 function occupati(l) { const c = f => l.filter(p => f(p.tratta)).reduce((t, p) => t + (p.n || 1), 0); return { andata: c(vaA), ritorno: c(vaR) }; }
@@ -1459,7 +1511,7 @@ function leggiPassaggi() {
   return sh.getDataRange().getValues().map((x, i) => [x, i]).slice(1).filter(([x]) => testoCella(x[2]))
     .map(([x, i]) => ({ id: idPassaggio(x, i), tipo: /^cerc/i.test(testoCella(x[1])) ? 'cerco' : 'offro', nome: testoCella(x[2]),
       contatto: testoCella(x[3]), da: testoCella(x[4]), tratta: trattaDi(x[5]), andata: testoCella(x[6]), ritorno: testoCella(x[7]),
-      posti: Math.min(9, Math.max(1, parseInt(x[8], 10) || 1)), note: testoCella(x[9]), passeggeri: leggiPasseggeri(x[10]),
+      posti: Math.min(9, Math.max(1, parseInt(x[8], 10) || 1)), note: testoCella(x[9]), passeggeri: leggiBordo(x),
       mappa: /^https:\/\/\S+$/.test(testoCella(x[13])) ? testoCella(x[13]) : '', email: testoCella(x[14]), persona: testoCella(x[15]) }));
 }
 
@@ -1496,8 +1548,8 @@ function salvaPassaggio(d) {
   if (i > 0) {
     if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi cambiare solo i passaggi scritti da te.' };
     id = idPassaggio(v[i], i); chiave = testoCella(v[i][11]) || Utilities.getUuid().slice(0, 12); persona = testoCella(v[i][15]);
-    pass = tipo === 'offro' ? leggiPasseggeri(v[i][10]).filter(p => (tratta === 'andata e ritorno') || p.tratta === 'andata e ritorno' || p.tratta === tratta)
-      .map(p => tratta === 'andata e ritorno' ? p : { nome: p.nome, tratta: tratta, n: p.n }) : [];
+    pass = tipo === 'offro' ? leggiBordo(v[i]).filter(p => (tratta === 'andata e ritorno') || p.tratta === 'andata e ritorno' || p.tratta === tratta)
+      .map(p => tratta === 'andata e ritorno' ? p : Object.assign({}, p, { tratta: tratta })) : [];
     const o = occupati(pass);
     if (tipo === 'offro' && Math.max(o.andata, o.ritorno) > posti)
       return { ok: false, errore: 'Hai già ' + Math.max(o.andata, o.ritorno) + ' persone a bordo: metti almeno ' + Math.max(o.andata, o.ritorno) + ' posti.' };
@@ -1507,7 +1559,7 @@ function salvaPassaggio(d) {
   }
   const riga = [id, tipo, nome, contatto, da, tratta, vaA(tratta) ? t(d.andata, 80) : '', vaR(tratta) ? t(d.ritorno, 80) : '',
     posti, t(d.note, 300), scriviPasseggeri(pass), chiave, new Date(),
-    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email, persona];
+    /^https:\/\/\S+$/.test(String(d.mappa || '').trim()) ? t(d.mappa, 300) : '', email, persona, codiciBordo(pass)];
   if (i > 0) sh.getRange(i + 1, 1, 1, riga.length).setValues([riga]);
   else sh.appendRow(riga);
   return { ok: true, id: id, chiave: chiave, nuovo: i < 1, info: info() };
@@ -1518,7 +1570,7 @@ function togliPassaggio(d) {
   const i = v.findIndex((x, k) => k > 0 && idPassaggio(x, k) === String(d.id || ''));
   if (i < 1) return { ok: true, info: info() };
   if (!puoCambiare(v[i], d)) return { ok: false, errore: 'Puoi togliere solo i passaggi scritti da te.' };
-  const aBordo = /^cerc/i.test(testoCella(v[i][1])) ? [] : personeDaNomi(leggiPasseggeri(v[i][10]).map(p => p.nome));
+  const aBordo = /^cerc/i.test(testoCella(v[i][1])) ? [] : personeABordo(leggiBordo(v[i]));
   if (aBordo.length) mettiInCoda({ cosa: 'passaggi', a: aBordo, non: CHI && CHI.cod, t: 'Il tuo passaggio non c\'è più', b: testoCella(v[i][2]) + ' ha tolto la sua auto da ' + testoCella(v[i][4]) + '. Guarda se ci sono altri posti.', u: 'passaggi', ttl: 86400, urgente: true });
   sh.deleteRow(i + 1);
   return { ok: true, info: info() };
@@ -1533,8 +1585,7 @@ function sali(d) {
   if (!CHI || !CHI.iscritto) return { ok: false, errore: SOLO_ISCRITTI };
   const nome = String(nomeIscritto(CHI.cod) || (CHI.org ? d.nome : '') || '').trim().slice(0, 60).replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim();   // ognuno sale solo per sé
   if (!nome) return { ok: false, errore: SOLO_ISCRITTI };
-  const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const pass = leggiPasseggeri(v[i][10]).filter(p => norm(p.nome) !== norm(nome));
+  const io = nomeIscritto(CHI.cod) ? CHI.cod : '', prima = leggiBordo(v[i]), pass = prima.filter(p => !eLui(p, io, nome));
   if (!d.togli) {
     const offerta = trattaDi(v[i][5]);
     const tratta = offerta !== 'andata e ritorno' ? offerta : (TRATTE.includes(d.tratta) ? d.tratta : 'andata e ritorno');
@@ -1542,11 +1593,11 @@ function sali(d) {
     const no = (q, l) => ({ ok: false, errore: (l ? 'Al ritorno ' : 'All\'andata ') + (q > 0 ? (q === 1 ? 'c\'è un posto solo.' : 'ci sono solo ' + q + ' posti.') : 'non ci sono più posti liberi.'), info: info() });
     if (vaA(tratta) && o.andata + n > posti) return no(posti - o.andata, 0);
     if (vaR(tratta) && o.ritorno + n > posti) return no(posti - o.ritorno, 1);
-    pass.push({ nome: nome, tratta: tratta, n: n });
+    pass.push({ nome: nome, tratta: tratta, n: n, cod: io });
   }
-  sh.getRange(i + 1, 11).setValue(scriviPasseggeri(pass));
-  const autista = testoCella(v[i][15]), salito = pass.find(p => norm(p.nome) === norm(nome));
-  if (autista && (salito || leggiPasseggeri(v[i][10]).length > pass.length)) mettiInCoda({ cosa: 'passaggi', a: [autista], non: CHI.cod, u: 'passaggi', ttl: 86400,
+  scriviBordo(sh, i + 1, pass);
+  const autista = testoCella(v[i][15]), salito = !d.togli && pass[pass.length - 1];
+  if (autista && (salito || prima.length > pass.length)) mettiInCoda({ cosa: 'passaggi', a: [autista], non: CHI.cod, u: 'passaggi', ttl: 86400,
     t: salito ? nome + ' viene con te' : nome + ' ha lasciato il posto',
     b: salito ? (salito.n > 1 ? salito.n + ' posti' : 'Un posto') + ', ' + (salito.tratta === 'andata e ritorno' ? salito.tratta : 'solo ' + salito.tratta) + '.' : 'Nella tua auto si è liberato un posto.' });
   return { ok: true, info: info() };
@@ -2463,12 +2514,14 @@ function contributiDaControllare() {
 }
 function mioContributo(codIscr) {
   if (!codIscr) return { ok: false };
+  const r = righeDi(F_ISCR).find(q => String(q[1]) === String(codIscr));
+  if (r && !sua(r)) return { ok: false };
   const x = rigaContributo(codIscr);
   return { ok: true, contributo: x.i > 0 ? { come: String(x.v[x.i][3]), stato: String(x.v[x.i][4]) } : null };
 }
 function scegliContributo(d) {
   const iscr = SpreadsheetApp.getActive().getSheetByName(F_ISCR).getDataRange().getValues().find((r, k) => k > 0 && String(r[1]) === String(d.codice || ''));
-  if (!iscr) return { ok: false, errore: 'Prima conferma la tua presenza al ritiro.' };
+  if (!iscr || !sua(iscr)) return { ok: false, errore: 'Prima conferma la tua presenza al ritiro.' };
   const come = ({ online: 'online', acconto: 'acconto online', ritiro: 'al ritiro' })[d.come];
   if (!come) return { ok: false, errore: 'Scegli come contribuire.' };
   const x = rigaContributo(d.codice);
@@ -2897,7 +2950,7 @@ function pulisciDatiVecchi() {
 }
 /** Nei passaggi toglie tutto ciò che indica una persona (nome, contatti, note, mappa, passeggeri, chiave):
  *  restano solo offro/cerco, il paese, la tratta, le date e i posti, che servono alle statistiche. */
-const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email', 'Persona'];
+const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email', 'Persona', 'Codici a bordo'];
 function anonimizzaPassaggi(sh, scegli) {
   if (!sh || sh.getLastRow() < 2) return;
   const v = sh.getDataRange().getValues(), h = v[0].map(String), cols = PASS_PERSONALI.map(n => h.indexOf(n)).filter(i => i >= 0), iN = h.indexOf('Nome');
@@ -2916,6 +2969,9 @@ function eliminaAccount(cod) {
     const v = sh.getDataRange().getValues(), tolte = [];
     for (let k = v.length - 1; k > 0; k--) if (String(v[k][col]) === String(val)) { tolte.push(v[k]); sh.deleteRow(k + 1); }
     return tolte; };
+  const si = ss.getSheetByName(F_ISCR), vi = si ? si.getDataRange().getValues() : [], ii = vi.findIndex((r, k) => k > 0 && String(r[11]) === cod);
+  const lasciato = ii > 0 ? togliImpegni(vi, ii, 'non viene più al ritiro') : [];
+  togliNomeArchivi(cod);
   const acc = via(F_ACCOUNT, 1, cod); togliAccessi(cod); togliDalCantiere(cod);
   const email = acc.length ? String(acc[0][0]).trim().toLowerCase() : '';
   const iscr = via(F_ISCR, 11, cod);
@@ -2929,19 +2985,36 @@ function eliminaAccount(cod) {
     if (pa && pa.getLastRow() > 1) { const v = pa.getDataRange().getValues(), iE = v[0].map(String).indexOf('Email');
       for (let k = v.length - 1; k > 0; k--) if (String(v[k][15] || '') === cod || (iE >= 0 && String(v[k][iE]).trim().toLowerCase() === email)) pa.deleteRow(k + 1); }
     const ar = ss.getSheetByName(F_PASS_ARCH);
-    if (ar && ar.getLastRow() > 1) { const iE = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String).indexOf('Email');
-      if (iE >= 0) anonimizzaPassaggi(ar, r => String(r[iE]).trim().toLowerCase() === email); }
+    if (ar && ar.getLastRow() > 1) { const h = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String), iE = h.indexOf('Email'), iP = h.indexOf('Persona');
+      anonimizzaPassaggi(ar, r => iP >= 0 && String(r[iP]) === cod || iE >= 0 && String(r[iE]).trim().toLowerCase() === email); }
   }
   via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_RINUNCE, 2, cod); via(F_RICH, 11, cod); via(F_PERSONE, 0, cod);
+  if (iscr.length) aggiornaRitiro();
   MEMO_RUOLI = {};
   svuotaCache();
+  return { iscritto: iscr.length ? String(iscr[0][2]).trim() : '', lasciato: lasciato };
+}
+/** Il nome di chi cancella l'account esce anche dai piatti e dalle auto dei ritiri passati, se nessun altro si chiama così. */
+function togliNomeArchivi(cod) {
+  const P = righeDi(F_PERSONE), io = P.find(r => String(r[0]) === cod), nome = io ? String(io[1]).trim() : '';
+  const solo = !!nome && P.filter(r => normNome(r[1]) === normNome(nome)).length === 1, ss = SpreadsheetApp.getActive();
+  const ma = ss.getSheetByName(F_MENU_ARCH), pa = ss.getSheetByName(F_PASS_ARCH);
+  if (solo && ma) ma.getDataRange().getValues().forEach((r, k) => { if (!k) return;
+    const chi = String(r[5] || '').split(/\s*(?:,|\+)\s*/).filter(Boolean), altri = chi.filter(x => normNome(x) !== normNome(nome));
+    if (altri.length < chi.length) ma.getRange(k + 1, 6).setValue(altri.join(', ')); });
+  if (pa) { const v = pa.getDataRange().getValues(), h = v[0].map(String), iP = h.indexOf('Passeggeri'), iC = h.indexOf('Codici a bordo');
+    v.forEach((r, k) => { if (!k || !testoCella(r[iP])) return;
+      const x = []; x[10] = r[iP]; x[16] = iC >= 0 ? r[iC] : '';
+      const l = leggiBordo(x), altri = l.filter(p => p.cod ? p.cod !== cod : !(solo && eLui(p, '', nome)));
+      if (altri.length < l.length) { pa.getRange(k + 1, iP + 1).setValue(scriviPasseggeri(altri)); if (iC >= 0) pa.getRange(k + 1, iC + 1).setValue(codiciBordo(altri)); } }); }
 }
 function cancellaAccount(d) {
   const cod = personaDaChiave(d.parola);
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
   const sh = foglioAccount(), v = sh.getDataRange().getValues(), i = v.findIndex((r, k) => k > 0 && String(r[1]) === cod);
   if (i < 1 || !pwGiusta(v[i][3], d.password)) return { ok: false, errore: 'La password non è giusta.' };
-  eliminaAccount(cod);
+  const x = eliminaAccount(cod), al = dataGiorno(voceRaduno('Al')) || dataGiorno(voceRaduno('Dal'));
+  if (x.iscritto && !(al && oggiIso() > al)) mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: cod, t: x.iscritto + ' non viene più', b: 'Ha cancellato il suo account. ' + (x.lasciato.length ? 'Lascia ' + x.lasciato.join(', ') + '.' : 'Non aveva preso impegni.'), u: 'dashboard', ttl: 172800 });
   return { ok: true };
 }
 /** Toglie dal profilo e dall'iscrizione al ritiro in corso alimentazione, intolleranze, salute e note. */
@@ -3054,6 +3127,17 @@ function togliTelefoni(scegli) {
 
 /* ---------- la coda: chi scrive mette in coda, la pagina (o il giro ogni 10 minuti) fa partire ---------- */
 function leggiPush(k, base) { try { return JSON.parse(propPush().getProperty(k) || '') || base; } catch (e) { return base; } }
+/** La coda degli avvisi, divisa in pezzi: una proprietà dello script tiene al massimo 9 KB. */
+function leggiCoda() {
+  const p = propPush(); let t = p.getProperty('PUSH_CODA') || '';
+  for (let i = 1, x; t && (x = p.getProperty('PUSH_CODA_' + i)); i++) t += x;
+  try { return JSON.parse(t) || []; } catch (e) { return []; }
+}
+function scriviCoda(q) {
+  const p = propPush(), pezzi = q.length ? JSON.stringify(q).match(/[\s\S]{1,2500}/g) : [], nome = i => 'PUSH_CODA' + (i ? '_' + i : '');   // 2500 caratteri: sotto i 9 KB anche con accenti ed emoji
+  pezzi.forEach((x, i) => p.setProperty(nome(i), x));
+  for (let i = pezzi.length; p.getProperty(nome(i)); i++) p.deleteProperty(nome(i));
+}
 /** m = { cosa, a: [codici persona] oppure niente = tutti, non: codice da escludere, t: titolo, b: testo, u: pagina dell'app, ttl, urgente,
  *  fino: dopo quest'ora non serve più, tDopo: titolo se arriva il giorno dopo (servono a chi è nelle ore di silenzio) } */
 function mettiInCoda(m) {
@@ -3061,19 +3145,19 @@ function mettiInCoda(m) {
     if (!chiavePubblicaPush()) return;
     const fz = leggiFunzioni();
     if (!fz.notifiche || FZ_AVVISO[m.u] && !fz[FZ_AVVISO[m.u]]) return;   // parte spenta: nessun avviso
-    const q = leggiPush('PUSH_CODA', []);
+    const q = leggiCoda();
     m.t = String(m.t || '').slice(0, 80); m.b = String(m.b || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     q.push(m);
-    propPush().setProperty('PUSH_CODA', JSON.stringify(q.slice(-12)));
+    scriviCoda(q.slice(-80));
   } catch (e) { }   // un avviso che non parte non deve mai bloccare quello che la persona sta salvando
 }
 /** Prende la coda (dentro il lucchetto) e la spedisce (fuori: gli altri non aspettano).
  *  Chi è nelle sue ore di silenzio riceve l'avviso quando finiscono: l'avviso aspetta in PUSH_DOPO, una volta per ogni orario
  *  di silenzio (campo "per"). Se nel frattempo è passato (campo "fino") non parte più. */
 function spedisciCoda(lock) {
-  if (!accesa('notifiche')) { propPush().deleteProperty('PUSH_CODA'); propPush().deleteProperty('PUSH_DOPO'); lock.releaseLock(); return { ok: true, partiti: 0 }; }
-  const q = leggiPush('PUSH_CODA', []), dopo = leggiPush('PUSH_DOPO', []), ora = oraRoma();
-  if (q.length) propPush().deleteProperty('PUSH_CODA');
+  if (!accesa('notifiche')) { scriviCoda([]); propPush().deleteProperty('PUSH_DOPO'); lock.releaseLock(); return { ok: true, partiti: 0 }; }
+  const q = leggiCoda(), dopo = leggiPush('PUSH_DOPO', []), ora = oraRoma();
+  if (q.length) scriviCoda([]);
   const pronti = dopo.filter(m => !inSilenzio(m.per)), restano = dopo.filter(m => inSilenzio(m.per));
   const sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
   const tel = (q.length || pronti.length) && sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0]) : [];

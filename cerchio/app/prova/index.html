@@ -2698,8 +2698,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.27.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=67;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.27.3";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=68;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3073,7 +3073,7 @@ $("d-save").onclick=async()=>{const m=$("d-msg");m.className="msg";$("d-save").d
 
 /* ---------- menu: modifica dalla pagina ---------- */
 const SIG=["VG","V","GF","SL","C","P"];
-let mRows=[],pRows=[];
+let mRows=[],pRows=[],baseMenu=null;   // baseMenu: com'era il menu quando si è aperta la modifica
 const cMode=m=>{$("c-piatti").hidden=m!=="view";$("c-view").hidden=m!=="view";$("m-pf").hidden=m!=="prop";$("m-code").hidden=m!=="code";$("m-editor").hidden=m!=="edit"};
 function drawEditor(){
   const pasti=[...D.raduno.pasti];mRows.forEach(r=>{if(r.pasto&&!pasti.includes(r.pasto))pasti.push(r.pasto)});
@@ -3134,7 +3134,7 @@ async function loadNomi(){
       :await apiGet("a=iscritti&codice="+encodeURIComponent(mem.get("cerchio-codice-org")||""));
     if(!r.ok)return;apNomi=r.nomi;if(!$("m-editor").hidden)drawEditor()}catch(e){}}
 let NOMI_OK=Promise.resolve();
-function startMenu(){NOMI_OK=loadNomi();nIng={};mRows=D.menu.map(m=>{const r={...m,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map(v=>({...v}));drawEditor();cMode("edit");$("m-msg").className="msg"}
+function startMenu(){NOMI_OK=loadNomi();nIng={};baseMenu={menu:D.menu.map(m=>({...m,adatto:[...m.adatto]})),portare:D.portare.map(v=>({...v}))};mRows=D.menu.map((m,k)=>{const r={...m,k,adatto:[...m.adatto],ingredienti:m.ingredienti||"",stato:m.stato||"approvato"},c=cls(r);r.man=!c||!sameSet(r.adatto,c.sig);return r});pRows=D.portare.map((v,k)=>({...v,k}));drawEditor();cMode("edit");$("m-msg").className="msg"}
 $("m-edit").onclick=()=>{$("c-msg").className="msg";if(isOrg())startMenu();else{cMode("code");$("m-codice").focus()}};
 $("m-cancel1").onclick=$("m-cancel2").onclick=()=>cMode("view");
 $("m-cf").addEventListener("submit",async e=>{e.preventDefault();const c=$("m-codice").value.trim(),m=$("m-cmsg");if(!c)return;
@@ -3144,7 +3144,7 @@ $("m-save").onclick=async()=>{const m=$("m-msg");m.className="msg";$("m-save").d
   const menu=mRows.filter(r=>!r.via&&r.pasto&&(r.portata.trim()||r.piatto.trim())).map(({man,via,fatto,...r})=>r),portare=pRows.filter(r=>!r.via&&r.cosa.trim()).map(({via,...r})=>r),nuovi=nPronti();
   try{let r;
     if(!API_URL){await new Promise(z=>setTimeout(z,400));D.ingredienti=tabIng();D.menu=menu;D.portare=portare;r={ok:true}}
-    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
+    else{r=await apiPost({a:"menu",codice:mem.get("cerchio-codice-org"),menu,portare,nuovi,base:baseMenu});if(!r.ok&&/codice|password/i.test(r.errore||""))setOrg("")}
     if(!r.ok)throw new Error(r.errore||"Non è stato possibile salvare.");
     nIng={};if(r.info)D=r.info;drawCambusa();cMode("view");scrollTo(0,0);
   }catch(err){m.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Connessione non riuscita. Riprova.";m.className="msg ko"}
@@ -3250,7 +3250,7 @@ function vicinanza(io,p){if(!io)return {v:false,d:1e9,t:""};const a=coordDi(io.m
 /* ---- la situazione di chi guarda ---- */
 const mioNomeP=()=>mioNome().replace(/[,()]/g," ").replace(/\s+/g," ").trim().toLowerCase();
 const inOrg=()=>!!mem.get("cerchio-codice-org");
-const aBordoDi=p=>{const io=mioNomeP();return p.tipo==="offro"&&io?p.passeggeri.find(x=>x.nome.toLowerCase()===io):null};
+const aBordoDi=p=>{const io=mioNomeP();return p.tipo==="offro"&&io?p.passeggeri.find(x=>"mio" in x?x.mio:x.nome.toLowerCase()===io):null};
 function mioViaggio(){const P=D.passaggi||[],mie=P.filter(mioPass),bordo=P.filter(p=>!mioPass(p)&&aBordoDi(p));
   const ho=l=>bordo.some(p=>(l==="andata"?vaA:vaR)(aBordoDi(p).tratta))||mie.some(p=>p.tipo==="offro"&&(l==="andata"?vaA:vaR)(p.tratta));
   return {mie,bordo,offro:mie.find(p=>p.tipo==="offro"),cerco:mie.find(p=>p.tipo==="cerco"),andata:ho("andata"),ritorno:ho("ritorno")}}
@@ -3761,6 +3761,7 @@ function applicaSchede(){if(!D||!D.raduno)return;applicaWa();applicaSezioni();co
   const vis=Object.keys(TABS).filter(k=>!$("tab-"+k).hidden),att=Object.keys(TABS).find(k=>!$("v-"+k).hidden);
   $("chiusa").hidden=vis.length>0;if(!vis.length){Object.keys(TABS).forEach(k=>$("v-"+k).hidden=true);return}
   if(!$("gate").hidden)return;
+  if(document.body.dataset.modo==="sc"&&["q","pb","ca","ar","pr","u"].includes(att)||["u","k","x"].includes(att))return;   // pagine senza scheda in alto: restano aperte
   if(!att||!vis.includes(att))tab(vis[0])}
 /* "19–21 giugno 2027, Casa al Giogo" da date e posto (come fa il foglio) */
 function quandoEDove(a,b,posto){const M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -5115,7 +5116,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
 function esci(){BRANI.clear();if(window.caches)caches.delete("brani-tamtam").catch(()=>{});ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-richiesta","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;CONT=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
-$("u-esci").onclick=esci;$("m-esci").onclick=esci;
+$("u-esci").onclick=$("m-esci").onclick=()=>esci();   // non "=esci": più avanti la funzione si allarga
 $("ruolo").addEventListener("click",()=>{if(modiDisp().length<2){tab("u");drawProfilo()}});   // chi ha più ruoli apre il menu, senza cambiare pagina
 $("m-profilo").addEventListener("click",()=>{tab("u");drawProfilo()});
 /* ---------- conferma della presenza dal profilo ---------- */
@@ -5486,7 +5487,11 @@ drawContenuti=function(){dcSc();if(!CONT)return;if(MODO==="sc"){if(!$("v-q").hid
 // all'apertura: la vista del proprio ruolo
 const s2Sc=start2;
 start2=async function(){MODO=modoIniziale(false);applicaModo();const r=await s2Sc.apply(this,arguments);applicaModo();controllaPannello();return r};
-const esciSc=esci;esci=function(){chiudiArea();RUO={};ATT=[];NOVIZI=[];CTRN=CANTN=0;CONF=[];RINU=[];ATTL=[];VOG=[];MIO=false;CANTB=CANT=null;segnaEventi();document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";return esciSc.apply(this,arguments)};
+/* chi esce non lascia niente di scritto a chi entra dopo sullo stesso telefono */
+function svuotaModuli(){chiudiConferma();["i-presenza","cf-cond","cf-tit","cf-pasti","m-groups","p-rows","d-rows"].forEach(k=>$(k).innerHTML="");mRows=[];pRows=[];dRows=[];baseMenu=null;cMode("view");dMode("view");$("i-modulo").hidden=true;
+  document.querySelectorAll("section[role=tabpanel] :is(input,textarea)").forEach(x=>{if(["checkbox","radio"].includes(x.type)){if(x.closest("#f"))x.checked=x.defaultChecked}else if(!["hidden","button","submit","file","range"].includes(x.type))x.value=x.defaultValue})}
+const esciSc=esci;esci=function(){svuotaModuli();chiudiArea();RUO={};ATT=[];NOVIZI=[];CTRN=CANTN=0;CONF=[];RINU=[];ATTL=[];VOG=[];MIO=false;CANTB=CANT=null;segnaEventi();document.body.removeAttribute("data-nov");ACC=null;mem.set("cerchio-modo","");MODO="st";document.body.dataset.modo=document.body.dataset.ruolo="st";const r=esciSc.apply(this,arguments);
+  const via=()=>{if(!$("gate").hidden)history.replaceState(null,"",location.pathname+location.search)};via();setTimeout(via,200);return r};   // chi entra dopo parte da Oggi, non dalla pagina di chi è uscito
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
