@@ -10,6 +10,8 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 - GESTIONE: Se due persone modificano insieme la dispensa o il menu, l'app dice a ciascuna chi altro lo sta facendo e chi ha appena salvato
 ### Fix
 - GESTIONE: Anche nella dispensa, salvando in due, restano le modifiche di tutti e due
+- GESTIONE: Nel menu, salvando in due, ingredienti e approvazione di un piatto non possono più finire su un altro piatto
+- APP: Con poca rete, toccare di nuovo Salva o Invia non crea più doppioni e non fa partire due volte gli avvisi
 
 ## [1.27.4] - 2026-12-27
 ### Fix

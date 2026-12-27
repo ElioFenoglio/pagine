@@ -5,6 +5,14 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.28.0] - 2026-12-27
+### Novità
+- GESTIONE: Se due persone modificano insieme la dispensa o il menu, l'app dice a ciascuna chi altro lo sta facendo e chi ha appena salvato
+### Fix
+- GESTIONE: Anche nella dispensa, salvando in due, restano le modifiche di tutti e due
+- GESTIONE: Nel menu, salvando in due, ingredienti e approvazione di un piatto non possono più finire su un altro piatto
+- APP: Con poca rete, toccare di nuovo Salva o Invia non crea più doppioni e non fa partire due volte gli avvisi
+
 ## [1.27.4] - 2026-12-27
 ### Fix
 - GESTIONE: Se una persona cancella l'account dopo aver versato il contributo, il versamento resta scritto anche se nessuno l'ha ancora controllato, e l'avviso lo dice
