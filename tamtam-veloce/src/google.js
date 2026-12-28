@@ -96,6 +96,7 @@ export function creaServizi(sql, cfg) {
     setValue(x) { return this.setValues([[x]]); }
     clearContent() { this.f.scrivi(this.r, this.c, Array.from({ length: this.nr }, () => Array(this.nc).fill(''))); return this; }
     getSheet() { return this.f; }
+    getRow() { return this.r; }
     getColumn() { return this.c; }
     getLastColumn() { return this.c + this.nc - 1; }
   }
@@ -123,7 +124,10 @@ export function creaServizi(sql, cfg) {
     },
     put: (k, v, sec) => { const x = { v: String(v), fino: Date.now() + (sec || 600) * 1000 }; mem.set(k, x); if (!SOLO_MEMORIA.test(k)) q('INSERT OR REPLACE INTO cassa VALUES (?, ?, ?)', k, x.v, x.fino); },
     remove: k => { mem.delete(k); if (!SOLO_MEMORIA.test(k)) q('DELETE FROM cassa WHERE k = ?', k); },
-    removeAll: l => l.forEach(k => cassa.remove(k))
+    /* le schede "pronte" (f|…) servono solo a risparmiare le letture lente di Google: qui il foglio è già in memoria */
+    getAll: l => { const o = {}; l.forEach(k => { const v = k.startsWith('f|') ? null : cassa.get(k); if (v !== null) o[k] = v; }); return o; },
+    putAll: (o, sec) => Object.entries(o).forEach(([k, v]) => { if (!k.startsWith('f|')) cassa.put(k, v, sec); }),
+    removeAll: l => l.forEach(k => { if (!k.startsWith('f|')) cassa.remove(k); })
   };
   const proprieta = {
     getProperty: k => { const x = q('SELECT v FROM proprieta WHERE k = ?', k)[0]; return x ? x.v : null; },

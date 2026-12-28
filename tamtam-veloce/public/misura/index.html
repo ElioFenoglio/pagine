@@ -22,8 +22,8 @@ $('vai').onclick=async()=>{const b=$('vai'),R={quando:new Date().toISOString(),r
  $('s').textContent='Apro la pagina qualche volta…';R.apre=[];for(let i=0;i<5;i++)R.apre.push((await leggi(K[i])).ms);
  $('s').textContent='Ventiquattro persone nello stesso istante…';const t=performance.now(),T=await Promise.all(K.map((_,i)=>porto(100+i)));R.tutti=T.map(r=>r.ms);R.ultimo=Math.round(performance.now()-t);R.errori+=T.filter(r=>!r.x.ok).length;
  const f=(await leggi(K[0])).x,ci=f.portare.filter(x=>String(x.cosa).startsWith(seg)).length;R.salvati=ci;
- riga('Un salvataggio da solo',sec(med(R.uno)),'Con il foglio Google: 4-5 secondi');
- riga('24 salvataggi nello stesso istante: l\'ultimo finisce dopo',sec(R.ultimo),'Con il foglio Google: 58 secondi');
+ riga('Un salvataggio da solo',sec(med(R.uno)),'Con il foglio Google, versione 4.2: 4-5 secondi');
+ riga('24 salvataggi nello stesso istante: l\'ultimo finisce dopo',sec(R.ultimo),'Con il foglio Google, versione 4.2: 58 secondi');
  riga('Aprire i dati del ritiro',sec(med(R.apre)),'Di questi tempi, '+sec(med(R.rete0))+' sono solo il viaggio della tua connessione');
  riga('Salvataggi arrivati',ci+' su 34',R.errori?R.errori+' risposte con errore':'Nessun errore');
  // pulizia: si toglie quello che si è scritto
