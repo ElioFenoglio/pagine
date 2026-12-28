@@ -693,6 +693,7 @@ html[data-testo=molto] .tit-f h2{font-size:clamp(20px,7vw,30px)}
 .ca-b{height:10px;border-radius:999px;background:#f0cfc4;overflow:hidden;margin:10px 0 4px}.ca-b i{display:block;height:100%;background:#2f6b45}
 .ca-p{margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px}.ca-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:10px 0 0}.ca-g legend{font-weight:800;padding:0;margin-bottom:6px}.ca-g.due{grid-template-columns:1fr 1fr}
 .ca-g label{position:relative;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:700;padding:10px 4px;cursor:pointer;line-height:1.2;font-size:15px}.ca-g input{position:absolute;opacity:0;width:1px;height:1px}.ca-g label:has(input:checked){border-color:#2f6b45;box-shadow:inset 0 0 0 1px #2f6b45;background:#e6f0e8}.ca-g label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
+#nt-aiuto{border-top:1px solid rgba(0,0,0,.08);margin:14px 0 0;padding:12px 0 0}#nt-aiuto summary{font-weight:800;cursor:pointer;padding:6px 0}#nt-aiuto h4{margin:18px 0 6px;font-size:16px}#nt-aiuto p{margin:6px 0 12px}#nt-aiuto select{width:100%;margin:4px 0 0}#nt-aiuto ol{margin:12px 0;padding-left:22px}#nt-aiuto li{margin:0 0 8px}
 #cant-dlg h3{margin:20px 0 0;font-size:17px}#cant-dlg details{margin:18px 0 0}#cant-dlg summary{font-weight:800;cursor:pointer}
 /* l'immagine del ritiro */
 .scena-w{display:contents}img.scena{object-fit:cover}
@@ -1360,6 +1361,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .ca-g label{border:1.5px solid var(--line-l)}
 :where(html[data-tema=scuro]) .ca-g label:has(input:checked){border-color:#5a966d;box-shadow:inset 0 0 0 1px #2f6b45;background:#2a3a2e}
 :where(html[data-tema=scuro]) .ca-g label:has(input:focus-visible){outline:3px solid #d9a441;outline-offset:2px}
+:where(html[data-tema=scuro]) #nt-aiuto{border-top:1px solid rgba(134,134,134,0.08)}
 :where(html[data-tema=scuro]) .cambia-img{border:0;background:rgba(39,58,47,0.72);color:#fff}
 :where(html[data-tema=scuro]) #img-pv{background:#2c4a3a}
 :where(html[data-tema=scuro]) #img-sc{border:0}
@@ -2333,6 +2335,17 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
       <div class="ore" id="nt-z-ore" hidden><label for="nt-z-da">Dalle</label><select id="nt-z-da"><option value="0">0:00</option><option value="1">1:00</option><option value="2">2:00</option><option value="3">3:00</option><option value="4">4:00</option><option value="5">5:00</option><option value="6">6:00</option><option value="7">7:00</option><option value="8">8:00</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><label for="nt-z-a">alle</label><select id="nt-z-a"><option value="0">0:00</option><option value="1">1:00</option><option value="2">2:00</option><option value="3">3:00</option><option value="4">4:00</option><option value="5">5:00</option><option value="6">6:00</option><option value="7">7:00</option><option value="8">8:00</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div></div>
     <div class="tools" style="margin:12px 0 0"><button class="btn" type="button" id="nt-on">Attiva le notifiche</button><button class="btn ghost" type="button" id="nt-prova" hidden>Mandami una prova</button><button class="btn ghost" type="button" id="nt-off" hidden>Disattiva</button></div>
     <div class="msg" id="nt-msg" role="status"></div>
+    <details id="nt-aiuto" hidden><summary>Gli avvisi arrivano solo con l'app aperta?</summary>
+      <p>Alcuni telefoni fermano gli avvisi delle app chiuse per risparmiare batteria. Fai la prova: tocca il pulsante, chiudi il Tamtam e aspetta un minuto.</p>
+      <button class="btn ghost small" type="button" id="nt-chiusa">Prova ad app chiusa</button>
+      <div class="msg" id="nt-chiusa-msg" role="status"></div>
+      <h4>Se non arriva niente</h4>
+      <label for="nt-marca">Che telefono hai?</label>
+      <select id="nt-marca"><option value="oppo">Oppo, OnePlus, Realme</option><option value="xiaomi">Xiaomi, Redmi, Poco</option><option value="samsung">Samsung</option><option value="huawei">Huawei, Honor</option><option value="altro">Un altro Android</option></select>
+      <ol id="nt-passi"></ol>
+      <p class="hint" id="nt-passi-piu"></p>
+      <p class="hint">Fai questi passi sia per il Tamtam sia per Chrome, poi ripeti la prova. I nomi possono cambiare un po' da un modello all'altro.</p>
+    </details>
   </div></details>
   <details class="opz-v" id="opz-bio"><summary><span class="vi" data-ic="lucchetto"></span><span>Blocco con impronta o volto<small id="opz-bio-s"></small></span><i>›</i></summary><div>
     <p id="bio-stato" style="margin:0 0 10px"></p>
@@ -2495,7 +2508,7 @@ const apiGetRete=q=>conAttesa(async()=>{let r=await chiama(u=>getJ(u,q));if(/^a=
 /* ogni invio ha un codice, lo stesso finché la risposta non arriva: se si ripete perché la rete è caduta, il foglio non lo rifà due volte */
 const INVII=new Map();
 const apiPostRete=d=>{const p=parola(),k=p+JSON.stringify(d);if(!INVII.has(k))INVII.set(k,(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,30));const inv=INVII.get(k),vedi=!silenzio,corpo=JSON.stringify({rit:D&&D.ritiro||"",...d,parola:p,app:APP_VERSIONE,inv});
-  return conAttesa(()=>conPazienza(()=>chiama(u=>scarica(u,{method:"POST",body:corpo},NON_RIPETERE.includes(d.a)?180:75)),()=>!NON_RIPETERE.includes(d.a),vedi).then(r=>{if(!(r&&r.occupato))INVII.delete(k);return sentiFoglio(r)}))};
+  return conAttesa(()=>conPazienza(()=>chiama(u=>scarica(u,{method:"POST",body:corpo,keepalive:!!d.dopo},NON_RIPETERE.includes(d.a)?180:75)),()=>!NON_RIPETERE.includes(d.a),vedi).then(r=>{if(!(r&&r.occupato))INVII.delete(k);return sentiFoglio(r)}))};
 /* ---- dati dell'amministratore caricati una volta sola all'ingresso (con la barra di avanzamento) e
    poi tenuti in memoria: cambiando scheda non si ricarica niente. Dopo ogni modifica si riaggiornano
    da soli in sottofondo, senza attese. ---- */
@@ -2716,8 +2729,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.31.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=76;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.32.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=77;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -5618,7 +5631,7 @@ function ntImpedimento(){
   return ""}
 function drawNt(){const no=ntImpedimento(),on=ntAccese&&!no;
   $("nt-stato").textContent=no||(on?(API_URL?"Attive su questo telefono.":"Attive su questo telefono, per prova. Gli avvisi veri arriveranno quando l'app sarà collegata al foglio."):"Spente. Scegli che cosa vuoi ricevere e attivale.");
-  $("opz-nt-s").textContent=on?"Attive"+(ntZitto()?`, silenzio ${ntZitto()}`:""):no?"Non disponibili, per ora":"Spente";$("nt-cose").hidden=$("nt-zitto").hidden=!!no;$("nt-on").hidden=!!no||on;$("nt-prova").hidden=$("nt-off").hidden=!on;
+  $("opz-nt-s").textContent=on?"Attive"+(ntZitto()?`, silenzio ${ntZitto()}`:""):no?"Non disponibili, per ora":"Spente";$("nt-cose").hidden=$("nt-zitto").hidden=!!no;$("nt-on").hidden=!!no||on;$("nt-prova").hidden=$("nt-off").hidden=!on;$("nt-aiuto").hidden=!on||API_URL&&!/Android/i.test(navigator.userAgent);
   $("og-nt").hidden=on||!!mem.get("cerchio-nt-no")||!conChiave()||!!no&&!(suIOS&&!installata())||suIOS&&!installata()&&!!mem.get("cerchio-no-installa2");
   const s=NT_SIS,q=$("q-nt");q.hidden=!s;
   if(s)q.innerHTML=`<div class="k">Notifiche</div><h3>${s.ok?"Pronte ✓":"Non ancora pronte"}</h3><p style="margin:4px 0 12px">${s.ok?(s.demo?"Con l'app collegata al foglio si predispongono da sole la prima volta che entri. ":s.telefoni===1?"Una persona le ha attivate. ":s.telefoni?`${s.telefoni} persone le hanno attivate. `:"Nessuno le ha ancora attivate. ")+"Quando pubblichi qualcosa, chi le ha attive riceve un avviso.":esc(s.errore||"Il foglio non ha risposto. Riapri l'app tra poco.")}${s.ok&&s.giro===false?" <b>I promemoria automatici sono spenti:</b> nel foglio Google scegli Tamtam → Prepara il foglio.":""}</p><div class="tools" style="margin:0">${on?'<button class="btn ghost small" type="button" data-nt="prova">Mandami una prova</button>':'<button class="btn small" type="button" data-nt="attiva">Attivale sul tuo telefono</button>'}</div>`}
@@ -5637,6 +5650,25 @@ async function ntAccendi(){$("nt-on").disabled=true;$("nt-msg").className="msg";
     ntMsg(API_URL?"Fatto, le notifiche sono attive. Tocca «Mandami una prova» per vederne una.":"Fatto. Tocca «Mandami una prova» per vedere come arrivano.",true)}
   catch(err){drawNt();ntMsg(err&&err.name==="AbortError"?"Il servizio di notifiche del telefono non risponde. Riprova tra poco.":errTxt(err),false)}
   finally{$("nt-on").disabled=false}}
+/* Telefoni che fermano gli avvisi ad app chiusa: i passi per marca. Quelli di Oppo hanno risolto il problema sul telefono di Elio (28/12). */
+const NT_INFO="Tieni premuta l'icona del Tamtam e apri <b>Informazioni app</b>.",NT_BLOCCO="Apri la schermata delle app recenti e <b>blocca</b> il Tamtam (il lucchetto), così il telefono non lo chiude.";
+const NT_PASSI={
+  oppo:[[NT_INFO,"Apri <b>Utilizzo batteria</b> e consenti l'<b>attività in background</b> e l'<b>avvio automatico</b>.",NT_BLOCCO],"Se non basta: Impostazioni → Batteria, e spegni «Ottimizzazione standby durante il sonno»."],
+  xiaomi:[[NT_INFO,"Accendi <b>Avvio automatico</b>.","Apri <b>Risparmio batteria</b> e scegli <b>Nessuna restrizione</b>.",NT_BLOCCO],""],
+  samsung:[["Apri <b>Impostazioni → Batteria → Limiti di utilizzo in background</b>.","Apri <b>App mai in sospensione</b> e aggiungi il Tamtam e Chrome."],""],
+  huawei:[["Apri <b>Impostazioni</b> e cerca <b>Avvio app</b>.","Trova il Tamtam e spegni <b>Gestisci automaticamente</b>.","Lascia acceso <b>Esegui in background</b>.",NT_BLOCCO],""],
+  altro:[[NT_INFO,"Apri <b>Batteria</b> e scegli <b>Senza restrizioni</b>."],""]};
+function ntPassi(){const [p,piu]=NT_PASSI[$("nt-marca").value];$("nt-passi").innerHTML=p.map(x=>`<li>${x}</li>`).join("");$("nt-passi-piu").textContent=piu;$("nt-passi-piu").hidden=!piu}
+/** Chrome dice solo il modello: basta a riconoscere le marche più comuni, le altre si scelgono a mano. */
+async function ntMarca(){let m="";try{m=(await navigator.userAgentData.getHighEntropyValues(["model"])).model||""}catch(e){}
+  $("nt-marca").value=/^SM-/i.test(m)?"samsung":/^(CPH|RMX|OPPO|P[A-Z]{2}\d|P[A-Z]{3}\d)/i.test(m)?"oppo":/^(2\d{3}|M2\d|Redmi|POCO|Mi )/i.test(m)?"xiaomi":"altro";ntPassi()}
+/** Il foglio aspetta un minuto prima di mandarla: qui non si attende la risposta, perché l'app va chiusa. */
+async function ntProvaChiusa(){const b=$("nt-chiusa"),m=$("nt-chiusa-msg"),di=(t,ok)=>{m.textContent=t;m.className="msg "+(ok?"ok":"ko")};b.disabled=true;
+  di(`Chiudi adesso il Tamtam. L'avviso parte verso le ${new Date(Date.now()+63000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}.`,true);
+  try{if(API_URL){const r=await ntPost({a:"provaNotifica",dopo:true});if(!r.ok)throw new Error(r.errore)}
+    else{await pausa(60000);const reg=await ntReg();await reg.showNotification("Gli avvisi arrivano",{body:"È la prova che hai chiesto un minuto fa.",icon:"icona-192.png",badge:"icona-192.png",tag:"prova-"+Date.now(),data:{u:"oggi"}})}
+    di("Prova partita. Se l'hai vista solo adesso che sei qui, segui i passi qui sotto.",true)}
+  catch(err){di(errTxt(err),false)}finally{b.disabled=false}}
 const ntOra=()=>new Date().toLocaleTimeString("it-IT");
 async function ntProva(dire){try{
     if(!API_URL){const reg=await ntReg();(await reg.getNotifications()).filter(n=>/^prova/.test(n.tag)).forEach(n=>n.close());   // la prova di prima si toglie: con lo stesso nome il telefono la sostituirebbe in silenzio
@@ -5659,7 +5691,7 @@ async function ntAvvio(){if(!conChiave())return;
     else try{NT_SIS=await ntPost({a:"predisponiNotifiche"});if(NT_SIS.ok){NT_PUB=NT_SIS.pub;NT_PRONTE=true}}catch(e){NT_SIS={ok:false}}}
   drawNt();
   if(API_URL&&ntAccese&&NT_PUB&&mem.get("cerchio-nt-segno")!==ntSegno())try{await ntIscrivi()}catch(e){}}
-$("nt-on").onclick=ntAccendi;$("nt-off").onclick=ntSpegni;$("nt-prova").onclick=()=>ntProva(ntMsg);
+$("nt-on").onclick=ntAccendi;$("nt-off").onclick=ntSpegni;$("nt-prova").onclick=()=>ntProva(ntMsg);$("nt-chiusa").onclick=ntProvaChiusa;$("nt-marca").onchange=ntPassi;ntMarca();
 $("nt-cose").addEventListener("change",async()=>{if(!ntCose().length&&ntAccese)return ntSpegni();mem.set("cerchio-nt-cose",ntCose().join(","));if(ntAccese)try{if(API_URL)await ntIscrivi();ntMsg("Fatto, scelta salvata.",true)}catch(err){ntMsg(errTxt(err),false)}});
 $("nt-zitto").addEventListener("change",async()=>{$("nt-z-ore").hidden=!$("nt-z-si").checked;$("nt-msg").className="msg";
   if($("nt-z-si").checked&&!ntZitto())return ntMsg("Scegli due ore diverse.",false);
