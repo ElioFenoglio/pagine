@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 4.2 (27/12/2026)
+// L'app dei ritiri – Code.gs – versione 4.3 (28/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -104,6 +104,9 @@
 //         4.1 "Prepara il foglio" si può eseguire anche dall'editor (funzione prepara): niente finestre da chiudere, l'esito si legge anche nel registro.
 //         4.2 più veloce sul foglio vero: ogni scheda si legge una volta sola per richiesta, le voci rimaste uguali non si riscrivono e i dati
 //         per la pagina si preparano dopo aver lasciato il posto a chi è in coda. Con la coda troppo lunga si risponde "occupato" e l'app riprova da sola.
+//         4.3 salvataggi più veloci: la copia in memoria segue quello che si scrive (niente riletture), le schede che servono solo a mostrare la
+//         pagina restano pronte per 10 minuti, Dispensa e menu si riscrivono sul posto. Gli avvisi partono tutti con urgenza alta: a schermo
+//         spento Android può rimandare gli altri.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -166,7 +169,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €', TITOLO_IN
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 42;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 43;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -184,34 +187,56 @@ const INTEST_ISCR = ['Data', 'Codice', 'Nome', 'Contatto', 'Persone', 'Alimentaz
 /** Se un foglio già esistente non ha ancora l'ultima colonna (es. "Email", aggiunta nella 3.0), la aggiunge. */
 function colonnaIn(sh, intest) {
   if (!sh) return sh;
-  if (sh.getMaxColumns && sh.getMaxColumns() < intest.length) sh.insertColumnsAfter(sh.getMaxColumns(), intest.length - sh.getMaxColumns());
   const n = intest.length;
-  if (String(letti(sh)[0][n - 1] || '').trim() !== intest[n - 1]) scrivi(sh.getRange(1, n), [[intest[n - 1]]]).setFontWeight('bold');
+  if (String(letti(sh)[0][n - 1] || '').trim() === intest[n - 1]) return sh;
+  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  scrivi(sh.getRange(1, n), [[intest[n - 1]]]).setFontWeight('bold');
   return sh;
 }
 /* Scrivere nel foglio. Google, se la casella non ha un formato, interpreta i testi: "+39 347…" diventa un errore, "2027-01-22" una data,
    "1/2" il primo febbraio, "007" il numero 7. Per questo si scrive SEMPRE da qui, mai con setValue, setValues o appendRow. */
 function scrivi(r, valori) {
   const v = valori.map(riga => riga.map(x => x == null ? '' : typeof x === 'string' && /^[='']/.test(x) ? ' ' + x : x));
-  dimentica(r.getSheet());
+  const sh = r.getSheet(), nome = sh.getName(), l = LETTI[nome];
+  if (l) copiaAggiornata(l, r.getRow() - 1, r.getColumn() - 1, v);   // la copia in memoria segue il foglio: non serve rileggerlo
+  toccata(nome);
   return r.setNumberFormats(v.map(riga => riga.map(x => x instanceof Date ? 'dd/mm/yyyy hh:mm' : typeof x === 'number' ? 'General' : '@'))).setValues(v);
+}
+/** Porta nella copia in memoria (righe tutte larghe uguali, come le dà Google) quello che si sta scrivendo nel foglio. */
+function copiaAggiornata(l, riga, col, v) {
+  const largo = Math.max(l[0].length, col + v[0].length);
+  while (l.length < riga + v.length) l.push([]);
+  l.forEach(x => { while (x.length < largo) x.push(''); });
+  v.forEach((x, i) => x.forEach((y, j) => { l[riga + i][col + j] = typeof y === 'boolean' ? String(y) : y; }));
+  while (l.length > 1 && l[l.length - 1].every(x => x === '')) l.pop();   // le righe vuote in fondo per Google non ci sono
 }
 /** Aggiunge righe in fondo, e righe vuote al foglio se stanno per finire. */
 function aggiungiTutte(sh, righe) {
   if (!righe.length) return;
   const l = letti(sh), u = l.length === 1 && l[0].every(x => x === '') ? 0 : l.length, n = righe[0].length;
   righeLibere(sh, u + righe.length);
-  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  if (l[0].length < n && sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
   scrivi(sh.getRange(u + 1, 1, righe.length, n), righe);
 }
 function aggiungi(sh, riga) { aggiungiTutte(sh, [riga]); }
-function righeLibere(sh, servono) { const m = sh.getMaxRows(); if (m < servono + 20) sh.insertRowsAfter(m, servono + 200 - m); }
+/** Quante righe ha la scheda, vuote comprese: si chiede a Google una volta sola per richiesta. */
+function massime(sh) { const n = sh.getName(); return MASSIME[n] || (MASSIME[n] = sh.getMaxRows()); }
+function piuRighe(sh, quante) { const m = massime(sh); sh.insertRowsAfter(m, quante); MASSIME[sh.getName()] = m + quante; }
+function righeLibere(sh, servono) { const m = massime(sh); if (m < servono + 20) piuRighe(sh, servono + 200 - m); }
 /** Toglie righe: Google non lascia togliere tutte quelle sotto l'intestazione. */
 function togliRighe(sh, da, quante) {
-  const n = quante || 1, m = sh.getMaxRows();
-  if (m - n < 20) sh.insertRowsAfter(m, 200);
-  sh.deleteRows(da, n);
-  dimentica(sh);
+  const n = quante || 1, nome = sh.getName(), l = LETTI[nome];
+  if (massime(sh) - n < 20) piuRighe(sh, 200);
+  sh.deleteRows(da, n); MASSIME[nome] -= n;
+  if (l) { l.splice(da - 1, n); if (!l.length) delete LETTI[nome]; }
+  toccata(nome);
+}
+/** Mette queste righe al posto di tutte quelle sotto l'intestazione. Prima scrive e poi toglie quelle in più: chi legge intanto non trova la scheda vuota. */
+function sostituisciRighe(sh, righe) {
+  const ora = letti(sh).length - 1, n = Math.min(ora, righe.length);
+  if (n > 0) scrivi(sh.getRange(2, 1, n, righe[0].length), righe.slice(0, n));
+  if (righe.length > n) aggiungiTutte(sh, righe.slice(n));
+  else if (ora > n) togliRighe(sh, n + 2, ora - n);
 }
 /** Email pulita (o vuota se non sembra un'email). */
 /** Serve il cellulare o l'email, e quello che c'è deve essere scritto giusto (anche quando iscrive l'amministratore).
@@ -460,26 +485,26 @@ function creaNuovoRitiro(x) {
   if (Rv.titolo === TITOLO_INIZIALE && !Rv.dal && !righeDi(F_ISCR).length) togliRitiro(vecchio);   // il segnaposto di partenza: nell'archivio non serve
   else aggiornaRitiro('concluso');
   const m = ss.getSheetByName(F_MENU), ma = ss.getSheetByName(F_MENU_ARCH);
-  if (ma && m.getLastRow() > 1) {
-    const righe = m.getRange(2, 1, m.getLastRow() - 1, INTEST_MENU.length).getValues().filter(r => String(r[2]).trim());
+  if (ma && letti(m).length > 1) {
+    const righe = valori(m).slice(1).map(r => INTEST_MENU.map((x, k) => r[k] === undefined ? '' : r[k])).filter(r => String(r[2]).trim());
     if (righe.length) aggiungiTutte(ma, righe.map(r => [vecchio, Rv.titolo].concat(r)));
   }
   // anche i passaggi (senza la chiave del telefono di chi li ha scritti)
   const pa0 = ss.getSheetByName(F_PASS), paA = foglioPassaggiArchivio();
-  if (pa0 && pa0.getLastRow() > 1) {
-    const v = pa0.getRange(2, 1, pa0.getLastRow() - 1, INTEST_PASS.length).getValues().filter(r => String(r[2]).trim());
+  if (pa0 && letti(pa0).length > 1) {
+    const v = valori(pa0).slice(1).map(r => INTEST_PASS.map((x, k) => r[k] === undefined ? '' : r[k])).filter(r => String(r[2]).trim());
     const iCh = INTEST_PASS.indexOf('Chiave');
     if (v.length) aggiungiTutte(paA, v.map(r => [vecchio, Rv.titolo].concat(r.filter((x, k) => k !== iCh))));
   }
   // 2. si svuotano i fogli del ritiro
   const sh = ss.getSheetByName(F_ISCR);
-  if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
+  if (letti(sh).length > 1) togliRighe(sh, 2, letti(sh).length - 1);
   togliRichieste(() => true);
-  if (m.getLastRow() > 1) togliRighe(m, 2, m.getLastRow() - 1);
+  if (letti(m).length > 1) togliRighe(m, 2, letti(m).length - 1);
   const p = ss.getSheetByName(F_PORTARE);
-  if (p.getLastRow() > 1) p.getRange(2, 2, p.getLastRow() - 1, 1).clearContent(); dimentica();
+  if (letti(p).length > 1) scrivi(p.getRange(2, 2, letti(p).length - 1, 1), letti(p).slice(1).map(() => ['']));
   const pa = ss.getSheetByName(F_PASS);
-  if (pa && pa.getLastRow() > 1) togliRighe(pa, 2, pa.getLastRow() - 1);
+  if (pa && letti(pa).length > 1) togliRighe(pa, 2, letti(pa).length - 1);
   // 3. il nuovo ritiro
   const rad = ss.getSheetByName(F_RADUNO), id = nuovoIdRitiro(dal);
   scriviVoce(rad, 'Titolo', titolo);
@@ -491,12 +516,11 @@ function creaNuovoRitiro(x) {
   if (q) scriviVoce(rad, 'Quando e dove', q);
   scriviVoce(rad, 'ID ritiro', id);
   scriviVoce(rad, 'Iscrizioni aperte', '');   // ogni ritiro parte chiuso: le apre Roberto
-  dimentica();
   const sch = scheletroMenu(leggiRaduno().pasti);
   aggiungiTutte(m, sch);
   formattaMenu(m);
   aggiornaRitiro('in corso');
-  svuotaCache();
+  nonPronte();
   return { ok: true, id: id, titolo: titolo, precedente: vecchio };
 }
 /** Il foglio d'archivio dei passaggi (lo crea se manca: così basta reincollare il codice). */
@@ -591,7 +615,8 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try { preso = lock.tryLock(ATTESA_POSTO); } catch (err) { }
   if (!preso) return out({ ok: false, occupato: true, errore: OCCUPATO });
-  dimentica();
+  dimentica(); TOCCATE = {};
+  let mia = '';
   try {
     r = esegui(d, lock);
     SpreadsheetApp.flush();   // tutto scritto davvero prima di far passare il prossimo
@@ -601,10 +626,10 @@ function doPost(e) {
     r = { ok: false, errore: 'Qualcosa non ha funzionato, riprova.' };
     try { SpreadsheetApp.flush(); } catch (err2) { }
   } finally {
-    if (!SENZA_CAMBI.includes(d.a)) svuotaCache();
+    if (!SENZA_CAMBI.includes(d.a) || r && r.info === DOPO || PRONTE.concat(F_FOTO).some(n => TOCCATE[n])) mia = nonPronte(Object.keys(TOCCATE));
     lock.releaseLock();
   }
-  if (r && r.info === DOPO) try { dimentica(); r.info = infoVeloce(true); } catch (err) { delete r.info; }   // salvato è salvato: la pagina rilegge da sé
+  if (r && r.info === DOPO) try { r.info = infoVeloce(true, mia); } catch (err) { delete r.info; }   // salvato è salvato: la pagina rilegge da sé
   return out(r);
 }
 function esegui(d, lock) {
@@ -635,7 +660,6 @@ function esegui(d, lock) {
   if (d.a === 'cantiereVota') return cantiereVota(d);
   if (d.a === 'cantiereDecidi') return cantiereDecidi(d);
   if (d.a === 'provaNotifica') return provaNotifica(d);
-  if (!SENZA_CAMBI.includes(d.a)) svuotaCache();   // sta per cambiare qualcosa: i dati pronti non valgono più
   if (d.a === 'iscrivi') return iscrivi(d);
   if (d.a === 'rinuncia') return rinuncia(d);          // chi aveva confermato non può più venire, o ritira la richiesta
   if (d.a === 'iscrizioni') return apriIscrizioni(d);  // Roberto: apre o chiude le iscrizioni al ritiro
@@ -683,20 +707,48 @@ function esegui(d, lock) {
    e i dati della pagina restano pronti in CacheService finché qualcuno non cambia qualcosa ---------- */
 /* Ogni lettura del foglio costa un decimo di secondo o più, e una lettura dopo una scrittura ancora di più: dentro una richiesta ogni scheda
    si legge una volta sola (valori), e si rilegge solo se la si è cambiata. Chi scrive passa da scrivi, aggiungi, togliRighe, oppure chiama dimentica. */
-let LETTI = {};
+let LETTI = {}, MASSIME = {}, IMMAGINI = null;
+let TOCCATE = {};   // le schede cambiate da questa richiesta
+function toccata(nome) { TOCCATE[nome] = 1; if (nome === F_ACCESSI) DI_CHI = {}; if (nome === F_FOTO) IMMAGINI = null; }
+/* Le schede che servono solo a mostrare la pagina restano pronte in memoria per 10 minuti, finché nessuno le cambia: ognuna letta dal foglio
+   costa 0,2 secondi, tutte insieme dalla memoria 0,04. Si usano SOLO per preparare i dati della pagina, mai per decidere che cosa scrivere.
+   Raduno, Account e Iscrizioni non ci sono: password, ruoli e salute si leggono sempre dal foglio. */
+const PRONTE = [F_MENU, F_ING, F_PORTARE, F_DISP, F_PASS];
+/** Da chiamare quando il foglio è cambiato: toglie dalla memoria le schede indicate (o tutte) e i dati della pagina. */
+function nonPronte(nomi) {
+  const v = Date.now() + '|' + Math.random();
+  try {
+    const c = CacheService.getScriptCache();
+    c.put('versione', v, 21600);   // prima questa: chi stava leggendo i dati vecchi se ne accorge e non li lascia in memoria
+    c.removeAll(['info', 'accesso'].concat((nomi || PRONTE.concat(F_FOTO)).map(n => 'f|' + n)));
+  } catch (err) { }
+  return v;
+}
+/** Prende dalla memoria le schede non ancora lette. Dà quelle trovate e la "versione" di quel momento. */
+function prendiPronte() {
+  const trovate = {}, o = {};
+  try { Object.assign(o, CacheService.getScriptCache().getAll(['versione'].concat(PRONTE.concat(F_FOTO).filter(n => !LETTI[n]).map(n => 'f|' + n)))); } catch (err) { }
+  PRONTE.forEach(n => { if (o['f|' + n]) try { LETTI[n] = JSON.parse(o['f|' + n], (k, x) => x && typeof x === 'object' && x.data ? new Date(x.data) : x); trovate[n] = 1; } catch (err) { } });
+  if (o['f|' + F_FOTO] && !IMMAGINI) try { IMMAGINI = JSON.parse(o['f|' + F_FOTO]); trovate[F_FOTO] = 1; } catch (err) { }
+  return { trovate: trovate, versione: o.versione };
+}
+function mettiPronte(trovate, i) {
+  const o = {}, date = r => r.map(x => x instanceof Date ? { data: x.getTime() } : x);
+  PRONTE.forEach(n => { if (LETTI[n] && !trovate[n]) o['f|' + n] = JSON.stringify(LETTI[n].map(date)); });
+  if (!trovate[F_FOTO]) o['f|' + F_FOTO] = JSON.stringify(i.immagini);
+  Object.keys(o).forEach(k => { if (o[k].length > 90000) delete o[k]; });   // oltre 100 KB non si tiene: pazienza
+  CacheService.getScriptCache().putAll(o, 600);
+  return Object.keys(o);
+}
 let DI_CHI = {};   // chiave personale → persona, nella stessa richiesta
-function dimentica(sh) { const n = sh && sh.getName(); if (n) delete LETTI[n]; else LETTI = {}; if (!n || n === F_ACCESSI) DI_CHI = {}; }
+function dimentica(sh) { const n = sh && sh.getName(); if (n) delete LETTI[n]; else { LETTI = {}; MASSIME = {}; IMMAGINI = null; TOCCATE[F_FOTO] = 1; PRONTE.forEach(x => TOCCATE[x] = 1); } if (n) TOCCATE[n] = 1; if (!n || n === F_ACCESSI) DI_CHI = {}; }
 function letti(sh) { const n = sh.getName(); return LETTI[n] || (LETTI[n] = sh.getDataRange().getValues()); }
 function valori(sh) { return letti(sh).map(r => r.slice()); }   // una copia: chi la riceve la può cambiare
 function valoriRaduno() { return LETTI[F_RADUNO] || letti(SpreadsheetApp.getActive().getSheetByName(F_RADUNO)); }
 /** Da chiamare dopo ogni modifica: la prossima lettura riprende i dati dal foglio. */
 function svuotaCache() {
   dimentica();
-  try {
-    const c = CacheService.getScriptCache();
-    c.removeAll(['info', 'accesso']);
-    c.put('versione', String(Date.now()) + Math.random(), 21600);   // chi stava leggendo i dati vecchi non li mette in cache
-  } catch (err) { }
+  nonPronte();
 }
 /** Parola del raduno e password organizzatore, tenute pronte per 5 minuti. */
 function accesso() {
@@ -709,13 +761,16 @@ function accesso() {
   if (c.get('versione') === v0) c.put('accesso', JSON.stringify(a), 300);
   return a;
 }
-/** I dati della pagina (info), tenuti pronti per 2 minuti o finché qualcuno non scrive. */
-function infoVeloce(nuova) {
+/** I dati della pagina (info), tenuti pronti per 2 minuti o finché qualcuno non scrive. mia = la "versione" segnata da chi ha appena salvato. */
+function infoVeloce(nuova, mia) {
   const c = CacheService.getScriptCache(), s = nuova ? null : c.get('info');
   if (s) return JSON.parse(s);
-  const v0 = c.get('versione');
+  const p = prendiPronte(), v0 = mia || p.versione || null;
   const i = info();
-  try { if (c.get('versione') === v0) c.put('info', JSON.stringify(i), 120); } catch (err) { }   // oltre 100 KB non si tiene: pazienza
+  try { if (c.get('versione') === v0) {
+    const messe = mettiPronte(p.trovate, i); c.put('info', JSON.stringify(i), 120);
+    if (c.get('versione') !== v0) c.removeAll(['info'].concat(messe));   // qualcuno ha salvato proprio adesso
+  } } catch (err) { }   // oltre 100 KB non si tiene: pazienza
   return i;
 }
 
@@ -838,9 +893,12 @@ function contaIscritti(R) {
   return { iscritti: righe.length, totali: totali, conti: conti };
 }
 function info() {
-  const ss = SpreadsheetApp.getActive(), R = leggiRaduno(), C = contaIscritti(R);
-  const tab = leggiIngredienti();
-  const menu = valori(ss.getSheetByName(F_MENU)).slice(1)
+  const R = leggiRaduno(), C = contaIscritti(R), tab = leggiIngredienti();
+  return { ok: true, v: VERSIONE, ritiro: String(voceRaduno('ID ritiro') || ''), raduno: R, iscritti: C.iscritti, totali: C.totali, conti: C.conti, menu: leggiMenu(tab), portare: leggiPortare(),
+    dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi(), immagini: IMMAGINI || immaginiRitiri() };
+}
+function leggiMenu(tab) {
+  return valori(SpreadsheetApp.getActive().getSheetByName(F_MENU)).slice(1)
     .filter(x => x[0]).map(x => {
       const ingr = String(x[5] || '').trim();
       let adatto = String(x[4]).toUpperCase().split(/[\s,]+/).filter(s => SIGLE.includes(s));
@@ -849,10 +907,10 @@ function info() {
       return { pasto: String(x[0]).trim(), portata: String(x[1]), piatto: String(x[2]), chi: String(x[3]), adatto: adatto,
         ingredienti: ingr, stato: /^da/i.test(String(x[7] || '').trim()) ? 'da approvare' : 'approvato' };
     });
-  const portare = valori(ss.getSheetByName(F_PORTARE)).slice(1)
+}
+function leggiPortare() {
+  return valori(SpreadsheetApp.getActive().getSheetByName(F_PORTARE)).slice(1)
     .filter(x => x[0]).map(x => ({ cosa: String(x[0]), chi: String(x[1]) }));
-  return { ok: true, v: VERSIONE, ritiro: String(voceRaduno('ID ritiro') || ''), raduno: R, iscritti: C.iscritti, totali: C.totali, conti: C.conti, menu: menu, portare: portare,
-    dispensa: leggiDispensa(), ingredienti: tab, passaggi: leggiPassaggi(), immagini: immaginiRitiri() };
 }
 
 /** Elenco completo degli iscritti con tutti i dati: solo per l'amministratore. */
@@ -970,7 +1028,6 @@ function apriIscrizioni(d) {
     const gia = righeDi(F_ISCR).concat(richiesteRitiro()).map(r => String(r[11] || '')).filter(Boolean);
     mettiInCoda({ cosa: '*', non: gia.concat(CHI && CHI.cod || []), t: prima === 'mai' ? 'Si aprono le iscrizioni al ritiro' : 'Le iscrizioni al ritiro sono di nuovo aperte', b: '«' + String(voceRaduno('Titolo') || 'Il ritiro') + '»' + (voceRaduno('Quando e dove') ? ', ' + voceRaduno('Quando e dove') : '') + '. Se vuoi esserci, chiedi di partecipare.', u: 'oggi', ttl: 259200 });
   }
-  SpreadsheetApp.flush();
   return { ok: true, avvisati: apre, info: DOPO };
 }
 
@@ -1124,7 +1181,6 @@ function decidiPresenza(d) {
     scrivi(sr.getRange(k + 1, 16), [[RICH_NO]]);
     if (cod) mettiInCoda({ cosa: '*', a: [cod], t: 'La risposta di Roberto per il ritiro', b: NON_CONFERMATO, u: 'oggi', ttl: 259200 });
   }
-  SpreadsheetApp.flush();
   return { ok: true, nome: nome, codice: String(r[1]), vogliono: chiVuoleVenire(true), info: DOPO };
 }
 
@@ -1253,8 +1309,7 @@ function salvaDispensa(d) {
   const voci = (d.voci || []).slice(0, 200).map(v => [t(v.cosa, 80), t(v.quantita, 40),
     /^\d{4}-\d{2}-\d{2}$/.test(v.scade || '') ? v.scade : '', t(v.note, 120)]).filter(r => r[0]);
   const ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(F_DISP);
-  if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
-  aggiungiTutte(sh, voci);
+  sostituisciRighe(sh, voci);
   scriviVoce(ss.getSheetByName(F_RADUNO), 'Dispensa aggiornata il', Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd'));
   segnaSalvato('dispensa', d.tel);
   return { ok: true, info: DOPO, intanto: intanto, chi: chi };
@@ -1390,8 +1445,6 @@ function scriviVoce(rad, chiave, valore) {
   if (i < 0) return aggiungi(rad, [chiave, valore]);
   if (v[i][1] === valore) return;   // è già così
   scrivi(rad.getRange(i + 1, 2), [[valore]]);
-  v[i][1] = typeof valore === 'string' && /^[='']/.test(valore) ? ' ' + valore : valore == null ? '' : valore;
-  LETTI[rad.getName()] = v;   // così la voce dopo non fa rileggere tutta la scheda
 }
 
 function salvaRaduno(d) {
@@ -1533,7 +1586,7 @@ function elencoIscritti(codice) {
 function salvaMenu(d) {
   if (!codiceGiusto(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const t = (s, n) => String(s || '').trim().slice(0, n);
-  const B = d.base, unisci = B && Array.isArray(B.menu) && Array.isArray(B.portare), ora = unisci ? info() : null;
+  const B = d.base, unisci = B && Array.isArray(B.menu) && Array.isArray(B.portare), ora = unisci ? { menu: leggiMenu(leggiIngredienti()), portare: leggiPortare() } : null;
   const mioMenu = d.menu || [], mioPortare = d.portare || [];
   if (unisci) {
     d.menu = unisciRighe(B.menu.slice(0, 200), ora.menu, d.menu || [], ['pasto', 'portata', 'piatto', 'chi', 'adatto', 'ingredienti', 'stato'], 'piatto', [['pasto', 'piatto'], ['pasto', 'portata']], leggiRinomi('menu'));
@@ -1546,12 +1599,7 @@ function salvaMenu(d) {
     .filter(r => r[0]);
   const portare = (d.portare || []).slice(0, 150).map(v => [t(v.cosa, 80), t(v.chi, 60)]).filter(r => r[0]);
   const ss = SpreadsheetApp.getActive();
-  [[F_MENU, menu, INTEST_MENU.length], [F_PORTARE, portare, 2]].forEach(([nome, righe, col]) => {
-    const sh = ss.getSheetByName(nome);
-    if (sh.getLastRow() > 1) togliRighe(sh, 2, sh.getLastRow() - 1);
-    aggiungiTutte(sh, righe);
-  });
-  formattaMenu(ss.getSheetByName(F_MENU));
+  [[F_MENU, menu], [F_PORTARE, portare]].forEach(([nome, righe]) => sostituisciRighe(ss.getSheetByName(nome), righe));
   segnaSalvato('menu', d.tel);
   return { ok: true, info: DOPO };
 }
@@ -1659,10 +1707,9 @@ function proponi(d) {
   else {
     let ultima = -1; v.forEach((x, k) => { if (k > 0 && String(x[0]).trim() === d.pasto) ultima = k; });
     if (!riga[1]) riga[1] = 'Piatto';
-    if (ultima > 0) { sh.insertRowAfter(ultima + 1); scrivi(sh.getRange(ultima + 2, 1, 1, riga.length), [riga]); }
+    if (ultima > 0) { sh.insertRowAfter(ultima + 1); delete MASSIME[F_MENU]; letti(sh).splice(ultima + 1, 0, letti(sh)[0].map(() => '')); scrivi(sh.getRange(ultima + 2, 1, 1, riga.length), [riga]); }
     else aggiungi(sh, riga);
   }
-  formattaMenu(sh);
   mettiInCoda({ cosa: '*', a: chiApprovaPiatti(), non: CHI.cod, t: 'Un piatto da approvare', b: riga[3] + ' propone «' + riga[2] + '» per ' + riga[0] + '.', u: 'piatti', ttl: 172800 });
   return { ok: true, info: DOPO };
 }
@@ -2076,7 +2123,7 @@ const INGREDIENTI_BASE = [
    Chi è già nell'archivio Persone scrive la sua email, riceve un codice di 6 cifre e entra senza la parola
    del ritiro, anche da un altro telefono. Il telefono tiene una "chiave" personale; nel foglio "Accessi"
    c'è solo la sua impronta (per togliere un accesso basta cancellarne la riga). */
-const SENZA_CAMBI = ['brano', 'cambioLetto', 'cantiereManda', 'cantiereVotazione', 'cantiereVota', 'cantiereDecidi', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'cancellaAccount', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'novizio', 'vorrei', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
+const SENZA_CAMBI = ['brano', 'cambioLetto', 'cantiereManda', 'cantiereVotazione', 'cantiereVota', 'cantiereDecidi', 'aggiornamento', 'rispondi', 'mandaAvvisi', 'predisponiNotifiche', 'telefono', 'togliTelefono', 'provaNotifica', 'codice', 'chiediCodice', 'entraCodice', 'accedi', 'impostaPassword', 'cambiaPassword', 'ruoli', 'delega', 'novizio', 'vorrei', 'contenuto', 'togliContenuto', 'contributo', 'contributoStato'];
 const F_ACCESSI = 'Accessi';
 const INTEST_ACCESSI = ['Impronta della chiave', 'Codice persona', 'Nome', 'Email', 'Creata il', 'Ultimo uso'];
 function foglioAccessi() {
@@ -2379,7 +2426,6 @@ function salvaLab(d) {
   if (FUNZIONI_LAB.indexOf(d.funzione) < 0) return { ok: false, errore: 'Funzione sconosciuta.' };
   const r = leggiLab(); r[d.funzione] = d.attiva === true;
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_LAB, FUNZIONI_LAB.filter(f => r[f]).join(', '));
-  svuotaCache();
   return { ok: true, lab: leggiLab() };
 }
 
@@ -2417,7 +2463,7 @@ function salvaFunzioni(d) {
   if (!k.length || k.some(x => FZ_TUTTE.indexOf(x) < 0 || typeof n[x] !== 'boolean')) return { ok: false, errore: 'Funzione sconosciuta.' };
   k.forEach(x => r[x] = n[x]);
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_FZ, FZ_TUTTE.filter(x => r[x]).join(', ') || 'nessuna');
-  svuotaCache(); MEMO_RUOLI = {};
+  MEMO_RUOLI = {};
   return { ok: true, fz: leggiFunzioni() };
 }
 
@@ -2677,7 +2723,6 @@ function scegliChiCe(d) {
   if (!CHI || !CHI.sciamano) return { ok: false, errore: 'Questa scelta la fa Roberto.' };
   if (!CHI_CE.includes(d.scelta)) return { ok: false, errore: 'Scelta sconosciuta.' };
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), VOCE_CHI_CE, d.scelta);
-  svuotaCache();
   return leggiContenuti(true);
 }
 const F_RISP = 'Risposte';
@@ -2952,7 +2997,7 @@ const inAttesa = r => String(r[9] || '').indexOf(IN_ATTESA.trim()) === 0;
 function attesaDi(r) { return { ok: false, attesa: true, nome: String(r[2] || ''), errore: 'Roberto non ha ancora confermato il tuo accesso: ti arriva un\'email appena lo fa.' }; }
 /** La riga del foglio Account passa da "in attesa" a confermata: solo ora la persona entra nell'archivio Persone. */
 function fraIPresenti(sh, i, da, novizio) {
-  const r = sh.getRange(i + 1, 1, 1, INTEST_ACCOUNT.length).getValues()[0], p = personaDaEmail(r[0]);
+  const r = valori(sh)[i].slice(0, INTEST_ACCOUNT.length), p = personaDaEmail(r[0]);
   r[1] = p ? p.cod : registraPersona(String(r[2]), '', '', false, '', '', '', '', String(r[0]));
   r[6] = new Date();   // i 24 mesi senza accessi si contano da qui
   if (novizio) r[4] = 'novizio';
@@ -2989,7 +3034,6 @@ function approvaIscrizione(d) {
     } catch (e) { posta = false; }
   } else if (d.si === false) togliRighe(sh, i + 1);
   else return { ok: false, errore: 'Scegli se far entrare questa persona.' };
-  SpreadsheetApp.flush();
   return { ok: true, nome: nome, posta: posta, attese: richiesteInAttesa(), novizi: elencoNovizi() };
 }
 
@@ -3038,7 +3082,7 @@ function cambiaNovizio(d) {
   if (nov && iscrittoOra(String(v[i][1]))) return { ok: false, errore: 'Ha già confermato la presenza al ritiro: resta studente.' };
   if (nov) togliRichieste(r => String(r[11]) === String(v[i][1]));
   scrivi(sh.getRange(i + 1, 5), [[nov ? 'novizio' : '']]); scrivi(sh.getRange(i + 1, 11), [['']]);
-  SpreadsheetApp.flush(); MEMO_RUOLI = {};
+  MEMO_RUOLI = {};
   if (!nov) {
     const cod = String(v[i][1]), t = 'Ora hai tutta l\'app: didattica, Tamtam, i ritiri passati. Il tuo diario è rimasto com\'era.';
     mettiInCoda({ cosa: '*', a: [cod], t: 'Roberto ti ha accolto tra gli studenti', b: t, u: 'oggi', ttl: 259200 });   // e in Oggi trova «Sei tra gli studenti»
@@ -3147,7 +3191,6 @@ function scriviRuolo(d, ruolo) {
     const io = personaDaChiave(d.codice), chi = v.find((r, k) => k > 0 && String(r[1]) === io);
     scrivi(sh.getRange(i + 1, 9), [[(attiva ? 'data il ' : 'tolta il ') + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy') + (chi ? ' da ' + String(chi[2] || chi[0]) : '')]]);
   }
-  SpreadsheetApp.flush();
   MEMO_RUOLI = {};
   return elencoAccount(d.codice);
 }
@@ -3166,7 +3209,8 @@ function numeroVoce(k, base) { const n = parseInt(String(voceRaduno(k) || ''), 1
 function chiChiede(parola, codiceOrg) {
   const org = passwordOrgGiusta(codiceOrg) || passwordOrgGiusta(parola);
   const cod = personaDaChiave(parola) || '';
-  return { org: org, cod: cod, iscritto: org || iscrittoOra(cod), sciamano: ruoliDi(parola).indexOf('sciamano') >= 0, novizio: ruoliDi(parola).indexOf('novizio') >= 0 };
+  let iscr = org ? true : null;   // si guarda nelle Iscrizioni solo quando serve
+  return { org: org, cod: cod, get iscritto() { return iscr === null ? iscr = iscrittoOra(cod) : iscr; }, set iscritto(x) { iscr = x; }, sciamano: ruoliDi(parola).indexOf('sciamano') >= 0, novizio: ruoliDi(parola).indexOf('novizio') >= 0 };
 }
 function iscrittoOra(cod) {
   if (!cod) return false;
@@ -3222,7 +3266,7 @@ function pulisciDatiVecchi() {
  *  restano solo offro/cerco, il paese, la tratta, le date e i posti, che servono alle statistiche. */
 const PASS_PERSONALI = ['Nome', 'Contatto', 'Note', 'Passeggeri', 'Chiave', 'Mappa', 'Email', 'Persona', 'Codici a bordo'];
 function anonimizzaPassaggi(sh, scegli) {
-  if (!sh || sh.getLastRow() < 2) return;
+  if (!sh || letti(sh).length < 2) return;
   const v = valori(sh), h = v[0].map(String), cols = PASS_PERSONALI.map(n => h.indexOf(n)).filter(i => i >= 0), iN = h.indexOf('Nome');
   let cambi = false;
   for (let k = 1; k < v.length; k++) {
@@ -3254,16 +3298,16 @@ function eliminaAccount(cod) {
   // i suoi passaggi: via quelli del ritiro in corso, senza nome e contatti quelli in archivio
   if (email) {
     const pa = ss.getSheetByName(F_PASS);
-    if (pa && pa.getLastRow() > 1) { const v = valori(pa), iE = v[0].map(String).indexOf('Email');
+    if (pa && letti(pa).length > 1) { const v = valori(pa), iE = v[0].map(String).indexOf('Email');
       for (let k = v.length - 1; k > 0; k--) if (String(v[k][15] || '') === cod || (iE >= 0 && String(v[k][iE]).trim().toLowerCase() === email)) togliRighe(pa, k + 1); }
     const ar = ss.getSheetByName(F_PASS_ARCH);
-    if (ar && ar.getLastRow() > 1) { const h = ar.getRange(1, 1, 1, ar.getLastColumn()).getValues()[0].map(String), iE = h.indexOf('Email'), iP = h.indexOf('Persona');
+    if (ar && letti(ar).length > 1) { const h = letti(ar)[0].map(String), iE = h.indexOf('Email'), iP = h.indexOf('Persona');
       anonimizzaPassaggi(ar, r => iP >= 0 && String(r[iP]) === cod || iE >= 0 && String(r[iE]).trim().toLowerCase() === email); }
   }
   via(F_PART, 3, cod); via(F_RISP, 2, cod); via(F_CAMBI, 1, cod); via(F_RINUNCE, 2, cod); via(F_RICH, 11, cod); via(F_PERSONE, 0, cod);
   if (iscr.length) aggiornaRitiro();
   MEMO_RUOLI = {};
-  svuotaCache();
+  nonPronte();
   return { iscritto: iscr.length ? String(iscr[0][2]).trim() : '', lasciato: lasciato, versato: versato };
 }
 /** Il nome di chi cancella l'account esce anche dai piatti e dalle auto dei ritiri passati, se nessun altro si chiama così. */
@@ -3295,10 +3339,9 @@ function cancellaSalute(d) {
   if (!cod) return { ok: false, errore: 'Entra di nuovo con il tuo account.' };
   const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE), v = valori(sp);
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
-  if (i > 0) { scrivi(sp.getRange(i + 1, 7, 1, 5), [['no', '', '', '', '']]); if (sp.getLastColumn() > INTEST_PERSONE.length) scrivi(sp.getRange(i + 1, INTEST_PERSONE.length + 1), [['']]); }
+  if (i > 0) { scrivi(sp.getRange(i + 1, 7, 1, 5), [['no', '', '', '', '']]); if (v[0].length > INTEST_PERSONE.length) scrivi(sp.getRange(i + 1, INTEST_PERSONE.length + 1), [['']]); }
   [F_ISCR, F_RICH].forEach(nome => { const is = ss.getSheetByName(nome), w = is ? valori(is) : [];
     for (let k = 1; k < w.length; k++) if (String(w[k][11]) === cod) scrivi(is.getRange(k + 1, 6, 1, 4), [['tutto', '', '', '']]); });
-  svuotaCache();
   return { ok: true };
 }
 
@@ -3526,7 +3569,7 @@ function giroNotifiche() {
   dimentica();
   try {
     const sh = SpreadsheetApp.getActive().getSheetByName(F_CONT), ora = oraRoma();
-    if (sh && sh.getLastRow() > 1) leggiContenuti(true).contenuti.forEach(x => {
+    if (sh && letti(sh).length > 1) leggiContenuti(true).contenuti.forEach(x => {
       if (x.tipo === 'meditazione' || x.tipo === 'incontro') {
         const q = prossimoInizio(x.quando, x.ripeti, ora), che = x.titolo || (x.tipo === 'incontro' ? 'Incontro con Roberto' : 'Meditazione a distanza');
         if (!q) return;
@@ -3558,7 +3601,7 @@ function spedisci(tel, m) {
       const url = String(r[2]);
       if (!SERVIZI_PUSH.test(url)) return null;
       return { url: url, method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true,
-        headers: { TTL: String(m.ttl || 3600), Urgency: m.urgente ? 'high' : 'normal', 'Content-Encoding': 'aes128gcm', Authorization: autorizzazione(/^https:\/\/[^/]+/.exec(url)[0]) },
+        headers: { TTL: String(m.ttl || 3600), Urgency: 'high', 'Content-Encoding': 'aes128gcm', Authorization: autorizzazione(/^https:\/\/[^/]+/.exec(url)[0]) },
         payload: segnati(cifraPush(testoBytes(testo), daB64u(String(r[3])), daB64u(String(r[4])))) };
     } catch (e) { return null; }
   });
