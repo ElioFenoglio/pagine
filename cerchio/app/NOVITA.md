@@ -5,6 +5,11 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.33.0] - 2026-12-28
+### Novità
+- APP: L'app è pronta per un archivio molto più veloce: quando si trasferisce lo segue da sola, senza rifare l'account né le notifiche
+- GESTIONE: Chi gestisce l'app può guardare i dati come in un foglio e scaricarli per Excel
+
 ## [1.32.0] - 2026-12-28
 ### Novità
 - APP: Se gli avvisi arrivano solo con l'app aperta, in Opzioni → Notifiche ci sono i passi per il tuo telefono e una prova che parte dopo un minuto, ad app chiusa

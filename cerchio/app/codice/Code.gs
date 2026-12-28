@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 4.4 (28/12/2026)
+// L'app dei ritiri – Code.gs – versione 4.5 (28/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -108,6 +108,8 @@
 //         pagina restano pronte per 10 minuti, Dispensa e menu si riscrivono sul posto. Gli avvisi partono tutti con urgenza alta: a schermo
 //         spento Android può rimandare gli altri.
 //         4.4 la prova delle notifiche può partire dopo un minuto, per provarla ad app chiusa.
+//         4.5 trasloco: tutto l'archivio si può portare in un altro posto (Cloudflare, o l'account di un'altra persona). Lo fa solo chi gestisce il
+//         foglio, con password e codice via email. Dopo, qui non si salva più: si risponde con l'indirizzo nuovo e si spediscono le email per lui.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -170,7 +172,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €', TITOLO_IN
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 44;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 45;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -562,6 +564,7 @@ function elencoRitiri(codice) {
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.a) || 'info';
   if (a === 'salute') return out(salute());   // dopo un aggiornamento: la versione nuova funziona?
+  const sp = spostato(); if (sp) return out(sp);
   MEMO_RUOLI = {}; INVIO = ''; dimentica();
   CHI = chiChiede(e && e.parameter && e.parameter.parola);
   if (!parolaGiusta(e.parameter.parola)) return out({ ok: false, accesso: false, errore: "Parola d'accesso sbagliata." });
@@ -612,6 +615,7 @@ function doPost(e) {
   let d, r, preso = false;
   try { d = JSON.parse(e.postData.contents || '{}') || {}; } catch (err) { return out({ ok: false, errore: 'Qualcosa non ha funzionato, riprova.' }); }
   if (d.app !== undefined && !(Number(d.app) >= APP_MINIMA)) return out({ ok: false, appVecchia: true, errore: "Su questo telefono c'è una versione vecchia dell'app: aggiornala e riprova." });
+  if (d.a === 'posta') return out(postaPerAltri(d));   // l'archivio traslocato spedisce le email da qui
   if (d.a === 'mandaAvvisi' && !avvisiInCoda() && parolaGiusta(d.parola)) return out({ ok: true, partiti: 0 });   // niente da spedire: non si occupa il posto
   const lock = LockService.getScriptLock();
   try { preso = lock.tryLock(ATTESA_POSTO); } catch (err) { }
@@ -634,6 +638,8 @@ function doPost(e) {
   return out(r);
 }
 function esegui(d, lock) {
+  if (d.a === 'trasloco') return trasloco(d);
+  const sp = spostato(); if (sp) return sp;
   CHI = chiChiede(d.parola, d.codiceOrg || d.codice);
   // accesso personale: si chiede e si usa il codice via email SENZA la parola del ritiro
   if (d.a === 'chiediCodice') return chiediCodice(d);
@@ -1547,6 +1553,7 @@ function installaTimer() {
 
 /** Gira da solo ogni mattina. */
 function controlloGiornaliero() {
+  if (spostato()) return;
   try { pulisciDatiVecchi(); } catch (e) { }
   try { pulisciCopia(); } catch (e) { }
   try { pulisciBrani(); } catch (e) { }
@@ -3572,6 +3579,7 @@ function segnaFatto(k, fra) {
 }
 /** Gira da solo ogni 10 minuti: promemoria il giorno prima e mezz'ora prima, contenuti programmati che escono, avvisi rimasti in coda. */
 function giroNotifiche() {
+  if (spostato()) return;   // gli avvisi li manda il nuovo archivio
   CHI = null;   // non c'è nessuno che chiede
   if (!chiavePubblicaPush()) return;
   const lock = LockService.getScriptLock();
@@ -3942,4 +3950,69 @@ function preparaAggiornamenti() {
   let m = '';
   try { const pr = progetto(), no = PERMESSI.filter(x => pr.permessi.indexOf(x) < 0); if (no.length) m = 'nel file appsscript.json mancano ' + no.length + ' permessi: copialo di nuovo da GitHub.'; } catch (e) { m = e.message; }
   ui.alert(m ? 'Chiave salvata, ma manca ancora qualcosa: ' + m : 'Tutto pronto: da adesso chi gestisce il foglio può aggiornarlo dall\'app.');
+}
+
+/* ======================= Trasloco (dalla versione 4.5) =======================
+   L'archivio nuovo chiede tutto a quello vecchio: schede, chiavi delle notifiche, brani. Così nessuno deve rifare l'account o riattivare gli avvisi.
+   Lo può chiedere solo chi gestisce il foglio ("Email di chi organizza"), con la sua password E il codice arrivato per email: qui escono anche
+   le impronte delle password e i dati sulla salute. Con chiudi:true da quel momento qui non si legge e non si scrive più, e ogni app viene mandata
+   all'indirizzo nuovo; "riapri" annulla. */
+const PROP_TRASLOCO = ['PUSH_PRIVATA', 'PUSH_PUBBLICA', 'PUSH_CODA', 'PUSH_DOPO', 'PUSH_FATTI', 'PW_ADMIN_SERVIZIO_SHA', 'POSTA_URL', 'POSTA_CHIAVE'];
+const INDIRIZZO_NUOVO = /^https:\/\/(script\.google\.com\/macros\/s\/[\w-]+\/exec|[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev\/api)$/;
+/** Se l'archivio ha traslocato: la risposta per tutti, con l'indirizzo nuovo. Se no null. */
+function spostato() {
+  let x = null; try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('SPOSTATO') || 'null'); } catch (e) { }
+  return x && x.u ? { ok: false, spostato: x.u, appMin: Math.max(APP_MINIMA, Number(x.app) || 0), errore: 'Il Tamtam ha cambiato casa: chiudi l\'app e riaprila.' } : null;
+}
+/** { passo: 'codice' | 'tutto' | 'brano' | 'riapri', email, password, codiceEmail, gettone, chiudi, indirizzo, app } */
+function trasloco(d) {
+  const no = t => ({ ok: false, errore: t }), c = CacheService.getScriptCache(), p = PropertiesService.getScriptProperties();
+  const conGettone = () => /^[0-9a-f]{32}$/.test(String(d.gettone || '')) && c.get('trasloco|' + impronta('trasloco|' + d.gettone)) === 'ok';
+  if (d.passo === 'brano') {
+    const sh = conGettone() && schedaBrano(d.id), da = Number(d.da), m = sh && metaBrano(d.id);
+    if (!m || !(da >= 1) || da % 1) return no('Il trasloco è scaduto: ricomincia.');
+    const tot = 1 + m.p * RIGHE_PEZZO, n = Math.min(RIGHE_PEZZO, tot - da + 1);
+    return { ok: true, righe: n > 0 ? sh.getRange(da, 1, n, 1).getValues().map(x => String(x[0])) : [], tot: tot };
+  }
+  if (d.passo === 'riapri' && conGettone()) { p.deleteProperty('SPOSTATO'); return { ok: true }; }
+  if (['codice', 'tutto', 'riapri'].indexOf(d.passo) < 0) return no('Richiesta sconosciuta');
+  // chi è: password (con lo stesso limite di tentativi dell'accesso) ed email di chi gestisce il foglio
+  const email = emailPulita(d.email), k = 'tent|' + normContatto(email), n = Number(c.get(k) || 0), x = email ? rigaAccount(email) : { i: -1 };
+  if (n >= 8) return no('Troppi tentativi: riprova tra un quarto d\'ora.');
+  if (x.i < 1 || !emailOrganizzatore() || normContatto(email) !== emailOrganizzatore() || !pwGiusta(x.v[x.i][3], d.password)) {
+    c.put(k, String(n + 1), 900);
+    return no('Email o password non giuste. Serve l\'account di chi gestisce l\'archivio.');
+  }
+  if (d.passo === 'codice') return chiediCodice(d);
+  const kc = 'acc|' + normContatto(email), s = c.get(kc), cod = s && JSON.parse(s);
+  if (!cod) return no('Il codice è scaduto: chiedine uno nuovo.');
+  if (impronta('acc|' + String(d.codiceEmail || '').replace(/\D/g, '')) !== cod.h) {
+    cod.n++; if (cod.n >= 5) c.remove(kc); else c.put(kc, JSON.stringify(cod), 900);
+    return no('Il codice non è giusto: controlla l\'ultima email ricevuta.');
+  }
+  c.remove(kc); c.remove(k);
+  if (d.passo === 'riapri') { p.deleteProperty('SPOSTATO'); return { ok: true }; }
+  if (d.chiudi) {
+    if (!INDIRIZZO_NUOVO.test(String(d.indirizzo || ''))) return no('L\'indirizzo nuovo non è valido.');
+    p.setProperty('SPOSTATO', JSON.stringify({ u: d.indirizzo, app: Number(d.app) || 0, il: oggiIso() }));   // si chiude PRIMA di copiare: dopo la copia non si salva più niente qui
+  }
+  try {
+    if (!p.getProperty('POSTA_CHIAVE')) p.setProperty('POSTA_CHIAVE', esadecimale(bytesCasuali()));
+    const fogli = SpreadsheetApp.getActive().getSheets().map(f => ({ nome: f.getName(), righe: f.getDataRange().getValues().map(r => r.map(v => v instanceof Date ? { d: v.getTime() } : v)) })), prop = {};
+    PROP_TRASLOCO.forEach(q => { const v = p.getProperty(q); if (v) prop[q] = v; });
+    for (let i = 1, v; (v = p.getProperty('PUSH_CODA_' + i)); i++) prop['PUSH_CODA_' + i] = v;
+    const l = libroBrani(false), g = Utilities.getUuid().replace(/-/g, '');
+    c.put('trasloco|' + impronta('trasloco|' + g), 'ok', 1800);
+    return { ok: true, formato: 1, v: VERSIONE, il: new Date().toISOString(), fogli: fogli, proprieta: prop, brani: l ? l.getSheets().map(f => f.getName()).filter(f => /^B-/.test(f)) : [], gettone: g };
+  } catch (e) { if (d.chiudi) p.deleteProperty('SPOSTATO'); throw e; }
+}
+/** Spedisce un'email per conto dell'archivio traslocato, che ha ricevuto questa chiave durante il trasloco. */
+function postaPerAltri(d) {
+  const k = PropertiesService.getScriptProperties().getProperty('POSTA_CHIAVE'), a = emailPulita(d.per);
+  if (!k || impronta('posta|' + d.chiave) !== impronta('posta|' + k)) return { ok: false, errore: 'Chiave sbagliata.' };
+  if (!a || !d.oggetto || !d.testo) return { ok: false, errore: 'Email incompleta.' };
+  try {
+    const m = { to: a, subject: String(d.oggetto).slice(0, 200), body: String(d.testo).slice(0, 10000) }; if (emailPulita(d.rispondi)) m.replyTo = emailPulita(d.rispondi);
+    MailApp.sendEmail(m); return { ok: true };
+  } catch (e) { return { ok: false, errore: 'Google non ha spedito: ' + String(e && e.message).slice(0, 120) }; }
 }

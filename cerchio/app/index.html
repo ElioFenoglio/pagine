@@ -2061,7 +2061,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
   <div class="voci">
     <button type="button" data-org="del"><span class="vi" data-ic="delega"></span><span><b>Delega a uno studente</b><small>Scegli chi organizza, e togli la delega quando vuoi</small><small class="solo-s">Solo dello sciamano</small></span><i>›</i></button>
     <button type="button" data-org="gu" id="r-vgu"><span class="vi" data-ic="persona"></span><span><b>Chi guida i ritiri</b><small>L'account dello sciamano: lo indichi tu, che gestisci il foglio</small></span><i>›</i></button>
-    <button type="button" data-org="fo" id="r-vfo"><span class="vi" data-ic="scritto"></span><span><b>Il foglio Google</b><small>Aggiorna il codice, o cambia l'indirizzo se lo sposti</small></span><i>›</i></button></div></div>
+    <button type="button" data-org="fo" id="r-vfo"><span class="vi" data-ic="scritto"></span><span><b>L'archivio dei dati</b><small data-casa="g">Aggiorna il codice, o cambia l'indirizzo se lo sposti</small><small data-casa="n" hidden>Guarda i dati come in un foglio, e scaricali</small></span><i>›</i></button></div></div>
   </div>
   <form id="ra-f" novalidate>
 <div class="sz" data-sz="Il ritiro">
@@ -2168,8 +2168,15 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <div class="tools" style="margin:0"><button class="btn" type="button" id="sc-ok">Salva</button></div><div class="msg" id="sc-msg" role="status"></div></div>
 </div>
 <div class="sz" data-sz="Foglio">
+<div data-casa="n" hidden>
+  <h3 class="grp" style="font-size:18px;margin-top:30px">I dati dell'app</h3>
+  <p class="lead">Tutto quello che l'app salva si può guardare come in un foglio e scaricare per Excel o Fogli Google. Si entra con la stessa email e password dell'app.</p>
+  <div class="list" style="padding:16px"><a class="btn largo" id="casa-ar" target="_blank" rel="noopener" href="https://tamtam.elio-fenoglio.workers.dev/archivio/">Apri l'archivio</a>
+    <p class="hint" style="margin:12px 0 0">Il codice dell'archivio si aggiorna insieme all'app: non c'è niente da incollare.</p></div>
+</div>
+<div data-casa="g">
   <h3 class="grp" style="font-size:18px;margin-top:30px">Aggiorna il foglio</h3>
-  <p class="lead">Installa la versione nuova del codice nel foglio, anche se sta nell'account di Roberto. Lui non deve fare niente.</p>
+  <p class="lead">Installa la versione nuova del codice nel foglio, anche se sta nell'account di un'altra persona, che non deve fare niente.</p>
   <div class="list" style="padding:16px" id="ag-box"><div id="ag-stato"></div>
     <div id="ag-f" hidden><fieldset style="margin-top:14px"><label class="lab" for="ag-firma">La tua firma <span class="hint">(la prepari con lo strumento «Firma il Tamtam»)</span></label><textarea id="ag-firma" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></fieldset>
       <button class="btn largo" type="button" id="ag-ok">Aggiorna il foglio</button></div>
@@ -2184,6 +2191,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <div class="msg" id="url-msg" role="status"></div>
     <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
   </div>
+</div>
 </div>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
@@ -2274,33 +2282,36 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
 <dialog id="priv-dlg" aria-labelledby="priv-t"><div class="ir-in priv-testo">
   <h2 id="priv-t">Sicurezza e privacy dei tuoi dati</h2>
   <h4>Dove stanno i tuoi dati</h4>
-  <p>Il tuo profilo è salvato nel foglio Google dell'app: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Gli altri partecipanti non lo vedono.</p>
+  <p>Il tuo profilo è salvato nell'archivio dell'app: nome e contatti sempre, come mangi, intolleranze, salute e note solo se dai il consenso (puoi toglierlo quando vuoi, e quei dati si cancellano). Gli altri partecipanti non lo vedono.</p>
+  <p style="margin-top:6px" data-casa="g">L'archivio è un foglio Google, nell'account di chi gestisce l'app.</p>
+  <p style="margin-top:6px" data-casa="n" hidden>L'archivio sta su Cloudflare, una società statunitense, che lo tiene su computer nell'Unione Europea, nell'account di chi gestisce l'app. Le email con i codici partono dall'account Google di chi gestisce l'app: lì ne resta una copia, con il tuo indirizzo. Prima l'archivio era un foglio Google: quel foglio è fermo e resta solo il tempo di controllare che sia tutto a posto, poi si cancella.</p>
   <h4>Quando crei il tuo account</h4>
-  <p>Il nome e l'email che scrivi arrivano a Roberto, o a chi gestisce il foglio Google, che decide se confermare il tuo accesso. Finché aspetti non puoi vedere niente dell'app e nel foglio ci sono solo nome, email, data e l'impronta della password. Se Roberto dice di no quei dati si cancellano subito; se nessuno risponde, dopo 30 giorni.</p>
+  <p>Il nome e l'email che scrivi arrivano a Roberto, o a chi gestisce l'app, che decide se confermare il tuo accesso. Finché aspetti non puoi vedere niente dell'app e nell'archivio ci sono solo nome, email, data e l'impronta della password. Se Roberto dice di no quei dati si cancellano subito; se nessuno risponde, dopo 30 giorni.</p>
   <h4>Chi vede i tuoi dati</h4>
-  <p><b>Roberto</b>, che guida i ritiri, e <b>chi gestisce il foglio Google</b>: vedono il profilo e quello che condividi per un ritiro, salute compresa.</p>
+  <p><b>Roberto</b>, che guida i ritiri, e <b>chi gestisce l'app</b>: vedono il profilo e quello che condividi per un ritiro, salute compresa.</p>
   <p style="margin-top:6px"><b>Chi organizza con la delega di Roberto.</b> Roberto può affidare l'organizzazione a uno studente. Finché la delega è attiva, quella persona vede nomi e contatti, anche di chi è nell'archivio dei ritiri passati, contributi, passaggi e quello che hai condiviso per il ritiro in corso, salute compresa. Non vede come mangi e la salute scritti nel tuo profilo. Prima di dare la delega Roberto conferma di averlo letto, e può toglierla in ogni momento: da quel momento l'app non le mostra più niente.</p>
   <h4>Quando partecipi a un ritiro</h4>
   <p>Al momento della conferma scegli tu cosa condividere: all'inizio non è spuntato niente, e puoi confermare anche senza condividere nulla. Solo quello che spunti viene copiato nell'elenco di quel ritiro, perché chi cucina possa preparare i pasti. Gli altri partecipanti non vedono né i nomi né i conti su intolleranze e allergie: li vedono solo Roberto e chi organizza. I contatti dei passaggi li vedono anche gli altri che hanno confermato la presenza. Che c'eri resta nell'archivio, per il tuo cammino, solo se spunti «Ricorda questo ritiro nel mio cammino»: con il numero di persone e i pasti, senza i dati di salute. Altrimenti del ritiro restano solo i totali, senza nomi.</p>
   <h4>Quando rispondi nel Tamtam</h4>
-  <p>Se tocchi «Ci sarò» a una meditazione o a un Meet, Roberto vede il tuo nome. Che cosa vedono gli altri partecipanti lo sceglie Roberto: i nomi, solo quanti siete, o niente. Lo leggi accanto al pulsante prima di toccarlo, e se Roberto cambia idea dopo, il nome di chi aveva già risposto non diventa visibile agli altri. Di «Ti ho sentito» l'app mostra a tutti solo il numero. Le risposte restano nel foglio Google, dove può leggerle anche chi lo gestisce: quelle alle meditazioni si cancellano dopo 30 giorni, le altre quando togli la risposta, quando il messaggio viene tolto o quando cancelli l'account.</p>
+  <p>Se tocchi «Ci sarò» a una meditazione o a un Meet, Roberto vede il tuo nome. Che cosa vedono gli altri partecipanti lo sceglie Roberto: i nomi, solo quanti siete, o niente. Lo leggi accanto al pulsante prima di toccarlo, e se Roberto cambia idea dopo, il nome di chi aveva già risposto non diventa visibile agli altri. Di «Ti ho sentito» l'app mostra a tutti solo il numero. Le risposte restano nell'archivio, dove può leggerle anche chi gestisce l'app: quelle alle meditazioni si cancellano dopo 30 giorni, le altre quando togli la risposta, quando il messaggio viene tolto o quando cancelli l'account.</p>
   <h4>La tua password</h4>
-  <p>La password la sai solo tu. Nel foglio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di Roberto o di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
+  <p>La password la sai solo tu. Nell'archivio non c'è mai in chiaro: c'è solo la sua impronta (SHA-256, con un "sale" diverso per ogni persona), da cui non si può risalire alla password, nemmeno da parte di Roberto o di chi organizza. Se la dimentichi, ne scegli una nuova con un codice che arriva alla tua email.</p>
   <h4>Questo telefono</h4>
-  <p>Dopo l'accesso il telefono conserva una chiave d'accesso, non la password. Nel foglio c'è solo l'impronta di quella chiave. Il brano di una meditazione si scarica sul telefono quando tocchi «Ci sarò» e si cancella da solo quando non serve più. Con «Esci» la chiave viene cancellata, e chi gestisce il foglio può togliere un accesso in qualunque momento. Il diario resta solo sul telefono e non arriva a nessuno.</p>
+  <p>Dopo l'accesso il telefono conserva una chiave d'accesso, non la password. Nell'archivio c'è solo l'impronta di quella chiave. Il brano di una meditazione si scarica sul telefono quando tocchi «Ci sarò» e si cancella da solo quando non serve più. Con «Esci» la chiave viene cancellata, e chi gestisce l'app può togliere un accesso in qualunque momento. Il diario resta solo sul telefono e non arriva a nessuno.</p>
   <h4>Impronta e volto</h4>
-  <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né il foglio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
+  <p>Se attivi lo sblocco, l'impronta e il volto non escono mai dal telefono: né l'app né l'archivio li ricevono. È il telefono a confermare che sei tu. Lo sblocco protegge l'app su questo telefono, per esempio se qualcuno lo prende in mano. Non sostituisce la password: su un altro telefono si entra con email e password.</p>
   <h4>Cosa l'app non fa</h4>
-  <p>I dati viaggiano cifrati (https) e sono custoditi da Google con le sue protezioni. L'app però non aggiunge una cifratura propria al foglio: la sicurezza dipende anche dall'account Google di chi gestisce il foglio. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro. L'app non usa servizi esterni per i caratteri, le statistiche o la pubblicità. Usa due servizi di mappe, che il telefono chiama direttamente e che quindi ricevono anche il suo indirizzo internet (IP): Google Maps, per mostrare il luogo del ritiro e i punti di partenza dei passaggi, e Photon (OpenStreetMap), che suggerisce i paesi mentre scrivi da dove parti.</p>
+  <p>I dati viaggiano cifrati (https) e sono custoditi da <span data-casa="g">Google</span><span data-casa="n" hidden>Cloudflare</span> con le sue protezioni. L'app però non aggiunge una cifratura propria: la sicurezza dipende anche dall'account <span data-casa="g">Google</span><span data-casa="n" hidden>Cloudflare</span> di chi gestisce l'app. Per questo conviene scrivere nel profilo solo quello che serve davvero per stare bene al ritiro. L'app non usa servizi esterni per i caratteri, le statistiche o la pubblicità. Usa due servizi di mappe, che il telefono chiama direttamente e che quindi ricevono anche il suo indirizzo internet (IP): Google Maps, per mostrare il luogo del ritiro e i punti di partenza dei passaggi, e Photon (OpenStreetMap), che suggerisce i paesi mentre scrivi da dove parti.</p>
   <h4>Notifiche</h4>
-  <p>Le notifiche sono spente finché non le attivi tu. Quando le attivi, il telefono dà all'app un indirizzo tecnico a cui mandarle, che resta nel foglio Google. Gli avvisi passano da Google (Android), Apple (iPhone) o dal servizio del tuo browser: il testo viaggia cifrato e quei servizi non possono leggerlo, ma sanno che al tuo telefono è arrivato un avviso dell'app. Negli avvisi non ci sono mai dati sulla salute. L'indirizzo si cancella quando disattivi le notifiche, esci o cancelli l'account.</p>
+  <p>Le notifiche sono spente finché non le attivi tu. Quando le attivi, il telefono dà all'app un indirizzo tecnico a cui mandarle, che resta nell'archivio. Gli avvisi passano da Google (Android), Apple (iPhone) o dal servizio del tuo browser: il testo viaggia cifrato e quei servizi non possono leggerlo, ma sanno che al tuo telefono è arrivato un avviso dell'app. Negli avvisi non ci sono mai dati sulla salute. L'indirizzo si cancella quando disattivi le notifiche, esci o cancelli l'account.</p>
   <h4>La foto di un ritiro</h4>
-  <p>Roberto, o chi organizza, può mettere una foto come immagine del ritiro: la vedono tutti quelli che hanno un account. Prima di partire dal telefono la foto viene rimpicciolita e perde le informazioni nascoste, come il luogo dello scatto. Resta nel foglio Google finché non viene cambiata. Se ti riconosci in una foto e non vuoi, dillo a Roberto: si toglie in un momento.</p>
+  <p>Roberto, o chi organizza, può mettere una foto come immagine del ritiro: la vedono tutti quelli che hanno un account. Prima di partire dal telefono la foto viene rimpicciolita e perde le informazioni nascoste, come il luogo dello scatto. Resta nell'archivio finché non viene cambiata. Se ti riconosci in una foto e non vuoi, dillo a Roberto: si toglie in un momento.</p>
   <h4>Il cantiere dell'app</h4>
-  <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce il foglio Google, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nel foglio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Con un problema segnalato si salvano anche la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
+  <p>Quello che scrivi nel cantiere lo leggono Roberto e chi gestisce l'app, con il tuo nome. Se Roberto lo mette ai voti, gli altri vedono la domanda ma non chi l'ha proposta. Il voto è riservato: l'app mostra a Roberto solo quanti sì e quanti no, e nell'archivio non c'è il nome di chi ha votato, solo un codice che serve a contare un voto a testa e che si cancella quando Roberto decide. Con un problema segnalato si salvano anche la versione dell'app e il tipo di dispositivo. Se cancelli l'account si cancella quello che aspettava ancora una risposta; del resto rimane il testo, senza il tuo nome.</p>
   <h4>Per quanto tempo</h4>
   <p>Trenta giorni dopo la fine di un ritiro si cancellano da soli i dati su alimentazione, intolleranze e salute di quel ritiro, e dei passaggi restano solo paese, tratta e posti, senza nomi né contatti. Se dici che non puoi più venire, i dati che avevi condiviso per quel ritiro si cancellano subito; chi organizza vede il tuo nome, quello che lasci da coprire e l'eventuale contributo già versato, per 60 giorni al massimo. Un account senza accessi da 24 mesi si cancella con i suoi dati.</p>
-  <p style="margin-top:6px">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
+  <p style="margin-top:6px" data-casa="n" hidden>Cloudflare tiene per 30 giorni la storia dell'archivio, per poterlo rimettere com'era dopo un guasto: quello che cancelli sparisce anche da lì al più tardi dopo 30 giorni.</p>
+  <p style="margin-top:6px" data-casa="g">Prima di un aggiornamento dell'app viene fatta una copia di sicurezza del foglio, nello stesso account Google. Si svuota da sola dopo 7 giorni: se cancelli qualcosa in quei giorni, dalla copia sparisce allora.</p>
   <h4>Cambiare o cancellare</h4>
   <p>Puoi cambiare o svuotare il profilo quando vuoi. In fondo a <span class="n-dia">Diario</span> → I miei dati ci sono due pulsanti: uno cancella i tuoi dati sulla salute, l'altro cancella l'account e tutti i tuoi dati.</p>
   <div class="tools" style="margin:18px 0 0;justify-content:center"><button class="btn" type="button" id="priv-ok">Ho capito</button></div>
@@ -2486,10 +2497,20 @@ async function conAttesa(f){const vedi=!silenzio;if(vedi)attesa(true);try{return
 /* indirizzo del foglio: quello scritto in alto, oppure quello nuovo deciso dall'organizzatore
    (riquadro "Indirizzo del foglio" in Gestione ritiro). Se il nuovo non risponde si torna a quello scritto in alto. */
 const VOCE_URL="Nuovo indirizzo App web";
-const urlBuono=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(String(u||"").trim());
+/* le case dell'archivio fuori da Google: l'app segue un trasloco SOLO verso uno di questi indirizzi, o verso quello di partenza */
+const INDIRIZZI=["https://tamtam.elio-fenoglio.workers.dev/api"];
+const urlBuono=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(String(u||"").trim())||INDIRIZZI.includes(u);
 let API=API_URL;try{const o=API_URL&&localStorage.getItem("app-api");if(urlBuono(o))API=o}catch(e){}
-function usaIndirizzo(u){API=u||API_URL;try{if(u&&u!==API_URL)localStorage.setItem("app-api",u);else localStorage.removeItem("app-api")}catch(e){}}
-async function chiama(f){try{return await f(API)}catch(e){if(API!==API_URL){usaIndirizzo("");return await f(API)}throw e}}
+function usaIndirizzo(u){API=u||API_URL;try{if(u&&u!==API_URL)localStorage.setItem("app-api",u);else localStorage.removeItem("app-api")}catch(e){}disegnaCasa()}
+const casaNuova=()=>!!API&&!/^https:\/\/script\.google|^\/api$/.test(API);   // la pagina di prova non ha un archivio: testi di sempre
+/* i testi che cambiano a seconda di dove sta l'archivio: data-casa="g" sul foglio Google, data-casa="n" nella casa nuova */
+function disegnaCasa(){document.querySelectorAll("[data-casa]").forEach(e=>e.hidden=(e.dataset.casa==="n")!==casaNuova())}
+/* l'archivio che ha traslocato risponde solo con l'indirizzo nuovo ("spostato") e non salva niente: si ripete la stessa richiesta di là, e si ricorda */
+async function chiama(f){
+  const via=async()=>{let r=await f(API);for(let g=0;g<2&&r&&r.ok===false&&r.spostato;g++){const n=String(r.spostato);if(n===API||!INDIRIZZI.includes(n)&&n!==API_URL)break;usaIndirizzo(n);r=await f(n)}return r};
+  try{return await via()}catch(e){if(API===API_URL)throw e;if(!INDIRIZZI.includes(API)){usaIndirizzo("");return via()}
+    // la casa nuova non risponde: si torna a quella di partenza solo se lei ha ripreso a salvare
+    let r;try{r=await f(API_URL)}catch(x){throw e}if(!r||r.spostato)throw e;usaIndirizzo("");return r}}
 /* se il foglio dice che c'è un indirizzo nuovo, la pagina lo segue da sola (e lo ricorda su questo telefono) */
 function segui(r){const n=String(r&&r.raduno&&r.raduno.tutto&&r.raduno.tutto[VOCE_URL]||"").trim();
   if(API_URL&&urlBuono(n)&&n!==API){usaIndirizzo(n);return true}return false}
@@ -2729,8 +2750,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.32.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=77;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.33.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=78;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3778,7 +3799,7 @@ function dialogoIsc(attesa,solo){{const L=[fz("passaggi")&&"passaggi",fz("cambus
 $("isc-ok-b").onclick=()=>{const dl=$("isc-ok");if(dl.close)dl.close();else dl.removeAttribute("open")};
 $("pw-ok-b").onclick=rientra;$("pw-ok").addEventListener("cancel",e=>{e.preventDefault();rientra()});
 /* indirizzo del foglio */
-function disegnaUrl(){$("url-ora").textContent=API||"(pagina di prova: nessun foglio)";$("url-orig").hidden=!(API_URL&&API!==API_URL)}
+function disegnaUrl(){disegnaCasa();$("url-ora").textContent=API||"(pagina di prova: nessun foglio)";$("url-orig").hidden=!(API_URL&&API!==API_URL)}
 $("url-usa").onclick=async()=>{const m=$("url-msg"),u=$("url-nuovo").value.trim(),ko=t=>{m.textContent=t;m.className="msg ko"};
   if(!API_URL)return ko("Nella pagina di prova non c'è un foglio da collegare.");
   if(!urlBuono(u)||!/\/exec$/.test(u))return ko("L'indirizzo deve cominciare con https://script.google.com/ e finire con /exec.");
@@ -3918,7 +3939,7 @@ $("g-mail").addEventListener("submit",async e=>{e.preventDefault();$("g-mmsg").c
     try{const r=!API_URL?{ok:true}:await apiPostRete({a:"chiediCodice",email:em});
       if(r.ok){gEmail=em;$("g-a").textContent="(mandato a "+em+")";gPasso(2);gmOk("Ti ho mandato il codice: guarda la posta, anche nello spam. Vale 15 minuti.")}
       else gmKo(r.errore||"Non sono riuscito a mandare il codice.")}
-    catch(err){gmKo("Il foglio non risponde. Riprova tra poco.")}
+    catch(err){gmKo("L'archivio non risponde. Riprova tra poco.")}
     return}
   const c=$("g-cod").value.replace(/\D/g,"");if(c.length!==6)return gmKo("Il codice ha 6 cifre.");
   try{const r=!API_URL?(c==="123456"?{ok:true,chiave:"k-"+"0".repeat(32)}:{ok:false,errore:"Il codice non è giusto (nella pagina di prova è 123456)."})
@@ -3929,7 +3950,7 @@ $("g-mail").addEventListener("submit",async e=>{e.preventDefault();$("g-mmsg").c
     if(!i.ok)return gmKo("Sei dentro, ma il foglio non risponde: riprova tra poco.");
     D=i;salvaCopia(r.chiave,i);setOrg("");gPasso(1);$("g-email").value="";$("g-mmsg").className="msg";
     lock(false);inCima();tab("m");start2()}
-  catch(err){gmKo("Il foglio non risponde. Riprova tra poco.")}});
+  catch(err){gmKo("L'archivio non risponde. Riprova tra poco.")}});
 $("cam-entra").onclick=()=>{mem.set("cerchio-parola","");lock(true);gPasso(1);setTimeout(()=>{$("g-mail").scrollIntoView({behavior:"smooth",block:"center"});$("g-email").focus()},50)};
 $("cam-lista").addEventListener("click",e=>{const b=e.target.closest("[data-cart]");if(!b)return;RSEL=b.dataset.cart;tab("i");paneRitiri("passati");setTimeout(()=>{const c=$("ric-"+b.dataset.cart);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},150)});
 $("cam-esci").onclick=e=>{e.preventDefault();esci();return;mem.set("cerchio-chiave","");mem.set("cerchio-email","");mem.set("cerchio-parola","");mem.set("cerchio-copia","");CAM=null;CONT=null;setOrg("");lock(true);inCima()};
@@ -3944,7 +3965,7 @@ async function drawCammino(forza){const dentro=conChiave();$("cam-fuori").hidden
     if(!API_URL)CAM=demoCam();
     else try{silenzio=true;const q=apiGet("a=cammino");silenzio=false;const r=await q;
       if(!r.ok){$("cam-msg").textContent=r.errore||"Non riesco a leggere il tuo cammino.";$("cam-msg").className="msg ko";return}
-      CAM=r}catch(e){silenzio=false;$("cam-msg").textContent="Il foglio non risponde: riprova tra poco.";$("cam-msg").className="msg ko";return}}
+      CAM=r}catch(e){silenzio=false;$("cam-msg").textContent="L'archivio non risponde: riprova tra poco.";$("cam-msg").className="msg ko";return}}
   $("cam-msg").className="msg";
   const p=CAM.persona||{},L=CAM.ritiri||[];
   $("cam-ciao").textContent="Ciao "+(String(p.nome||"").trim().split(/\s+/)[0]||"");
@@ -4132,7 +4153,7 @@ function agScrivi(){const r=AG,n=r&&r.nuova,nuova=n&&n.v>r.v,u=r&&r.ultimo;if(!r
   $("ag-f").hidden=!(nuova&&!r.manca.length&&!r.permessiNuovi);$("ag-ind").hidden=!(u&&u.esito==="riuscito"&&u.v===r.v&&u.prima&&!r.manca.length)}
 async function agStato(){if(agVolo)return;agVolo=true;$("ag-msg").className="msg";$("ag-ind").dataset.certo="";$("ag-ind").textContent="Torna alla versione di prima";if(!AG)$("ag-stato").innerHTML='<p class="hint" style="margin:0">Controllo…</p>';
   try{const r=await agManda({passo:"stato"});if(!r.ok)throw new Error(r.errore);AG=r;agScrivi()}
-  catch(e){if(!AG)$("ag-stato").innerHTML="";aMsg("ag-msg",/fetch|JSON/i.test(e.message)?"Il foglio non risponde. Riprova tra poco.":e.message)}finally{agVolo=false}}
+  catch(e){if(!AG)$("ag-stato").innerHTML="";aMsg("ag-msg",/fetch|JSON/i.test(e.message)?"L'archivio non risponde. Riprova tra poco.":e.message)}finally{agVolo=false}}
 async function agFai(d,b,durante){if(agVolo)return;agVolo=true;const t=b.textContent;$("ag-box").querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent=durante;aMsg("ag-msg","Ci vuole circa un minuto: lascia aperta l'app.",true);
   let fine;try{if(!API_URL){await new Promise(r=>setTimeout(r,900));fine=["Nella prova non si installa niente: qui vedresti l'esito.",true]}
     else{const r=await agManda(d);fine=r.ok?[d.passo==="installa"?`Foglio aggiornato alla versione ${r.nome} ✓`:"È tornata la versione di prima ✓",true]:[r.errore||"Non è andata.",false];if(r.ok)$("ag-firma").value=""}}
@@ -4351,7 +4372,7 @@ async function rispondi(id,g){const x=CONT&&CONT.contenuti.find(y=>y.id===id);if
   x.mie=si?[...(x.mie||[]),g]:x.mie.filter(y=>y!==g);if(conta)x.risp={...x.risp,[g]:Math.max(0,((x.risp||{})[g]||0)+(si?1:-1))};
   const ridisegna=()=>{const y=scrollY,ap=[...document.querySelectorAll("#ms-lista details[open]")].map(d=>d.id);drawContenuti();ap.forEach(k=>{if($(k))$(k).open=true});if(!$("v-k").hidden)drawCalendario();scrollTo(0,y)};
   ridisegna();let errore="";
-  try{const r=await contPost({a:"rispondi",id,data:g,si,nomi:vedeChi()==="nomi"});if(r&&r.ok)CONT=r;else errore=(r&&r.errore)||"Non sono riuscito a salvare la risposta."}catch(e){errore="Il foglio non risponde: la risposta non è stata salvata. Riprova tra poco."}
+  try{const r=await contPost({a:"rispondi",id,data:g,si,nomi:vedeChi()==="nomi"});if(r&&r.ok)CONT=r;else errore=(r&&r.errore)||"Non sono riuscito a salvare la risposta."}catch(e){errore="L'archivio non risponde: la risposta non è stata salvata. Riprova tra poco."}
   delete x.attesa;if(errore)Object.assign(x,prima);ridisegna();if(errore)avvisoApp(errore)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-risp]");if(b)rispondi(b.dataset.risp,b.dataset.g)});
 /* Roberto: chi c'è, per nome */
@@ -4425,7 +4446,7 @@ const oMsg=(t,ok)=>{const m=[...document.querySelectorAll(".o-msg")].filter(x=>x
 const BASE_C={};   // com'era il contenuto quando si è aperta la modifica
 function baseCont(id){const x=(CONT&&CONT.contenuti||[]).find(y=>y.id===id);if(x){const {ritiro,titolo,testo,link,quando,ripeti,durata,materiali,novizi}=x;BASE_C[id]={ritiro,titolo,testo,link,quando,ripeti,durata,materiali,novizi}}}
 async function pubblica(d,campi,fatto){try{const r=await contPost({a:"contenuto",...d,...(d.id&&BASE_C[d.id]?{base:BASE_C[d.id]}:{})});if(r.ok&&d.id)delete BASE_C[d.id];if(!r.ok)return oMsg(r.errore||"Non sono riuscito a salvare.");
-    CONT=r;campi.forEach(k=>$(k).value="");drawContenuti();oMsg(fatto,true);return true}catch(e){oMsg("Il foglio non risponde. Riprova tra poco.")}}
+    CONT=r;campi.forEach(k=>$(k).value="");drawContenuti();oMsg(fatto,true);return true}catch(e){oMsg("L'archivio non risponde. Riprova tra poco.")}}
 $("ms-ok").onclick=()=>pubblica({tipo:"messaggio",titolo:$("ms-tit").value,testo:$("ms-testo").value,link:$("ms-link").value.trim()},["ms-tit","ms-testo","ms-link"],"Messaggio pubblicato nell'app. Se vuoi, mandalo anche al gruppo con il pulsante qui sotto.");
 $("md-ok").onclick=()=>pubblica({tipo:"meditazione",titolo:$("md-tit").value,quando:$("md-quando").value,durata:$("md-durata").value,ripeti:$("md-ripeti").value,testo:$("md-testo").value,link:$("md-link").value.trim()},["md-tit","md-quando","md-testo","md-link"],"Meditazione pubblicata.");
 $("rc-ok").onclick=()=>{const id=$("rc-rit").value,v=tipo("ricordo").find(x=>x.ritiro===id);
@@ -4481,7 +4502,7 @@ async function condividi(testo){const url=location.href.split("#")[0];
   open("https://wa.me/?text="+encodeURIComponent(testo+"\n\n"+url),"_blank","noopener")}
 const clickContenuti=async e=>{const b=e.target.closest("[data-togli],[data-wa],[data-ics],[data-medita],[data-cartolina],[data-modrc],[data-moddt],[data-modct]");if(!b)return;
   const trova=id=>(CONT.contenuti||[]).find(x=>x.id===id);
-  if(b.dataset.togli){if(!confirm("Lo tolgo dall'app?"))return;try{const r=await contPost({a:"togliContenuto",id:b.dataset.togli});if(r.ok){CONT=r;drawContenuti()}else oMsg(r.errore||"Non sono riuscito a toglierlo.")}catch(err){oMsg("Il foglio non risponde.")}}
+  if(b.dataset.togli){if(!confirm("Lo tolgo dall'app?"))return;try{const r=await contPost({a:"togliContenuto",id:b.dataset.togli});if(r.ok){CONT=r;drawContenuti()}else oMsg(r.errore||"Non sono riuscito a toglierlo.")}catch(err){oMsg("L'archivio non risponde.")}}
   else if(b.dataset.wa){const x=trova(b.dataset.wa);if(x)open("https://wa.me/?text="+encodeURIComponent([x.tipo==="incontro"?"Incontro con Roberto: "+x.titolo+(daIsoLocale(x.quando)?" · "+daIsoLocale(x.quando).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+" alle "+oraDi(daIsoLocale(x.quando)):""):x.titolo,x.testo,linkOk(x.link)?(x.tipo==="incontro"?"Meet: ":"")+x.link:"","Nell'app: "+location.href.split("#")[0]+"#cerchio"].filter(Boolean).join("\n\n")),"_blank","noopener")}
   else if(b.dataset.ics){const x=trova(b.dataset.ics);if(x)scaricaIcs(x)}
   else if(b.dataset.medita){const x=trova(b.dataset.medita);if(x)apriMedita(x)}
@@ -4561,7 +4582,7 @@ async function sceltaContributo(come,versato){const m=$("ct-msg");m.className="m
   try{const r=!API_URL?{ok:true,contributo:{come:{online:"online",acconto:"acconto online",ritiro:"al ritiro"}[come],stato:come==="ritiro"?"da ricevere al ritiro":come==="acconto"?(versato?"acconto versato, da controllare":"acconto online, non ancora versato"):(versato?"versato online, da controllare":"online, non ancora versato")}}
       :await apiPostRete({a:"contributo",codice:cod,come,versato:!!versato});
     if(!r.ok){m.textContent=r.errore||"Non sono riuscito a salvare.";m.className="msg ko";return}
-    if(versato)ntManda();if(!API_URL)mem.set("cerchio-contr-demo",JSON.stringify(r.contributo));drawContributo()}catch(e){m.textContent="Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}}
+    if(versato)ntManda();if(!API_URL)mem.set("cerchio-contr-demo",JSON.stringify(r.contributo));drawContributo()}catch(e){m.textContent="L'archivio non risponde. Riprova tra poco.";m.className="msg ko"}}
 $("ct-online").onclick=()=>{const l=voceR("Link contributo online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("online")};
 $("ct-acconto").onclick=()=>{const l=voceR("Link acconto online")||(!API_URL?"https://buy.stripe.com/":"");if(linkOk(l))open(l,"_blank","noopener");sceltaContributo("acconto")};
 $("ct-ritiro").onclick=()=>sceltaContributo("ritiro");
@@ -4597,7 +4618,7 @@ $("sc-ok").onclick=async()=>{const m=$("sc-msg");m.className="msg";
   if(!API_URL){m.textContent="Nella pagina di prova Roberto entra con la password roberto.";m.className="msg ok";return}
   try{const r=await apiPost({a:"passwordSciamano",codice:mem.get("cerchio-codice-org"),nuova:$("sc-pw").value.trim()});
     m.textContent=r.ok?($("sc-pw").value.trim()?"Fatto: dai la password a Roberto ✓":"Password di Roberto tolta ✓"):(r.errore||"Non sono riuscito a salvarla.");m.className="msg "+(r.ok?"ok":"ko");if(r.ok)$("sc-pw").value=""}
-  catch(e){m.textContent="Il foglio non risponde.";m.className="msg ko"}};
+  catch(e){m.textContent="L'archivio non risponde.";m.className="msg ko"}};
 
 
 /* ======================= Come nei mock-up: barra in basso, intestazione con saluto e ruolo, schermata Oggi ======================= */
@@ -4885,7 +4906,7 @@ $("g-f").addEventListener("submit",async e=>{e.preventDefault();const w=$("g-p")
       else if(r.accesso===false){setOrg("");mem.set("cerchio-parola","");lock(true);gateKo("La password non vale più. Chiedi quella nuova a chi organizza.")}}).catch(()=>{});
     return}
   try{const r=!API_URL?(w.toLowerCase()==="castagna"?DEMO:w==="roberto"?{...DEMO,sciamano:true}:w===(mem.get("cerchio-pw-demo")||"admin")?{...DEMO,org:true}:{ok:false}):await apiGet("a=info");if(r.ok){salvaCopia(w,r);entra(r)}else gateKo("Password sbagliata. Controlla quella che ti ha dato chi organizza.")}
-  catch(err){gateKo("Il foglio non risponde. Riprova tra poco; se il foglio è stato spostato, chi organizza può incollare qui sopra il nuovo indirizzo.");if(API_URL)$("g-url-box").hidden=false}});
+  catch(err){gateKo("L'archivio non risponde. Riprova tra poco; se il foglio è stato spostato, chi organizza può incollare qui sopra il nuovo indirizzo.");if(API_URL)$("g-url-box").hidden=false}});
 /* l'app non riesce a partire: mai una pagina vuota, sempre una spiegazione e un pulsante */
 function fermo(){panels.forEach(id=>$(id).hidden=true);$("sub").textContent="";$("fermo").hidden=false;document.body.classList.add("fermo")}
 $("fermo-ri").onclick=()=>location.reload();$("fermo-es").onclick=()=>{$("fermo").hidden=true;document.body.classList.remove("fermo");esci()};
@@ -4968,7 +4989,7 @@ $("rin-si").onclick=async()=>{const m=$("rin-msg");m.className="msg";$("rin-si")
     ["cerchio-codice","cerchio-dati","cerchio-salta","cerchio-contr-demo",kFumo()].forEach(k=>mem.set(k,""));CTR=null;CAM=null;tornaPassaggi=false;chiudiConferma();$("i-modulo").hidden=true;
     if(r.info)D=r.info;aggiornaTabPassaggi();drawCambusa();drawDispensa();drawPassaggi();drawContributo();drawPresenza();drawOggi();
     $("rin-t").textContent="Fatto";$("rin-chi").textContent="La tua presenza non c'è più e chi organizza lo sa. Grazie per averlo detto.";$("rin-l").hidden=true;$("rin-si").hidden=true;$("rin-no").textContent="OK";$("rin-no").focus()
-  }catch(e){$("rin-si").disabled=false;m.textContent=e&&e.message&&!/fetch/i.test(e.message)?e.message:"Il foglio non risponde. Riprova tra poco.";m.className="msg ko"}};
+  }catch(e){$("rin-si").disabled=false;m.textContent=e&&e.message&&!/fetch/i.test(e.message)?e.message:"L'archivio non risponde. Riprova tra poco.";m.className="msg ko"}};
 /* nella prova: lo stesso effetto sui dati finti, e chi entra come organizzatore dallo stesso telefono trova l'avviso */
 function rinunciaDemo(){const nome=iscritto().nome,io=mioNomeP(),pul=x=>x.replace(/[,()]/g," ").replace(/\s+/g," ").trim().toLowerCase(),senza=x=>chiParti(x).filter(n=>pul(n)!==io),cose=[];
   D.menu.forEach(m=>{const a=senza(m.chi);if(!m.piatto.trim()||a.length===chiParti(m.chi).length)return;if(!a.length&&m.stato==="da approvare"){Object.assign(m,{piatto:"",chi:"",adatto:[],ingredienti:"",stato:""});return}m.chi=a.join(", ");if(!a.length)cose.push(`«${m.piatto}» (${m.pasto})`)});
@@ -5074,7 +5095,7 @@ $("a-att-ri").onclick=async()=>{const x=JSON.parse(mem.get("cerchio-attesa")||"{
     if(r.ok)await dentro(r,x.email);
     else if(r.attesa)aMsg("a-att-msg","Non ancora: Roberto non ha confermato.",true);
     else{mem.set("cerchio-attesa","");attPw="";aVai("entra");aMsg("a-msg",/^Non trovo/.test(r.errore||"")?"La tua richiesta non c'è più. Puoi crearne una nuova, o sentire Roberto.":r.errore)}}
-  catch(e){aMsg("a-att-msg","Il foglio non risponde. Riprova tra poco.")}finally{b.disabled=false}};
+  catch(e){aMsg("a-att-msg","L'archivio non risponde. Riprova tra poco.")}finally{b.disabled=false}};
 $("a-att-si").onclick=async()=>{const x=JSON.parse(mem.get("cerchio-attesa")||"{}");salvaDemoAtt(demoAtt().filter(a=>a.email!==x.email));await dentro(demoAccedi(x.email,"provaprova"),x.email)};
 if(mem.get("cerchio-attesa")&&!conChiave())aVai("attesa");
 $("a-crea").onclick=()=>aVai("crea");
@@ -5108,7 +5129,7 @@ $("a-entra").addEventListener("submit",async e=>{e.preventDefault();const em=$("
   if(!pw)return aMsg("a-msg","Scrivi la password.");
   try{const r=!API_URL?demoAccedi(em,pw):await apiPostRete({a:"accedi",email:em,password:pw,vecchia:chiave()||""});
     if(r.attesa)return inAttesa(r,em,pw);if(!r.ok)return aMsg("a-msg",r.errore||"Non sono riuscito a farti entrare.");await dentro(r,em)}
-  catch(err){aMsg("a-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
+  catch(err){aMsg("a-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"L'archivio non risponde. Riprova tra poco.")}});
 $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
   if(!$("a-n-1").hidden){const em=$("a-n-email").value.trim();
     if(!EMAIL_RE.test(em))return aMsg("a-n-msg","Scrivi la tua email per intero, per esempio nome@gmail.com.");
@@ -5116,7 +5137,7 @@ $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
       if(!r.ok)return aMsg("a-n-msg",r.errore||"Non sono riuscito a mandare il codice.");
       aEmail=em;$("a-n-a").textContent="(mandato a "+em+")";$("a-n-1").hidden=true;$("a-n-2").hidden=false;$("a-n-cod").value="";setTimeout(()=>$("a-n-cod").focus(),50);
       aMsg("a-n-msg","Ti ho mandato il codice: guarda la posta, anche nello spam. Vale 15 minuti.",true)}
-    catch(err){aMsg("a-n-msg","Il foglio non risponde. Riprova tra poco.")}
+    catch(err){aMsg("a-n-msg","L'archivio non risponde. Riprova tra poco.")}
     return}
   const c=$("a-n-cod").value.replace(/\D/g,""),nome=$("a-n-nome").value.trim(),pw=$("a-n-pw").value;
   if(c.length!==6)return aMsg("a-n-msg","Il codice ha 6 cifre.");
@@ -5129,7 +5150,7 @@ $("a-nuovo").addEventListener("submit",async e=>{e.preventDefault();
     if(!API_URL&&aModo==="crea"){DEMO_CAM.persona={...DEMO_CAM.persona,nome:nome,email:aEmail,tieni:false,alimentazione:"",intolleranze:[],gravita:"",note:"",salute:""};DEMO_CAM.ritiri=[]}
     if(r.attesa)return inAttesa(r,aEmail,pw);
     const eraCrea=aModo==="crea";await dentro(r,aEmail);if(eraCrea)setTimeout(()=>{tab("u");drawProfilo()},300)}
-  catch(err){aMsg("a-n-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"Il foglio non risponde. Riprova tra poco.")}});
+  catch(err){aMsg("a-n-msg",(err&&err.message&&!/fetch/i.test(err.message))?err.message:"L'archivio non risponde. Riprova tra poco.")}});
 /* ---------- profilo ---------- */
 function opzioni(nome,tipo,lista){return lista.map(o=>`<label class="opt"><input type="${tipo}" name="${nome}" value="${esc(o[0])}"><span>${esc(o[1])}${o[2]?`<small>${esc(o[2])}</small>`:""}</span></label>`).join("")}
 $("u-alim").innerHTML=opzioni("u-alim","radio",ALIM);$("u-intol").innerHTML=opzioni("u-intol","checkbox",INTOL);$("u-grav").innerHTML=opzioni("u-grav","radio",GRAV);
@@ -5144,7 +5165,7 @@ const NOME_RUOLO={novizio:"Novizio",sciamano:"Sciamano",organizzatore:"Organizza
 function scriviChi(P){$("u-chi").textContent=P.nome||"";$("u-mail").textContent=P.email||mem.get("cerchio-email")||"";
   const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=(ru.includes("novizio")?"":`<span class="chip verde">Studente</span>`)+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("")}
 async function drawChi(){try{scriviChi(await profilo())}catch(err){}}
-async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aMsg("u-msg",err.message||"Il foglio non risponde.");return}
+async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aMsg("u-msg",err.message||"L'archivio non risponde.");return}
   scriviChi(P);
   $("u-nome").value=P.nome||"";$("u-tel").value=/@/.test(P.contatto||"")?"":(P.contatto||"");
   document.querySelectorAll("input[name=u-alim]").forEach(i=>i.checked=i.value===(P.alimentazione||"tutto"));
@@ -5163,12 +5184,12 @@ $("u-f").addEventListener("submit",async e=>{e.preventDefault();const p=leggiPro
   try{const r=!API_URL?{ok:true}:await apiPostRete({a:"profilo",...p,base:baseProf||undefined});
     if(!r.ok)return aMsg("u-msg",r.errore||"Non sono riuscito a salvare.");
     if(CAM)CAM.persona={...(CAM.persona||{}),...p,tieni:p.consensoSalute,...(r.persona||{})};const con=r.persona?r.persona.consensoSalute:p.consensoSalute;aggiornaTesta();drawProfilo();aMsg("u-msg",(con?"Profilo salvato ✓":"Salvati nome e contatti ✓ (senza consenso il resto non si conserva)")+(r.unito?" Ci sono anche le modifiche fatte da un altro dispositivo: controlla che sia tutto giusto.":""),true)}
-  catch(err){aMsg("u-msg","Il foglio non risponde. Riprova tra poco.")}});
+  catch(err){aMsg("u-msg","L'archivio non risponde. Riprova tra poco.")}});
 $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-pw-old").value,n=$("u-pw-new").value;
   if(n.length<8)return aMsg("u-pw-msg","La nuova password deve avere almeno 8 caratteri.");
   try{const r=!API_URL?{ok:true}:await apiPostRete({a:"cambiaPassword",vecchia:v,nuova:n});
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
-  catch(err){aMsg("u-pw-msg","Il foglio non risponde. Riprova tra poco.")}});
+  catch(err){aMsg("u-pw-msg","L'archivio non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
 function esci(){BRANI.clear();if(window.caches)caches.delete("brani-tamtam").catch(()=>{});ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-richiesta","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
@@ -5250,7 +5271,7 @@ $("u-via-salute").onclick=async()=>{try{const r=!API_URL?{ok:true}:await apiPost
     if(CAM)CAM.persona={...(CAM.persona||{}),alimentazione:"",intolleranze:[],gravita:"",salute:"",note:"",tieni:false};
     const d=iscritto();if(d){mem.set("cerchio-dati",JSON.stringify({...d,alimentazione:"tutto",intolleranze:[],gravita:"",note:""}))}
     drawProfilo();aMsg("u-via-s-msg","Fatto: i tuoi dati sulla salute sono stati cancellati ✓",true)}
-  catch(e){aMsg("u-via-s-msg","Il foglio non risponde. Riprova tra poco.")}};
+  catch(e){aMsg("u-via-s-msg","L'archivio non risponde. Riprova tra poco.")}};
 $("u-via-acc").onclick=()=>{$("u-via-acc-2").hidden=false;$("u-via-pw").focus()};
 $("u-via-no").onclick=()=>{$("u-via-acc-2").hidden=true;$("u-via-pw").value=""};
 $("u-via-ok").onclick=async()=>{const pw=$("u-via-pw").value;if(!pw)return aMsg("u-via-a-msg","Scrivi la password.");
@@ -5258,7 +5279,7 @@ $("u-via-ok").onclick=async()=>{const pw=$("u-via-pw").value;if(!pw)return aMsg(
     if(!r.ok)return aMsg("u-via-a-msg",r.errore||"Non è andata.");
     mem.set(kDiario(),"");["cerchio-codice","cerchio-dati","cerchio-nome"].forEach(k=>mem.set(k,""));$("u-via-pw").value="";$("u-via-acc-2").hidden=true;
     $("u-esci").click();aMsg("a-msg","Il tuo account e i tuoi dati sono stati cancellati.",true)}
-  catch(e){aMsg("u-via-a-msg","Il foglio non risponde. Riprova tra poco.")}};
+  catch(e){aMsg("u-via-a-msg","L'archivio non risponde. Riprova tra poco.")}};
 $("a-n-inf-l").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();apriInformativa()});
 function apriInformativa(){if(INFORMATIVA_URL)window.open(INFORMATIVA_URL,"_blank","noopener");else $("priv-dlg").showModal()}
 $("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")};
@@ -5306,12 +5327,12 @@ function chiediDelega(p,sciam){const n=esc(p.nome||p.email);
 $("del-si").onchange=()=>{$("del-ok").disabled=!$("del-si").checked};
 $("del-no").onclick=()=>$("del-dlg").close();
 $("del-ok").onclick=async()=>{if(!$("del-si").checked||!delFai)return;$("del-ok").disabled=true;
-  try{await delFai();$("del-dlg").close();scrollTo(0,0)}catch(e){aMsg("del-msg",/fetch|JSON/i.test(e.message)?"Il foglio non risponde. Riprova tra poco.":e.message);$("del-ok").disabled=false}};
+  try{await delFai();$("del-dlg").close();scrollTo(0,0)}catch(e){aMsg("del-msg",/fetch|JSON/i.test(e.message)?"L'archivio non risponde. Riprova tra poco.":e.message);$("del-ok").disabled=false}};
 $("v-r").addEventListener("click",async e=>{const b=e.target.closest("[data-deldai],[data-deltogli],[data-scitogli]");if(!b)return;
   const k=b.dataset.deldai||b.dataset.deltogli||b.dataset.scitogli,p=(ACC||[]).find(x=>x.codice===k);if(!p)return;if(b.dataset.deldai)return chiediDelega(p,false);
   b.disabled=true;try{const r=await mandaRuolo(b.dataset.deltogli?"delega":"ruoli",k,false);if(!r.ok)throw new Error(r.errore||"Non è andata.");ACC=r.account;drawAccount();
     aMsg("ru-msg",b.dataset.deltogli?`Delega tolta a ${p.nome||p.email} ✓ Da adesso non vede più i dati dei partecipanti.`:`${p.nome||p.email} non è più sciamano ✓`,true);scrollTo(0,0)}
-  catch(err){b.disabled=false;aMsg("ru-msg",/fetch|JSON/i.test(err.message)?"Il foglio non risponde: la delega non è stata tolta. Riprova tra poco.":err.message)}});
+  catch(err){b.disabled=false;aMsg("ru-msg",/fetch|JSON/i.test(err.message)?"L'archivio non risponde: la delega non è stata tolta. Riprova tra poco.":err.message)}});
 $("ru-sci").addEventListener("change",e=>{if(e.target.id!=="ru-sci-chi"||!e.target.value)return;const p=ACC.find(x=>x.codice===e.target.value);e.target.value="";if(p)chiediDelega(p,true)});
 
 /* ======================= Due app in una: gli strumenti di Roberto (Quadro, Pubblica, Calendario, Organizza, Profilo) e la vista di chi partecipa ======================= */
@@ -5419,7 +5440,7 @@ async function clicIscr(e){const b=e.target.closest("[data-iscr-apri]");if(!b)re
   if(!apri&&Date.now()-iscCerto>=8000){iscCerto=Date.now();b.textContent="Sicuro? Tocca ancora";return}iscCerto=0;b.disabled=true;
   try{let r;if(!API_URL){r={ok:true,avvisati:apri};mem.set("cerchio-demo-isc",apri?"aperte":"chiuse")}else r=await apiPostRete({a:"iscrizioni",apri});
     if(r.info)D=r.info;if(r.ok&&API_URL)ntManda();iscMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):apri?m("Fatto, le iscrizioni sono aperte ✓"+(r.avvisati&&!API_URL?" Nella prova l'avviso non parte.":""),true):m("Fatto, le iscrizioni sono chiuse. Chi ha già chiesto aspetta ancora la tua risposta.",true)}
-  catch(err){iscMsg=m("Il foglio non risponde. Riprova tra poco.")}
+  catch(err){iscMsg=m("L'archivio non risponde. Riprova tra poco.")}
   drawIscrizioni();iscMsg=""}
 ["q-isc","r-isc"].forEach(k=>$(k).addEventListener("click",clicIscr));
 /* chi vuole venire al ritiro (3.22): risponde Roberto, chi organizza vede i nomi */
@@ -5436,7 +5457,7 @@ async function clicVog(e){const b=e.target.closest("[data-vogsi],[data-vogno]");
   try{let r;if(!API_URL){const L=demoRich().map(x=>x.id===id?{...x,stato:si?"si":"no"}:x);salvaDemoRich(L);r={ok:true,vogliono:L.filter(x=>x.stato!=="si")}}else r=await apiPostRete({a:"presenza",richiesta:id,si});
     if(Array.isArray(r.vogliono))VOG=r.vogliono;if(r.ok&&si)confVisto([r.codice||id]);if(r.info){D=r.info;drawCambusa()}if(r.ok&&API_URL)ntManda();
     vogMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):si?m(`${n} ci sarà ✓ ${av}`,true):m(`${n} non è tra i presenti di questo ritiro. ${av} Puoi ripensarci.`,true)}
-  catch(err){vogMsg=m("Il foglio non risponde. Riprova tra poco.")}
+  catch(err){vogMsg=m("L'archivio non risponde. Riprova tra poco.")}
   drawAttese();if(MODO==="sc"&&!$("v-q").hidden)drawQuadro();vogMsg=""}
 ["q-vog","r-vog"].forEach(k=>$(k).addEventListener("click",clicVog));
 function drawAttese(){segnaEventi();drawIscrizioni();drawVogliono();const h=ATT.length||attMsg?`<div class="ocard att"><div class="k">Vogliono entrare${ATT.length?` · ${ATT.length}`:""}</div>${attMsg}
@@ -5465,7 +5486,7 @@ async function clicAttese(e){const nb=e.target.closest("[data-novsi],[data-novno
     if(Array.isArray(r.novizi))NOVIZI=r.novizi;
     if(Array.isArray(r.attese))ATT=r.attese;ACC=null;
     attMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):!si?m(`Richiesta di ${n} tolta. Non riceve nessun avviso.`,true):r.posta===false?m(`${n} ora può entrare come ${come}, ma l'email non è partita: avvisa tu.`):m(`${n} ora può entrare come ${come} ✓ ${API_URL?"Gli è partita l'email.":"Nella prova l'email non parte."}`,true)}
-  catch(err){attMsg=m("Il foglio non risponde. Riprova tra poco.")}
+  catch(err){attMsg=m("L'archivio non risponde. Riprova tra poco.")}
   drawAttese();attMsg=""}
 $("q-att").addEventListener("click",clicAttese);$("q-nov").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);
 // Quadro
@@ -5518,7 +5539,7 @@ $("ap-cerca").addEventListener("input",drawArch);
 $("ap-filtro").addEventListener("click",e=>{const b=e.target.closest("[data-af]");if(!b)return;AFIL=b.dataset.af;document.querySelectorAll("#ap-filtro [data-af]").forEach(x=>x.className="chip"+(x===b?" verde":""));drawArch()});
 // Profilo di Roberto
 const segnaCe=()=>{$("pr-ce").hidden=!sciamano();document.querySelectorAll("input[name=pr-ce]").forEach(i=>i.checked=i.value===vedeChi())};
-$("pr-ce").addEventListener("change",async e=>{const v=e.target.value;aMsg("pr-ce-msg","Salvo…",true);let t="";try{const r=await contPost({a:"chiCe",scelta:v});if(r&&r.ok){CONT=r;drawContenuti()}else t=(r&&r.errore)||"Non è andata: riprova."}catch(err){t="Il foglio non risponde. Riprova tra poco."}
+$("pr-ce").addEventListener("change",async e=>{const v=e.target.value;aMsg("pr-ce-msg","Salvo…",true);let t="";try{const r=await contPost({a:"chiCe",scelta:v});if(r&&r.ok){CONT=r;drawContenuti()}else t=(r&&r.errore)||"Non è andata: riprova."}catch(err){t="L'archivio non risponde. Riprova tra poco."}
   segnaCe();aMsg("pr-ce-msg",t||"Salvato ✓",!t)});
 $("pr-pres-ok").onclick=async()=>{const b=$("pr-pres-ok"),v=$("pr-pres").value.trim();b.disabled=true;
   try{if(API_URL){const r=await apiPostRete({a:"imposta",codice:chiave(),chiave:"Presentazione di chi guida",valore:v});if(!r.ok)throw new Error(r.errore);if(D&&D.raduno)D.raduno.tutto={...D.raduno.tutto,"Presentazione di chi guida":v}}else mem.set("cerchio-pres-demo",v);
@@ -5558,7 +5579,7 @@ const esciSc=esci;esci=function(){svuotaModuli();chiudiArea();RUO={};ATT=[];NOVI
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
-  nr:["r","Nuovo ritiro","Nuovo ritiro"],s:["s","Statistiche"],del:["r","Delega","Persone","Persone|Guida"],gu:["r","Chi guida i ritiri","Guida","Persone|Guida"],fo:["r","Il foglio Google","Foglio"]};
+  nr:["r","Nuovo ritiro","Nuovo ritiro"],s:["s","Statistiche"],del:["r","Delega","Persone","Persone|Guida"],gu:["r","Chi guida i ritiri","Guida","Persone|Guida"],fo:["r","L'archivio dei dati","Foglio"]};
 var ZITTO=false,CACHE_DEL=0;const CIFRE_T=$("ct-a-cifre").querySelector(".lead").textContent;
 function chiudiArea(){if(AREA===null)return;AREA=null;delete document.body.dataset.area;ZITTO=true;try{mem.set("cerchio-codice-org","");showOrgTab()}finally{ZITTO=false}
   $("m-editor").hidden=$("d-editor").hidden=true;$("c-view").hidden=$("c-piatti").hidden=false;$("i-modulo").hidden=true;const m=iscritto();if(m)fill(m);$("subbar").hidden=true;aggiornaTesta();drawContributo()}
@@ -5566,7 +5587,7 @@ function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"){MODO="or";mem.set("cerch
   if(k==="p"&&!fz("passaggi")||["c","d"].includes(k)&&!fz("cambusa")||k==="ct"&&!fz("contributi")||k==="del"&&!fz("delega"))k="";const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if(["del","nr"].includes(k)&&!guidaLui()||["fo","gu"].includes(k)&&!RUO.proprietario)k="";
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
-  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del"||k==="gu")caricaAccount();if(k==="fo")agStato()}
+  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del"||k==="gu")caricaAccount();if(k==="fo"&&!casaNuova())agStato()}
 function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Dashboard";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   const vo=k==="d"?"c":["isc","c","p","ct"].includes(k)?k:"";document.querySelectorAll("#sotto-or [data-vor]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vor===vo)));
