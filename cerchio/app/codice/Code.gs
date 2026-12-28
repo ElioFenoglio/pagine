@@ -1,4 +1,4 @@
-// L'app dei ritiri – Code.gs – versione 4.5 (28/12/2026)
+// L'app dei ritiri – Code.gs – versione 4.6 (28/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -110,6 +110,7 @@
 //         4.4 la prova delle notifiche può partire dopo un minuto, per provarla ad app chiusa.
 //         4.5 trasloco: tutto l'archivio si può portare in un altro posto (Cloudflare, o l'account di un'altra persona). Lo fa solo chi gestisce il
 //         foglio, con password e codice via email. Dopo, qui non si salva più: si risponde con l'indirizzo nuovo e si spediscono le email per lui.
+//         4.6 solo parole: nelle risposte che si leggono nell'app niente più «foglio» né «archivio».
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -172,7 +173,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €', TITOLO_IN
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 45;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 46;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -960,11 +961,11 @@ const FOGLI_DELEGATO = ['Ritiri', 'Persone', 'Partecipazioni', 'Menu dei ritiri'
 function adminFoglio(codice, nome) {
   if (!passwordOrgGiusta(codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   nome = String(nome || '');
-  if (FOGLI_RISERVATI.indexOf(nome) >= 0) return { ok: false, errore: 'Questo foglio non si legge da qui.' };
+  if (FOGLI_RISERVATI.indexOf(nome) >= 0) return { ok: false, errore: 'Questa scheda non si legge da qui.' };
   const delegato = !puoDelegare(codice);
-  if (delegato && FOGLI_DELEGATO.indexOf(nome) < 0) return { ok: false, errore: 'Questo foglio non si legge da qui.' };
+  if (delegato && FOGLI_DELEGATO.indexOf(nome) < 0) return { ok: false, errore: 'Questa scheda non si legge da qui.' };
   const sh = SpreadsheetApp.getActive().getSheetByName(nome);
-  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  if (!sh) return { ok: false, errore: 'Scheda non trovata.' };
   const v = valori(sh);
   // un delegato non vede come mangiano e la salute dei profili in archivio: solo quello che è stato condiviso per il ritiro in corso
   if (delegato && nome === F_PERSONE) { const no = (v[0] || []).map((h, i) => /^(Alimentazione|Intolleranze|Gravità|Note|Salute)$/.test(String(h).trim()) ? i : -1).filter(i => i >= 0);
@@ -977,9 +978,9 @@ function adminFoglio(codice, nome) {
  *  <colonna> è il nome dell'intestazione, oppure un numero (0 = prima colonna). */
 function cancellaRiga(d) {
   if (!puoDelegare(d.codiceOrg)) return { ok: false, errore: 'Solo Roberto può farlo.' };
-  if (FOGLI_RISERVATI.indexOf(String(d.nome || '')) >= 0) return { ok: false, errore: 'Questo foglio non si cambia da qui.' };
+  if (FOGLI_RISERVATI.indexOf(String(d.nome || '')) >= 0) return { ok: false, errore: 'Questa scheda non si cambia da qui.' };
   const sh = SpreadsheetApp.getActive().getSheetByName(String(d.nome || ''));
-  if (!sh) return { ok: false, errore: 'Foglio non trovato.' };
+  if (!sh) return { ok: false, errore: 'Scheda non trovata.' };
   const v = valori(sh);
   let col = d.colonna;
   if (typeof col !== 'number') col = (v[0] || []).findIndex(h => String(h).trim() === String(col).trim());
@@ -997,7 +998,7 @@ function impostaVoce(d) {
   if (!passwordOrgGiusta(d.codice)) return { ok: false, errore: 'Password organizzatore sbagliata.' };
   const chiave = String(d.chiave || '').trim();
   if (!chiave || RADUNO_SEGRETE.test(chiave) || RADUNO_FISSE.test(chiave)) return { ok: false, errore: 'Questa voce non si può cambiare da qui.' };
-  if (!vocePermessa(chiave, d.codice)) return { ok: false, errore: 'Questa voce la cambia solo ' + (VOCI_PROPRIETARIO.test(chiave) ? 'il proprietario del foglio.' : VOCI_SCIAMANO.test(chiave) ? 'lo sciamano.' : 'Roberto.') };
+  if (!vocePermessa(chiave, d.codice)) return { ok: false, errore: 'Questa voce la cambia solo ' + (VOCI_PROPRIETARIO.test(chiave) ? 'chi gestisce l\'app.' : VOCI_SCIAMANO.test(chiave) ? 'lo sciamano.' : 'Roberto.') };
   const prima = dateERitrovo();
   scriviVoce(SpreadsheetApp.getActive().getSheetByName(F_RADUNO), chiave, String(d.valore == null ? '' : d.valore).slice(0, 2000));
   const avviso = avvisaRitiroCambiato(prima);
@@ -2198,7 +2199,7 @@ function ilMioCammino(chiave) {
   if (!cod) return { ok: false, errore: 'Entra con la tua email per vedere il tuo cammino.' };
   const ss = SpreadsheetApp.getActive(), sp = ss.getSheetByName(F_PERSONE);
   const r = sp ? valori(sp).find((x, k) => k > 0 && String(x[0]) === cod) : null;
-  if (!r) return { ok: false, errore: "Non ti trovo più nell'archivio: chiedi a chi organizza." };
+  if (!r) return { ok: false, errore: "Non ti trovo più tra le persone dell'app: chiedi a chi organizza." };
   const ritiri = {}, rs = ss.getSheetByName(F_RITIRI), pa = ss.getSheetByName(F_PART), visti = {}, lista = [];
   if (rs) valori(rs).slice(1).forEach(x => ritiri[String(x[0])] =
     { titolo: String(x[1] || ''), argomento: String(x[2] || ''), dal: dataIso(x[3]), al: dataIso(x[4]), posto: String(x[5] || ''), stato: String(x[6] || '') });
@@ -2466,7 +2467,7 @@ function azioneSpenta(d) {
 }
 /** { accese: { chiave: true | false } }: cambia solo le funzioni indicate. */
 function salvaFunzioni(d) {
-  if (!puoDelegare(d.parola)) return { ok: false, errore: 'Le funzioni dell\'app le cambiano solo Roberto e chi gestisce il foglio.' };
+  if (!puoDelegare(d.parola)) return { ok: false, errore: 'Le funzioni dell\'app le cambiano solo Roberto e chi gestisce l\'app.' };
   const n = d.accese && typeof d.accese === 'object' ? d.accese : {}, k = Object.keys(n), r = leggiFunzioni();
   if (!k.length || k.some(x => FZ_TUTTE.indexOf(x) < 0 || typeof n[x] !== 'boolean')) return { ok: false, errore: 'Funzione sconosciuta.' };
   k.forEach(x => r[x] = n[x]);
@@ -2649,7 +2650,7 @@ function cantiereManda(d) {
   if (n >= 5) return { ok: false, errore: 'Hai già mandato cinque messaggi: riprova tra qualche ora.' };
   const r = righeDi(F_ACCOUNT).find(x => String(x[1]) === cod) || [], nome = String(r[2] || '').replace(/\s+/g, ' ').trim();
   aggiungi(foglioCon(F_CANT, INTEST_CANT), ['F-' + Utilities.getUuid().slice(0, 8), cod, testoFermo(nome), tipo, testoFermo(testo), new Date(), 'nuovo', '', '', '', '', '', '',
-    tipo === 'problema' ? testoFermo('app ' + (Number(d.app) || '?') + ', foglio ' + VERSIONE + ' · ' + String(d.dispositivo || '').slice(0, 200)) : '']);
+    tipo === 'problema' ? testoFermo('app ' + (Number(d.app) || '?') + ', server ' + VERSIONE + ' · ' + String(d.dispositivo || '').slice(0, 200)) : '']);
   c.put(k, String(n + 1), 21600);
   // le idee a chi guida; un problema anche a chi gestisce l'app, che può doverlo risolvere
   const a = codiciSciamani().concat(tipo === 'problema' ? codiciProprietario() : []);
@@ -3149,7 +3150,7 @@ function salvaProfilo(d) {
   const ALIM = ['tutto', 'carne_poco', 'vegetariano', 'vegano'], INT = ['celiachia', 'glutine', 'lattosio', 'frutta_guscio', 'altro'];
   const sh = colonnaIn(SpreadsheetApp.getActive().getSheetByName(F_PERSONE), INTEST_PERSONE.concat(['Salute']));
   const v = valori(sh), i = v.findIndex((r, k) => k > 0 && String(r[0]) === cod);
-  if (i < 1) return { ok: false, errore: "Non ti trovo nell'archivio: chiedi a chi organizza." };
+  if (i < 1) return { ok: false, errore: "Non ti trovo tra le persone dell'app: chiedi a chi organizza." };
   scrivi(sh.getRange(i + 1, 2, 1, 2), [[nome, tel || String(v[i][2] || '')]]);
   // alimentazione, intolleranze, salute e note restano nel profilo SOLO con il consenso esplicito (con la data)
   const si = !!d.consensoSalute;
@@ -3184,7 +3185,7 @@ function cambiaDelega(d) {
 }
 /** Il ruolo di sciamano lo dà e lo toglie solo il proprietario: { persona, attiva, confermo }. */
 function cambiaRuoli(d) {
-  if (!proprietario(d.codice)) return { ok: false, errore: 'Solo il proprietario del foglio può cambiare i ruoli.' };
+  if (!proprietario(d.codice)) return { ok: false, errore: 'Solo chi gestisce l\'app può cambiare i ruoli.' };
   return scriviRuolo(d, 'sciamano');
 }
 function scriviRuolo(d, ruolo) {
@@ -3192,7 +3193,7 @@ function scriviRuolo(d, ruolo) {
   const i = v.findIndex((r, k) => k > 0 && String(r[1]) === String(d.persona || ''));
   if (i < 1 || inAttesa(v[i])) return { ok: false, errore: 'Account non trovato.' };
   if (attiva && d.confermo !== true) return { ok: false, errore: AVVISO_DELEGA };
-  if (ruolo === 'organizzatore' && emailOrganizzatore() && normContatto(v[i][0]) === emailOrganizzatore()) return { ok: false, errore: "È il proprietario del foglio: resta sempre organizzatore." };
+  if (ruolo === 'organizzatore' && emailOrganizzatore() && normContatto(v[i][0]) === emailOrganizzatore()) return { ok: false, errore: "È chi gestisce l'app: resta sempre organizzatore." };
   const ru = String(v[i][4] || '').split(',').map(t => t.trim()).filter(t => RUOLI.indexOf(t) >= 0 && t !== ruolo && !(attiva && t === 'novizio')).concat(attiva ? [ruolo] : []);
   scrivi(sh.getRange(i + 1, 5), [[ru.join(', ')]]);
   if (ruolo === 'organizzatore') {
@@ -3981,7 +3982,7 @@ function trasloco(d) {
   if (n >= 8) return no('Troppi tentativi: riprova tra un quarto d\'ora.');
   if (x.i < 1 || !emailOrganizzatore() || normContatto(email) !== emailOrganizzatore() || !pwGiusta(x.v[x.i][3], d.password)) {
     c.put(k, String(n + 1), 900);
-    return no('Email o password non giuste. Serve l\'account di chi gestisce l\'archivio.');
+    return no('Email o password non giuste. Serve l\'account di chi gestisce l\'app.');
   }
   if (d.passo === 'codice') return chiediCodice(d);
   const kc = 'acc|' + normContatto(email), s = c.get(kc), cod = s && JSON.parse(s);

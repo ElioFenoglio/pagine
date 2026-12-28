@@ -5,10 +5,15 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.33.1] - 2026-12-28
+### Migliorie
+- APP: Parole più semplici nei messaggi, nei consensi e nell'informativa
+- APP: Chi apre l'app per la prima volta arriva subito ai dati, senza passaggi in mezzo
+
 ## [1.33.0] - 2026-12-28
 ### Novità
-- APP: L'app è pronta per un archivio molto più veloce: quando si trasferisce lo segue da sola, senza rifare l'account né le notifiche
-- GESTIONE: Chi gestisce l'app può guardare i dati come in un foglio e scaricarli per Excel
+- APP: Salvare è molto più veloce: i dati passano a una casa nuova, senza rifare l'account né le notifiche
+- GESTIONE: Chi gestisce l'app può guardare i dati in una tabella e scaricarli per Excel
 
 ## [1.32.0] - 2026-12-28
 ### Novità
@@ -26,13 +31,13 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 
 ## [1.30.1] - 2026-12-27
 ### Novità
-- APP: L'app è collegata al suo foglio: da adesso gli account e i dati sono veri
+- APP: L'app è collegata ai suoi dati: da adesso gli account e i dati sono veri
 
 ## [1.30.0] - 2026-12-27
 ### Novità
-- GESTIONE: Il codice del foglio Google è pronto per il foglio vero: si parte senza dati d'esempio e alla preparazione chiede chi gestisce l'app
+- GESTIONE: Il codice che tiene i dati è pronto: si parte senza dati d'esempio e alla preparazione chiede chi gestisce l'app
 ### Fix
-- GESTIONE: Telefoni con il +, date e testi restano nel foglio come sono stati scritti
+- GESTIONE: Telefoni con il +, date e testi restano come sono stati scritti
 
 ## [1.29.1] - 2026-12-27
 ### Fix
@@ -73,11 +78,11 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 
 ## [1.27.2] - 2026-12-27
 ### Modifiche
-- GESTIONE: Le «Funzioni dell'app» le accendono e le spengono Roberto e chi gestisce il foglio
+- GESTIONE: Le «Funzioni dell'app» le accendono e le spengono Roberto e chi gestisce l'app
 
 ## [1.27.1] - 2026-12-27
 ### Modifiche
-- GESTIONE: Le «Funzioni dell'app» le accende e le spegne solo chi gestisce il foglio
+- GESTIONE: Le «Funzioni dell'app» le accende e le spegne solo chi gestisce l'app
 
 ## [1.27.0] - 2026-12-27
 ### Novità
@@ -189,7 +194,7 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 - APP: Lo stesso piatto proposto da due persone non sostituisce più la prima proposta
 - GESTIONE: Niente più email di avviso: arriva una notifica sul telefono e l'avviso resta dentro l'app finché serve
 - GESTIONE: I piatti da approvare vanno a chi organizza con la delega; se non c'è nessuno, allo sciamano. Un numero sulla barra dice quanti sono
-- GESTIONE: L'email di chi gestisce il foglio non arriva più ai telefoni degli altri
+- GESTIONE: L'email di chi gestisce l'app non arriva più ai telefoni degli altri
 
 ## [1.15.0] - 2026-12-24
 ### Novità
@@ -255,17 +260,17 @@ Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzio
 
 ## [1.8.1] - 2026-12-23
 ### Fix
-- GESTIONE: Calendario e Archivio sono in una voce sola: la barra di Roberto passa da sei a cinque pulsanti
+- GESTIONE: Calendario e contenuti pubblicati sono in una voce sola: la barra di Roberto passa da sei a cinque pulsanti
 
 ## [1.8.0] - 2026-12-23
 ### Novità
-- GESTIONE: Il codice del foglio si può aggiornare a distanza, con copia di sicurezza e ritorno alla versione di prima
+- GESTIONE: Il codice che tiene i dati si può aggiornare a distanza, con copia di sicurezza e ritorno alla versione di prima
 ### Fix
 - UI: Il titolo resta fermo in alto quando si scorre
 
 ## [1.7.1] - 2026-12-23
 ### Fix
-- APP: App e foglio controllano a vicenda la versione: un'app troppo vecchia si aggiorna prima di salvare
+- APP: L'app controlla la sua versione: un'app troppo vecchia si aggiorna prima di salvare
 
 ## [1.7.0] - 2026-12-23
 ### Novità
