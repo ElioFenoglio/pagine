@@ -1,0 +1,34 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Trasloco del Tamtam</title><style>:root{color-scheme:light dark;--f:light-dark(#f7f3ea,#16211b);--c:light-dark(#fff,#1f2e26);--t:light-dark(#1a2d23,#eef3ee);--m:light-dark(#5a675f,#a9b8ae);--v:light-dark(#2f6b48,#8fd0a8);--b:light-dark(#d9d2c2,#38493f);--k:light-dark(#a33a22,#ffb09c)}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:17px/1.5 system-ui,sans-serif}main{max-width:600px;margin:0 auto;padding:24px 16px 56px}h1{font-size:26px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:28px 0 6px}p{margin:0 0 14px}.m{color:var(--m);font-size:15px}[hidden]{display:none!important}
+label{display:block;font-weight:600;margin:0 0 14px}input{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);font:17px system-ui}
+button{width:100%;min-height:52px;border:0;border-radius:14px;background:#2f6b48;color:#fff;font:600 17px system-ui;margin:4px 0 12px;cursor:pointer}button.s{background:var(--c);color:var(--t);border:1px solid var(--b)}button:disabled{opacity:.6}:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+#s{font-weight:600}#s.ko{color:var(--k)}#s.ok{color:var(--v)}a{color:var(--v)}table{border-collapse:collapse;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}th{position:sticky;top:0;background:var(--c);white-space:nowrap}
+td:not(:first-child),th:not(:first-child){text-align:right}</style></head><body><main>
+<h1>Trasloco del Tamtam</h1>
+<div id="pieno" hidden><p>Questo archivio ha già i suoi dati, quindi qui non si può importare sopra.</p><p><a href="/archivio/">Guarda e scarica i dati</a></p></div>
+<div id="tutto" hidden><p id="chiuso" hidden><b>Adesso l'app usa l'archivio di prima.</b> Se rifai il trasloco, i dati rimasti qui vengono sostituiti: se ti servono, <a href="/archivio/">scaricali</a> prima.</p><p>Porta qui l'archivio che usi adesso: persone, ritiri, iscrizioni, foto e notifiche. Nessuno dovrà rifare l'account.</p>
+<label><span id="che">Indirizzo dell'archivio di adesso</span><input id="da" type="url" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+<label>La tua email nell'app<input id="em" type="email" autocomplete="username"></label>
+<label>La tua password nell'app<input id="pw" type="password" autocomplete="current-password"></label>
+<button id="cod">Mandami il codice via email</button>
+<div id="due" hidden><label>Codice arrivato per email<input id="ce" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+<p class="m">Da quando tocchi il pulsante, l'archivio di prima smette di salvare e l'app passa a questo. Dura circa un minuto: tieni aperta la pagina.</p>
+<button id="vai">Trasferisci tutto</button></div></div>
+<p id="s" role="status"></p><div id="r"></div>
+<div id="altro" hidden><h2>Altre possibilità</h2><button class="s" id="file">Importa da una copia di sicurezza</button><input id="f" type="file" accept=".json,application/json" hidden></div>
+<div id="indietro"><h2>Tornare all'archivio di prima</h2><p class="m">Fa ripartire l'archivio indicato qui sopra, com'era al momento del trasloco, e l'app ci torna da sola. Quello che è stato salvato dopo resta solo qui. Serve un codice via email.</p><button class="s" id="ri">Riapri l'archivio di prima</button></div>
+</main><script>
+const $=i=>document.getElementById(i),dico=(t,c)=>{$('s').textContent=t;$('s').className=c||''},blocca=v=>document.querySelectorAll('button').forEach(b=>b.disabled=v);
+const manda=async(u,d)=>{let r;try{r=await(await fetch(u,{method:'POST',body:typeof d==='string'?d:JSON.stringify(d)})).json()}catch(e){throw Error('Non risponde: controlla la rete e riprova.')}if(!r.ok)throw Error(r.errore||'Non è andata, riprova.');return r};
+const fai=async f=>{blocca(true);try{await f()}catch(e){dico(e.message,'ko')}blocca(false)};
+
+const dati=()=>({da:$('da').value.trim(),email:$('em').value.trim(),password:$('pw').value,codiceEmail:$('ce').value.trim()});
+const esito=r=>{$('indietro').hidden=true;const male=r.righe.filter(x=>x[2]<x[1]);$('tutto').hidden=$('altro').hidden=true;dico(male.length?'Trasferito, ma qualche scheda ha meno righe: non usare ancora l\'app e avvisa chi la segue.':'Fatto: è arrivato tutto.',male.length?'ko':'ok');
+ $('r').innerHTML='<table><tr><th>Scheda</th><th>Prima</th><th>Qui</th></tr></table><p class="m" style="margin-top:14px"></p>';const t=$('r').firstChild;r.righe.forEach(x=>{const tr=t.insertRow();x.forEach(y=>tr.insertCell().textContent=y)});$('r').lastChild.textContent='Chiavi delle notifiche: '+(r.avvisi?'arrivate':'non c\'erano')+'. Email dei codici: '+(r.email?'collegate':'da collegare')+'.'};
+const h=new URLSearchParams(location.hash.slice(1)).get('da');if(h)$('da').value=h;
+fetch('/trasloco/stato',{method:'POST',body:'{}'}).then(r=>r.json()).then(x=>{$('tutto').hidden=$('altro').hidden=!x.vuoto;$('pieno').hidden=x.vuoto;$('chiuso').hidden=!x.chiuso;if(x.chiuso)$('altro').hidden=true;if(x.origine&&!h)$('da').value=x.origine;if(!x.vuoto){$('che').textContent='Indirizzo dell\'archivio di prima';const p=document.createElement('div');p.append($('da').parentNode,$('em').parentNode,$('pw').parentNode,$('cod'),$('ce').parentNode);$('indietro').insertBefore(p,$('ri'))}}).catch(()=>dico('Non risponde: controlla la rete e riprova.','ko'));
+$('cod').onclick=()=>fai(async()=>{dico('Chiedo il codice…');await manda('/trasloco/codice',dati());$('due').hidden=false;dico('Ti ho mandato il codice: guarda anche nello spam.','ok');$('ce').focus()});
+$('vai').onclick=()=>fai(async()=>{dico('Trasferisco tutto, non chiudere la pagina…');esito(await manda('/trasloco/importa',{...dati(),chiudi:true}))});
+$('ri').onclick=()=>fai(async()=>{if(!/^\d{6}$/.test($('ce').value.trim()))throw Error('Prima chiedi il codice via email e scrivilo.');dico('Un momento…');await manda('/trasloco/riapri',dati());dico('Fatto: l\'archivio di prima salva di nuovo.','ok')});
+$('file').onclick=()=>$('f').click();$('f').onchange=()=>fai(async()=>{const f=$('f').files[0];if(!f)return;dico('Importo la copia…');const t=await f.text();$('f').value='';try{if(JSON.parse(t).formato!==1)throw 0}catch(e){throw Error('Questo file non è una copia del Tamtam.')}esito(await manda('/trasloco/file',t))});
+</script></body></html>

@@ -14,7 +14,8 @@ export function creaServizi(sql, cfg) {
   q('CREATE TABLE IF NOT EXISTS righe (foglio TEXT, id REAL, dati TEXT, PRIMARY KEY (foglio, id)) WITHOUT ROWID');
   q('CREATE TABLE IF NOT EXISTS proprieta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID');
   q('CREATE TABLE IF NOT EXISTS cassa (k TEXT PRIMARY KEY, v TEXT, fino INTEGER) WITHOUT ROWID');
-  q('CREATE TABLE IF NOT EXISTS posta (id INTEGER PRIMARY KEY, quando INTEGER, a TEXT, oggetto TEXT, testo TEXT, risposta TEXT)');
+  q('CREATE TABLE IF NOT EXISTS posta (id INTEGER PRIMARY KEY, quando INTEGER, a TEXT, oggetto TEXT, testo TEXT, risposta TEXT, tent INTEGER DEFAULT 0)');
+  try { q('ALTER TABLE posta ADD COLUMN tent INTEGER DEFAULT 0'); } catch (e) { }   // archivi creati prima
 
   /* ---------- il foglio principale: in memoria, con le sole righe cambiate da scrivere ---------- */
   class Foglio {

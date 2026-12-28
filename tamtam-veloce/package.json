@@ -1,8 +1,13 @@
 {
   "name": "tamtam-prova",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Il Tamtam: versione di prova veloce, solo con persone inventate",
-  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --var LOCALE:1" },
-  "devDependencies": { "wrangler": "4.177.0" }
+  "description": "Il Tamtam: versione di prova, solo persone inventate",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --var LOCALE:1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
 }
