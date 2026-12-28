@@ -1,6 +1,6 @@
 // GENERATO da costruisci.py: è Code.gs senza modifiche, dentro una funzione che riceve i servizi al posto di Google.
 export function creaCodice({ SpreadsheetApp, Session, ScriptApp, PropertiesService, UrlFetchApp, MailApp, Utilities, ContentService, LockService, CacheService }) {
-// L'app dei ritiri – Code.gs – versione 4.3 (28/12/2026)
+// L'app dei ritiri – Code.gs – versione 4.4 (28/12/2026)
 // Storia: 1.0 nata dal Code.gs 3.0 del "Cerchio dei ritiri", per un foglio Google NUOVO e tutto suo:
 //         accesso personale (email + codice di 6 cifre, foglio "Accessi"), "Il mio cammino",
 //         contenuti del cerchio (messaggi, meditazioni a distanza, ricordi dei ritiri con cartolina e musiche,
@@ -109,6 +109,7 @@ export function creaCodice({ SpreadsheetApp, Session, ScriptApp, PropertiesServi
 //         4.3 salvataggi più veloci: la copia in memoria segue quello che si scrive (niente riletture), le schede che servono solo a mostrare la
 //         pagina restano pronte per 10 minuti, Dispensa e menu si riscrivono sul posto. Gli avvisi partono tutti con urgenza alta: a schermo
 //         spento Android può rimandare gli altri.
+//         4.4 la prova delle notifiche può partire dopo un minuto, per provarla ad app chiusa.
 /**
  * IL TAMTAM – l'app per TUTTI i ritiri: un solo foglio Google che tiene l'archivio
  * di tutti i ritiri, di tutte le persone e di chi ha partecipato a cosa. Progetto separato dal
@@ -171,7 +172,7 @@ const PASSWORD_ORG_INIZIALE = 'admin', SPESA_INIZIALE = '20–25 €', TITOLO_IN
 // generiche qui sotto (Raduno a chiave/valore, lettura e cancellazione righe generiche) la maggior
 // parte delle modifiche future alla pagina NON richiede di reincollare questo codice: quando capita
 // lo si alza di 1 e lo si allinea nella pagina (COD_VERSIONE_SERVE).
-const VERSIONE = 43;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
+const VERSIONE = 44;   // 2: archivio dei passaggi (foglio "Passaggi dei ritiri") · 3: colonna Email · 4: accesso personale (email + codice) e Il mio cammino · 5: contenuti, sciamano, contributi · 6: account personali, profilo e ruoli · 7: temi dei ritiri e didattica · 8: contenuti audio, video, scritti · 9: date dei ritiri messe da Roberto · 10: Organizzazione e delega · 11: passaggi legati all'account · 13: risposte nel Tamtam · 14: iscrizioni approvate da Roberto · 15: controllo della versione dell'app · 16: aggiornamenti a distanza · 17: foto dei ritiri, ore di silenzio, segnalazioni · 18: cantiere dell'app · 19: nel cantiere scrive anche chi guida · 20: nome «Il Tamtam» · 21: solo dello sciamano
 // L'app più vecchia che può ancora salvare in questo foglio (APP_VERSIONE nella pagina, uguale al numero in sw.js). Si alza SOLO
 // quando un'app più vecchia scriverebbe dati sbagliati: per le novità compatibili basta l'avviso "C'è una versione nuova".
 const APP_MINIMA = 71;
@@ -661,7 +662,7 @@ function esegui(d, lock) {
   if (d.a === 'cantiereVotazione') return cantiereVotazione(d);
   if (d.a === 'cantiereVota') return cantiereVota(d);
   if (d.a === 'cantiereDecidi') return cantiereDecidi(d);
-  if (d.a === 'provaNotifica') return provaNotifica(d);
+  if (d.a === 'provaNotifica') return provaNotifica(d, lock);
   if (d.a === 'iscrivi') return iscrivi(d);
   if (d.a === 'rinuncia') return rinuncia(d);          // chi aveva confermato non può più venire, o ritira la richiesta
   if (d.a === 'iscrizioni') return apriIscrizioni(d);  // Roberto: apre o chiude le iscrizioni al ritiro
@@ -3513,13 +3514,22 @@ function segnaTelefoni(morti, vivi) {
     SpreadsheetApp.flush();
   } finally { l.releaseLock(); }
 }
-/** "Prova": un avviso solo ai telefoni di chi lo chiede, con la risposta del servizio di notifica. */
-function provaNotifica(d) {
+/** "Prova": un avviso solo ai telefoni di chi lo chiede, con la risposta del servizio di notifica. Con d.dopo parte dopo un minuto, per dare
+ *  il tempo di chiudere l'app: si aspetta fuori dal lucchetto, così gli altri intanto salvano. */
+function provaNotifica(d, lock) {
   const cod = personaDaChiave(d.parola), sh = SpreadsheetApp.getActive().getSheetByName(F_TEL);
   const a = cod && sh ? valori(sh).slice(1).filter(r => String(r[1]) === cod) : [];
   if (!a.length) return { ok: false, errore: 'Prima attiva le notifiche su questo telefono.' };
-  const c = spedisci(a, { t: 'Le notifiche funzionano', b: 'Il Tamtam ti avviserà così.', u: 'oggi', ttl: 600, urgente: true });
-  c.forEach((x, i) => { if (x === 404 || x === 410) togliTelefoni(r => r[0] === a[i][0]); });
+  if (d.dopo) {
+    const m = CacheService.getScriptCache(), k = 'prova|' + cod;
+    if (m.get(k)) return { ok: false, errore: 'Una prova sta già per partire: aspetta un minuto.' };
+    m.put(k, '1', 70);
+    lock.releaseLock();
+    Utilities.sleep(60000);
+  }
+  const c = spedisci(a, d.dopo ? { t: 'Gli avvisi arrivano', b: 'È la prova che hai chiesto un minuto fa.', u: 'oggi', ttl: 600 } : { t: 'Le notifiche funzionano', b: 'Il Tamtam ti avviserà così.', u: 'oggi', ttl: 600 });
+  const morti = {}; c.forEach((x, i) => { if (x === 404 || x === 410) morti[a[i][0]] = 1; });
+  if (Object.keys(morti).length) { if (d.dopo) segnaTelefoni(morti, {}); else togliTelefoni(r => morti[r[0]]); }
   const buoni = c.filter(x => x >= 200 && x < 300).length;
   return buoni ? { ok: true, partiti: buoni } : { ok: false, errore: 'L\'avviso non è partito (risposta ' + c.join(', ') + '). Spegni e riaccendi le notifiche, poi riprova.' };
 }

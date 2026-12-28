@@ -140,10 +140,11 @@ export function creaServizi(sql, cfg) {
   const formati = {};
   const roma = (d, tz) => { const f = formati[tz] || (formati[tz] = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })), p = {}; for (const x of f.formatToParts(new Date(d))) p[x.type] = x.value; return p; };
   const orari = () => JSON.parse(proprieta.getProperty('ORARI') || '[]');
-  const daSpedire = [];
+  const daSpedire = [], attesa = { ms: 0 };
+  q('CREATE TABLE IF NOT EXISTS rinviate (id INTEGER PRIMARY KEY, quando INTEGER, dati TEXT)');
 
   return {
-    q, conta, orari, daSpedire, cassa,
+    q, conta, orari, daSpedire, attesa, cassa,
     salva: () => fogli.forEach(f => f.salva()),
     pulisciCassa: () => { const ora = Date.now(); for (const [k, x] of mem) if (x.fino <= ora) mem.delete(k); q('DELETE FROM cassa WHERE fino <= ?', ora); },
     servizi: {
@@ -156,9 +157,10 @@ export function creaServizi(sql, cfg) {
       PropertiesService: { getScriptProperties: () => proprieta },
       /* Le notifiche partono subito dopo aver risposto: qui si mettono in fila e si dà per buono il "partito";
          chi non risponde più viene tolto quando arriva la risposta vera (vedi index.js). */
-      UrlFetchApp: { fetch: nonQui, fetchAll: l => l.map(r => { daSpedire.push(r); return { getResponseCode: () => 201 }; }) },
+      UrlFetchApp: { fetch: nonQui, fetchAll: l => l.map(r => { if (attesa.ms) q('INSERT INTO rinviate (quando, dati) VALUES (?, ?)', Date.now() + attesa.ms, JSON.stringify(r)); else daSpedire.push(r); return { getResponseCode: () => 201 }; }) },
       MailApp: { sendEmail(a, oggetto, testo) { let r = ''; if (a && typeof a === 'object') { oggetto = a.subject; testo = a.body; r = a.replyTo || ''; a = a.to; } q('INSERT INTO posta (quando, a, oggetto, testo, risposta) VALUES (?, ?, ?, ?, ?)', Date.now(), String(a), String(oggetto), String(testo), r); } },
-      Utilities: { sleep() { }, getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
+      /* qui non ci si ferma ad aspettare: quello che si spedisce dopo una pausa parte da solo quando è ora (vedi alarm in index.js) */
+      Utilities: { sleep(ms) { attesa.ms += Number(ms) || 0; }, getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
         computeDigest: (_, t) => segnati(crypto.createHash('sha256').update(typeof t === 'string' ? Buffer.from(t, 'utf8') : byte(t)).digest()),
         computeHmacSha256Signature: (v, k) => segnati(crypto.createHmac('sha256', byte(k)).update(byte(v)).digest()),
         formatDate: (d, tz, f) => { const p = roma(d, tz); return f.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute).replace(/'T'/, 'T'); } },
