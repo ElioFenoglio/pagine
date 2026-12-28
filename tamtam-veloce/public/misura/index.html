@@ -1,0 +1,32 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Quanto ci mette – prova del Tamtam</title>
+<style>:root{color-scheme:light dark;--f:light-dark(#f7f3ea,#16211b);--c:light-dark(#fff,#1f2e26);--t:light-dark(#1a2d23,#eef3ee);--m:light-dark(#5a675f,#a9b8ae);--v:light-dark(#2f6b48,#8fd0a8);--b:light-dark(#d9d2c2,#38493f)}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:17px/1.5 system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;line-height:1.2;margin:0 0 8px}p{margin:0 0 14px}.m{color:var(--m);font-size:15px}
+button{width:100%;min-height:54px;border:0;border-radius:14px;background:#2f6b48;color:#fff;font:600 18px system-ui;margin:6px 0 16px}button:disabled{opacity:.6}
+.r{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px 16px;margin:0 0 10px}.r b{display:block;font-size:28px;line-height:1.2;color:var(--v);font-variant-numeric:tabular-nums}.r span{display:block}.r small{color:var(--m);font-size:14px}a{color:var(--v)}</style></head><body><main>
+<h1>Quanto ci mette a salvare</h1><p>Tocca il pulsante e aspetta: dura meno di un minuto. Usa solo persone inventate.</p>
+<button id="vai">Misura i tempi</button><p id="s" role="status" class="m"></p><div id="r"></div>
+<p class="m">Se provi due volte, sul Wi-Fi e con i dati del telefono, vedi quanto conta la tua connessione.</p>
+<p><a href="/">Apri l'app di prova</a></p><p>Per entrare: <b>ada@prova.example</b> è una persona iscritta, <b>nora@prova.example</b> deve ancora chiedere di venire, <b>roberto@prova.example</b> guida il ritiro. La password è <b>tamtam-prova</b> per tutti.</p></main>
+<script>
+const $=i=>document.getElementById(i),PW='tamtam-prova',NOMI='ada bruno carla dino emma fabio gaia hugo irene jacopo katia luca marta nino olga piero rita sergio teresa ugo vera walter zoe ivo'.split(' ');
+const giro=async(u,b)=>{const t=performance.now(),r=await fetch(u,b?{method:'POST',body:JSON.stringify(b)}:{cache:'no-store'}),x=await r.json();return{ms:Math.round(performance.now()-t),x}};
+const inv=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+const post=d=>giro('/api',{app:75,inv:inv(),...d}),leggi=k=>giro('/api?a=info&parola='+k),med=l=>l.slice().sort((a,b)=>a-b)[l.length>>1],sec=ms=>ms<1000?(ms/1000).toFixed(2).replace('.',',')+' secondi':(ms/1000).toFixed(1).replace('.',',')+' secondi';
+const riga=(t,v,n)=>$('r').insertAdjacentHTML('beforeend','<div class="r"><span>'+t+'</span><b>'+v+'</b><small>'+n+'</small></div>');
+$('vai').onclick=async()=>{const b=$('vai'),R={quando:new Date().toISOString(),rete:navigator.connection&&navigator.connection.effectiveType||''};b.disabled=true;$('r').innerHTML='';try{
+ $('s').textContent='Entro con 24 persone inventate…';const p=await post({a:'accedi',email:NOMI[0]+'@prova.example',password:PW});if(!p.x.chiave)throw Error(p.x.errore);R.primo=p.ms;
+ const L=await Promise.all(NOMI.slice(1).map(n=>post({a:'accedi',email:n+'@prova.example',password:PW}))),K=[p,...L].map(r=>r.x.chiave);if(K.some(k=>!k))throw Error((L.find(r=>!r.x.chiave)||p).x.errore);
+ const seg='Prova '+inv().slice(0,6)+' ',porto=i=>post({a:'porto',parola:K[i%24],cosa:seg+i,nome:NOMI[i%24]});
+ $('s').textContent='Un salvataggio alla volta…';R.uno=[];R.errori=0;for(let i=0;i<10;i++){const r=await porto(i);R.uno.push(r.ms);if(!r.x.ok)R.errori++}
+ R.rete0=[];for(let i=0;i<5;i++)R.rete0.push((await giro('/prova/vuota',{})).ms);
+ $('s').textContent='Apro la pagina qualche volta…';R.apre=[];for(let i=0;i<5;i++)R.apre.push((await leggi(K[i])).ms);
+ $('s').textContent='Ventiquattro persone nello stesso istante…';const t=performance.now(),T=await Promise.all(K.map((_,i)=>porto(100+i)));R.tutti=T.map(r=>r.ms);R.ultimo=Math.round(performance.now()-t);R.errori+=T.filter(r=>!r.x.ok).length;
+ const f=(await leggi(K[0])).x,ci=f.portare.filter(x=>String(x.cosa).startsWith(seg)).length;R.salvati=ci;
+ riga('Un salvataggio da solo',sec(med(R.uno)),'Con il foglio Google: 4-5 secondi');
+ riga('24 salvataggi nello stesso istante: l\'ultimo finisce dopo',sec(R.ultimo),'Con il foglio Google: 58 secondi');
+ riga('Aprire i dati del ritiro',sec(med(R.apre)),'Di questi tempi, '+sec(med(R.rete0))+' sono solo il viaggio della tua connessione');
+ riga('Salvataggi arrivati',ci+' su 34',R.errori?R.errori+' risposte con errore':'Nessun errore');
+ // pulizia: si toglie quello che si è scritto
+ const S=await post({a:'accedi',email:'roberto@prova.example',password:PW}),s=S.x.chiave;if(s)for(let i=0;i<10+24;i++){const c=seg+(i<10?i:90+i);await post({a:'cancellaRiga',parola:s,codiceOrg:s,nome:'Da portare',colonna:0,valore:c})}
+ await giro('/prova/misure',R);$('s').textContent='Finito.'}catch(e){$('s').textContent='Non è andata: '+(e.message||'la connessione si è interrotta')+'. Riprova.'}b.disabled=false;b.textContent='Misura di nuovo'};
+</script></body></html>
