@@ -5,6 +5,11 @@ Si leggono nell'app: ingranaggio → Informazioni e aiuto.
 Le versioni seguono il formato MAJOR.MINOR.PATCH, come in Helium Launcher: MINOR per le funzioni nuove, PATCH per correzioni e ritocchi.
 Ogni voce comincia con l'area toccata: `UI:` per l'aspetto, `APP:` per il funzionamento. `GESTIONE:` è per ciò che riguarda solo chi guida o organizza: nell'app gli studenti non lo vedono.
 
+## [1.34.0] - 2026-12-29
+### Novità
+- GESTIONE: Amministratore è un ruolo a parte da Organizzatore: chi gestisce l'app sceglie tra i due toccando il ruolo in alto
+- GESTIONE: L'Amministratore ha le sue pagine: L'app, Ruoli, Funzioni, Dati
+
 ## [1.33.2] - 2026-12-29
 ### Fix
 - APP: Nella vista Studente non compare più «Cambia immagine» sulla foto del ritiro

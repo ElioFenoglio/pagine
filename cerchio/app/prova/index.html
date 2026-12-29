@@ -2094,7 +2094,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <fieldset><label class="lab" for="ra-pasti">Pasti <span class="hint">(separati da virgola; se lasci vuoto non compaiono nelle informazioni del ritiro)</span></label><input type="text" id="ra-pasti" placeholder="Venerdì sera, Sabato pranzo, Sabato sera, Domenica pranzo"></fieldset>
     <div class="two">
       <fieldset><label class="lab" for="ra-quota">Limite di spesa a testa <span class="hint">(compare in alto; se lasci vuoto non compare nelle informazioni del ritiro)</span></label><input type="text" id="ra-quota" placeholder="Es. 20–25 €"></fieldset>
-      <fieldset id="ra-email-w"><label class="lab" for="ra-email">Email di chi organizza <span class="hint">(chi ha un account con questa email gestisce l'app)</span></label><input type="email" id="ra-email"></fieldset>
+      <fieldset id="ra-email-w"><label class="lab" for="ra-email">Email dell'amministratore <span class="hint">(chi ha un account con questa email gestisce l'app)</span></label><input type="email" id="ra-email"></fieldset>
     </div>
 </div>
 <div class="sz" data-sz="Accesso">
@@ -2777,8 +2777,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.33.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=80;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.34.0";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=81;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -5076,7 +5076,7 @@ function leggiRuoli(r){r=r||{};if(r.fz)FZ=r.fz;setTimeout(scriviVersioni,0);if(!
 const guidaLui=()=>!!RUO.guida;
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 const demoDeleghe=()=>{const b={"organizza@prova.it":"data il 20/12/2026 da Roberto"};try{return {...b,...JSON.parse(mem.get("cerchio-deleghe-demo")||"{}")}}catch(e){return b}};   // solo nella prova: email → data della delega
-const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(demoFz().delega&&demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])].concat(!/^(roberto|foglio)@/i.test(em)&&!demoDeleghe()[String(em).toLowerCase()]&&demoNovizi().some(n=>n.email===String(em).toLowerCase())?["novizio"]:[]);
+const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^foglio@/i.test(em)||demoFz().delega&&demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])].concat(!/^(roberto|foglio)@/i.test(em)&&!demoDeleghe()[String(em).toLowerCase()]&&demoNovizi().some(n=>n.email===String(em).toLowerCase())?["novizio"]:[]);
 const demoNovizi=()=>{if(!demoFz().novizi)return [];try{const x=JSON.parse(mem.get("cerchio-novizi-demo")||"null");if(x)return x}catch(e){}return [{id:"P-giu",nome:"Giulia Serra",email:"novizio@prova.it",dal:isoLoc(new Date(Date.now()-3*864e5)).slice(0,10),vorrebbe:false}]};   // solo nella prova
 const salvaDemoNovizi=n=>mem.set("cerchio-novizi-demo",JSON.stringify(n));
 const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null");if(x)return x}catch(e){}   // solo nella prova: due richieste d'esempio
@@ -5313,31 +5313,31 @@ $("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else
 $("priv-ok").onclick=()=>$("priv-dlg").close();
 /* ---------- Organizzazione: la delega a uno studente (la danno Roberto e il proprietario del foglio) ---------- */
 let ACC=null;
-const DEMO_ACC=[{email:"foglio@prova.it",codice:"P-org",nome:"Elio",ruoli:[],fisso:true,ultimo:"22/12/2026"},
+const DEMO_ACC=[{email:"foglio@prova.it",codice:"P-org",nome:"Elio",ruoli:["organizzatore"],fisso:true,ultimo:"22/12/2026"},
   {email:"organizza@prova.it",codice:"P-del",nome:"Anna Ferri",ruoli:[],ultimo:"22/12/2026"},
   {email:"roberto@prova.it",codice:"P-rob",nome:"Roberto",ruoli:["sciamano"],ultimo:"21/12/2026"},
   {email:"chiara@esempio.it",codice:"P-chi",nome:"Chiara Bianchi",ruoli:[],ultimo:"20/12/2026"},
   {email:"marta.rossi@esempio.it",codice:"P-mar",nome:"Marta Rossi",ruoli:[],ultimo:"18/12/2026"},
   {email:"novizio@prova.it",codice:"P-giu",nome:"Giulia Serra",ruoli:[],ultimo:"23/12/2026"},
   {email:"sara.verdi@esempio.it",codice:"P-sar",nome:"Sara Verdi",ruoli:[],ultimo:"15/12/2026"}];
-const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:demoFz().delega&&g[a.email]?["organizzatore"]:demoNovizi().some(n=>n.email===a.email)?["novizio"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
+const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:a.fisso||demoFz().delega&&g[a.email]?["organizzatore"]:demoNovizi().some(n=>n.email===a.email)?["novizio"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
 async function caricaAccount(){$("ru-msg").className="msg";if(!ACC)$("ru-lista").innerHTML='<p class="hint" style="padding:12px 16px;margin:0">Carico…</p>';
   try{if(!API_URL)ACC=demoAccount();else{const r=await apiGet("a=account&codice="+encodeURIComponent(chiave()));if(!r.ok)throw new Error(r.errore);ACC=r.account||[]}}
   catch(e){ACC=ACC||[];aMsg("ru-msg",e.message&&!/fetch|JSON/i.test(e.message)?e.message:"Non riesco a leggere gli account. Riprova tra poco.")}drawAccount()}
 function drawAccount(){if(!ACC)return;const q=$("ru-cerca").value.trim().toLowerCase(),org=a=>a.ruoli.includes("organizzatore"),sci=a=>a.ruoli.includes("sciamano");
   const chi=a=>`<b>${esc(a.nome||a.email)}${a.io?" (tu)":""}</b>`,vuoto=t=>`<p class="hint" style="padding:12px 16px;margin:0">${t}</p>`;
-  const O=ACC.filter(a=>org(a)||sci(a)).sort((a,b)=>sci(b)-sci(a));
-  $("del-ora").innerHTML=O.map(a=>`<div class="del-riga"><span>${chi(a)}<small>${sci(a)?"Guida i ritiri: vede sempre l'Organizzazione":"Delega "+esc(a.delega||"attiva")}</small></span>${org(a)&&!sci(a)?`<button type="button" class="btn ghost small rosso-t" data-deltogli="${esc(a.codice)}">Togli la delega</button>`:""}</div>`).join("")||vuoto("Nessuno, per ora.");
-  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.ruoli.includes("novizio")),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
+  const O=ACC.filter(a=>org(a)||sci(a)||a.fisso).sort((a,b)=>(sci(b)-sci(a))||(!!b.fisso-!!a.fisso));
+  $("del-ora").innerHTML=O.map(a=>`<div class="del-riga"><span>${chi(a)}<small>${sci(a)?"Guida i ritiri: vede sempre l'Organizzazione":a.fisso?"Amministra l'app: resta sempre organizzatore":"Delega "+esc(a.delega||"attiva")}</small></span>${org(a)&&!a.fisso&&!sci(a)?`<button type="button" class="btn ghost small rosso-t" data-deltogli="${esc(a.codice)}">Togli la delega</button>`:""}</div>`).join("")||vuoto("Nessuno, per ora.");
+  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.fisso&&!a.ruoli.includes("novizio")),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
   $("ru-lista").innerHTML=L.length?L.slice(0,q?40:12).map(a=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}${a.ultimo?" · ultimo accesso "+esc(a.ultimo):""}</small></span><button type="button" class="btn ghost small" data-deldai="${esc(a.codice)}">Abilita come organizzatore</button></div>`).join("")+(!q&&L.length>12?vuoto(`Altri ${L.length-12}: cercali per nome.`):"")
     :vuoto(S.length?"Nessuno con questo nome.":"Nessuno studente ha ancora creato l'account.");
   // solo il proprietario del foglio dice chi è lo sciamano
-  const am=ACC.filter(a=>a.fisso),or=ACC.filter(a=>org(a)&&!sci(a)),riga=(a,b)=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}</small></span>${b||""}</div>`;drawAm();
+  const am=ACC.filter(a=>a.fisso),or=ACC.filter(a=>(org(a)||a.fisso)&&!sci(a)),riga=(a,b)=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}</small></span>${b||""}</div>`;drawAm();
   $("ru-sci").innerHTML=RUO.proprietario?`<h3 class="grp">Amministratore</h3><p class="hint">Gestisce l'app: ruoli, funzioni, accessi, dati.</p><div class="list" style="padding:0">${am.map(a=>riga(a)).join("")}</div>
     <h3 class="grp" style="margin-top:24px">Sciamano</h3><p class="hint">Guida i ritiri: li apre, pubblica, approva chi partecipa. Lo scegli solo tu.</p>
     <div class="list" style="padding:0">${ACC.filter(sci).map(a=>riga(a,`<button type="button" class="btn ghost small" data-scitogli="${esc(a.codice)}">Togli il ruolo</button>`)).join("")||vuoto("Nessuno, per ora.")}
     <div class="del-riga"><span><label class="lab" for="ru-sci-chi">Dai il ruolo di sciamano a</label><select id="ru-sci-chi"><option value="">Scegli…</option>${ACC.filter(a=>!sci(a)).map(a=>`<option value="${esc(a.codice)}">${esc(a.nome||a.email)}</option>`).join("")}</select></span></div></div>
-    <h3 class="grp" style="margin-top:24px">Organizzatore</h3><p class="hint">Prepara il ritiro: iscritti, cambusa, passaggi, contributi. Lo sceglie lo sciamano, con la delega.</p>
+    <h3 class="grp" style="margin-top:24px">Organizzatore</h3><p class="hint">Prepara il ritiro: iscritti, cambusa, passaggi, contributi. Tu lo sei sempre; altri li sceglie lo sciamano, con la delega.</p>
     <div class="list" style="padding:0">${or.map(a=>riga(a)).join("")||vuoto("Nessuno, per ora: organizza lo sciamano.")}</div>`:""}
 $("ru-cerca").addEventListener("input",drawAccount);
 async function mandaRuolo(a,chi,attiva,confermo){
@@ -5373,12 +5373,12 @@ TABS.am="app";TABS.ag="ruoli";TABS.ad="dati";["v-q","v-pb","v-ca","v-ar","v-pr",
 const SC_TABS=["q","pb","ca","ar","pr","u"];
 var AREA=null;   // null = fuori dall'Organizzazione; "" = la sua pagina iniziale; altrimenti la voce aperta
 const puoOrg=()=>!!RUO.org;
-/* Amministratore = chi gestisce l'app (ruoli, funzioni, dati, accessi, problemi). Non è l'Organizzatore: non vede il ritiro né i dati di chi partecipa, se non ha anche la delega. */
+/* Amministratore = chi gestisce l'app (ruoli, funzioni, dati, accessi, problemi). Un ruolo a parte da Organizzatore: chi gestisce l'app li ha tutti e due (scelta di Elio, 29/12). */
 const puoApp=()=>!!RUO.proprietario,AM_TABS=["am","ag","ad"];
 function apriAm(k){if(!puoApp())return;if(k==="fz")return $("opz-funz").onclick();chiudiArea();if(MODO!=="am"){MODO="am";mem.set("cerchio-modo","am");applicaModo()}tab(k);rinfresca();
   if(k==="am"){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvito();drawAm()}if(k==="ag")caricaAccount();if(k==="ad"&&!casaNuova())agStato()}
 function drawAm(){const s=(ACC||(API_URL?[]:demoAccount())).filter(a=>a.ruoli.includes("sciamano")).map(a=>a.nome||a.email);$("am-ru").textContent=s.length?`Guida i ritiri: ${s.join(", ")}`:"Chi guida i ritiri lo scegli tu";$("am-fz").textContent=`${contaFz()} accese su ${FZ_TUTTE.length}`;
-  $("am-nota").textContent=puoOrg()?"Per preparare il ritiro tocca il tuo ruolo, in alto, e scegli «Organizzatore».":"Il ritiro lo prepara chi organizza, con la delega di Roberto. Da qui non vedi iscritti, contributi né dati sulla salute."}
+  $("am-nota").textContent="Per preparare il ritiro tocca il tuo ruolo, in alto, e scegli «Organizzatore»."}
 function modiDisp(){return RUO.novizio?["st"]:[...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),...(puoApp()?["am"]:[]),"st"]}
 function modoIniziale(reset){const M=modiDisp();let m=reset?"":mem.get("cerchio-modo");if(M.includes(m))return m;m=M[0];if(reset||!mem.get("cerchio-modo"))mem.set("cerchio-modo",m);return m}
 const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",am:"Amministratore",st:RUO.novizio?"Novizio":"Studente"});
@@ -5650,7 +5650,7 @@ tab=function(w){if(ZITTO)return;
   tabOrg(w);if(AREA!==null)vestiOrg()};
 $("og-org-b").onclick=()=>apriOrg("");$("q-org").onclick=()=>vaiModo("or");
 const oggiOrg=drawOggi;
-drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$("og-org").querySelector(".k").textContent=RUO.proprietario&&guidaLui()?"Organizzi tu":"Organizzi tu, con la delega di Roberto";if(v)$("og-org-t").textContent=(D&&D.raduno&&D.raduno.titolo)||"Il ritiro in corso";return oggiOrg.apply(this,arguments)};
+drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$("og-org").querySelector(".k").textContent=RUO.proprietario?"Organizzi tu":"Organizzi tu, con la delega di Roberto";if(v)$("og-org-t").textContent=(D&&D.raduno&&D.raduno.titolo)||"Il ritiro in corso";return oggiOrg.apply(this,arguments)};
 /* I ruoli si ricontrollano ogni mezzo minuto, al ritorno sull'app e ogni volta che si entra qui. Delega tolta: la pagina si ricarica, così dei dati non resta niente. */
 function avvisoApp(t){$("avviso-app-t").textContent=t;$("avviso-app").hidden=false}
 $("avviso-app-x").onclick=()=>{$("avviso-app").hidden=true};
