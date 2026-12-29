@@ -2750,8 +2750,8 @@ let sezLocali=null,sezInVolo=false,sezAncora=false;
 const nascoste=()=>sezLocali||(D&&D.raduno&&D.raduno.nascoste)||[];
 document.querySelectorAll("[data-sez]").forEach(f=>{const b=document.createElement("button");b.type="button";b.className="sez-flag";b.dataset.flag=f.dataset.sez;
   b.title="Mostra o nascondi questa parte ai partecipanti";f.querySelector("legend,.lab,h2").append(b)});
-const APP_NUMERO="1.33.1";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
-const APP_VERSIONE=79;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
+const APP_NUMERO="1.33.2";   // la versione che si legge, MAJOR.MINOR.PATCH come in Helium Launcher: è la prima voce di NOVITA.md
+const APP_VERSIONE=80;   // il numero di questa app: sempre uguale a CASSA in sw.js (lo controlla pubblica-app.sh)
 const COD_VERSIONE_SERVE=14;   // versione minima del Code.gs che questa pagina si aspetta (vedi VERSIONE nel Code.gs)
 const codiceVecchio=()=>!!(API_URL&&D&&D.raduno&&((typeof D.v==="number"?D.v:0)<COD_VERSIONE_SERVE));
 function applicaSezioni(){const n=nascoste();$("vecchio").hidden=!(codiceVecchio()&&(RUO.proprietario||RUO.sciamano));
@@ -3855,7 +3855,7 @@ function drawRaduno(){if(!D||!D.raduno)return;const R=D.raduno;
     ["Accessibilità",R.accessibilita&&esc(R.accessibilita.trim())],["Altro da sapere",R.note&&esc(R.note.trim())],
     ["Spesa a testa",esc(String(R.quota||"").trim())],["Pasti",esc((R.pasti||[]).map(x=>String(x).trim()).filter(Boolean).join(", "))]].filter(x=>x[1]);   // vuoti: non compaiono
   $("i-info-t").textContent=R.titolo||"Informazioni sul ritiro";$("i-info-t").classList.toggle("tit",!!R.titolo);
-  const mc=mancaAl(R.dal);$("i-scena").innerHTML=scenaR(ritiroOra(),R.dal)+(mc?`<span class="manca-al">${mc}</span>`:"")+(puoImm(ritiroOra())?`<button type="button" class="cambia-img" data-imm="">Cambia immagine</button>`:"");
+  const mc=mancaAl(R.dal);$("i-scena").innerHTML=scenaR(ritiroOra(),R.dal)+(mc?`<span class="manca-al">${mc}</span>`:"");   // qui si guarda e basta: l'immagine si cambia dalla Lavagna o dalla Dashboard
   const arg=String(R.argomento||"").trim();$("i-info-arg").textContent=arg;$("i-info-arg").hidden=!arg;
   // "Cosa portare" in fondo, ben in evidenza; all'amministratore ricorda se è ancora vuoto
   const cp=(R.cosaPortare||"").trim(),org=!!mem.get("cerchio-codice-org");
@@ -4255,7 +4255,7 @@ const FOTO=new Map(),fotoInCorso=new Set(),NOMI_ST={primavera:"Primavera",estate
 if(!API_URL)try{DEMO.immagini=JSON.parse(mem.get("cerchio-imm-demo")||"{}")}catch(e){}
 const ritiroOra=()=>D&&D.ritiro||CONT&&CONT.ora||(API_URL?"":DEMO_CONT.ora);
 const immR=id=>(D&&D.immagini||{})[id];
-const puoImm=()=>guidaLui();   // l'immagine la sceglie solo lo sciamano
+const puoImm=()=>guidaLui()&&MODO!=="st";   // l'immagine la sceglie solo lo sciamano, e mai mentre usa l'app da studente
 const imgFoto=u=>`<img class="scena" src="${u}" alt="">`;
 function scenaR(id,dal){const x=immR(id);if(x&&x.s==="foto"){const f=FOTO.get(id);if(f&&f.v===x.v)return imgFoto(f.u);prendiFoto(id,x)}
   return `<span class="scena-w" data-fr="${esc(id)}">${paesaggio(x&&NOMI_ST[x.s]?x.s:stagione(dal))}</span>`}
