@@ -488,7 +488,7 @@ body.bio-chiusa main,body.bio-chiusa header,body.bio-chiusa #sotto{visibility:hi
 #v-i:not([data-pane=corso])>*:not(#i-seg):not(#i-passati){display:none!important}
 #v-i:not([data-pane=passati])>#i-passati{display:none}
 #v-o:not([data-pane=msg])>#o-parole,#v-o:not([data-pane=med])>#a-med,#v-o:not([data-pane=gr])>#o-gruppi{display:none!important}
-body[data-modo=sc] #sotto{display:none!important}body:not([data-modo=sc]) #sotto-sc{display:none!important}#sotto[hidden]+#sotto-sc,#sotto[hidden]~#sotto-or{display:none!important}body[data-modo=or] #sotto{display:none!important}body:not([data-modo=or]) #sotto-or{display:none!important}
+body[data-modo=sc] #sotto{display:none!important}body:not([data-modo=sc]) #sotto-sc{display:none!important}#sotto[hidden]+#sotto-sc,#sotto[hidden]~#sotto-or{display:none!important}body[data-modo=or] #sotto{display:none!important}body:not([data-modo=or]) #sotto-or{display:none!important}#sotto[hidden]~#sotto-am,body:not([data-modo=am]) #sotto-am{display:none!important}body[data-modo=am] #sotto{display:none!important}
 #pb-forme>.scrivi:not(.attivo){display:none!important}
 .pb-scelte{display:grid;gap:10px;margin:6px 0 14px}
 .pb-scelte button{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line,#e3ddd0);border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;color:inherit}
@@ -562,9 +562,9 @@ body[data-area=isc] #v-i{display:flex;flex-direction:column}body[data-area=isc] 
 /* la testata dice in che famiglia si è */
 header{border-bottom:5px solid var(--sez,#4f8a63)}
 /* la testata dice con che ruolo si usa l'app: verde a sinistra, poi il colore del ruolo (gli stessi del filmato); studenti tutta verde */
-body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
-body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}
-.tz-s{display:block;width:58px;max-width:90%;height:22px;border-radius:7px;margin:3px auto 5px;--ru:#863d1f}[data-blu] .tz-s{--ru:#1b6074}.tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}.tz-s.pieno{background:var(--ru)}.tz-s.verde{background:#1a2d23}
+body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}body[data-ruolo=am] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#4c3d63 78%,#584873 100%)}
+body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}body[data-testata=pieno][data-ruolo=am] header{background-image:linear-gradient(100deg,#43355a 0,#584873 100%)}
+.tz-s{display:block;width:58px;max-width:90%;height:22px;border-radius:7px;margin:3px auto 5px;--ru:#863d1f}[data-blu] .tz-s{--ru:#1b6074}[data-viola] .tz-s{--ru:#584873}.tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}.tz-s.pieno{background:var(--ru)}.tz-s.verde{background:#1a2d23}
 body[data-ruolo=nov] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 45%,#d9cfb8 80%,#f3ecdc 100%)}body[data-ruolo=nov] .ingr{color:#33402f}body[data-ruolo=nov] .marchio .riga2 .ruolo{background:#f3ecdc;color:#3a3427}
 /* il novizio: al posto delle schede degli studenti ci sono le sue (.nv-p) */
 #v-c:not(.da-confermare) #c-chiuso,#v-c.da-confermare :is(#m-prop,.porto,#addp,#c-porto-t){display:none!important}.nv-p{display:none}body[data-nov] .nv-p{display:block}body[data-nov] :is(#v-g,#v-i,#v-a,#v-o)>:not(.nv-p),body[data-nov] #m-dia>.sz:not([data-sz=Diario]),body[data-nov] #nt-cose label:has([value=passaggi]){display:none!important}
@@ -574,7 +574,7 @@ body[data-nov] #sotto :is([data-vai=a],[data-vai=o]){opacity:.72}
 .nv-nota{font-size:15px;color:var(--mute);margin:14px 0}.ocard p.nv-ok{background:#dcefe2;color:#1f5a38;border-radius:12px;padding:11px 14px;margin:12px 0 0;font-weight:700}
 .pill-n{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;margin-left:8px;background:#f3ecdc;color:#3a3427;border:1px solid #d9cfb8;vertical-align:2px}.btn.b-nov{background:#f3ecdc;color:#3a3427;border:1.5px solid #cdbf9f}
 .ca-g label:has(input:disabled){background:#ece9e1;color:#6a6f6b;cursor:default}
-body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
+body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}body[data-ruolo=am] .marchio .riga2 .ruolo{background:#3b2f50;color:#e9e0f6}
 body[data-g=ritiri]{--sez:#2f6b45}body[data-g=ascolta]{--sez:#2a5b7c}body[data-g=cerchio]{--sez:#9c4527}body[data-g=cerchio][data-o=med]{--sez:#6a4a85}body[data-g=cerchio][data-o=gr]{--sez:#4c5a54}body[data-g=diario]{--sez:#a37a1f}
 body:not(.admin)[data-g=ritiri] nav.sotto button[aria-current=true],body[data-g=ascolta] nav.sotto button[aria-current=true],body[data-g=cerchio] nav.sotto button[aria-current=true]{color:var(--sez)!important}
 .sotto [data-ic]{font-size:24px}
@@ -671,7 +671,7 @@ body[data-no~=t-contenuti] :is(#og-cerca,#ap-filtro){display:none!important}
 body[data-no~=diario] :is(#m-dia [data-sz=Diario],[data-og=m]){display:none!important}
 body[data-no~=cammino] :is(#m-dia [data-sz="I miei ritiri"],label:has(#cf-cammino),#ra-schede label:has([data-sk=m])){display:none!important}
 body[data-no~=novizi] :is(.b-nov,label:has(#md-nov),#pr-pres-w){display:none!important}
-body[data-no~=cantiere] :is(#opz-cant,#og-cant,#q-cant,#r-cant){display:none!important}
+body[data-no~=cantiere] :is(#opz-cant,#og-cant,#q-cant,#r-cant,#am-cant){display:none!important}
 body[data-no~=gruppi] #ap-filtro [data-af=ritiri]{margin-right:38px}
 nav.sotto button.spento{color:#b7bfbb!important;cursor:default}nav.sotto button.spento :is(svg,[data-ic]){color:inherit!important;opacity:.7}html[data-tema=scuro] nav.sotto button.spento{opacity:.42}
 .fz-g{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:4px 14px;margin:0 0 6px}.fz-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 8px}.fz-t h3{margin:0;font-size:18px}.fz-t .link{flex:none;font-size:14px;padding:6px 0;min-height:32px}.fz-t em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--mute)}
@@ -763,7 +763,7 @@ nav.sotto button[aria-current=true]{transform:scale(1.2);flex-grow:1.3!important
 /* Dashboard è la scritta più lunga e sta sul bordo: cresce verso destra */
 #sotto-or button:first-child{transform-origin:30% 50%}@media(max-width:370px){#sotto-or button:first-child{transform-origin:8% 50%}}
 @media(max-width:350px){.passi{font-size:11.5px}.passi li{font-size:inherit}}@media(max-width:420px){html[data-testo=molto] .passi li:not(.ora){font-size:0}}
-#v-q>h2{margin-bottom:12px}#q-hero>.btn+*{margin-top:0}#q-hero:has(>.btn)+#q-org{margin-top:10px}#q-att .ocard{margin-bottom:26px}
+#v-q>h2,#v-am>h2{margin-bottom:12px}#am-att .ocard,#am-cant{margin-bottom:16px}#q-hero>.btn+*{margin-top:0}#q-hero:has(>.btn)+#q-org{margin-top:10px}#q-att .ocard{margin-bottom:26px}
 @media(max-height:430px){.hero-s{height:130px}}
 /* scorrendo, l'immagine del ritiro si riduce a una miniatura ferma sotto la testata: un tocco riporta su */
 #mini{position:fixed;left:0;right:0;top:calc(var(--tst,0px)/var(--tz,1));zoom:var(--tz,1);z-index:19;display:flex;justify-content:center;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;text-align:left;padding:7px 0;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .18s,visibility .18s}
@@ -1222,10 +1222,13 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) header{border-bottom:5px solid var(--sez,#4f8a63)}
 :where(html[data-tema=scuro]) body[data-ruolo=sc] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#76351b 78%,#863d1f 100%)}
 :where(html[data-tema=scuro]) body[data-ruolo=org] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#175363 78%,#1b6074 100%)}
+:where(html[data-tema=scuro]) body[data-ruolo=am] header{background-image:linear-gradient(100deg,#273930 0,#1a2d23 47%,#4c3d63 78%,#584873 100%)}
 :where(html[data-tema=scuro]) body[data-testata=pieno][data-ruolo=sc] header{background-image:linear-gradient(100deg,#6b2f17 0,#863d1f 100%)}
 :where(html[data-tema=scuro]) body[data-testata=pieno][data-ruolo=org] header{background-image:linear-gradient(100deg,#144a58 0,#1b6074 100%)}
+:where(html[data-tema=scuro]) body[data-testata=pieno][data-ruolo=am] header{background-image:linear-gradient(100deg,#43355a 0,#584873 100%)}
 :where(html[data-tema=scuro]) .tz-s{--ru-b:#863d1f;--ru-t:#f8a484;--ru-l:#b97155}
 :where(html[data-tema=scuro]) [data-blu] .tz-s{--ru-b:#1b6074;--ru-t:#85c6dd;--ru-l:#5090a6}
+:where(html[data-tema=scuro]) [data-viola] .tz-s{--ru-b:#584873;--ru-t:#c5b3e5;--ru-l:#8d7cab}
 :where(html[data-tema=scuro]) .tz-s.sfuma{background:linear-gradient(100deg,#1a2d23 47%,var(--ru) 78%)}
 :where(html[data-tema=scuro]) .tz-s.pieno{background:var(--ru)}
 :where(html[data-tema=scuro]) .tz-s.verde{background:#1a2d23}
@@ -1244,6 +1247,7 @@ html[data-tema=scuro]{--bg-b:#141b17;--bg-t:#f6f4ef;--bg-l:#424a44;--card-b:#222
 :where(html[data-tema=scuro]) .ca-g label:has(input:disabled){background:#2f3832;color:#aeb3af}
 :where(html[data-tema=scuro]) body[data-ruolo=sc] .marchio .riga2 .ruolo{background:#5a2814;color:#ffe3d3}
 :where(html[data-tema=scuro]) body[data-ruolo=org] .marchio .riga2 .ruolo{background:#123f50;color:#d6eef7}
+:where(html[data-tema=scuro]) body[data-ruolo=am] .marchio .riga2 .ruolo{background:#3b2f50;color:#e9e0f6}
 :where(html[data-tema=scuro]) body[data-g=ritiri]{--sez-b:#2f6b45;--sez-t:#8cca9f;--sez-l:#5a966d}
 :where(html[data-tema=scuro]) body[data-g=ascolta]{--sez-b:#2a5b7c;--sez-t:#8fc2e8;--sez-l:#5b8cb0}
 :where(html[data-tema=scuro]) body[data-g=cerchio]{--sez-b:#9c4527;--sez-t:#f79a7c;--sez-l:#b97058}
@@ -1537,6 +1541,9 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <button role="tab" data-g="pubblica" id="tab-pb" aria-selected="false" aria-controls="v-pb" hidden>Pubblica</button>
     <button role="tab" data-g="agenda" id="tab-ca" aria-selected="false" aria-controls="v-ca" hidden>Calendario</button>
     <button role="tab" data-g="pubblicati" id="tab-ar" aria-selected="false" aria-controls="v-ar" hidden>Pubblicati</button>
+    <button role="tab" data-g="app" id="tab-am" aria-selected="false" aria-controls="v-am" hidden>L'app</button>
+    <button role="tab" data-g="appruoli" id="tab-ag" aria-selected="false" aria-controls="v-ag" hidden>I ruoli</button>
+    <button role="tab" data-g="appdati" id="tab-ad" aria-selected="false" aria-controls="v-ad" hidden>I dati dell'app</button>
     <button role="tab" data-g="profsc" id="tab-pr" aria-selected="false" aria-controls="v-pr" hidden>Profilo</button>
   </nav>
 </div></header>
@@ -2059,9 +2066,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <button type="button" data-org="s"><span class="vi" data-ic="numeri"></span><span><b>Statistiche</b><small>Numeri, cucina, passaggi, persone</small></span><i>›</i></button></div>
   <div id="r-org-chi"><h3 class="grp" style="margin-top:24px">Chi organizza</h3>
   <div class="voci">
-    <button type="button" data-org="del"><span class="vi" data-ic="delega"></span><span><b>Delega a uno studente</b><small>Scegli chi organizza, e togli la delega quando vuoi</small><small class="solo-s">Solo dello sciamano</small></span><i>›</i></button>
-    <button type="button" data-org="gu" id="r-vgu"><span class="vi" data-ic="persona"></span><span><b>Chi guida i ritiri</b><small>L'account dello sciamano: lo indichi tu, che gestisci l'app</small></span><i>›</i></button>
-    <button type="button" data-org="fo" id="r-vfo"><span class="vi" data-ic="scritto"></span><span><b>I dati dell'app</b><small data-casa="g" hidden>Aggiorna il codice, o cambia l'indirizzo</small><small data-casa="n">Guardali in una tabella, e scaricali</small></span><i>›</i></button></div></div>
+    <button type="button" data-org="del"><span class="vi" data-ic="delega"></span><span><b>Delega a uno studente</b><small>Scegli chi organizza, e togli la delega quando vuoi</small><small class="solo-s">Solo dello sciamano</small></span><i>›</i></button></div></div>
   </div>
   <form id="ra-f" novalidate>
 <div class="sz" data-sz="Il ritiro">
@@ -2136,7 +2141,7 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <div class="msg" id="pw-msg" role="status"></div>
   </form>
 </div>
-<div class="sz" data-sz="Persone|Guida"><div class="msg" id="ru-msg" role="status"></div></div>
+<div class="sz" data-sz="Persone"><div class="msg" id="ru-msg" role="status"></div></div>
 <div class="sz" data-sz="Persone">
   <p class="lead">Puoi affidare l'organizzazione a uno studente. Nella sua app, toccando il ruolo in alto, compare «Organizzatore». Non può pubblicare al posto tuo, né dare la delega ad altri.</p>
   <h3 class="grp">Chi organizza adesso</h3>
@@ -2145,7 +2150,6 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
   <input type="search" id="ru-cerca" class="cerca" placeholder="Cerca per nome o email">
   <div id="ru-lista" class="list" style="padding:0"></div>
 </div>
-<div class="sz" data-sz="Guida"><div id="ru-sci"></div></div>
 <div class="sz" data-sz="Contributi">
   <h2>Contributi</h2>
   <div id="ct-a-ctr"></div>
@@ -2166,32 +2170,6 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
   <p class="lead">Con questa password Roberto entra nell'app e può scrivere messaggi, meditazioni e ricordi dei ritiri. Lasciala vuota per toglierla.</p>
   <div class="list" style="padding:16px"><fieldset><label class="lab" for="sc-pw">Password di Roberto <span class="hint">(almeno 5 caratteri)</span></label><input type="text" id="sc-pw" autocomplete="off"></fieldset>
     <div class="tools" style="margin:0"><button class="btn" type="button" id="sc-ok">Salva</button></div><div class="msg" id="sc-msg" role="status"></div></div>
-</div>
-<div class="sz" data-sz="Dati">
-<div data-casa="n">
-  <h3 class="grp" style="font-size:18px;margin-top:30px">I dati dell'app</h3>
-  <p class="lead">Tutto quello che l'app salva si può guardare in una tabella e scaricare per Excel. Si entra con la stessa email e password dell'app.</p>
-  <div class="list" style="padding:16px"><a class="btn largo" id="casa-ar" target="_blank" rel="noopener" href="https://tamtam.elio-fenoglio.workers.dev/archivio/">Apri i dati</a>
-    <p class="hint" style="margin:12px 0 0">Gli aggiornamenti arrivano da soli insieme all'app.</p></div>
-</div>
-<div data-casa="g" hidden>
-  <h3 class="grp" style="font-size:18px;margin-top:30px">Aggiorna il foglio</h3>
-  <p class="lead">Installa la versione nuova del codice nel foglio, anche se sta nell'account di un'altra persona, che non deve fare niente.</p>
-  <div class="list" style="padding:16px" id="ag-box"><div id="ag-stato"></div>
-    <div id="ag-f" hidden><fieldset style="margin-top:14px"><label class="lab" for="ag-firma">La tua firma <span class="hint">(la prepari con lo strumento «Firma il Tamtam»)</span></label><textarea id="ag-firma" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></fieldset>
-      <button class="btn largo" type="button" id="ag-ok">Aggiorna il foglio</button></div>
-    <div class="msg" id="ag-msg" role="status"></div>
-    <div class="tools" style="margin:12px 0 0"><button class="btn ghost small" type="button" id="ag-ri">Controlla di nuovo</button><button class="btn ghost small" type="button" id="ag-ind" hidden>Torna alla versione di prima</button></div></div>
-  <h3 class="grp" style="font-size:18px;margin-top:30px">Indirizzo del foglio (App web)</h3>
-  <p class="lead">Serve solo se sposti il foglio Google su un altro account: incolla qui l'indirizzo della nuova App web (finisce con <b>/exec</b>). La pagina lo prova e poi lo usano tutti.</p>
-  <div class="list" style="padding:16px" id="url-box">
-    <p class="hint" style="margin:0 0 8px">Indirizzo in uso: <code id="url-ora" style="word-break:break-all"></code></p>
-    <fieldset><label class="lab" for="url-nuovo">Nuovo indirizzo</label><input type="url" id="url-nuovo" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></fieldset>
-    <div class="tools" style="margin:0"><button class="btn" type="button" id="url-usa">Prova e usa questo indirizzo</button><button class="btn ghost small" type="button" id="url-orig" hidden>Torna all'indirizzo di partenza</button></div>
-    <div class="msg" id="url-msg" role="status"></div>
-    <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
-  </div>
-</div>
 </div>
   <div class="tools" style="margin-top:22px"><button class="btn ghost small" type="button" id="ra-esci" hidden>Esci da organizzatore</button></div>
 </section>
@@ -2248,6 +2226,49 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
     <textarea id="pr-pres" rows="5" maxlength="2000"></textarea><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" id="pr-pres-ok">Salva</button></div><div class="msg" id="pr-pres-msg" role="status"></div></div>
   <div class="tools"><button class="btn ghost" type="button" id="pr-esci">Esci</button></div>
 </section>
+<section id="v-am" role="tabpanel" aria-labelledby="tab-am" hidden>
+  <h2>L'app</h2>
+  <div id="am-att"></div><div class="ocard att" id="am-cant" hidden></div>
+  <div class="voci">
+    <button type="button" data-am="ag"><span class="vi" data-ic="persona"></span><span><b>I ruoli</b><small id="am-ru"></small></span><i>›</i></button>
+    <button type="button" data-am="fz"><span class="vi" data-ic="leve"></span><span><b>Funzioni dell'app</b><small id="am-fz"></small></span><i>›</i></button>
+    <button type="button" data-am="ad"><span class="vi" data-ic="scritto"></span><span><b>I dati dell'app</b><small>Guardali in una tabella, e scaricali</small></span><i>›</i></button></div>
+  <p class="hint" style="margin:18px 2px 0" id="am-nota"></p>
+</section>
+<section id="v-ag" role="tabpanel" aria-labelledby="tab-ag" hidden>
+  <h2>I ruoli</h2>
+  <div class="msg" id="rs-msg" role="status"></div>
+  <div id="ru-sci"></div>
+</section>
+<section id="v-ad" role="tabpanel" aria-labelledby="tab-ad" hidden>
+<div>
+<div data-casa="n">
+  <h2>I dati dell'app</h2>
+  <p class="lead">Tutto quello che l'app salva si può guardare in una tabella e scaricare per Excel. Si entra con la stessa email e password dell'app.</p>
+  <p class="lead">Dentro ci sono anche i dati di chi partecipa, salute compresa: aprili solo se serve, per esempio per una copia.</p>
+  <div class="list" style="padding:16px"><a class="btn largo" id="casa-ar" target="_blank" rel="noopener" href="https://tamtam.elio-fenoglio.workers.dev/archivio/">Apri i dati</a>
+    <p class="hint" style="margin:12px 0 0">Gli aggiornamenti arrivano da soli insieme all'app.</p></div>
+</div>
+<div data-casa="g" hidden>
+  <h3 class="grp" style="font-size:18px;margin-top:30px">Aggiorna il foglio</h3>
+  <p class="lead">Installa la versione nuova del codice nel foglio, anche se sta nell'account di un'altra persona, che non deve fare niente.</p>
+  <div class="list" style="padding:16px" id="ag-box"><div id="ag-stato"></div>
+    <div id="ag-f" hidden><fieldset style="margin-top:14px"><label class="lab" for="ag-firma">La tua firma <span class="hint">(la prepari con lo strumento «Firma il Tamtam»)</span></label><textarea id="ag-firma" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></fieldset>
+      <button class="btn largo" type="button" id="ag-ok">Aggiorna il foglio</button></div>
+    <div class="msg" id="ag-msg" role="status"></div>
+    <div class="tools" style="margin:12px 0 0"><button class="btn ghost small" type="button" id="ag-ri">Controlla di nuovo</button><button class="btn ghost small" type="button" id="ag-ind" hidden>Torna alla versione di prima</button></div></div>
+  <h3 class="grp" style="font-size:18px;margin-top:30px">Indirizzo del foglio (App web)</h3>
+  <p class="lead">Serve solo se sposti il foglio Google su un altro account: incolla qui l'indirizzo della nuova App web (finisce con <b>/exec</b>). La pagina lo prova e poi lo usano tutti.</p>
+  <div class="list" style="padding:16px" id="url-box">
+    <p class="hint" style="margin:0 0 8px">Indirizzo in uso: <code id="url-ora" style="word-break:break-all"></code></p>
+    <fieldset><label class="lab" for="url-nuovo">Nuovo indirizzo</label><input type="url" id="url-nuovo" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></fieldset>
+    <div class="tools" style="margin:0"><button class="btn" type="button" id="url-usa">Prova e usa questo indirizzo</button><button class="btn ghost small" type="button" id="url-orig" hidden>Torna all'indirizzo di partenza</button></div>
+    <div class="msg" id="url-msg" role="status"></div>
+    <p class="priv" style="margin:8px 0 0">Il vecchio foglio ricorda il nuovo indirizzo e manda lì chiunque apra la pagina. Non cancellare il vecchio foglio finché l'indirizzo nuovo non è scritto anche nel file della pagina.</p>
+  </div>
+</div>
+</div>
+</section>
 </main>
 <div id="bio-lock" hidden><div class="bl-in"><img src="icona-192.png" alt="" width="84" height="84"><h2>Il Tamtam</h2>
   <p>L'app è bloccata: dentro ci sono i tuoi dati personali.</p>
@@ -2266,6 +2287,12 @@ html:where([data-tema=scuro])[data-tema=scuro] nav.sotto :is(.tb,.tl){--on-b:#f2
   <button type="button" data-vsc="pb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pubblica</button>
   <button type="button" data-vsc="ca"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
   <button type="button" data-vsc="pr"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profilo</button>
+</nav>
+<nav class="sotto" id="sotto-am" aria-label="Strumenti di chi amministra l'app">
+  <button type="button" data-vam="am"><svg viewBox="0 0 24 24"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg>L'app</button>
+  <button type="button" data-vam="ag"><svg viewBox="0 0 24 24"><circle cx="9.500" cy="7.500" r="3.600"/><path d="M2.500 20.500c0-4.200 3.100-6.800 7-6.800s7 2.600 7 6.800M16 4.300a3.600 3.600 0 010 6.500M18.500 14.300c1.900 1 3 3.200 3 6.200"/></svg>Ruoli</button>
+  <button type="button" data-vam="fz"><svg viewBox="0 0 24 24"><path d="M3 7.500h9M18 7.500h3M3 16.500h3M12 16.500h9"/><circle cx="15" cy="7.500" r="3"/><circle cx="9" cy="16.500" r="3"/></svg>Funzioni</button>
+  <button type="button" data-vam="ad"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.500" rx="8" ry="3"/><path d="M4 5.500v13c0 1.700 3.600 3 8 3s8-1.300 8-3v-13M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></svg>Dati</button>
 </nav>
 <nav class="sotto" id="sotto-or" aria-label="Strumenti di chi organizza">
   <button type="button" data-vor=""><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Dashboard</button>
@@ -2504,7 +2531,7 @@ let API=API_URL;try{const o=API_URL&&localStorage.getItem("app-api");if(urlBuono
 function usaIndirizzo(u){API=u||API_URL;try{if(u&&u!==API_URL)localStorage.setItem("app-api",u);else localStorage.removeItem("app-api")}catch(e){}disegnaCasa()}
 const casaNuova=()=>!/^https:\/\/script\.google/.test(API);
 /* i testi che cambiano a seconda di dove sta l'archivio: data-casa="g" sul foglio Google, data-casa="n" nella casa nuova */
-function disegnaCasa(){document.querySelectorAll("[data-casa]").forEach(e=>e.hidden=(e.dataset.casa==="n")!==casaNuova());$("casa-ar").hidden=!API_URL}
+function disegnaCasa(){document.querySelectorAll("[data-casa]").forEach(e=>e.hidden=(e.dataset.casa==="n")!==casaNuova());$("casa-ar").hidden=!API_URL;if(!API_URL)$("casa-ar").nextElementSibling.textContent="Nella prova i dati veri non ci sono: qui, nell'app vera, c'è il pulsante «Apri i dati»."}
 /* l'archivio che ha traslocato risponde solo con l'indirizzo nuovo ("spostato") e non salva niente: si ripete la stessa richiesta di là, e si ricorda */
 async function chiama(f){
   const via=async()=>{let r=await f(API);for(let g=0;g<2&&r&&r.ok===false&&r.spostato;g++){const n=String(r.spostato);if(n===API||!INDIRIZZI.includes(n)&&n!==API_URL)break;usaIndirizzo(n);r=await f(n)}return r};
@@ -2826,7 +2853,7 @@ function segnaEventi(){const q=quantiEventi(),n=q.c,L=n?D.menu.filter(m=>m.stato
   $("r-conf").innerHTML=$("i-conf").innerHTML=(apNuove()?`<div class="ocard att"><div class="k">Iscritti</div><h3>Roberto ha aperto le iscrizioni</h3><p>Gli studenti possono chiedere di partecipare: risponde lui, uno per uno.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn ghost small" data-visto="a">Visto</button></div></div>`:"")+(nr?`<div class="ocard att rinunce"><div class="k">Iscritti</div><h3>${nr===1?`${esc(N[0].nome)} non può più venire`:`${nr} persone non possono più venire`}</h3><p>${N.slice(0,4).map(x=>{const f=[x.contributo&&"Contributo: "+x.contributo+".",x.cose&&"Lascia "+x.cose+"."].filter(Boolean).join(" ");return (nr>1?`<b>${esc(x.nome)}</b>. `:"")+esc(f||"Non aveva preso impegni.")}).join("<br>")}${nr>4?`<br>e altre ${nr-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="r">Visto</button></div></div>`:"")
     +(nc?`<div class="ocard att"><div class="k">Iscritti</div><h3>${nc===1?"Una nuova presenza confermata":`${nc} nuove presenze confermate`}</h3><p>${C.slice(0,4).map(x=>esc(x.nome)).join("<br>")}${nc>4?`<br>e altre ${nc-4}`:""}</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-iscr="">Guarda gli iscritti</button><button type="button" class="btn ghost small" data-visto="">Visto</button></div></div>`:"");
   $("r-ctr").innerHTML=$("ct-a-ctr").innerHTML=q.ct?`<div class="ocard att"><div class="k">Contributi</div><h3>${q.ct===1?"Un contributo da controllare":`${q.ct} contributi da controllare`}</h3><p>Chi ha versato online aspetta la conferma.</p><div class="tools" style="margin:10px 0 0"><button type="button" class="btn small" data-contr="">Guarda e conferma</button></div></div>`:"";
-  const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti};
+  const V={"#sotto-or [data-vor=\"\"]":q.tutti,"#sotto-or [data-vor=isc]":q.isc,"#sotto-or [data-vor=c]":q.c,"#sotto-or [data-vor=ct]":q.ct,"#sotto-sc [data-vsc=q]":q.tutti,"#sotto-am [data-vam=am]":q.att-vogAtt().length+q.cant};
   // la Lavagna dello sciamano: di ciò che riguarda l'organizzazione c'è solo un pulsante, che porta al ruolo Organizzatore (voluto da Elio, 25/12)
   $("q-org").hidden=!q.org;$("q-org-n").textContent=q.org;$("q-org-t").textContent=q.org===1?"cosa da organizzare":"cose da organizzare";
   $("q-org-c").textContent=[apNuove()&&"iscrizioni aperte",nr&&(nr===1?"una persona non può più venire":nr+" persone non possono più venire"),nc&&(nc===1?"una presenza nuova":nc+" presenze nuove"),q.c&&(q.c===1?"un piatto da approvare":q.c+" piatti da approvare"),q.ct&&(q.ct===1?"un contributo da controllare":q.ct+" contributi da controllare")].filter(Boolean).join(", ")
@@ -4014,7 +4041,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 /* ======================= Opzioni ======================= */
 /** voce: "opz-nt" o "opz-bio" per aprirne subito una. Senza account restano aspetto, testo e aiuto. */
 function apriOpzioni(voce){const t=applicaTema(),g=applicaTesto(),io=conChiave();document.querySelectorAll("input[name=tema]").forEach(i=>i.checked=i.value===t);document.querySelectorAll("input[name=testo]").forEach(i=>i.checked=i.value===g);
-  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;$("opz-ruolo").hidden=!io||!(sciamano()||puoOrg());$("opz-ruolo").toggleAttribute("data-blu",MODO==="or"||!sciamano());document.querySelectorAll("input[name=testata]").forEach(i=>i.checked=i.value===testataScelta());["nt-msg","bio-msg"].forEach(k=>$(k).className="msg");
+  $("opz-nt").hidden=$("opz-bio").hidden=$("opz-cant").hidden=!io;$("modi").hidden=true;$("opz-ruolo").hidden=!io||!(sciamano()||puoOrg()||puoApp());$("opz-ruolo").toggleAttribute("data-viola",MODO==="am"||!sciamano()&&!puoOrg());$("opz-ruolo").toggleAttribute("data-blu",MODO!=="am"&&puoOrg()&&(MODO==="or"||!sciamano()));document.querySelectorAll("input[name=testata]").forEach(i=>i.checked=i.value===testataScelta());["nt-msg","bio-msg"].forEach(k=>$(k).className="msg");
   document.querySelectorAll(".opz-v").forEach(d=>d.open=d.id===voce);if(io){drawNt();drawBio();cantInvito()}const d=$("opz-dlg");if(!d.open)d.showModal();$("opz-dlg").scrollTop=0;if(voce)$(voce).scrollIntoView({block:"start"})}
 $("ingr").onclick=()=>apriOpzioni();document.addEventListener("click",e=>{if(e.target.closest("[data-opz]"))apriOpzioni()});
 /** Il colore del ruolo nella testata: "sfuma" (di base), "pieno" o "verde". Lo sceglie, sul suo dispositivo, chi ha un ruolo oltre a quello di studente. */
@@ -4096,7 +4123,7 @@ function cantInvito(){const c=CANT?{voti:CANT.voci.filter(x=>x.aperta&&!x.voto).
   const box=(id,si,t,b)=>{const e=$(id);e.hidden=!si;e.innerHTML=si?`<div class="k">Il cantiere dell'app</div><h3>${t}</h3><div class="tools" style="margin:10px 0 0"><button class="btn small" type="button" data-cantiere="">${b}</button></div>`:""};
   const T={nuovi:c.nuovi===1?"C'è una cosa da decidere":`Ci sono ${c.nuovi} cose da decidere`,pb:pb===1?"Un problema segnalato":`${pb} problemi segnalati`,voti:c.voti===1?"C'è una votazione aperta":`Ci sono ${c.voti} votazioni aperte`,ri:ri===1?"Roberto ti ha risposto":`Roberto ha risposto a ${ri} tuoi messaggi`};
   box("og-risp",io&&ri,T.ri,"Leggi la risposta");box("og-cant",io&&c.voti,T.voti,"Vai a votare");
-  const tutte=[c.nuovi&&T.nuovi,pb&&T.pb,c.voti&&T.voti,ri&&T.ri].filter(Boolean).join("<br>");["r-cant","q-cant"].forEach(k=>box(k,io&&tutte,tutte,"Apri il cantiere"));
+  const tutte=[c.nuovi&&T.nuovi,pb&&T.pb,c.voti&&T.voti,ri&&T.ri].filter(Boolean).join("<br>");["r-cant","q-cant","am-cant"].forEach(k=>box(k,io&&tutte,tutte,"Apri il cantiere"));
   CANTN=io?c.nuovi+pb+c.voti+ri:0;segnaEventi();
   $("opz-cant-s").textContent=c.nuovi?`Da decidere: ${c.nuovi}`:ri?"Roberto ti ha risposto":pb?`Problemi segnalati: ${pb}`:c.voti?"C'è una votazione aperta":RUO.novizio?"Qualcosa non funziona? Segnalalo":"Un'idea, un problema, le votazioni"}
 /* ---------- novità: lo storico sta in NOVITA.md, scritto come quello di Helium Launcher ---------- */
@@ -5049,7 +5076,7 @@ function leggiRuoli(r){r=r||{};if(r.fz)FZ=r.fz;setTimeout(scriviVersioni,0);if(!
 const guidaLui=()=>!!RUO.guida;
 /* ======================= Account personali (Code.gs 2.0): email + password, profilo, ruoli ======================= */
 const demoDeleghe=()=>{const b={"organizza@prova.it":"data il 20/12/2026 da Roberto"};try{return {...b,...JSON.parse(mem.get("cerchio-deleghe-demo")||"{}")}}catch(e){return b}};   // solo nella prova: email → data della delega
-const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(/^foglio@/i.test(em)||demoFz().delega&&demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])].concat(!/^(roberto|foglio)@/i.test(em)&&!demoDeleghe()[String(em).toLowerCase()]&&demoNovizi().some(n=>n.email===String(em).toLowerCase())?["novizio"]:[]);
+const ruoliDemo=em=>[...(/^roberto@/i.test(em)?["sciamano"]:[]),...(demoFz().delega&&demoDeleghe()[String(em).toLowerCase()]?["organizzatore"]:[])].concat(!/^(roberto|foglio)@/i.test(em)&&!demoDeleghe()[String(em).toLowerCase()]&&demoNovizi().some(n=>n.email===String(em).toLowerCase())?["novizio"]:[]);
 const demoNovizi=()=>{if(!demoFz().novizi)return [];try{const x=JSON.parse(mem.get("cerchio-novizi-demo")||"null");if(x)return x}catch(e){}return [{id:"P-giu",nome:"Giulia Serra",email:"novizio@prova.it",dal:isoLoc(new Date(Date.now()-3*864e5)).slice(0,10),vorrebbe:false}]};   // solo nella prova
 const salvaDemoNovizi=n=>mem.set("cerchio-novizi-demo",JSON.stringify(n));
 const demoAtt=()=>{try{const x=JSON.parse(mem.get("cerchio-attese-demo")||"null");if(x)return x}catch(e){}   // solo nella prova: due richieste d'esempio
@@ -5163,7 +5190,7 @@ async function profilo(forza){
   return CAM.persona||{}}
 const NOME_RUOLO={novizio:"Novizio",sciamano:"Sciamano",organizzatore:"Organizzatore"};
 function scriviChi(P){$("u-chi").textContent=P.nome||"";$("u-mail").textContent=P.email||mem.get("cerchio-email")||"";
-  const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=(ru.includes("novizio")?"":`<span class="chip verde">Studente</span>`)+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("")}
+  const ru=(D&&D.ruoli)||[];$("u-ruoli").innerHTML=(ru.includes("novizio")?"":`<span class="chip verde">Studente</span>`)+(RUO.proprietario?`<span class="chip oro">Amministratore</span>`:"")+ru.map(r=>`<span class="chip oro">${NOME_RUOLO[r]||esc(r)}</span>`).join("")}
 async function drawChi(){try{scriviChi(await profilo())}catch(err){}}
 async function drawProfilo(){drawBio();let P;try{P=await profilo()}catch(err){aMsg("u-msg",err.message||"L'app non risponde.");return}
   scriviChi(P);
@@ -5191,7 +5218,7 @@ $("u-pw-f").addEventListener("submit",async e=>{e.preventDefault();const v=$("u-
     if(!r.ok)return aMsg("u-pw-msg",r.errore||"Non è andata.");$("u-pw-old").value="";$("u-pw-new").value="";aMsg("u-pw-msg","Password cambiata ✓",true)}
   catch(err){aMsg("u-pw-msg","L'app non risponde. Riprova tra poco.")}});
 /* Esci: il telefono dimentica la chiave e l'iscrizione; il diario resta, legato all'email, e chi entra dopo non lo vede */
-function esci(){BRANI.clear();if(window.caches)caches.delete("brani-tamtam").catch(()=>{});ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
+function esci(){BRANI.clear();if(window.caches)caches.delete("brani-tamtam").catch(()=>{});ntDimentica();CANT=null;$("cant-x").value="";$("og-cant").hidden=$("q-cant").hidden=$("og-risp").hidden=$("r-cant").hidden=$("am-cant").hidden=true;FOTO.clear();if(window.caches)caches.delete("foto-tamtam").catch(()=>{});migraDiario();const em=mem.get("cerchio-email")||"";
   ["cerchio-chiave","cerchio-parola","cerchio-copia","cerchio-ruoli-demo","cerchio-bio","cerchio-codice-sci","cerchio-codice","cerchio-dati","cerchio-richiesta","cerchio-nome","cerchio-contr-demo","cerchio-passaggi","cerchio-passaggi-da"].forEach(k=>mem.set(k,""));
   $("r-msg").className="msg";CAM=null;CONT=null;setOrg("");lock(true);aVai("entra");$("a-email").value=em;$("a-pw").value="";aMsg("a-msg","Sei uscito. Il tuo diario resta su questo telefono e lo ritrovi quando rientri.",true);inCima()}
 $("u-esci").onclick=$("m-esci").onclick=()=>esci();   // non "=esci": più avanti la funzione si allarga
@@ -5286,28 +5313,32 @@ $("u-priv").onclick=()=>{const d=$("priv-dlg");if(d.showModal)d.showModal();else
 $("priv-ok").onclick=()=>$("priv-dlg").close();
 /* ---------- Organizzazione: la delega a uno studente (la danno Roberto e il proprietario del foglio) ---------- */
 let ACC=null;
-const DEMO_ACC=[{email:"foglio@prova.it",codice:"P-org",nome:"Elio",ruoli:["organizzatore"],fisso:true,ultimo:"22/12/2026"},
+const DEMO_ACC=[{email:"foglio@prova.it",codice:"P-org",nome:"Elio",ruoli:[],fisso:true,ultimo:"22/12/2026"},
   {email:"organizza@prova.it",codice:"P-del",nome:"Anna Ferri",ruoli:[],ultimo:"22/12/2026"},
   {email:"roberto@prova.it",codice:"P-rob",nome:"Roberto",ruoli:["sciamano"],ultimo:"21/12/2026"},
   {email:"chiara@esempio.it",codice:"P-chi",nome:"Chiara Bianchi",ruoli:[],ultimo:"20/12/2026"},
   {email:"marta.rossi@esempio.it",codice:"P-mar",nome:"Marta Rossi",ruoli:[],ultimo:"18/12/2026"},
   {email:"novizio@prova.it",codice:"P-giu",nome:"Giulia Serra",ruoli:[],ultimo:"23/12/2026"},
   {email:"sara.verdi@esempio.it",codice:"P-sar",nome:"Sara Verdi",ruoli:[],ultimo:"15/12/2026"}];
-const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:a.fisso||demoFz().delega&&g[a.email]?["organizzatore"]:demoNovizi().some(n=>n.email===a.email)?["novizio"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
+const demoAccount=()=>{const g=demoDeleghe();return DEMO_ACC.map(a=>({...a,ruoli:demoFz().delega&&g[a.email]?["organizzatore"]:demoNovizi().some(n=>n.email===a.email)?["novizio"]:a.ruoli,delega:g[a.email]||"",io:a.email===mem.get("cerchio-email")}))};
 async function caricaAccount(){$("ru-msg").className="msg";if(!ACC)$("ru-lista").innerHTML='<p class="hint" style="padding:12px 16px;margin:0">Carico…</p>';
   try{if(!API_URL)ACC=demoAccount();else{const r=await apiGet("a=account&codice="+encodeURIComponent(chiave()));if(!r.ok)throw new Error(r.errore);ACC=r.account||[]}}
   catch(e){ACC=ACC||[];aMsg("ru-msg",e.message&&!/fetch|JSON/i.test(e.message)?e.message:"Non riesco a leggere gli account. Riprova tra poco.")}drawAccount()}
 function drawAccount(){if(!ACC)return;const q=$("ru-cerca").value.trim().toLowerCase(),org=a=>a.ruoli.includes("organizzatore"),sci=a=>a.ruoli.includes("sciamano");
   const chi=a=>`<b>${esc(a.nome||a.email)}${a.io?" (tu)":""}</b>`,vuoto=t=>`<p class="hint" style="padding:12px 16px;margin:0">${t}</p>`;
-  const O=ACC.filter(a=>org(a)||sci(a)||a.fisso).sort((a,b)=>(sci(b)-sci(a))||(!!b.fisso-!!a.fisso));
-  $("del-ora").innerHTML=O.map(a=>`<div class="del-riga"><span>${chi(a)}<small>${sci(a)?"Guida i ritiri: vede sempre l'Organizzazione":a.fisso?"Gestisce l'app: resta sempre organizzatore":"Delega "+esc(a.delega||"attiva")}</small></span>${org(a)&&!a.fisso&&!sci(a)?`<button type="button" class="btn ghost small rosso-t" data-deltogli="${esc(a.codice)}">Togli la delega</button>`:""}</div>`).join("")||vuoto("Nessuno, per ora.");
-  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.fisso&&!a.ruoli.includes("novizio")),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
+  const O=ACC.filter(a=>org(a)||sci(a)).sort((a,b)=>sci(b)-sci(a));
+  $("del-ora").innerHTML=O.map(a=>`<div class="del-riga"><span>${chi(a)}<small>${sci(a)?"Guida i ritiri: vede sempre l'Organizzazione":"Delega "+esc(a.delega||"attiva")}</small></span>${org(a)&&!sci(a)?`<button type="button" class="btn ghost small rosso-t" data-deltogli="${esc(a.codice)}">Togli la delega</button>`:""}</div>`).join("")||vuoto("Nessuno, per ora.");
+  const S=ACC.filter(a=>!org(a)&&!sci(a)&&!a.ruoli.includes("novizio")),L=S.filter(a=>!q||(a.nome+" "+a.email).toLowerCase().includes(q)).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),"it"));
   $("ru-lista").innerHTML=L.length?L.slice(0,q?40:12).map(a=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}${a.ultimo?" · ultimo accesso "+esc(a.ultimo):""}</small></span><button type="button" class="btn ghost small" data-deldai="${esc(a.codice)}">Abilita come organizzatore</button></div>`).join("")+(!q&&L.length>12?vuoto(`Altri ${L.length-12}: cercali per nome.`):"")
     :vuoto(S.length?"Nessuno con questo nome.":"Nessuno studente ha ancora creato l'account.");
   // solo il proprietario del foglio dice chi è lo sciamano
-  $("ru-sci").innerHTML=RUO.proprietario?`<h3 class="grp">Chi guida i ritiri</h3><p class="hint">Lo sciamano pubblica, vede l'Organizzazione e dà le deleghe. Questa scelta la vedi solo tu, che gestisci l'app.</p>
-    <div class="list" style="padding:0">${ACC.filter(sci).map(a=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}</small></span><button type="button" class="btn ghost small" data-scitogli="${esc(a.codice)}">Togli il ruolo</button></div>`).join("")||vuoto("Nessuno, per ora.")}
-    <div class="del-riga"><span><label class="lab" for="ru-sci-chi">Dai il ruolo di sciamano a</label><select id="ru-sci-chi"><option value="">Scegli…</option>${ACC.filter(a=>!sci(a)).map(a=>`<option value="${esc(a.codice)}">${esc(a.nome||a.email)}</option>`).join("")}</select></span></div></div>`:""}
+  const am=ACC.filter(a=>a.fisso),or=ACC.filter(a=>org(a)&&!sci(a)),riga=(a,b)=>`<div class="del-riga"><span>${chi(a)}<small>${esc(a.email)}</small></span>${b||""}</div>`;drawAm();
+  $("ru-sci").innerHTML=RUO.proprietario?`<h3 class="grp">Amministratore</h3><p class="hint">Gestisce l'app: ruoli, funzioni, accessi, dati.</p><div class="list" style="padding:0">${am.map(a=>riga(a)).join("")}</div>
+    <h3 class="grp" style="margin-top:24px">Sciamano</h3><p class="hint">Guida i ritiri: li apre, pubblica, approva chi partecipa. Lo scegli solo tu.</p>
+    <div class="list" style="padding:0">${ACC.filter(sci).map(a=>riga(a,`<button type="button" class="btn ghost small" data-scitogli="${esc(a.codice)}">Togli il ruolo</button>`)).join("")||vuoto("Nessuno, per ora.")}
+    <div class="del-riga"><span><label class="lab" for="ru-sci-chi">Dai il ruolo di sciamano a</label><select id="ru-sci-chi"><option value="">Scegli…</option>${ACC.filter(a=>!sci(a)).map(a=>`<option value="${esc(a.codice)}">${esc(a.nome||a.email)}</option>`).join("")}</select></span></div></div>
+    <h3 class="grp" style="margin-top:24px">Organizzatore</h3><p class="hint">Prepara il ritiro: iscritti, cambusa, passaggi, contributi. Lo sceglie lo sciamano, con la delega.</p>
+    <div class="list" style="padding:0">${or.map(a=>riga(a)).join("")||vuoto("Nessuno, per ora: organizza lo sciamano.")}</div>`:""}
 $("ru-cerca").addEventListener("input",drawAccount);
 async function mandaRuolo(a,chi,attiva,confermo){
   if(!API_URL){const g=demoDeleghe(),x=DEMO_ACC.find(y=>y.codice===chi);if(a==="ruoli")return {ok:false,errore:"Nella prova lo sciamano è sempre Roberto."};
@@ -5316,48 +5347,54 @@ async function mandaRuolo(a,chi,attiva,confermo){
 var delFai=null;
 function chiediDelega(p,sciam){const n=esc(p.nome||p.email);
   $("del-t").textContent=sciam?`${p.nome||p.email} guida i ritiri?`:`Abilitare ${p.nome||p.email}?`;
-  $("del-testo").innerHTML=`<p>Nella sua app compare il ruolo «Organizzatore». Da lì ${n} vede e gestisce:</p><ul><li>nomi, cellulari ed email di chi partecipa e di chi c'era nei ritiri passati;</li><li>contributi, passaggi, cambusa e impostazioni del ritiro;</li>
+  $("del-testo").innerHTML=`<p>Nella sua app ${sciam?"compaiono i ruoli «Sciamano» e «Organizzatore»":"compare il ruolo «Organizzatore»"}. Da lì ${n} vede e gestisce:</p><ul><li>nomi, cellulari ed email di chi partecipa e di chi c'era nei ritiri passati;</li><li>contributi, passaggi, cambusa e impostazioni del ritiro;</li>
     <li><b>come mangiano, le intolleranze e la salute</b> di chi le ha condivise per il ritiro${sciam?", e anche quelle scritte nei profili":""}.</li></ul>
     <p>${sciam?"Può anche pubblicare e dare la delega ad altri.":"Non può pubblicare al posto tuo, cambiare le cifre dei contributi o dare la delega ad altri. Puoi toglierla quando vuoi: vale subito."}</p>
     <p style="margin:8px 0 12px">I dati sulla salute sono delicati: scegli una persona di fiducia e dille di usarli solo per preparare il ritiro.</p>`;
   $("del-si-t").textContent=`Ho letto: ${p.nome||p.email} vedrà i dati dei partecipanti, salute compresa.`;$("del-si").checked=false;$("del-ok").disabled=true;$("del-ok").textContent=sciam?"Dai il ruolo":"Abilita come organizzatore";$("del-msg").className="msg";
   delFai=async()=>{const r=await mandaRuolo(sciam?"ruoli":"delega",p.codice,true,$("del-si").checked);if(!r.ok)throw new Error(r.errore||"Non è andata.");ACC=r.account;drawAccount();
-    aMsg("ru-msg",sciam?`${p.nome||p.email} ora guida i ritiri ✓`:`${p.nome||p.email} ora organizza ✓ Nella sua app compare il ruolo «Organizzatore».`,true)};
+    aMsg(sciam?"rs-msg":"ru-msg",sciam?`${p.nome||p.email} ora guida i ritiri ✓`:`${p.nome||p.email} ora organizza ✓ Nella sua app compare il ruolo «Organizzatore».`,true)};
   $("del-dlg").showModal()}
 $("del-si").onchange=()=>{$("del-ok").disabled=!$("del-si").checked};
 $("del-no").onclick=()=>$("del-dlg").close();
 $("del-ok").onclick=async()=>{if(!$("del-si").checked||!delFai)return;$("del-ok").disabled=true;
   try{await delFai();$("del-dlg").close();scrollTo(0,0)}catch(e){aMsg("del-msg",/fetch|JSON/i.test(e.message)?"L'app non risponde. Riprova tra poco.":e.message);$("del-ok").disabled=false}};
-$("v-r").addEventListener("click",async e=>{const b=e.target.closest("[data-deldai],[data-deltogli],[data-scitogli]");if(!b)return;
+["v-r","v-ag"].forEach(v=>$(v).addEventListener("click",async e=>{const b=e.target.closest("[data-deldai],[data-deltogli],[data-scitogli]");if(!b)return;const dove=v==="v-ag"?"rs-msg":"ru-msg";
   const k=b.dataset.deldai||b.dataset.deltogli||b.dataset.scitogli,p=(ACC||[]).find(x=>x.codice===k);if(!p)return;if(b.dataset.deldai)return chiediDelega(p,false);
   b.disabled=true;try{const r=await mandaRuolo(b.dataset.deltogli?"delega":"ruoli",k,false);if(!r.ok)throw new Error(r.errore||"Non è andata.");ACC=r.account;drawAccount();
-    aMsg("ru-msg",b.dataset.deltogli?`Delega tolta a ${p.nome||p.email} ✓ Da adesso non vede più i dati dei partecipanti.`:`${p.nome||p.email} non è più sciamano ✓`,true);scrollTo(0,0)}
-  catch(err){b.disabled=false;aMsg("ru-msg",/fetch|JSON/i.test(err.message)?"L'app non risponde: la delega non è stata tolta. Riprova tra poco.":err.message)}});
+    aMsg(dove,b.dataset.deltogli?`Delega tolta a ${p.nome||p.email} ✓ Da adesso non vede più i dati dei partecipanti.`:`${p.nome||p.email} non è più sciamano ✓`,true);scrollTo(0,0)}
+  catch(err){b.disabled=false;aMsg(dove,/fetch|JSON/i.test(err.message)?"L'app non risponde: il ruolo non è stato tolto. Riprova tra poco.":err.message)}}));
 $("ru-sci").addEventListener("change",e=>{if(e.target.id!=="ru-sci-chi"||!e.target.value)return;const p=ACC.find(x=>x.codice===e.target.value);e.target.value="";if(p)chiediDelega(p,true)});
 
 /* ======================= Due app in una: gli strumenti di Roberto (Quadro, Pubblica, Calendario, Organizza, Profilo) e la vista di chi partecipa ======================= */
 var MODO="st";
 TABS.q="quadro";TABS.pb="pubblica";TABS.ca="agenda";TABS.ar="pubblicati";TABS.pr="profilo-roberto";TABS.a="archivio";
-["v-q","v-pb","v-ca","v-ar","v-pr"].forEach(x=>panels.push(x));
+TABS.am="app";TABS.ag="ruoli";TABS.ad="dati";["v-q","v-pb","v-ca","v-ar","v-pr","v-am","v-ag","v-ad"].forEach(x=>panels.push(x));
 const SC_TABS=["q","pb","ca","ar","pr","u"];
 var AREA=null;   // null = fuori dall'Organizzazione; "" = la sua pagina iniziale; altrimenti la voce aperta
 const puoOrg=()=>!!RUO.org;
-function modiDisp(){return RUO.novizio?["st"]:[...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),"st"]}
+/* Amministratore = chi gestisce l'app (ruoli, funzioni, dati, accessi, problemi). Non è l'Organizzatore: non vede il ritiro né i dati di chi partecipa, se non ha anche la delega. */
+const puoApp=()=>!!RUO.proprietario,AM_TABS=["am","ag","ad"];
+function apriAm(k){if(!puoApp())return;if(k==="fz")return $("opz-funz").onclick();chiudiArea();if(MODO!=="am"){MODO="am";mem.set("cerchio-modo","am");applicaModo()}tab(k);rinfresca();
+  if(k==="am"){leggiAttese();if(!API_URL&&!CANT)CANT=cantDemo();cantInvito();drawAm()}if(k==="ag")caricaAccount();if(k==="ad"&&!casaNuova())agStato()}
+function drawAm(){const s=(ACC||(API_URL?[]:demoAccount())).filter(a=>a.ruoli.includes("sciamano")).map(a=>a.nome||a.email);$("am-ru").textContent=s.length?`Guida i ritiri: ${s.join(", ")}`:"Chi guida i ritiri lo scegli tu";$("am-fz").textContent=`${contaFz()} accese su ${FZ_TUTTE.length}`;
+  $("am-nota").textContent=puoOrg()?"Per preparare il ritiro tocca il tuo ruolo, in alto, e scegli «Organizzatore».":"Il ritiro lo prepara chi organizza, con la delega di Roberto. Da qui non vedi iscritti, contributi né dati sulla salute."}
+function modiDisp(){return RUO.novizio?["st"]:[...(sciamano()?["sc"]:[]),...(puoOrg()?["or"]:[]),...(puoApp()?["am"]:[]),"st"]}
 function modoIniziale(reset){const M=modiDisp();let m=reset?"":mem.get("cerchio-modo");if(M.includes(m))return m;m=M[0];if(reset||!mem.get("cerchio-modo"))mem.set("cerchio-modo",m);return m}
-const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",st:RUO.novizio?"Novizio":"Studente"});
-const DESC_MODO={sc:"Lavagna, pubblica, calendario",get or(){return cosaOrg(["Iscritti"],["cambusa","passaggi","contributi"],false)},st:"L'app come la vedono i partecipanti"};
+const NOME_MODO=()=>({sc:"Sciamano",or:"Organizzatore",am:"Amministratore",st:RUO.novizio?"Novizio":"Studente"});
+const DESC_MODO={sc:"Lavagna, pubblica, calendario",get or(){return cosaOrg(["Iscritti"],["cambusa","passaggi","contributi"],false)},am:"Ruoli, funzioni e dati dell'app",st:"L'app come la vedono i partecipanti"};
 let PRIMA_MODO="sc";
 function applicaModo(){document.body.dataset.modo=MODO;if(MODO!=="st")PRIMA_MODO=MODO;aggiornaTesta();
   const sb=$("u-salute-box");if(sb)sb.open=MODO!=="sc";
   if(CONT)drawContenuti();else if(MODO==="sc"&&$("gate").hidden)caricaContenuti(true)}
 function vaiModo(m){chiudiArea();MODO=m;mem.set("cerchio-modo",m);applicaModo();$("modi").hidden=true;
-  if(m==="sc")apriSc("q");else if(m==="or")apriOrg("");else $("tab-g").click()}
+  if(m==="sc")apriSc("q");else if(m==="or")apriOrg("");else if(m==="am")apriAm("am");else $("tab-g").click()}
 function controllaPannello(){if(!$("gate").hidden||AREA!==null)return;const k=Object.keys(TABS).find(x=>$("v-"+x)&&!$("v-"+x).hidden);
-  if(MODO==="or")apriOrg("");else if(MODO==="sc"){if(!k||!SC_TABS.includes(k))apriSc("q")}else if(!k||SC_TABS.includes(k)&&k!=="u")$("tab-g").click()}
+  if(MODO==="or")apriOrg("");else if(MODO==="am"){if(!k||!AM_TABS.includes(k))apriAm("am")}else if(MODO==="sc"){if(!k||!SC_TABS.includes(k))apriSc("q")}else if(!k||AM_TABS.includes(k)||SC_TABS.includes(k)&&k!=="u")$("tab-g").click()}
 // l'intestazione: il ruolo in uso, toccandolo si cambia
 const aggT=aggiornaTesta;
 aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;{const v=mem.get("cerchio-modo");if(M.includes(v))MODO=v;else if(!M.includes(MODO))MODO=M[0]}
-  const org=MODO==="or"||o&&!sciamano(),dentro=$("gate").hidden;const te=testataScelta();document.body.dataset.testata=te;const nov=dentro&&!!RUO.novizio;document.body.toggleAttribute("data-nov",nov);document.body.dataset.ruolo=nov?"nov":!dentro||te==="verde"?"st":org?"org":MODO==="sc"?"sc":"st";
+  const org=MODO==="or"||o&&!sciamano(),dentro=$("gate").hidden;const te=testataScelta();document.body.dataset.testata=te;const nov=dentro&&!!RUO.novizio;document.body.toggleAttribute("data-nov",nov);document.body.dataset.ruolo=nov?"nov":!dentro||te==="verde"?"st":org?"org":MODO==="sc"?"sc":MODO==="am"?"am":"st";
   r.textContent=(org?"Organizzatore":NOME_MODO()[MODO])+(M.length>1?" ▾":"");r.classList.remove("org");r.setAttribute("role",M.length>1?"button":"note");r.tabIndex=M.length>1?0:-1;r.title=M.length>1?"Cambia ruolo":"Il tuo profilo";
   $("sotto").querySelector('[data-vai="r"]').hidden=true;document.body.classList.toggle("admin",o);
   $("vista-st").hidden=!(MODO==="st"&&sciamano()&&$("gate").hidden&&!o)};
@@ -5374,6 +5411,9 @@ aggiornaTesta=function(){aggT();const M=modiDisp(),r=$("ruolo"),o=AREA!==null;{c
   d.innerHTML='<summary>Come mangi e salute <span class="hint">(facoltativo)</span></summary>';f.before(d);let n=f;while(n){const nx=n.nextElementSibling;d.appendChild(n);if(n===fine)break;n=nx}
 })();
 $("i-ricorda-b").onclick=()=>{paneRitiri("passati");scrollTo(0,0)};   // "E per ricordare i ritiri precedenti.." → i ritiri passati
+// la barra di chi amministra l'app
+$("sotto-am").addEventListener("click",e=>{const b=e.target.closest("[data-vam]");if(b)apriAm(b.dataset.vam)});$("v-am").addEventListener("click",e=>{const b=e.target.closest("[data-am]");if(b)apriAm(b.dataset.am)});
+const tabAm=tab;tab=function(w){tabAm(w);document.querySelectorAll("#sotto-am [data-vam]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vam===w)))};
 // la barra di Roberto
 const tabSc=tab;
 tab=function(w){tabSc(w);document.querySelectorAll("#sotto-sc [data-vsc]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vsc===(w==="ar"?"ca":w)||(w==="u"&&b.dataset.vsc==="pr"))));
@@ -5468,7 +5508,7 @@ function drawAttese(){segnaEventi();drawIscrizioni();drawVogliono();const h=ATT.
       <div class="tools"><button type="button" class="btn small verde" data-novsi="${esc(n.id)}">Passa a studente</button></div></div>`).join("")}</div>`:"";
   const hq=h&&ATT.length?`<details class="ocard att entra"${attAperto||attMsg?" open":""}><summary><span><b>Vogliono entrare</b><small>${esc(elenco(ATT.map(a=>a.nome||a.email)))}</small></span><em>${ATT.length}</em></summary>${h.replace(/^<div class="ocard att"><div class="k">[^<]*<\/div>/,"").replace(/<\/div>$/,"")}</details>`:h;
   $("q-nov").innerHTML=RUO.delega?nv:"";$(NOVIZI.some(n=>n.vorrebbe)?"q-att":"q-manca").after($("q-nov"));   // chi vorrebbe partecipare aspetta una risposta: sale in cima
-  ["q-att","r-att"].forEach(k=>$(k).innerHTML=RUO.delega?(k==="q-att"?hq:h+nv):RUO.org&&ATTL.length?`<div class="ocard att"><div class="k">Vogliono entrare · ${ATTL.length}</div><p class="hint" style="margin:4px 0 0">Li conferma Roberto: qui li vedi soltanto.</p>${ATTL.map(a=>`<div class="att-r"><b>${esc(a.nome)}</b><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}</small></div>`).join("")}</div>`:"")}
+  ["q-att","r-att","am-att"].forEach(k=>$(k).innerHTML=RUO.delega?(k==="q-att"?hq:h+nv):RUO.org&&ATTL.length?`<div class="ocard att"><div class="k">Vogliono entrare · ${ATTL.length}</div><p class="hint" style="margin:4px 0 0">Li conferma Roberto: qui li vedi soltanto.</p>${ATTL.map(a=>`<div class="att-r"><b>${esc(a.nome)}</b><small>${a.dal?"Richiesta "+(a.dal===isoLoc(new Date()).slice(0,10)?"di oggi":"del "+dataCorta(a.dal)):""}</small></div>`).join("")}</div>`:"")}
 /* da novizio a studente e, per chi ha toccato per sbaglio, ritorno */
 var novMsg="";
 async function cambiaNov(b){const id=b.dataset.novsi||b.dataset.novno,nov=!!b.dataset.novno,n=NOVIZI.find(x=>x.id===id)||{id,nome:b.dataset.nome||"",email:b.dataset.email||""};b.disabled=true;
@@ -5488,7 +5528,7 @@ async function clicAttese(e){const nb=e.target.closest("[data-novsi],[data-novno
     attMsg=!r.ok?m(esc(r.errore||"Non è andata: riprova.")):!si?m(`Richiesta di ${n} tolta. Non riceve nessun avviso.`,true):r.posta===false?m(`${n} ora può entrare come ${come}, ma l'email non è partita: avvisa tu.`):m(`${n} ora può entrare come ${come} ✓ ${API_URL?"Gli è partita l'email.":"Nella prova l'email non parte."}`,true)}
   catch(err){attMsg=m("L'app non risponde. Riprova tra poco.")}
   drawAttese();attMsg=""}
-$("q-att").addEventListener("click",clicAttese);$("q-nov").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);
+$("q-att").addEventListener("click",clicAttese);$("q-nov").addEventListener("click",clicAttese);$("r-att").addEventListener("click",clicAttese);$("am-att").addEventListener("click",clicAttese);
 // Quadro
 function drawQuadro(){leggiAttese();drawIscrizioni();if(!API_URL&&!CANT)CANT=cantDemo();cantInvito();if(!CONT)return;const EV=eventi(21),ora=new Date(),oggi=isoLoc(ora).slice(0,10),R=CONT.ritiri||{};
   const Rr=D&&D.raduno||{},Mo=momento(Rr),idR=ritiroOra(),pres=Number(D&&D.iscritti)||0,e0=Mo.pros;
@@ -5579,20 +5619,20 @@ const esciSc=esci;esci=function(){svuotaModuli();chiudiArea();RUO={};ATT=[];NOVI
 /* ---------- Organizzazione: iscritti, contributi, passaggi, cambusa, impostazioni, delega. La vedono Roberto, il proprietario e chi ha la delega.
    La chiave "da organizzatore" c'è solo mentre si è qui dentro: fuori, l'app del delegato è quella di ogni studente. ---------- */
 const VORG={isc:["i","Iscritti"],ct:["r","Contributi","Contributi"],p:["p","Passaggi"],c:["c","Cambusa"],d:["d","Dispensa"],set:["r","Impostazioni del ritiro","Il ritiro","Accesso","Il ritiro|Accesso"],
-  nr:["r","Nuovo ritiro","Nuovo ritiro"],s:["s","Statistiche"],del:["r","Delega","Persone","Persone|Guida"],gu:["r","Chi guida i ritiri","Guida","Persone|Guida"],fo:["r","I dati dell'app","Dati"]};
+  nr:["r","Nuovo ritiro","Nuovo ritiro"],s:["s","Statistiche"],del:["r","Delega","Persone"]};
 var ZITTO=false,CACHE_DEL=0;const CIFRE_T=$("ct-a-cifre").querySelector(".lead").textContent;
 function chiudiArea(){if(AREA===null)return;AREA=null;delete document.body.dataset.area;ZITTO=true;try{mem.set("cerchio-codice-org","");showOrgTab()}finally{ZITTO=false}
   $("m-editor").hidden=$("d-editor").hidden=true;$("c-view").hidden=$("c-piatti").hidden=false;$("i-modulo").hidden=true;const m=iscritto();if(m)fill(m);$("subbar").hidden=true;aggiornaTesta();drawContributo()}
 function apriOrg(k){if(!puoOrg())return;if(MODO!=="or"){MODO="or";mem.set("cerchio-modo","or");applicaModo()}   // gli strumenti di chi organizza stanno solo nel suo ruolo, anche per lo sciamano
-  if(k==="p"&&!fz("passaggi")||["c","d"].includes(k)&&!fz("cambusa")||k==="ct"&&!fz("contributi")||k==="del"&&!fz("delega"))k="";const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if(["del","nr"].includes(k)&&!guidaLui()||["fo","gu"].includes(k)&&!RUO.proprietario)k="";
+  if(k==="p"&&!fz("passaggi")||["c","d"].includes(k)&&!fz("cambusa")||k==="ct"&&!fz("contributi")||k==="del"&&!fz("delega"))k="";const nuova=AREA===null,V=VORG[k];if(k&&!V)k="";if(["del","nr"].includes(k)&&!guidaLui())k="";
   AREA=k;document.body.dataset.area=k||"home";
   if(nuova){ZITTO=true;try{if(Date.now()-CACHE_DEL>120000){CACHE.clear();CACHE_DEL=Date.now()}mem.set("cerchio-codice-org",chiave());if(!CACHE.size)precaricaAdmin(true);showOrgTab()}finally{ZITTO=false}verificaRuoli()}
-  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del"||k==="gu")caricaAccount();if(k==="fo"&&!casaNuova())agStato()}
+  $("tab-"+(k?VORG[k][0]:"r")).click();if(k==="del")caricaAccount()}
 function vestiOrg(){const k=AREA,V=VORG[k];if(!k)leggiAttese();$("subbar").hidden=!k;if(k){$("ind-t").textContent="Dashboard";$("sub-t").textContent=V[1];$("indietro").onclick=()=>apriOrg("")}
   document.querySelectorAll('#sotto [data-vai],#sotto-sc [data-vsc]').forEach(b=>b.setAttribute("aria-current",String((b.dataset.vai||b.dataset.vsc)==="r")));
   const vo=k==="d"?"c":["isc","c","p","ct"].includes(k)?k:"";document.querySelectorAll("#sotto-or [data-vor]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.vor===vo)));
   $("r-home").classList.toggle("fuori",!!k);$("v-r").querySelectorAll(":scope>.sz,#ra-f>.sz").forEach(x=>x.classList.toggle("fuori",!(k&&V.slice(2).includes(x.dataset.sz))));$("ra-esci").parentNode.classList.add("fuori");
-  $("ra-f").classList.toggle("fuori",k!=="set");$("r-vfo").hidden=$("r-vgu").hidden=!RUO.proprietario;
+  $("ra-f").classList.toggle("fuori",k!=="set");
   const no=!guidaLui();document.querySelectorAll('#r-home [data-org=del],#r-home [data-org=nr],#r-home [data-imm]').forEach(b=>b.disabled=no);
   ["ra-titolo","ra-dal","ra-al","ra-cerca","ra-cerca-b","ra-posto","ra-mappa","ct-a-tot","ct-a-acc","ct-a-link","ct-a-linkacc","ct-a-ok"].forEach(i=>$(i).disabled=no);$("ra-cerca").closest("fieldset").hidden=no;$("ra-solo").hidden=!no;
   $("ct-a-cifre").querySelector(".lead").textContent=no?"I contributi li riceve Roberto. Le cifre e i link li cambia solo lo sciamano.":CIFRE_T;$("ra-email-w").hidden=!RUO.proprietario;
@@ -5610,7 +5650,7 @@ tab=function(w){if(ZITTO)return;
   tabOrg(w);if(AREA!==null)vestiOrg()};
 $("og-org-b").onclick=()=>apriOrg("");$("q-org").onclick=()=>vaiModo("or");
 const oggiOrg=drawOggi;
-drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$("og-org").querySelector(".k").textContent=RUO.proprietario?"Organizzi tu":"Organizzi tu, con la delega di Roberto";if(v)$("og-org-t").textContent=(D&&D.raduno&&D.raduno.titolo)||"Il ritiro in corso";return oggiOrg.apply(this,arguments)};
+drawOggi=async function(){const v=puoOrg()&&!sciamano();$("og-org").hidden=!v;$("og-org").querySelector(".k").textContent=RUO.proprietario&&guidaLui()?"Organizzi tu":"Organizzi tu, con la delega di Roberto";if(v)$("og-org-t").textContent=(D&&D.raduno&&D.raduno.titolo)||"Il ritiro in corso";return oggiOrg.apply(this,arguments)};
 /* I ruoli si ricontrollano ogni mezzo minuto, al ritorno sull'app e ogni volta che si entra qui. Delega tolta: la pagina si ricarica, così dei dati non resta niente. */
 function avvisoApp(t){$("avviso-app-t").textContent=t;$("avviso-app").hidden=false}
 $("avviso-app-x").onclick=()=>{$("avviso-app").hidden=true};
@@ -5722,11 +5762,12 @@ const ntApri=()=>apriOpzioni("opz-nt");
 $("og-nt-si").onclick=ntApri;$("og-nt-no").onclick=()=>{mem.set("cerchio-nt-no","1");drawNt()};
 $("q-nt").addEventListener("click",e=>{const b=e.target.closest("[data-nt]");if(!b)return;if(b.dataset.nt==="attiva")ntApri();else ntProva(oMsg)});
 /* un tocco sulla notifica con l'app già aperta: il service worker dice quale pagina mostrare */
-function apriPagina(h){if($("lab-dlg").open){labTorna=false;$("lab-dlg").close()}if(h==="cantiere")return fz("cantiere")?apriCantiere():undefined;const VO={piatti:"c",iscritti:"isc",contributi:"ct",dashboard:""};if(h in VO){if(!puoOrg())return;["opz-dlg","inf-dlg"].forEach(k=>{if($(k).open){infTorna=false;$(k).close()}});if(h==="dashboard"&&sciamano())return vaiModo("sc");return apriOrg(VO[h])}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
+function apriPagina(h){if($("lab-dlg").open){labTorna=false;$("lab-dlg").close()}if(h==="cantiere")return fz("cantiere")?apriCantiere():undefined;const VO={piatti:"c",iscritti:"isc",contributi:"ct",dashboard:""};if(h in VO){if(!puoOrg())return h==="dashboard"&&puoApp()?vaiModo("am"):undefined;["opz-dlg","inf-dlg"].forEach(k=>{if($(k).open){infTorna=false;$(k).close()}});if(h==="dashboard"&&sciamano())return vaiModo("sc");return apriOrg(VO[h])}if($("opz-dlg").open)$("opz-dlg").close();if($("inf-dlg").open){infTorna=false;$("inf-dlg").close()}
   if(h==="ritiripassati"){if(MODO==="st"&&fz("passati")){tab("i");paneRitiri("passati")}return}   // la cartolina di un ritiro
   const SUE=["q","pb","ca","ar","pr"],k=Object.keys(TABS).find(x=>TABS[x]===h);if(!k||["r","s","x"].includes(k))return;
   if(MODO==="or"){if(SUE.includes(k)?!sciamano():sciamano()||["i","p","c","d"].includes(k))return;vaiModo(SUE.includes(k)?"sc":"st")}   // un avviso toccato mentre si organizza
   if(SUE.includes(k)){if(MODO==="sc")apriSc(k);return}
+  if(MODO==="am"){if(!AM_TABS.includes(k))vaiModo("st");else return}else if(AM_TABS.includes(k))return;
   if(MODO==="sc"&&k!=="u")return;   // Roberto resta nei suoi strumenti
   if(k==="k")return apriCalendario();if(k==="p"&&!passaggiAperti())return passaggiChiusi();
   if(k==="u"){tab(k);drawProfilo()}else $("tab-"+k).click()}
@@ -5779,7 +5820,7 @@ const tabFam=tab;tab=function(w){if(RUO.novizio&&!["g","i","a","o","m","u"].incl
 /* ======================= Il Lab =======================
    Funzioni sperimentali: l'interruttore sta sul foglio e vale per tutti. Lo muovono Roberto e chi organizza, gli altri lo vedono. */
 function LAB(){return CONT&&CONT.lab||D&&D.lab||{}}
-function drawLab(){const L=LAB(),p=puoOrg();$("opz-lab-s").textContent=L.musica?"Musica nelle meditazioni: accesa":"Funzioni sperimentali, per ora spente";
+function drawLab(){const L=LAB(),p=puoOrg()||puoApp();$("opz-lab-s").textContent=L.musica?"Musica nelle meditazioni: accesa":"Funzioni sperimentali, per ora spente";
   $("lab-chi").textContent=p?"Le accendono e le spengono Roberto e chi organizza.":"Le accendono e le spengono Roberto e chi organizza. Qui vedi quali sono accese.";
   $("lab-musica").checked=!!L.musica;$("lab-musica-l").hidden=!p;const st=$("lab-musica-st");st.hidden=p;st.textContent=L.musica?"Accesa":"Spenta";st.className="lab-st"+(L.musica?" si":"");
   $("lab-musica-s").textContent=(p?L.musica?"Accesa per tutti. ":"Spenta per tutti. ":"")+(L.musica?"":"Le meditazioni con un brano restano, e si fanno senza.");$("md-br").hidden=!L.musica}
@@ -5887,13 +5928,13 @@ function applicaFz(){const T=tabSpenti(),pers=fz("diario")||fz("cammino");
   const nome=pers?"Diario":"Profilo",d=document.querySelector("#sotto [data-vai=m]");d.lastChild.textContent=nome;document.querySelectorAll(".n-dia").forEach(x=>x.textContent=nome);
   document.querySelector('#o-seg [data-opane=msg]').hidden=!fz("messaggi")&&!fz("meditazioni");$("o-seg").hidden=[...$("o-seg").querySelectorAll("button")].filter(b=>getComputedStyle(b).display!=="none").length<2;
   $("dd-filtro").hidden=!fz("materiali");$("v-a").querySelector(".sh p").textContent=`Quello che Roberto insegna: ${[fz("meet")&&"in diretta",fz("materiali")&&"da ascoltare, da guardare, da leggere"].filter(Boolean).join(", ")}.`;
-  $("r-org-chi").hidden=!fz("delega")&&!RUO.proprietario;
+  $("r-org-chi").hidden=!fz("delega");
   $("og-org-p").textContent=cosaOrg(["Iscritti"],["contributi","passaggi","cambusa"],true)+".";
   document.querySelector("#nt-cose [value=roberto]").closest("label").querySelector("small").textContent=[fz("messaggi")&&"Messaggi",(fz("meet")||fz("materiali"))&&"didattica nuova","date nuove in calendario"].filter(Boolean).join(", ").replace(/^./,x=>x.toUpperCase());
   document.querySelector("#nt-cose [value=promemoria]").closest("label").querySelector("small").textContent=[fz("meditazioni")&&"Meditazioni a distanza",fz("meet")&&"Meet"].filter(Boolean).join(" e ")+": il giorno prima e circa mezz'ora prima";
   $("og-nt").querySelector("p").textContent=[fz("messaggi")?"Un messaggio di Roberto":"Le iscrizioni che si aprono, la risposta di Roberto",fz("meditazioni")&&"una meditazione che sta per cominciare"].filter(Boolean).join(", ")+". Scegli tu quali, e puoi spegnerli quando vuoi."}
 /* dopo un cambio: si ridisegna quello che si vede */
-function ridisegnaFz(){applicaFz();if(!D||!conChiave())return;applicaSchede();segnaEventi();cantInvito();if(RUO.org||RUO.sciamano)drawAttese();drawPresenza();aggiornaTesta();drawNt();battiTamburo();
+function ridisegnaFz(){applicaFz();if(!D||!conChiave())return;if(MODO==="am")drawAm();applicaSchede();segnaEventi();cantInvito();if(RUO.org||RUO.sciamano)drawAttese();drawPresenza();aggiornaTesta();drawNt();battiTamburo();
   const T=tabSpenti();if(MODO==="st"&&T.some(k=>$("v-"+k)&&!$("v-"+k).hidden))tab("g");
   if(!$("v-g").hidden)drawOggi();if(!$("v-m").hidden&&$("m-prof").hidden)paneDiario("dia");if(!$("v-i").hidden&&MODO==="st")paneRitiri($("v-i").dataset.pane);if(!$("v-o").hidden)paneTamtam($("v-o").dataset.pane)}
 
